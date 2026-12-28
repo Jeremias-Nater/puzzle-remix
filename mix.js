@@ -10,6 +10,7 @@ export const canPause = (s, ids, id) => (s.wins[id] || 0) >= PAUSE_AFTER && !isP
 export function goTo(s, id) { if (s.current !== id) s.more = 0; s.current = id }
 // by hand: play this game now, n levels of it from here on
 export function pick(s, id, n = 1) { delete s.paused[id]; s.current = id; s.more = Math.max(0, Math.min(MAX_MORE, n) - 1); s.picked = [id, ...s.picked.filter(x => x !== id)] }
+export function front(s, id) { s.picked = [id, ...s.picked.filter(x => x !== id)] }
 // for the menu: what was chosen by hand first, then the rest as they are in the list, paused ones last
 export const order = (s, ids) => { const rank = id => (isPaused(s, id) ? 1e6 : 0) + (s.picked.includes(id) ? s.picked.indexOf(id) : 1e3 + ids.indexOf(id)); return [...ids].sort((a, b) => rank(a) - rank(b)) };
 // another game: one of the two that were not on for the longest time

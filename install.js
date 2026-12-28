@@ -37,9 +37,9 @@ export function setupInstall(played) {
     if (event) $('inst-go').onclick = () => { const e = event; event = null; hide(); e.prompt().catch(() => {}) }; // the event works only once
     if ($('inst-fs')) $('inst-fs').onclick = () => { hide(); document.documentElement.requestFullscreen().catch(() => {}) };
   }
-  function offer() { // on its own only over the menu, once per visit, after the first finished level
-    if (seen || !can() || load('inst-hint', '') === '0' || $('home').hidden || !played() || !event && ANDROID && 'onbeforeinstallprompt' in window) return;
-    seen = true; show();
+  function offer() { // on its own only over the menu, once per visit, after the first finished level, and not again for three days
+    if (seen || !can() || load('inst-hint', '') === '0' || Date.now() - load('inst-last', 0) < 3 * 864e5 || $('home').hidden || !played() || !event && ANDROID && 'onbeforeinstallprompt' in window) return;
+    seen = true; save('inst-last', Date.now()); show();
   }
   addEventListener('beforeinstallprompt', e => { if (!ANDROID) return; e.preventDefault(); event = e; if (installed) { installed = false; save('installed', null) } refresh(); if (!box.hidden) show() });
   addEventListener('appinstalled', () => { installed = true; event = null; save('installed', '1'); hide(); refresh() });

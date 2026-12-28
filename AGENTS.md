@@ -19,7 +19,8 @@ No build step, no dependencies. German or English, by the phone's language.
 - The games are technically independent of each other; only the coins are shared. So: a frame per game, own storage keys (`game-<id>-*`), own kit copy.
 - Levels alternate between the games. The player can go on with the same game at any time: "+1 +3 +5" after a win, or a tap on the game in the menu. In the menu the games last chosen or extended by hand come first (`mix.js`).
 - A game can be removed for a while after having played it for a while (from 3 wins, for 20 levels).
-- Leaving a level for the menu keeps it open; it goes on where it was.
+- Leaving a level for the menu keeps it open; it goes on where it was, also after a level of another game (the last few open levels are kept).
+- main is public at once: GitHub Pages serves it at https://jeremias-nater.github.io/puzzle-remix/. Push only what `node tools/test.mjs` passes.
 - Simple comes first: few buttons, few words.
 - Power-ups cost coins, winning pays coins (20 to 40, hard levels 20 more). A level can be skipped for coins (`SKIP` in the kit).
 - More games will follow.
@@ -49,6 +50,6 @@ What a game has to provide
 All have `remix: 1` and `type`. A game that doesn't use the kit only has to speak these.
 
 - game to remix: `hello`; `spend {n}`; `won {stars, coins}`; `skip`; `next {same, more}` (more: how many levels of the same game); `other`; `home`
-- remix to game: `start {coins, number, sound, vib, insets: [top, right, bottom, left]}` (also starts the next level in the same frame); `after {name, same, left}` what comes next, and how many levels of this game are still to come; `pause {on, sound, vib}` the player is in the menu or back; `insets {insets}`
+- remix to game: `start {coins, number, sound, vib, insets: [top, right, bottom, left], others}` (also starts the next level in the same frame); `after {name, same, left, others}` what comes next, how many levels of this game are still to come, and whether another game is active; `pause {on, sound, vib, coins, number, others}` the player is in the menu, or back (then with the current coins and level number); `insets {insets}`
 
 Every game is kept by its own project: snake by Snake Escape, hole by Black Hole, fluid by Fluid Sort.
