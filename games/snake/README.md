@@ -13,3 +13,4 @@ Tap a snake and it crawls out the way it looks. 1000 levels.
 - How hard a level is comes from the simulated player. Its share of mistakes is an assumption: if real players win more or less often, change it in `wins`, then run `make-levels.mjs`.
 - Owner: levels were rather easy, and small ones are boring: keep boards big (`plan`), only the first few are small.
 - Owner: no diagonal snakes, coloured snakes, tap and hold shows the line, pinch zoom and pan.
+- Slips cost no life: a blocked snake counts only if the finger is on it and not right after a tap on the same spot (`slip` in `game.js`). Before that, a double tap on small cells often lost a life.
