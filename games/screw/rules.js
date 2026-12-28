@@ -102,7 +102,6 @@ export function move(L, s, screw, hole) { // the caller has checked isFree
   const at = s.at.slice(), was = 1 << at[screw]; at[screw] = hole; const t = {at, occ: s.occ & ~was | 1 << hole, p: s.p.slice()};
   for (let i = 0; i < t.p.length; i++) if (t.p[i] && t.p[i].near & was) t.p[i] = settle(L, t, i); return t;
 }
-export const smash = (s, i) => ({...s, p: s.p.map((q, j) => j === i ? null : q)}); // the hammer
 export const drill = (L, list, x, y) => { L.holes.push([x, y]); L.poses = []; return list.map(s => position(s.at, s.p.map((q, i) => q && pose(L, i, q.x, q.y, q.a)))) }; // one more hole, in every position of the list
 export const won = s => s.p.every(p => !p);
 export function moves(L, s) { const no = taken(s), out = []; for (let i = 0; i < s.at.length; i++) for (let h = 0; h < L.holes.length; h++) if (!(no >> h & 1)) out.push([i, h]); return out }

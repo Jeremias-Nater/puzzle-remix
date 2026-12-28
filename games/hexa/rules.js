@@ -77,3 +77,19 @@ export function place(L, s, slot, i, steps) {
   s.st[i] = s.tray[slot]; s.tray[slot] = ''; steps?.push({k: 'place', to: i, stack: s.st[i]});
   settle(L, s, i, steps); if (!s.tray.some(t => t)) deal(L, s);
 }
+// the power-up: three stacks that fit, picked from the next `from` ones. Best is what clears most at once, then what meets most of its colour; three different colours if possible
+export function dealFitting(L, s, from = 12) {
+  const cells = s.st.map((_, i) => i).filter(i => isFree(L, s, i)), found = [];
+  for (let n = 0; n < from; n++) {
+    const t = stackAt(L, s.drawn + n), c = top(t); let good = 0;
+    for (const i of cells) {
+      const met = L.near[i].reduce((sum, j) => sum + (face(s, j) === c ? run(s.st[j]) : 0), 0); if (!met) continue;
+      const tiles = met + run(t); good = Math.max(good, (tiles >= NEED ? 100 : 0) + tiles - (run(t) < t.length ? 5 : 0));
+    }
+    found.push({t, c, good, n});
+  }
+  found.sort((a, b) => b.good - a.good || a.n - b.n); const pick = [];
+  for (const f of found) if (pick.length < 3 && !pick.some(p => p.c === f.c)) pick.push(f);
+  for (const f of found) if (pick.length < 3 && !pick.includes(f)) pick.push(f);
+  s.tray = pick.map(f => f.t); s.drawn += from; // so that using it twice brings others
+}

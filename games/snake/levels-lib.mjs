@@ -1,5 +1,5 @@
 // Shared by make-levels.mjs and test.mjs: the level format, the solver, the plan and the simulated player. The game itself doesn't load it.
-export const COUNT=1000,PER_FILE=250; // game.js and game.json have the same numbers
+export const COUNT=2000,PER_FILE=250; // game.js and game.json have the same numbers
 export const DIRS=[[0,-1],[1,0],[0,1],[-1,0]]; // up, right, down, left
 export const ABC='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
 

@@ -1,4 +1,4 @@
-import assert from 'node:assert'; import {readFileSync} from 'node:fs'; import {COUNT, ABC, hard, parse, format, open, move, won, stuck, left, room, settle, fetch3, tidy, shuffle, clone} from './rules.js'; import {rng, times} from './player.js'; import {ways} from './make-levels.mjs'; import {GOODS} from './goods.js';
+import assert from 'node:assert'; import {readFileSync} from 'node:fs'; import {COUNT, ABC, hard, parse, format, open, move, won, stuck, left, room, settle, fetch3, tidy, clone} from './rules.js'; import {rng, times} from './player.js'; import {ways} from './make-levels.mjs'; import {GOODS} from './goods.js';
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8').trim().split('\n'), levels = read('levels.txt'), sols = read('solutions.txt').map(ways);
 // plays every level to the end by the rules of the game, without power-ups
 export function rules() {
@@ -9,7 +9,7 @@ export function rules() {
     assert(Object.values(n).every(x => x % 3 === 0), 'threes ' + l); assert(!stuck(s)); for (const m of sols[l]) { assert(!stuck(s), 'stuck ' + l); assert(move(s, ...m), 'way ' + l) } assert(won(s), 'not won ' + l);
   });
   // the power-ups never lose anything and never leave a level that can't go on
-  const r = rng(5); for (let l = 0; l < COUNT; l += 37) { const s = parse(levels[l]), n = left(s), t = clone(s), full = q => q.layers.map(g => g.map(Boolean).join()).join(); for (const m of sols[l].slice(0, 5)) move(t, ...m); const was = t.shelves.map(full), k = left(t); if (shuffle(t, r)) { assert.deepEqual(t.shelves.map(full), was); assert.equal(left(t), k); assert(!stuck(t)) } while (!won(s)) { const k = left(s); assert(fetch3(s)); tidy(s); assert.equal(left(s), k - 3) } assert.equal(s.sets, n / 3) }
+  for (let l = 0; l < COUNT; l += 37) { const s = parse(levels[l]), n = left(s), t = clone(s); for (const m of sols[l].slice(0, 5)) move(t, ...m); while (!won(t)) { const k = left(t); assert(fetch3(t)); tidy(t); assert(left(t) === k - 3 && !stuck(t)) } while (!won(s)) { const k = left(s); assert(fetch3(s)); tidy(s); assert.equal(left(s), k - 3) } assert.equal(s.sets, n / 3) }
   // how hard: the share of simulated players that win at the first try. All levels: node make-levels.mjs --check
   for (const [k, few, many, some] of [[0, .85, 1, [33, 104, 317, 555, 742, 931]], [1, .4, .62, [29, 119, 309, 529, 759, 989]], [2, .25, .42, [49, 199, 449, 749, 999]]]) { const w = some.reduce((a, l) => { const s = parse(levels[l]); assert.equal(hard(l), k); return a + times(s, l + 5000, 40).filter(t => t <= s.secs).length / 40 }, 0) / some.length; assert(w >= few && w <= many, `first tries won, ${k}: ${w}`) }
   // the rules themselves
