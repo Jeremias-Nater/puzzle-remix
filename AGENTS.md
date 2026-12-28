@@ -46,4 +46,4 @@ All have `remix: 1` and `type`. A game that doesn't use the kit only has to spea
 - game to remix: `hello`; `spend {n}`; `won {stars, coins}`; `skip`; `next {same}`; `other`; `home`
 - remix to game: `start {coins, number, sound, vib, insets: [top, right, bottom, left]}` (also starts the next level in the same frame); `after {name, same}` what is planned next
 
-Where the games come from: snake is Snake Escape (levels 1 to 1000), hole is Black Hole (`games/hole/js` unchanged). fluid is a stand-in written here until the Fluid Sort project puts its own version in that folder.
+Where the games come from: snake is Snake Escape (levels 1 to 1000), hole is Black Hole (`games/hole/js` unchanged). fluid is Fluid Sort (5000 levels), kept by its own project.
