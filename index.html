@@ -7,7 +7,12 @@
 <meta name="description" content="Every level another puzzle.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puzzle Remix">
 <meta name="theme-color" content="#ffc928">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 @font-face{font-family:Fredoka;src:url(fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 :root{--bg:#ffc928;--ink:#3b1650;--soft:#7a5a1c;--sheet:#fff;--sub:#6e5a7a;--fill:#f1eaf5;--hot:#f0386b;--t:env(safe-area-inset-top,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);color-scheme:light}
@@ -24,27 +29,35 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 #bar button{width:46px;height:46px;border-radius:14px;background:var(--ink);color:#fff;display:grid;place-items:center}
 #coins{margin-left:auto;display:flex;align-items:center;gap:7px;height:46px;padding:0 16px 0 9px;border-radius:14px;background:var(--ink);color:#fff;font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
 #coins svg{width:28px;height:28px}
-h1{margin:14px auto 0;text-align:center;font-size:clamp(50px,17vw,80px);font-weight:700;line-height:.86;letter-spacing:-.01em}
-#fan{position:relative;height:min(41vh,300px);margin-top:18px}
+h1{margin:16px auto 0;text-align:center;white-space:nowrap;font-size:clamp(38px,13.2vw,72px);font-weight:700;line-height:.86;letter-spacing:-.01em}
+#fan{position:relative;height:min(32vh,270px);margin-top:14px}
 #fan img{position:absolute;left:50%;top:50%;height:88%;aspect-ratio:3/4;border-radius:22px;border:6px solid #fff;transform:translate(-50%,-50%) translate(calc(var(--k)*46%),calc(var(--k)*var(--k)*5%)) rotate(calc(var(--k)*11deg)) scale(var(--s,.9));transition:transform .4s cubic-bezier(.2,1.3,.4,1)}
 #play{display:block;width:100%;min-height:66px;margin-top:14px;padding:8px 20px;border-radius:22px;background:var(--hot);color:#fff;font-size:25px;font-weight:700;line-height:1.15}
 #play small{display:block;font-size:15px;font-weight:500}
 #play:active{transform:scale(.98)}
-#home>section{width:100%;max-width:none;margin-top:22px;padding:22px 0 calc(var(--b) + 24px);background:var(--sheet);border-radius:30px 30px 0 0}
+#home>section{width:100%;max-width:none;margin-top:20px;padding:20px 0 calc(var(--b) + 24px);background:var(--sheet);border-radius:30px 30px 0 0}
 section>*{width:min(560px,100%);margin-inline:auto;padding-inline:16px}
 h2{margin-block:0;font-size:24px;line-height:1.2;font-weight:700}
-section>p{margin-block:4px 14px;color:var(--sub);text-wrap:pretty}
-.g{display:grid;grid-template-columns:74px 1fr;gap:4px 14px;align-items:center;padding-block:14px;border-top:2px solid var(--fill)}
-.g>img{grid-row:span 2;width:74px;height:98px;border-radius:14px;object-fit:cover}
-.g.off>img{filter:grayscale(1);opacity:.55}
-.g h3{margin:0;font-size:20px;font-weight:600;line-height:1.2}.g h3+span{color:var(--sub);font-size:15px}
-.g .head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.g .mini{min-height:44px;padding:4px 14px;border-radius:13px;background:var(--fill);font-size:15px;font-weight:600;flex:none}
-.g .mini:disabled{color:var(--sub);opacity:.6;cursor:default}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;color:var(--sub)}
-.row div{display:flex;gap:4px}
-.row button{width:36px;height:40px;border-radius:11px;background:var(--fill);color:var(--ink);font-size:17px;font-weight:600}
-.row button.on{background:var(--ink);color:#fff}
+section>p{margin-block:2px 12px;color:var(--sub);text-wrap:pretty}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 12px}
+.g{display:grid;justify-items:center;align-content:start;padding:0;background:none;text-align:center;border-radius:18px}
+.g img{width:100%;aspect-ratio:3/4;border-radius:18px;object-fit:cover;margin-bottom:6px}
+.g:active img{transform:scale(.97)}
+.g b{font-size:17px;font-weight:600;line-height:1.2}.g span{font-size:14px;color:var(--sub)}
+.g.off img{filter:grayscale(1);opacity:.5}
+.manage .g span{margin-top:4px;min-height:36px;padding:7px 12px;border-radius:12px;background:var(--fill);color:var(--ink);font-weight:600}
+.manage .g.off span{background:var(--ink);color:#fff}.manage .g.no{cursor:default}.manage .g.no span{background:none;color:var(--sub);font-weight:500;padding-inline:0}
+#foot{display:grid;gap:10px;margin-top:20px}
+#foot button,#install button{min-height:50px;border-radius:16px;background:var(--fill);font-weight:600}
+#install{position:fixed;inset:0;z-index:9;display:grid;overflow:auto;padding:calc(var(--t) + 16px) 16px calc(var(--b) + 16px);background:rgba(40,10,55,.6)}
+.card{margin:auto;width:min(420px,100%);display:grid;gap:10px;background:var(--sheet);border-radius:26px;padding:22px}
+.card p{margin:0;color:var(--sub)}#install button.go{background:var(--hot);color:#fff;font-size:18px}
+.app{display:flex;align-items:center;gap:14px;margin-bottom:4px}.app img{width:60px;height:60px;border-radius:14px;flex:none}
+#install ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+#install li{display:flex;align-items:center;gap:14px;padding:8px 12px;border-radius:14px;background:var(--fill);font-weight:600;line-height:1.3}
+#install li small{display:block;font-size:14px;font-weight:500;color:var(--sub)}
+#install li i{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#fff;color:#1769e0}#install li img{width:44px;height:44px;border-radius:12px;display:block}
+#probe{position:fixed;visibility:hidden;padding:var(--t) var(--r) var(--b) var(--l)}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--ink)}
 iframe.wait{visibility:hidden}
 #note{position:fixed;inset:auto 16px calc(var(--b) + 20px);margin:auto;width:fit-content;max-width:360px;padding:12px 18px;border-radius:16px;background:var(--ink);color:#fff;text-align:center;z-index:9}
@@ -55,13 +68,15 @@ iframe.wait{visibility:hidden}
 </style></head><body>
 <main id="home">
   <div id="bar"><button id="b-snd"></button><button id="b-vib" hidden></button><div id="coins"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e39a12"/><circle cx="12" cy="11.300" r="10" fill="#ffd23f"/><circle cx="12" cy="11.300" r="7" fill="none" stroke="#e39a12" stroke-width="1.600"/><path d="M12 7.200l1.300 2.700 2.900.4-2.100 2 .5 2.900-2.600-1.400-2.600 1.400.5-2.900-2.100-2 2.900-.4z" fill="#e39a12"/></svg><b></b></div></div>
-  <h1>Puzzle<br>Remix</h1>
+  <h1>Puzzle Remix</h1>
   <div id="fan" aria-hidden="true"></div>
   <div><button id="play"><span></span><small></small></button></div>
-  <section><h2 id="t-games"></h2><p id="t-note"></p><div id="list"></div></section>
+  <section><h2 id="t-games"></h2><p id="t-note"></p><div id="list"></div><div id="foot"><button id="b-manage"></button><button id="b-inst" hidden></button></div></section>
 </main>
 <div id="stage" hidden></div>
 <div id="wipe"><img alt=""></div>
+<div id="install" hidden></div>
+<div id="probe"></div>
 <div id="note" role="status" hidden></div>
 <script type="module" src="remix.js"></script>
 </body></html>
