@@ -202,7 +202,8 @@ function sprite(g, x, y, o = {}) { // stands with the middle of its foot on x, y
   const w = SPRITE.w * (o.sx ?? 1) * (o.k ?? 1), h = SPRITE.h * (o.sy ?? 1) * (o.k ?? 1), lift = SPRITE.lift * (o.sy ?? 1) * (o.k ?? 1); if (o.rot) { c.save(); c.translate(x, y - .6); c.rotate(o.rot); c.translate(-x, .6 - y) }
   if (o.dim < 1 || !o.dim) c.drawImage(good(g.k), x - w / 2, y + lift - h, w, h); if (o.dim > 0) { const a = c.globalAlpha; c.globalAlpha = a * o.dim; c.drawImage(good(g.k, true), x - w / 2, y + lift - h, w, h); c.globalAlpha = a } if (o.rot) c.restore();
 }
-function shadow(x, y, r, a) { c.fillStyle = `rgba(25,8,0,${a})`; c.beginPath(); c.ellipse(x + .05, y + .015, r, r * .24, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(x + .03, y + .01, r * .8, r * .17, 0, 0, 7); c.fill() }
+let blot = null; // a soft round spot, drawn flat under everything that stands
+function shadow(x, y, r, a) { if (!blot) { blot = document.createElement('canvas'); blot.width = blot.height = 64; const q = blot.getContext('2d'), g = q.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#190800'); g.addColorStop(.45, '#190800c0'); g.addColorStop(1, '#19080000'); q.fillStyle = g; q.fillRect(0, 0, 64, 64) } if (r <= 0) return; const o = c.globalAlpha; c.globalAlpha = o * a; c.drawImage(blot, x + .06 - r * 1.45, y - r * .36, r * 2.9, r * .8); c.globalAlpha = o }
 function star(x, y, r, a) { c.beginPath(); for (let i = 0; i < 10; i++) { const q = i % 2 ? r * .5 : r, b = a + i * Math.PI / 5; c.lineTo(x + Math.sin(b) * q, y - Math.cos(b) * q) } c.closePath(); c.fill() }
 function burst(x, y, k, n) { if (quiet) n = n / 3 | 0; const col = COLORS[ABC.indexOf(k)]; for (let i = 0; i < n; i++) { const a = Math.random() * 7, v = 1.5 + Math.random() * 4; sparks.push({x: x + Math.cos(a) * .3, y: y + Math.sin(a) * .3, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.6, r: .07 + Math.random() * .11, a, w: (Math.random() - .5) * 9, t: now(), life: 450 + Math.random() * 350, c: ['#ffffff', '#ffe066', col, col][i % 4], star: i % 3 > 0}) } }
 
@@ -220,7 +221,7 @@ function draw() {
       if (g.fly || Math.hypot(p.x - g.x, p.y - g.y) > .35) return; // still on its way: drawn above everything
       const b = (t - g.born) / 280; if (b < 1) live = true; if (b <= 0) return; let sx = 1, sy = 1, rot = 0, y = g.y; const l = (t - g.land) / 260; if (l < 1) { live = true; const z = Math.sin(l * Math.PI) * .13 * (1 - l * .4); sy = 1 - z; sx = 1 + z * .7 }
       if (g.wave) { const v = (t - g.wave) / 1100; if (v < 1) { live = true; rot = Math.sin(v * Math.PI * 6) * .13 * (1 - v); y -= Math.abs(Math.sin(v * Math.PI * 3)) * .1 * (1 - v) } else g.wave = 0 }
-      const lift = chosen?.g === g ? .13 : 0; shadow(g.x, g.y, .4 * small * back(b), d ? .16 : lift ? .14 : .26); if (lift) { live = true; y -= lift + Math.sin(t / 170) * .025; rot = Math.sin(t / 240) * .03; c.fillStyle = '#fff2b866'; c.beginPath(); c.ellipse(g.x, g.y, .5, .14, 0, 0, 7); c.fill() }
+      const lift = chosen?.g === g ? .13 : 0; shadow(g.x, g.y, .4 * small * back(b), d ? .35 : lift ? .3 : .62); if (lift) { live = true; y -= lift + Math.sin(t / 170) * .025; rot = Math.sin(t / 240) * .03; c.fillStyle = '#fff2b866'; c.beginPath(); c.ellipse(g.x, g.y, .5, .14, 0, 0, 7); c.fill() }
       sprite(g, g.x, y, {k: back(b) * small, sx, sy, rot, dim: g.dim});
     });
     if (drag?.to?.b === a) { const p = spot(a, drag.to.j, 0); c.globalAlpha = .38; sprite(drag.g, p.x, p.y); c.globalAlpha = 1 }
@@ -253,4 +254,4 @@ function draw() {
 function guide() { let best = null; for (const k of new Set(front(s).map(p => p[2]))) s.shelves.forEach((q, b) => { if (q.kind !== 'w') return; const g = gather(s, k, b); if (g && (!best || g.way.length < best.length)) best = g.way }); if (!best) return null; const [a, i, b, j] = best[0]; return [spot(a, i, 0), spot(b, j, 0), s.shelves[a].layers[0][i]] }
 document.fonts?.load('700 20px Fredoka').then(wake).catch(() => {});
 // for the tests: the level, and where on the screen a place is
-self.test = {ready: l => !!s && lv === l && kit.playing, spot: (a, i) => { const p = spot(a, i, 0); return [X + p.x * U, Y + (p.y - .5) * U] }, state: () => s.shelves.map(q => q.layers.map(l => l.map(k => k || '.').join('')).join('/')), left: () => goodsLeft(s), room: () => room(s), clock: n => { left = n; clock() }, info: () => ({U, X, Y, over, frozen, left, stuck: stuck(s)})};
+self.test = {mirror: () => s.shelves.every((q, a) => q.layers.length === things[a].length && q.layers.every((l, d) => l.every((k, i) => (k || null) === (things[a][d][i]?.k || null)))), ready: l => !!s && lv === l && kit.playing, spot: (a, i) => { const p = spot(a, i, 0); return [X + p.x * U, Y + (p.y - .5) * U] }, state: () => s.shelves.map(q => q.layers.map(l => l.map(k => k || '.').join('')).join('/')), left: () => goodsLeft(s), room: () => room(s), clock: n => { left = n; clock() }, info: () => ({U, X, Y, over, frozen, left, stuck: stuck(s)})};
