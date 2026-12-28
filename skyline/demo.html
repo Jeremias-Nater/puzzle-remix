@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Skyline alone</title>
+<style>html,body{height:100%;margin:0;overflow:hidden;font:16px system-ui}canvas,#hands,#level{position:fixed;inset:0;width:100%;height:100%}#level{background:#122;color:#fff;display:grid;place-items:center;font-size:40px;visibility:hidden}#ui{position:fixed;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px}#ui *{height:44px}#log{position:fixed;top:8px;left:8px;white-space:pre}</style></head><body>
+<!-- For working on the look of the skyline: serve the repo, open /skyline/demo.html. Not part of the game. -->
+<canvas id="c"></canvas><div id="hands"></div><div id="level">Level</div><div id="log"></div>
+<div id="ui"><select id="game"></select><button id="win">Win</button><button data-n="0">0</button><button data-n="1">1</button><button data-n="60">60</button><button data-n="299">299</button><button data-n="1040">1040</button><button id="menu">Menu view</button><input id="hour" type="range" min="0" max="24" step=".1" aria-label="Time of day"></div>
+<script type="module">
+import {createSkyline} from './skyline.js';
+const $ = id => document.getElementById(id), name = s => ({en: s, de: s}), games = [...['snake', 'hole', 'fluid', 'car', 'screw'].map(id => ({id, name: name(id), color: '#888'})), {id: 'other', name: name('a game without a room'), color: '#3573d6'}];
+$('game').innerHTML = games.map(g => `<option>${g.id}</option>`).join('');
+const city = self.skyline = await createSkyline({canvas: $('c'), hands: $('hands'), games, sound: () => true, vib: () => true, on: {say: x => $('log').textContent = x.en, people: n => document.title = n, coin() {}, night() {}}});
+let list = [], busy = false; const jump = n => { list = Array.from({length: n}, (_, i) => games[(i * 7 + (i / 5 | 0)) % 6].id); city.set(list); city.menu(60, 70) };
+document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => busy || jump(+b.dataset.n)); $('menu').onclick = () => busy || city.menu(60, 70); $('hour').oninput = () => city.setTime(+$('hour').value);
+$('win').onclick = async () => { if (busy) return; busy = true; const id = $('game').value; list.push(id); await city.lift(id, 60, 70); await city.open($('level')); await city.land($('level'), id, 30, 60, 70); busy = false };
+jump(60);
+</script></body></html>

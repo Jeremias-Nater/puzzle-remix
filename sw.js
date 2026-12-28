@@ -14,7 +14,7 @@ async function crawl(c, seen, url, missing) { // missing: takes what is stored a
 async function storeAll(missing) {
   const c = await caches.open(CACHE), seen = new Set(); await crawl(c, seen, './', missing);
   const games = await (await fetch('games.json', {cache: 'no-cache'})).json();
-  await Promise.all(games.map(async g => { try { const j = await (await fetch(g + '/game.json')).json(); await Promise.all(['game.json', 'index.html', j.cover, ...(j.offline || [])].map(f => crawl(c, seen, g + '/' + f, missing))) } catch (e) {} }));
+  await Promise.all(games.map(async g => { try { const j = await (await fetch(g + '/game.json')).json(); await Promise.all(['game.json', 'index.html', j.cover, ...(/\.js$/.test(j.room || '') ? [j.room] : []), ...(j.offline || [])].map(f => crawl(c, seen, g + '/' + f, missing))) } catch (e) {} }));
 }
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(storeAll(false)) });
 self.addEventListener('message', e => { if (e.data === 'more') e.waitUntil(storeAll(true).catch(() => {})) }); // the menu asks at every start: games may have been added

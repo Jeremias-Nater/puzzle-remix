@@ -2,7 +2,8 @@
 // A game folder holds its own copy, needs nothing from outside and runs alone: open its index.html.
 // Inside Puzzle Remix the only things that cross the border are messages (see AGENTS.md):
 //   game -> remix  hello | spend {n} | skip | won {stars, coins} | next {same} | other | home
-//   remix -> game  start {coins, number, sound, vib, insets, others} | after {name, others}
+//   remix -> game  start {coins, number, sound, vib, insets, others, city} | after {name, others, coins, bonus}
+//                  city: after `won` show no card with buttons, Puzzle Remix takes the level away and goes on
 //                  pause {on, coins, number, sound, vib} | insets {insets}
 export const KIT = 2, SKIP = 60; // SKIP: what it costs to leave a level out
 
@@ -11,7 +12,7 @@ export const say = x => typeof x === 'string' ? x : isDE ? x.de : x.en; // texts
 if (isDE) document.documentElement.lang = 'de';
 const T = {
   level: {en: 'Level', de: 'Level'}, home: {en: 'Menu', de: 'Menü'}, sound: {en: 'Sound', de: 'Ton'}, again: {en: 'Restart level', de: 'Level neu starten'},
-  next: {en: 'Next level', de: 'Nächstes Level'}, up: {en: 'Up next', de: 'Jetzt kommt'}, again: {en: 'Another {0}', de: 'Nochmal {0}'},
+  next: {en: 'Next level', de: 'Nächstes Level'}, up: {en: 'Up next', de: 'Jetzt kommt'}, same: {en: 'Another {0}', de: 'Nochmal {0}'},
   retry: {en: 'Try again', de: 'Nochmal'}, other: {en: 'Another game', de: 'Anderes Spiel'}, stars: {en: 'of 3 stars', de: 'von 3 Sternen'},
   skip: {en: 'Skip level', de: 'Level überspringen'}, skipShort: {en: 'Skip', de: 'Überspringen'}, keep: {en: 'Keep playing', de: 'Weiterspielen'}, skipNote: {en: 'You get no reward, and the next level comes right away.', de: 'Es gibt keine Belohnung, dafür kommt gleich das nächste Level.'},
   sure: {en: 'Tap again to restart the level.', de: 'Tippe nochmal, um das Level neu zu starten.'},
@@ -85,7 +86,7 @@ export function play(game) {
   const inside = parent !== window, key = 'game-' + game.id + '-';
   const load = (k, d) => { try { return localStorage.getItem(k) ?? d } catch (e) { return d } }, save = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
   const tell = (type, more) => { if (inside) parent.postMessage({remix: 1, type, id: game.id, ...more}, '*') };
-  let level = +load(key + 'level', 0) || 0, number = 0, coins = 0, playing = false, revived = false, hard = false, busy = null, run = 0, others = true;
+  let level = +load(key + 'level', 0) || 0, number = 0, coins = 0, playing = false, revived = false, hard = false, busy = null, run = 0, others = true, city = false;
   let asking = false, away = false; // the question about skipping is open; the player is in the menu
   const pause = () => game.pause?.(document.hidden || asking || away);
 
@@ -146,11 +147,13 @@ export function play(game) {
     const gain = 10 + stars * 10 + (hard ? 20 : 0); after = null; tell('won', {stars, coins: gain}); hint('');
     chime.win(); buzz([15, 60, 15, 60, 50]);
     setTimeout(() => { if (own === run) confetti(fx, stars) }, 200);
+    const rating = `<div id="stars" role="img" aria-label="${stars} ${say(T.stars)}">${[0, 1, 2].map(i => STAR(i >= stars)).join('')}</div><h2>${say(T.praise)[stars - 1]}</h2>`, pop = () => [...$('stars').children].forEach((s, i) => s.style.animationDelay = (city ? .05 : .2) + i * .15 + 's');
+    if (city) { card.innerHTML = `<div class="bare">${rating}</div>`; pop(); cover(true); return }
     setTimeout(() => {
       if (own !== run) return;
-      card.innerHTML = `<div><div id="stars" role="img" aria-label="${stars} ${say(T.stars)}">${[0, 1, 2].map(i => STAR(i >= stars)).join('')}</div><h2>${say(T.praise)[stars - 1]}</h2><div id="gain">${COIN}+${gain}</div>
+      card.innerHTML = `<div>${rating}<div id="gain">${COIN}+${gain}</div>
         <button class="btn go" id="k-next"><span>${say(T.next)}<small></small></span></button><button class="btn" id="k-same" hidden></button></div>`;
-      [...$('stars').children].forEach((s, i) => s.style.animationDelay = .2 + i * .15 + 's');
+      pop();
       cover(true); showCoins(coins + gain); for (let i = 0; i < stars + 1; i++) chime.coin(i + 5); showAfter();
       $('k-next').onclick = () => { audio(); inside ? tell('next', {same: false}) : begin() }; $('k-same').onclick = () => { audio(); tell('next', {same: true}) };
     }, 900);
@@ -159,7 +162,7 @@ export function play(game) {
   function showAfter() {
     if (!after || !$('k-next')) return; const name = say(game.name), text = (k, ...a) => say(T[k]).replace(/\{(\d)\}/g, (_, i) => a[i]);
     $('k-next').querySelector('small').textContent = say(T.up) + ': ' + after.name;
-    $('k-same').hidden = after.others === false; $('k-same').textContent = text('again', name);
+    $('k-same').hidden = after.others === false; if (after.bonus) { $('gain').lastChild.data = `+${after.gain}`; showCoins(after.coins) } $('k-same').textContent = text('same', name);
   }
   function lose(title, text) {
     if (!playing) return; playing = false; if (asking) { asking = false; pause() } cover(false); const own = run, r = revived ? null : game.revive; if (busy) { game.cancel?.(); busy = null } hint(''); chime.lost();
@@ -183,7 +186,7 @@ export function play(game) {
   if (inside) {
     addEventListener('message', e => {
       const m = e.data; if (e.source !== parent || !m || m.remix !== 1) return;
-      if (m.type === 'start') { coins = 1e9; sound = m.sound; vib = m.vib; number = m.number; others = m.others !== false; away = false; inset(m.insets); showCoins(m.coins); game.resize?.(); begin() }
+      if (m.type === 'start') { coins = 1e9; sound = m.sound; vib = m.vib; number = m.number; others = m.others !== false; city = !!m.city; away = false; inset(m.insets); showCoins(m.coins); game.resize?.(); begin() }
       else if (m.type === 'after') { after = m; showAfter() }
       else if (m.type === 'insets') { inset(m.insets); game.resize?.() }
       else if (m.type === 'pause') {
