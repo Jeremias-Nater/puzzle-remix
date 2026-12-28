@@ -46,8 +46,6 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:8px 18px;border-radius:17px;background:var(--btn);font-size:18px;font-weight:600;line-height:1.2}
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.45}
-#k-more{display:grid;grid-template-columns:1fr repeat(3,52px);align-items:center;gap:8px;min-height:54px;padding:6px 6px 6px 16px;border-radius:17px;background:var(--btn);text-align:left;font-weight:600;line-height:1.2}
-#k-more button{height:44px;border-radius:12px;background:var(--panel);font-size:18px;font-weight:700}#k-more button:active{transform:scale(.94)}
 .pair{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.pair .btn{flex-wrap:wrap;gap:2px 5px;padding-inline:8px;font-size:16px}.pair .coin{width:20px;height:20px}
 .btn.go{background:var(--go);color:var(--goink)}
 .btn small{display:block;font-size:14px;font-weight:500;opacity:.8}
