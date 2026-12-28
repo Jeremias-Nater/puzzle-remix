@@ -13,7 +13,7 @@ export const wide=(t,y)=>SHAPE[t%5](Math.min(1,Math.max(0,y/HT)));
 export const LOOK={
  clay:{sky:['#79c6ea','#d9eef0','#ffe6c9'],ground:'#a9d69b',far:'#dcd3dc',fog:'#ffe6c9',sun:['#fff0d8',2.5],hemi:['#eaf6ff','#e9b99a',1.55],tower:['#f0826a','#f4bd4f','#5db5a4','#5f97db','#b583d1'],leaf:'#5fae6c',core:.72,exp:1,puff:'#fff6ea'},
  dusk:{sky:['#9b98e0','#f3a3a3','#ffd09a'],ground:'#8fae7a',far:'#c98f9b',fog:'#ffc08c',sun:['#ffab6b',2.5],hemi:['#e2d6ff','#e59a80',1.75],tower:['#d8604f','#dc9a3f','#4a9a92','#4f7ccc','#9a68c4'],leaf:'#4c8a62',core:.6,exp:1,puff:'#ffe3c2'},
- night:{sky:['#090524','#251063','#b13c8f'],ground:'#1c2358',far:'#1b1050',fog:'#7a2c86',sun:['#c6ccff',1.5],hemi:['#9a98f0','#a8588f',1.25],tower:['#b9566e','#bd8546','#37908c','#4470c4','#8d5bbd'],leaf:'#1d3a66',core:.4,exp:1.05,puff:'#ffd98a'}};
+ night:{sky:['#090524','#251063','#b13c8f'],ground:'#1c2358',far:'#1b1050',fog:'#7a2c86',sun:['#d0d4ff',1.75],hemi:['#b3aef5','#b8688f',1.95],tower:['#b9566e','#bd8546','#37908c','#4470c4','#8d5bbd'],leaf:'#1d3a66',core:.4,exp:1.05,puff:'#ffd98a'}};
 
 /* ---- shapes ---- */
 export const paint=(g,c)=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');const n=g.attributes.position.count,k=new THREE.Color(c),a=new Float32Array(n*3);for(let i=0;i<n;i++)k.toArray(a,i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
