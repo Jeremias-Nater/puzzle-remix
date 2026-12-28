@@ -58,6 +58,11 @@ let sky = null, due = 0; // due: coins still flying
 const each = (s, f) => document.querySelectorAll(s).forEach(f), pause = ms => new Promise(r => setTimeout(r, ms)), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COIN = document.querySelector('.coins svg').outerHTML; $('after').querySelector('.coins').innerHTML = COIN + '<b></b>'; $('b-home').innerHTML = I('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'); $('b-home').ariaLabel = t('home');
 function purse(n) { each('.coins b', b => b.textContent = num(n)) }
+// a new rank, in big letters over the skyline
+function promoted(name, n) {
+  const e = $('rank'); e.firstChild.textContent = say(name); e.lastChild.textContent = num(n) + ' ' + t('folk');
+  e.animate([{opacity: 0, transform: 'scale(.3)'}, {opacity: 1, transform: 'scale(1.12)', offset: .1}, {opacity: 1, transform: 'none', offset: .2}, {opacity: 1, transform: 'none', offset: .84}, {opacity: 0, transform: 'translateY(-30px)'}], 2600);
+}
 function folk(n) { each('.folk b', b => b.textContent = num(n)); each('.folk span', b => b.textContent = t('folk') + ' · ' + say(rank(tower.length))) }
 function flyCoin(x, y, value, i) {
   let done = false; const own = turn, land = () => { if (done) return; done = true; e.remove(); if (own !== turn && !due) return; due = Math.max(0, due - value); purse(coins - due); const c = $('after').querySelector('.coins'); c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); sky.tone(1250 + i * 60, 1250 + i * 60, .09, .05, 'triangle') };
@@ -70,7 +75,7 @@ const cityMenu = () => { if (sky) { sky.menu(...menuPads()); $('sky').hidden = f
 (async () => {
   try {
     const {createSkyline} = await import('./skyline/skyline.js'); if (location.hash === '#flat') return; // #flat: the way it looks without WebGL
-    const s = await createSkyline({canvas: $('sky'), hands: $('hands'), games, sound: () => sound, vib: () => vib, on: {say: tellCity, people: folk, coin: flyCoin, night: on => document.body.classList.toggle('night', on)}});
+    const s = await createSkyline({canvas: $('sky'), hands: $('hands'), games, sound: () => sound, vib: () => vib, on: {say: tellCity, people: folk, coin: flyCoin, night: on => document.body.classList.toggle('night', on), rank: promoted}});
     if (!s) return; s.set(tower); sky = s; $('sky').className = 'on'; $('home').className = 'city'; self.skyline = s; // for tests
     if (!$('home').hidden) cityMenu();
   } catch (e) { console.warn('no skyline', e) }
