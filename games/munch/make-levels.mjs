@@ -1,22 +1,26 @@
-// Makes levels.txt, and solutions.txt for the tests. The same code gives the same levels. Usage: node make-levels.mjs [level ...]
+// Makes levels.txt, and solutions.txt for the tests. The same code gives the same levels. Usage: node make-levels.mjs [--times] [level ...]
 // With level numbers (from 0) it makes only those again; levels that are out keep their places.
+// --times keeps the levels and only sets the seconds, by the simulated player in player.mjs.
 import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads';
 import {readFileSync, writeFileSync} from 'node:fs'; import {cpus} from 'node:os';
-import {COUNT, SHAPES, size, SIDES, parse, format, grid, fits, solve} from './rules.js';
-const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+import {COUNT, hard, SHAPES, size, SIDES, parse, format, grid, fits, solve} from './rules.js';
+import {rng, times} from './player.mjs';
 
 // drawn by hand: one gummy, one monster; then two; then one in the way of the other
 const FIRST = ['3x4;;b5@1,2;t02b;0', '4x5;;a1@1,3 b2@0,1;t12a r12b;60', '4x5;;c5@1,3 a1@1,1 a0@3,4;t12c l02a;60'];
-const STEPS = [[8, 4, 5, 3], [18, 5, 5, 3], [35, 5, 6, 4], [70, 5, 7, 4], [150, 6, 7, 5], [300, 6, 8, 6], [550, 7, 8, 7], [COUNT, 7, 9, 8]]; // up to level, columns, rows, colours
+const STEPS = [[8, 4, 5, 3], [18, 5, 5, 3], [35, 5, 6, 4], [70, 5, 7, 4], [100, 6, 7, 5]]; // up to level, columns, rows, colours
+const LATER = [[5, 7, 4], [6, 7, 5], [6, 8, 5], [6, 7, 5], [5, 8, 5], [6, 8, 6], [7, 7, 5]], HARD = [[5, 7, 5], [6, 7, 5], [6, 8, 6], [7, 8, 6]], SUPER = [[6, 8, 6], [7, 8, 7], [7, 9, 7]]; // from level 100 on normal levels vary, but stay as hard as they are
 const NEW = {way: 10, ice: 22, wall: 34, inner: 46, sleep: 64, cookie: 84, rainbow: 109, crumb: 139}; // the first level of each new thing
 const WEIGHT = [3, 6, 6, 4, 4, 4, 5, 5, 5, 5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, .5, .7, .7];
 
 function plan(l) {
-  const r = rng(l * 31 + 7), step = STEPS.findIndex(s => l < s[0]), ease = l % 10 === 4 ? 1 : 0, [, c, rows, n] = STEPS[Math.max(0, step - ease)], p = l / COUNT, use = {};
-  const known = Object.keys(NEW).filter(k => NEW[k] < l), fresh = Object.keys(NEW).find(k => l >= NEW[k] && l < NEW[k] + 3);
-  if (fresh) use[fresh] = true; else if (l > 12) for (let k = 0; k < 1 + (r() < .3 + p) + (r() < p * .6); k++) use[known[r() * known.length | 0]] = true;
-  const hard = l > 15 && l % 10 === 9;
-  return {c, r: rows, n, use, free: Math.max(.29, .5 - .27 * Math.sqrt(p * 1.6)) + (ease ? .05 : 0), want: hard ? 1 : ease ? .15 : Math.min(.85, .2 + .6 * p + r() * .2)};
+  const r = rng(l * 31 + 7), h = hard(l), easy = l >= 20 && l % 10 === 0, use = {};
+  const [c, rows, n] = h === 2 ? SUPER[Math.min(2, l / 150 | 0)] : h ? HARD[Math.min(3, l / 60 | 0)] : l < 100 ? STEPS.find(s => l < s[0]).slice(1) : easy ? [5, 7, 4] : LATER[r() * LATER.length | 0];
+  const known = Object.keys(NEW).filter(k => NEW[k] < l), fresh = Object.keys(NEW).find(k => l >= NEW[k] && l < NEW[k] + 3), p = Math.min(1, l / 300);
+  if (fresh) use[fresh] = true; else if (l > 12) for (let k = 0; k < 1 + (r() < .3 + p * .4) + (r() < p * .4); k++) use[known[r() * known.length | 0]] = true;
+  // how many slides that don't end in a bite: the measure for how much there is to think about
+  const slides = h === 2 ? [Math.min(13, 9 + l / 60 | 0), 20] : h ? [Math.min(9, 5 + l / 25 | 0), 12] : easy ? [1, 2] : l < 100 ? [1 + l / 40 | 0, 2 + l / 40 | 0] : r() < .5 ? [3, 3] : [4, 4];
+  return {c, r: rows, n, use, slides, free: h ? .3 : easy ? .46 : Math.max(.34, .5 - l / 600)};
 }
 function random(o, r) {
   const s = {c: o.c, r: o.r, secs: 0, walls: [], gums: [], mons: [], eaten: 0}, int = n => r() * n | 0, colors = [...'abcdefgh'].sort(() => r() - .5).slice(0, o.n);
@@ -61,20 +65,23 @@ function random(o, r) {
 const used = (s, u) => (!u.way || s.gums.some(g => g.way)) && (!u.ice || s.gums.some(g => g.ice)) && (!u.inner || s.gums.some(g => g.inner)) && (!u.sleep || s.mons.some(m => m.sleep)) && (!u.wall || s.walls.some(w => !w[2])) && (!u.crumb || s.walls.some(w => w[2])) && (!u.cookie || s.gums.some(g => g.color === 'x')) && (!u.rainbow || s.gums.some(g => g.color === 'w'));
 function make(l) {
   if (FIRST[l]) return [FIRST[l], solve(parse(FIRST[l]))];
-  const o = plan(l), r = rng(l * 7919 + 13), found = [], more = l >= 200 && l % 10 === 9, K = more ? 45 : 10; // the hard ones are picked from more
-  for (let t = 0; found.length < K && (t < (more ? 4000 : 700) || !found.length); t++) {
-    const s = random(o, r); if (!s || !used(s, o.use)) continue; const w = solve(s, 1000); if (!w) continue;
-    const slides = w.filter(m => !m[3]).length; let last = -1, changes = 0; for (const m of w) { if (m[0] !== last) changes++; last = m[0] }
-    if (l > 8 && slides < 2 || slides > 5 + l / 20) continue; found.push({s, w, hard: slides * 2 + changes * .5});
+  const o = plan(l), r = rng(l * 7919 + 13), [lo, hi] = o.slides; let best = null;
+  for (let t = 0; t < (hard(l) > 1 ? 4000 : 1500) || !best; t++) {
+    const s = random(o, r); if (!s || !used(s, o.use)) continue; const w = solve(s, 1500); if (!w) continue;
+    const n = w.filter(m => !m[3]).length; let off = n < lo ? lo - n : n > hi ? n - hi : 0; let deep = 0, k = 0; for (const m of w) { k = m[3] ? 0 : k + 1; deep = Math.max(deep, k) } if (!hard(l) && deep > 3) continue;
+    if (!off) { s.secs = seconds(s, l); if (!hard(l) && s.secs > 130) off = 1 } // normal levels stay short
+    if (!best || off < best.off) best = {s, w, off}; if (!off) break;
   }
-  if (!found.length) throw Error('no level ' + l);
-  const {s, w} = found.sort((a, b) => a.hard - b.hard)[Math.round((found.length - 1) * o.want)];
-  const slides = w.filter(m => !m[3]).length; s.secs = Math.min(240, Math.ceil((25 + 4 * w.length + 5 * slides) / 5) * 5);
-  return [format(s), w];
+  best.s.secs = seconds(best.s, l); return [format(best.s), best.w];
+}
+// time for the share of simulated players that should win at the first try: 90 % of them, half of them on a hard level, 36 % on a super hard one
+function seconds(s, l) {
+  if (l < 3) return s.secs; const n = hard(l) ? 150 : 60, share = l < 19 ? .97 : [.9, .5, .36][hard(l)];
+  return Math.max(30, Math.ceil(times(s, l, n)[Math.round((n - 1) * share)] / 5) * 5);
 }
 if (isMainThread) {
-  const only = process.argv.slice(2).map(Number), n = cpus().length, todo = only.length ? only : Array.from({length: COUNT}, (_, l) => l), old = f => only.length ? readFileSync(new URL(f, import.meta.url), 'utf8').trim().split('\n') : [], levels = old('levels.txt'), ways = old('solutions.txt');
-  await Promise.all(Array.from({length: n}, (_, w) => new Promise((ok, no) => new Worker(new URL(import.meta.url), {workerData: todo.filter((_, k) => k % n === w)}).on('message', ([l, [line, way]]) => { levels[l] = line; ways[l] = way.map(m => m.slice(0, 3).join() + (m[3] ? '!' : '')).join(' ') }).on('error', no).on('exit', ok))));
+  const clock = process.argv[2] === '--times', only = process.argv.slice(clock ? 3 : 2).map(Number), n = cpus().length, todo = only.length ? only : Array.from({length: COUNT}, (_, l) => l), old = f => only.length || clock ? readFileSync(new URL(f, import.meta.url), 'utf8').trim().split('\n') : [], levels = old('levels.txt'), ways = old('solutions.txt');
+  await Promise.all(Array.from({length: n}, (_, w) => new Promise((ok, no) => new Worker(new URL(import.meta.url), {workerData: todo.filter((_, k) => k % n === w).map(l => [l, clock && levels[l]])}).on('message', ([l, [line, way]]) => { levels[l] = line; if (way) ways[l] = way.map(m => m.slice(0, 3).join() + (m[3] ? '!' : '')).join(' ') }).on('error', no).on('exit', ok))));
   writeFileSync(new URL('levels.txt', import.meta.url), levels.join('\n') + '\n');
   writeFileSync(new URL('solutions.txt', import.meta.url), ways.join('\n') + '\n');
-} else for (const l of workerData) parentPort.postMessage([l, make(l)]);
+} else for (const [l, line] of workerData) { if (!line) { parentPort.postMessage([l, make(l)]); continue } const s = parse(line); s.secs = seconds(s, l); parentPort.postMessage([l, [format(s)]]) }
