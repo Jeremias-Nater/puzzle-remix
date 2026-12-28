@@ -1,11 +1,12 @@
 // The kit: everything around the board, so that a game is only its rules and its drawing.
 // A game folder holds its own copy, needs nothing from outside and runs alone: open its index.html.
 // Inside Puzzle Remix the only things that cross the border are messages (see AGENTS.md):
-//   game -> remix  hello | spend {n} | skip | rest {n} | won {stars, coins} | next {same} | other | home
+//   game -> remix  hello {hard} | spend {n} | skip {hard} | rest {n} | won {stars, coins, hard} | next {same} | other | home
 //   remix -> game  start {coins, number, sound, vib, insets, others, city} | after {name, others, coins, bonus}
+//                  hard: how hard the game's next level is (0, 1, 2), so that hard ones don't come one after the other
 //                  city: after `won` show no card with buttons, Puzzle Remix takes the level away and goes on
 //                  pause {on, coins, number, sound, vib} | insets {insets}
-export const KIT = 3, SKIP = 60, REST = 100; // what it costs to leave a level out, and to send the game away for a while
+export const KIT = 3, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
 
 export const isDE = /^de/i.test(navigator.language || '');
 export const say = x => typeof x === 'string' ? x : isDE ? x.de : x.en; // texts are {en, de}
@@ -16,6 +17,7 @@ const T = {
   retry: {en: 'Try again', de: 'Nochmal'}, other: {en: 'Another game', de: 'Anderes Spiel'}, stars: {en: 'of 3 stars', de: 'von 3 Sternen'},
   skip: {en: 'Skip this level', de: 'Dieses Level überspringen'}, skipShort: {en: 'Skip', de: 'Überspringen'}, keep: {en: 'Keep playing', de: 'Weiterspielen'}, back: {en: 'Back', de: 'Zurück'},
   rest: {en: 'Not this game for now', de: 'Dieses Spiel erstmal nicht'},
+  hard: {en: ['', 'Hard', 'Super hard'], de: ['', 'Schwer', 'Superschwer']}, free: {en: 'free', de: 'gratis'},
   sure: {en: 'Tap again to restart the level.', de: 'Tippe nochmal, um das Level neu zu starten.'},
   poor: {en: 'Not enough coins. Finish levels to earn more.', de: 'Zu wenig Münzen. Schaffe Level, um mehr zu verdienen.'},
   praise: {en: ['Well done!', 'Great!', 'Perfect!'], de: ['Geschafft!', 'Klasse!', 'Perfekt!']},
@@ -76,7 +78,8 @@ function confetti(fx, stars) {
 /* ---------- the frame around the board ---------- */
 // play(game) runs a game. game has:
 //   id, name {en, de}, levels (how many)
-//   start(level)            build and show a level, counted from 0. May be async. May return {hard: true} for a bigger reward
+//   start(level)            build and show a level, counted from 0. May be async
+//   hard(level)             0 normal, 1 hard, 2 super hard (optional; when, is in AGENTS.md). The kit marks the level and pays more
 //   resize()                the screen changed (optional)
 //   pause(on)               the app went to the background or came back (optional)
 //   powers [{id, name, icon (html), price}] and power(id): do it. Return false if it can't be used now: then it costs nothing.
@@ -87,14 +90,17 @@ export function play(game) {
   const inside = parent !== window, key = 'game-' + game.id + '-';
   const load = (k, d) => { try { return localStorage.getItem(k) ?? d } catch (e) { return d } }, save = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
   const tell = (type, more) => { if (inside) parent.postMessage({remix: 1, type, id: game.id, ...more}, '*') };
-  let level = +load(key + 'level', 0) || 0, number = 0, coins = 0, playing = false, revived = false, hard = false, busy = null, run = 0, others = true, city = false;
+  let level = +load(key + 'level', 0) || 0, number = 0, coins = 0, playing = false, revived = false, hard = 0, busy = null, run = 0, others = true, city = false;
+  let tries = +load(key + 'tries', 0) || 0, since = 0, counted = false; // failed tries on this level; one try counts once, and only from 10 s, so that nobody fails on purpose to skip
+  const rank = () => game.hard?.(level % game.levels) || 0, price = () => tries >= TRIES ? 0 : SKIP;
+  const failed = () => { if (!counted && now() - since > 1e4) { counted = true; save(key + 'tries', ++tries) } }, passed = () => { level++; save(key + 'level', level); save(key + 'tries', tries = 0) };
   let asking = false, away = false; // the question about skipping is open; the player is in the menu
   const pause = () => game.pause?.(document.hidden || asking || away);
 
   const canvas = el('canvas', {id: 'board'}), fx = el('canvas', {id: 'fx', hidden: '', 'aria-hidden': 'true'});
   const top = el('div', {id: 'top'}, `<button class="ic" id="k-home" aria-label="${say(inside ? T.home : T.sound)}">${ICON.home}</button><div id="k-level"></div><div id="k-coins">${COIN}<b></b></div><div id="slot"></div>`);
-  const bottom = el('div', {id: 'bottom'}, `<div id="k-hint" aria-live="polite" hidden></div><div id="powers"></div>`), card = el('div', {id: 'card', hidden: ''});
-  document.body.append(canvas, top, bottom, card, fx);
+  const bottom = el('div', {id: 'bottom'}, `<div id="k-hint" aria-live="polite" hidden></div><div id="powers"></div>`), card = el('div', {id: 'card', hidden: ''}), mark = el('div', {id: 'k-mark', hidden: ''});
+  document.body.append(canvas, top, bottom, mark, card, fx);
   const cover = on => { card.hidden = !on; document.body.classList.toggle('carded', on) };
   const $ = id => document.getElementById(id), slot = $('slot');
 
@@ -109,12 +115,12 @@ export function play(game) {
 
   function drawPowers() {
     $('powers').innerHTML = `<button id="k-again" aria-label="${say(T.again)}">${ICON.again}</button>` + (game.powers || []).map(p =>
-      `<button data-p="${p.id}" class="${busy === p.id ? 'on' : coins < p.price ? 'poor' : ''}" aria-label="${say(p.name)}: ${p.price}">${p.icon}<span>${COIN}${p.price}</span></button>`).join('') + `<button id="k-skip" aria-label="${say(T.skip)}: ${SKIP}">${ICON.skip}</button>`;
+      `<button data-p="${p.id}" class="${busy === p.id ? 'on' : coins < p.price ? 'poor' : ''}" aria-label="${say(p.name)}: ${p.price}">${p.icon}<span>${COIN}${p.price}</span></button>`).join('') + `<button id="k-skip" ${price() ? '' : ' class="free"'} aria-label="${say(T.skip)}: ${price() || say(T.free)}">${ICON.skip}</button>`;
   }
   $('powers').onclick = async e => {
     const b = e.target.closest('button'); audio(); if (!b || !playing) return;
     if (b.id === 'k-again') { // one tap too many next to the power-ups must not cost the level
-      if (b.className) return begin();
+      if (b.className) { failed(); return begin() }
       b.className = 'on'; hint(T.sure, 2500); const own = run; return setTimeout(() => own === run && drawPowers(), 2500);
     }
     if (b.id === 'k-skip') return askSkip();
@@ -128,22 +134,28 @@ export function play(game) {
 
   // skip this level or send the whole game away for a while; back: draws the card that was there before (after a lost level)
   function askSkip(back) {
-    if (busy) game.cancel?.(); asking = true; pause(); const some = inside && others, close = () => { asking = false; back ? back() : cover(false) }, price = (id, name, n, go) => `<button class="btn${go}" id="${id}"${coins < n ? ' disabled' : ''}><span>${say(name)}</span><i>${COIN}${n}</i></button>`;
-    card.innerHTML = `<div class="lost ask"><h2>${say(game.name)}</h2>${coins < SKIP ? `<p>${say(T.poor)}</p>` : ''}${price('k-doskip', T.skip, SKIP, ' go')}${some ? price('k-rest', T.rest, REST, '') : ''}<button class="btn" id="k-keep">${say(back ? T.back : T.keep)}</button></div>`; cover(true);
+    if (busy) game.cancel?.(); asking = true; pause(); const some = inside && others, close = () => { asking = false; back ? back() : cover(false) }, cost = price(), row = (id, name, n, go) => `<button class="btn${go}" id="${id}"${coins < n ? ' disabled' : ''}><span>${say(name)}</span><i>${n ? COIN + n : say(T.free)}</i></button>`;
+    card.innerHTML = `<div class="lost ask"><h2>${say(game.name)}</h2>${coins < cost ? `<p>${say(T.poor)}</p>` : ''}${row('k-doskip', T.skip, cost, ' go')}${some ? row('k-rest', T.rest, REST, '') : ''}<button class="btn" id="k-keep">${say(back ? T.back : T.keep)}</button></div>`; cover(true);
     $('k-keep').onclick = () => { close(); pause() };
-    $('k-doskip').onclick = () => { if (!asking) return; audio(); run++; playing = false; busy = null; level++; save(key + 'level', level); spend(SKIP); asking = false; pause(); inside ? tell('skip') : begin() };
+    $('k-doskip').onclick = () => { if (!asking) return; audio(); run++; playing = false; busy = null; passed(); if (cost) spend(cost); asking = false; pause(); inside ? tell('skip', {hard: rank()}) : begin() };
     if (some) $('k-rest').onclick = () => { if (!asking) return; audio(); away = true; close(); pause(); spend(REST); tell('rest', {n: REST}) }; // the level waits as it is, for an undo
   }
 
   async function begin() {
-    const own = ++run; asking = false; pause(); if (busy) { game.cancel?.(); busy = null } cover(false); bits = null; fx.hidden = true; hint(''); revived = false; playing = true;
-    $('k-level').textContent = say(T.level) + ' ' + (number || level + 1); drawPowers();
-    const info = await game.start(level % game.levels); if (own === run) hard = !!info?.hard;
+    const own = ++run; asking = false; pause(); if (busy) { game.cancel?.(); busy = null } cover(false); bits = null; fx.hidden = mark.hidden = true; hint(''); revived = false; playing = true;
+    since = now(); counted = false; hard = rank(); showLevel(); drawPowers();
+    const info = await game.start(level % game.levels); if (own !== run) return; if (!game.hard && info?.hard) { hard = 1; showLevel() } // games from before hard(level)
+    since = now(); if (hard) announce(own);
+  }
+  function showLevel() { $('k-level').className = hard ? 'h' + hard : ''; $('k-level').innerHTML = `<span>${say(T.level)} ${number || level + 1}</span>` + (hard ? `<small>${say(T.hard)[hard]}</small>` : '') }
+  // says it once, over the board and without stopping the game; with the skyline the level has to open first
+  function announce(own) {
+    setTimeout(() => { if (own !== run || !playing) return; mark.className = 'h' + hard; mark.innerHTML = `<b>${say(T.hard)[hard]}</b><span>${COIN}+${EXTRA[hard]}</span>`; mark.hidden = false; setTimeout(() => { if (own === run) mark.hidden = true }, 1800) }, city ? 900 : 300);
   }
   function win(stars) {
     if (!playing) return; playing = false; if (asking) { asking = false; pause() } cover(false); const own = run; if (busy) { game.cancel?.(); busy = null }
-    stars = Math.max(1, Math.min(3, stars)); level++; save(key + 'level', level);
-    const gain = 10 + stars * 10 + (hard ? 20 : 0); after = null; tell('won', {stars, coins: gain}); hint('');
+    stars = Math.max(1, Math.min(3, stars)); passed(); mark.hidden = true;
+    const gain = 10 + stars * 10 + EXTRA[hard]; after = null; tell('won', {stars, coins: gain, hard: rank()}); hint('');
     chime.win(); buzz([15, 60, 15, 60, 50]);
     setTimeout(() => { if (own === run) confetti(fx, stars) }, 200);
     const rating = `<div id="stars" role="img" aria-label="${stars} ${say(T.stars)}">${[0, 1, 2].map(i => STAR(i >= stars)).join('')}</div><h2>${say(T.praise)[stars - 1]}</h2>`, pop = () => [...$('stars').children].forEach((s, i) => s.style.animationDelay = (city ? .05 : .2) + i * .15 + 's');
@@ -164,11 +176,11 @@ export function play(game) {
     $('k-same').hidden = after.others === false; if (after.bonus) { $('gain').lastChild.data = `+${after.gain}`; showCoins(after.coins) } $('k-same').textContent = text('same', name);
   }
   function lose(title, text) {
-    if (!playing) return; playing = false; if (asking) { asking = false; pause() } cover(false); const own = run, r = revived ? null : game.revive; if (busy) { game.cancel?.(); busy = null } hint(''); chime.lost();
+    if (!playing) return; playing = false; failed(); mark.hidden = true; drawPowers(); if (asking) { asking = false; pause() } cover(false); const own = run, r = revived ? null : game.revive; if (busy) { game.cancel?.(); busy = null } hint(''); chime.lost();
     setTimeout(() => {
       if (own !== run) return;
       (function draw() {
-      card.innerHTML = `<div class="lost"><div><h2></h2><p></p></div>${r ? `<button class="btn go" id="k-revive"><span></span>${COIN}${r.price}</button>` : ''}<button class="btn${r ? '' : ' go'}" id="k-retry">${say(T.retry)}</button><div class="pair"><button class="btn" id="k-ask">${say(T.skipShort)}</button>${inside && others ? `<button class="btn" id="k-other">${say(T.other)}</button>` : ''}</div></div>`;
+      card.innerHTML = `<div class="lost"><div><h2></h2><p></p></div>${r ? `<button class="btn go" id="k-revive"><span></span>${COIN}${r.price}</button>` : ''}<button class="btn${r ? '' : ' go'}" id="k-retry">${say(T.retry)}</button><div class="pair"><button class="btn" id="k-ask">${say(T.skipShort)}${price() ? '' : ' · ' + say(T.free)}</button>${inside && others ? `<button class="btn" id="k-other">${say(T.other)}</button>` : ''}</div></div>`;
       card.querySelector('h2').textContent = say(title); card.querySelector('p').textContent = say(text || ''); cover(true);
       if (r) { $('k-revive').firstChild.textContent = say(r.name); $('k-revive').disabled = coins < r.price; $('k-revive').onclick = () => { audio(); revived = true; playing = true; cover(false); spend(r.price); chime.power(); game.revive.go() } }
       $('k-ask').onclick = () => askSkip(draw); $('k-retry').onclick = () => { audio(); begin() }; if (inside && others) $('k-other').onclick = () => tell('other');
@@ -178,7 +190,7 @@ export function play(game) {
 
   const home = $('k-home'), icon = () => { if (!inside) home.innerHTML = sound ? ICON.snd : ICON.mute };
   home.onclick = () => { if (inside) return tell('home'); sound = !sound; save('remix-sound', sound ? 1 : 0); icon() };
-  addEventListener('pointerdown', audio, true);
+  addEventListener('pointerdown', () => { audio(); mark.hidden = true }, true); // the first touch is for the board
   addEventListener('resize', () => { if (innerWidth) game.resize?.() }); // no size: the frame is out of sight
   document.addEventListener('visibilitychange', pause);
   for (const n of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, e => e.preventDefault());
@@ -192,12 +204,12 @@ export function play(game) {
       else if (m.type === 'insets') { inset(m.insets); game.resize?.() }
       else if (m.type === 'pause') {
         away = m.on; pause(); if (m.on) return; sound = m.sound; vib = m.vib;
-        if (m.coins !== undefined) { showCoins(m.coins); others = m.others !== false; number = m.number; $('k-level').textContent = say(T.level) + ' ' + number }
+        if (m.coins !== undefined) { showCoins(m.coins); others = m.others !== false; number = m.number; showLevel() }
       }
     });
   } else { sound = load('remix-sound', '1') === '1'; icon(); showCoins(+load('remix-coins', 100)) }
   // the game registers its canvas first, then it is started
-  setTimeout(() => inside ? tell('hello') : (game.resize?.(), begin()));
+  setTimeout(() => inside ? tell('hello', {hard: rank()}) : (game.resize?.(), begin()));
 
   return {
     canvas, slot, hint, win, lose, get playing() { return playing },

@@ -21,11 +21,12 @@ No build step, no dependencies. German or English, by the phone's language.
 - Levels alternate between the games. The player can go on with the same game at any time: one button after a win ("Another Snake Escape", no choice of how many), or a tap on the game in the menu. In the menu the games last chosen or extended by hand come first (`mix.js`).
 - The skyline (`skyline/`): every level won is a room, 300 rooms are a tower, then the next one starts beside it. A won level shrinks to a block and lands; the player picks another of the same game or the next; its block comes and opens. The look follows the clock: clay by day, lights at night. Residents move in after every win; shops open and each adds 1 coin to every win, forever. Prices of power-ups never grow, nothing is paid while away, a skipped level builds and pays nothing. Coins may pile up.
 - While a level is played the skyline draws nothing. Without WebGL (try `/#flat`) the kit shows a card after a win instead.
-- Skip asks: only this level (60), or not this game for now (100). Undo right after gives the coins back and leads back into the level. In the background the game stays away for 30 levels and then just turns up again; sent away again without a win of it in between, for 60, then 120 (`rest` in `mix.js`). The player is not told about this. In the menu the game is greyed out, a tap plays it and ends the break. The last game left can't be sent away.
+- Skip asks: only this level (60, free after 3 failed tries), or not this game for now (100). Undo right after gives the coins back and leads back into the level. In the background the game stays away for 30 levels and then just turns up again; sent away again without a win of it in between, for 60, then 120 (`rest` in `mix.js`). The player is not told about this. In the menu the game is greyed out, a tap plays it and ends the break. The last game left can't be sent away.
 - Leaving a level for the menu keeps it open; it goes on where it was, also after a level of another game (the last few open levels are kept).
 - main is public at once: GitHub Pages serves it at https://jeremias-nater.github.io/puzzle-remix/. Push only what `node tools/test.mjs` passes.
 - Simple comes first: few buttons, few words.
-- Power-ups cost coins, winning pays coins (20 to 40, hard levels 20 more). A level can be skipped for coins (`SKIP` in the kit).
+- Power-ups cost coins, winning pays coins (20 to 40, hard levels 20 more, super hard ones 50). A level can be skipped for coins (`SKIP` in the kit), and for free after 3 failed tries.
+- Nobody gets stuck in a game: see "How hard levels are".
 - More games will follow.
 
 ## Add a game
@@ -46,15 +47,32 @@ No build step, no dependencies. German or English, by the phone's language.
 1. `game.json`: `id`, `name {en, de}`, `color`, `cover`. The cover is a 3:4 picture without text.
 2. `index.html` that starts on its own, touch first, portrait from 360 px wide, German and English.
 3. The messages below. With the kit that is one call, `play({...})`, explained in `kit/kit.js`: `levels`, `start(level)`, `kit.win(1 to 3 stars)`, `kit.lose(...)`, `powers` with a price, `power(id)`. The kit draws coins, power-ups, restart, skip and the end of a level, and keeps the level number, so a game has no menu, level list or install card of its own.
-4. At least 100 levels from easy to hard, about 30 seconds to 2 minutes each. Every level must be possible without power-ups. Don't reorder levels that are out: progress goes by number.
+4. At least 100 levels, about 30 seconds to 2 minutes each, as hard as described in "How hard levels are". Every level must be possible without power-ups. Don't reorder levels that are out: progress goes by number.
 5. A room in the skyline: `room.js` in the game's folder and `"room": "room.js"` in `game.json`. It exports one function that gets building tools (`TOOLS` in `skyline/rooms.js`) and returns `{figure, wall, decor, low, roof}`. Only `figure` is needed: one merged geometry with painted colours, about 0.5 wide, standing on y = 0, facing +z, under 600 triangles. `wall` is the colour of the back wall, `decor` fixed furniture, `low` the figure with under 60 triangles for the view from afar, `roof` a big figure (about 4 high) for a finished tower. Without a room the game gets an arcade machine in its `color`. Example: `export default ({at, paint, sph, mergeGeometries}) => ({wall: '#ffd9a0', figure: mergeGeometries([paint(at(sph(.2), 0, .2, 0), '#f0a01e')])})`.
 6. `test.mjs`: `rules()` checks the levels, `solve(page, frame, level)` wins the level on the screen.
+
+## How hard levels are
+
+The same in every game, so that nobody gets stuck because a game becomes too hard.
+
+| | Which | Won at the first try by an attentive player | Coins |
+|---|---|---|---|
+| normal | all others | 80 % or more | 20 to 40 |
+| hard | every 10th from level 20 (20, 30, 40, 60 ...) | about 50 % | + 20 |
+| super hard | every 50th instead (50, 100, 150 ...) | about 30 %, never under 25 % | + 50 |
+
+- Normal levels get harder slowly until about level 100 and then stay as they are. Later levels bring new things and variety, but are not harder or longer. The level after a hard one is an easy one.
+- The game tells the kit: `hard: level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1` (counted from 0). The kit does the rest: the note at the start, the coloured level number, the coins.
+- Measure it with a simulated player who looks ahead a little but makes mistakes, and check the shares in `make-levels.mjs` or `test.mjs`. Without chance or a way to lose, use the size and length of the level instead.
+- After 3 failed tries (lost, or restarted; only tries of 10 seconds or more count) skipping the level is free. That is the kit's job.
+- The mix keeps hard levels of different games at least 3 levels apart, unless the player picks the game or no other game has a normal level next.
+- Levels that are out keep their number, but what is in a number may change: replace a level that is too hard by an easier one in the same place. Never insert, remove or move levels.
 
 ## Messages
 
 All have `remix: 1` and `type`. A game that doesn't use the kit only has to speak these.
 
-- game to remix: `hello`; `spend {n}`; `won {stars, coins}`; `skip`; `rest {n}` (not this game for now, n coins were paid); `next {same}` (same: another level of this game); `other`; `home`
+- game to remix: `hello {hard}`; `spend {n}`; `won {stars, coins, hard}`; `skip {hard}` (`hard`: 0, 1 or 2 for the game's next level); `rest {n}` (not this game for now, n coins were paid); `next {same}` (same: another level of this game); `other`; `home`
 - remix to game: `start {coins, number, sound, vib, insets: [top, right, bottom, left], others, city}` (also starts the next level in the same frame; `city`: after `won` show the stars, but no card with buttons, because 1.5 s later the menu takes the level away); `after {name, others, coins, bonus, gain}` (only without `city`) what comes next, whether another game is active, and the coins with the shops' share; `pause {on, sound, vib, coins, number, others}` the player is in the menu, or back (then with the current coins and level number); `insets {insets}`
 
 Every game is kept by its own project: snake by Snake Escape, hole by Black Hole, fluid by Fluid Sort.
