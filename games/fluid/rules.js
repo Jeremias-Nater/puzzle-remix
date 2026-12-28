@@ -1,7 +1,7 @@
 // Rules, level format and solver, without any drawing. test.mjs runs this too.
 // A tube is a string of colour letters from bottom to top.
 // levels.txt: one level per line: a digit for the empty tubes, the full tubes with 4 letters each, a space, the moves of a known solution.
-// Made by make-levels.mjs. Players' progress goes by level number, so don't change levels that are out.
+// Made by make-levels.mjs. Players' progress goes by level number: a level may be replaced, but never insert, remove or move one.
 export const COUNT = 5000, CAP = 4;
 export function parse(line) {
   const [s, par] = line.split(' '), tubes = [];
@@ -39,3 +39,12 @@ export function solve(start, max = 60000) {
 }
 // true when only a handful of positions can still be reached and none of them is solved
 export const deadEnd = t => solve(t, 60) === null;
+// 0 normal, 1 hard (every 10th level from 20 on), 2 super hard (every 50th instead); levels count from 0
+export const hard = l => l < 15 || l % 10 < 9 ? 0 : l % 50 === 49 ? 2 : 1;
+// the share of first tries an attentive player (player.mjs) wins: [from, to]
+export function target(l) {
+  if (hard(l)) return hard(l) === 2 ? [.28, .36] : [.44, .56];
+  if (l < 15) return [.97, 1];
+  if (hard(l - 1)) return [.95, 1]; // a breather
+  const p = Math.min(1, l / 100); return [.96 - .14 * p, 1 - .08 * p]; // a little harder until level 100, then it stays: .82 to .92
+}
