@@ -17,3 +17,4 @@ Tap a pig: it rides once around the picture and shoots the outermost cubes of it
 - From level 40 on, some pigs hide their colour until they are in front.
 - Owner: look and feel and picture quality like Pixel Flow, with a name, pigs and pictures of our own. No frogs.
 - The subjects come from [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google (font: SIL Open Font License 1.1).
+- The colours were made easier to tell apart after the levels were out. `make-levels.mjs` picks the nearest colours, so a new run gives slightly different pictures.
