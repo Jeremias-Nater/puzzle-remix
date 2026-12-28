@@ -21,5 +21,6 @@ export default ({THREE, mergeGeometries, paint, at, sph, cyl, rbox, sec, loft, h
   const row = [bus(-.5, .5, [-.375, -.125, .125, .375], [-.25, .25], [-.42, -.28, -.14, 0, .14, .28, .42])];
   const town = [[-.32, .15, .3], [-.19, .11, .42], [-.07, .13, .26], [.06, .13, .36], [.18, .12, .24], [.31, .14, .44]].map(([x, w, h], i) => paint(hang(new THREE.BoxGeometry(w, h, .02), x, .15 + h / 2), i % 2 ? '#8ed0f2' : '#a8def8'));
   const decor = mergeGeometries([sec(1.45, R - .02, FULL, .03, .125, '#7f8fc4', 0, 6), sec(R - .06, R - .035, FULL, .034, .125, W, 0, 6), ...town]);
-  return {wall: '#c9ecff', colours: ['#ff4b55', '#3f7bff', '#ff6bb5', '#2fc04a', '#ff8a2b', '#8b52f0', '#ffc928'], perRun: true, solo, first, row, last, decor, lowDecor: '#7f8fc4', roof: at(mergeGeometries([solo.skin.clone(), solo.figure.clone()]).translate(0, -Y, -Z), 0, 0, 0, 0, 0, 0, 4.6)};
+  const red = g => { const k = g.attributes.color, c = new THREE.Color('#ff4b55'); for (let i = 0; i < k.count; i++) k.setXYZ(i, k.getX(i) * c.r, k.getY(i) * c.g, k.getZ(i) * c.b); return g };
+  return {wall: '#c9ecff', colours: ['#ff4b55', '#3f7bff', '#ff6bb5', '#2fc04a', '#ff8a2b', '#8b52f0', '#ffc928'], perRun: true, solo, first, row, last, decor, lowDecor: '#7f8fc4', roof: at(mergeGeometries([red(solo.skin.clone()), solo.figure.clone()]).translate(0, -Y, -Z), 0, 0, 0, 0, 0, 0, 4.6)};
 };

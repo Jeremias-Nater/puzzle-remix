@@ -1,7 +1,7 @@
 // Shelf Help: three alike on one shelf are sold. The rules are in rules.js; this file holds the finger, the clock and the drawing.
 // The pictures come from art/ (Blender). Lengths on the board are in places: one of the goods is 1 wide.
 import {play, now, tone, buzz, quiet} from './kit.js';
-import {COUNT, ABC, hard, parse, open, move, won, stuck, front, left as goodsLeft, canPut, canTake, fetch3, tidy, shuffle, room} from './rules.js';
+import {COUNT, ABC, hard, parse, open, move, won, stuck, front, left as goodsLeft, canPut, canTake, fetch3, tidy, room} from './rules.js';
 import {SHEET, COLORS} from './goods.js';
 import {gather} from './player.js';
 
@@ -34,14 +34,12 @@ const kit = play({
   id: 'goods', name: {en: 'Shelf Help', de: 'Regal Genial'}, levels: COUNT, hard, start, resize: layout, pause(on) { paused = on; last = now(); if (on) letGo(); else wake() },
   powers: [
     {id: 'ice', name: {en: 'Stop the clock for 20 seconds', de: 'Uhr 20 Sekunden anhalten'}, price: 25, icon: img('ice')},
-    {id: 'mix', name: {en: 'Shuffle the goods', de: 'Sachen neu mischen'}, price: 25, icon: img('mix')},
-    {id: 'three', name: {en: 'Take away three alike', de: 'Drei Gleiche wegnehmen'}, price: 50, icon: img('basket')},
+    {id: 'three', name: {en: 'Take away five sets of three', de: 'Fünf Dreier wegnehmen'}, price: 50, icon: img('basket')},
   ],
   power(id) {
     if (!s || over) return false; touched = now(); if (id !== 'ice') letGo();
     if (id === 'ice') { if (!s.secs) { kit.hint({en: 'This level has no clock.', de: 'Dieses Level hat keine Uhr.'}, 2000); return false } frozen += 20; running = true; clock(); wake(); return true }
-    if (id === 'mix') return mix();
-    if (!take3()) return false; running = true; ending(); return true;
+    if (!take3(0, 0)) return false; for (let k = 1; k < 5 && !won(s); k++) take3(k * .2, k); running = true; ending(); return true;
   },
   revive: {get name() { return lostBy === 'time' ? {en: '45 more seconds', de: '45 Sekunden mehr'} : {en: 'Make room', de: 'Platz schaffen'} }, price: 40, go: revive},
 });
@@ -118,18 +116,11 @@ function ending() {
   if (won(s)) { over = true; running = false; const p = s.secs ? left / s.secs : 1, [three, two] = STARS[hard(lv)], own = asked; setTimeout(() => { if (own === asked) kit.win(revived ? 1 : p >= three ? 3 : p >= two ? 2 : 1) }, 750) }
   else if (stuck(s)) lose('room');
 }
-function take3(after = 0) {
-  const at = fetch3(s); if (!at) return false; const t = now() + after * 1000, x = cols * PW / 2, y = rows * PH / 2 + .5;
+function take3(after = 0, row = 2) { // row: 0 to 4, where the three meet, from above
+  const at = fetch3(s); if (!at) return false; const t = now() + after * 1000, x = cols * PW / 2, y = rows * PH / 2 + .5 + (row - 2) * Math.min(1.5, rows * PH / 6);
   at.forEach(([a, d, i], k) => { const g = things[a][d][i]; things[a][d][i] = null; gone.push({...g, dim: 0, t, x0: g.x, y0: g.y, x1: x + (k - 1) * 1.05, y1: y, i: k, far: true}) });
   things.forEach(l => { for (let d = l.length - 1; d > 0; d--) if (l[d].every(g => !g)) l.splice(d, 1) }); const was = s.shelves.map(q => q.lock > s.sets - 1 && q.lock <= s.sets); was.forEach((o, a) => { if (o && s.shelves[a].kind !== 'x') shut[a] = t + 600 });
-  for (const f of [523, 659, 784]) tone(f, f, after + .5 + f / 4000, .25, .1, 'triangle'); follow(tidy(s), after + .3); wake(); return true;
-}
-function mix() {
-  const old = new Map(); s.shelves.forEach((q, a) => q.layers.forEach((l, d) => l.forEach((k, i) => { if (k) (old.get(k) || old.set(k, []).get(k)).push(things[a][d][i]) }))); if (!shuffle(s)) return false;
-  // closed shelves keep their goods, the others take the nearest of the right kind
-  const free = new Set([...old.values()].flat()), t = now(); s.shelves.forEach((q, a) => { if (!open(s, q)) for (const l of things[a]) for (const g of l) free.delete(g) });
-  things = s.shelves.map((q, a) => open(s, q) ? q.layers.map((l, d) => l.map((k, i) => { if (!k) return null; const p = spot(a, i, d); let best = null, far = 1e9; for (const g of old.get(k)) if (free.has(g)) { const f = Math.hypot(g.x - p.x, g.y - p.y); if (f < far) { far = f; best = g } } free.delete(best); best.fly = t + Math.random() * 120; best.fx = best.x; best.fy = best.y; return best })) : things[a]);
-  running = true; for (let k = 0; k < 5; k++) tone(300 + k * 90, 380 + k * 90, k * .06, .08, .07, 'triangle'); wake(); return true;
+  for (const n of [523, 659, 784]) { const f = n * 2 ** (after * 10 / 12); tone(f, f, after + .5 + n / 4000, .25, .1, 'triangle') } follow(tidy(s), after + .3); wake(); return true;
 }
 
 /* ---------- the finger: drag, or tap one of the goods and then a place ---------- */

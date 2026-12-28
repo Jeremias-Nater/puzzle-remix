@@ -2,7 +2,7 @@
 // The menu (remix.js) knows only what createSkyline() returns, listed at the end. Rules are in rules.js, shapes and colours in rooms.js.
 // While a level is played nothing here runs: stop() ends the drawing.
 import * as THREE from './three.js';
-import {mergeGeometries,RoomEnvironment,EffectComposer,RenderPass,UnrealBloomPass,OutputPass} from './three.js';
+import {EffectComposer,RenderPass,UnrealBloomPass,OutputPass} from './three.js';
 import {PER,RING,levels,shops,opens,people,rank,shopName,sunTimes} from './rules.js';
 import {rnd,FH,STEP,R,RISE,HT,BASE,wide,LOOK,paint,at,sph,cyl,tor,rbox,sector,G,LOW,CAP,CAST,ROOF,ROOM,CONFETTI,KINDS,ALIAS,RUN,addRoom,arcade,TOOLS,figures,WEAR,SKIN,HAIR,PERSON,AWN,SIGNS,PICS} from './rooms.js';
 import {SQUARE,CRANE,FLAGS,TREE} from './square.js';
@@ -22,10 +22,9 @@ let look='clay',L=LOOK.clay,nf=0,low=true,pads=[150,170];
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;ren.toneMapping=THREE.NeutralToneMapping;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.5,400),sun=new THREE.DirectionalLight(),hemi=new THREE.HemisphereLight();
 sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=5;sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;scene.add(sun,sun.target,hemi);scene.fog=new THREE.Fog('#fff',60,190);
-const env=(()=>{const p=new THREE.PMREMGenerator(ren),t=p.fromScene(new RoomEnvironment(),.03).texture;p.dispose();return t})();
 let composer,bloom,light=false;
 // one material pair per tower; the landing wave runs down through the tower in the shader
-const make=fig=>{const m=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.8});m.userData={wt:{value:9},wy:{value:0},amp:{value:.1},gum:{value:0},glow:{value:0},pulse:{value:0},gold:{value:0}};
+const make=fig=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8});m.userData={wt:{value:9},wy:{value:0},amp:{value:.1},gum:{value:0},glow:{value:0},pulse:{value:0},gold:{value:0}};
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData);
  s.vertexShader='uniform float wt,wy,amp;varying float vW;\n'+s.vertexShader.replace('#include <project_vertex>',`vec4 q=vec4(transformed,1.);
 #ifdef USE_INSTANCING
@@ -51,10 +50,14 @@ const ramp=(()=>{const g=sector(1.05,R,Math.PI*.9997,1,0,72),p=g.attributes.posi
 const stoneM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8}),glassM=new THREE.MeshBasicMaterial({vertexColors:true}),poolM=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:2,fog:false}),squareM={stone:stoneM,glass:glassM,pools:poolM};
 const towers=[],spare=new THREE.Matrix4(),C=new THREE.Color();
 const spot=t=>[t*7.4,-(t%2)*2.6];
-const Tower=t=>{const g=new THREE.Group(),mb=make(),mf=make(1),mp=framed(mf),I={},mesh=k=>{const m=new THREE.InstancedMesh(low&&LOW[k]||G[k],k==='pic'?mp:/^(frame|post)/.test(k)?mb:mf,CAP[k]);m.frustumCulled=false;m.castShadow=CAST.test(k);m.receiveShadow=true;m.count=0;m.setColorAt(0,C.set('#fff'));I[k]=m;g.add(m);return m};for(const k in G)mesh(k);
+// corners that are the same are kept once: the phone then works out about a quarter as many points
+const lean=g=>{if(g.index)return g;const A=Object.values(g.attributes),w=A.map(x=>x.itemSize),n=A[0].count,W=w.reduce((a,b)=>a+b),all=new Int32Array(n*W);let o=0;A.forEach((x,i)=>{for(let v=0;v<n;v++)for(let c=0;c<w[i];c++)all[v*W+o+c]=Math.round(x.array[v*w[i]+c]*8192);o+=w[i]});
+ let size=1024;while(size<n*2)size*=2;const table=new Int32Array(size).fill(-1),index=new Uint32Array(n),first=[];for(let v=0;v<n;v++){let h=0;for(let c=0;c<W;c++)h=Math.imul(h^all[v*W+c],16777619)^h>>>15;h=(h^h>>>13)&size-1;for(;;h=h+1&size-1){const k=table[h];if(k<0){table[h]=first.length;index[v]=first.length;first.push(v);break}let c=0;const u=first[k]*W;while(c<W&&all[u+c]===all[v*W+c])c++;if(c===W){index[v]=k;break}}}
+ for(const k in g.attributes){const x=g.attributes[k],z=x.itemSize,a=new Float32Array(first.length*z);first.forEach((v,i)=>{for(let c=0;c<z;c++)a[i*z+c]=x.array[v*z+c]});g.setAttribute(k,new THREE.BufferAttribute(a,z))}return g.setIndex(new THREE.BufferAttribute(first.length<65536?new Uint16Array(index):index,1))};
+const Tower=t=>{const g=new THREE.Group(),mb=make(),mf=make(1),mp=framed(mf),I={},mesh=k=>{const m=new THREE.InstancedMesh(lean(low&&LOW[k]||G[k]),k==='pic'?mp:/^(frame|post)/.test(k)?mb:mf,CAP[k]);m.frustumCulled=false;m.castShadow=CAST.test(k);m.receiveShadow=true;m.count=0;m.setColorAt(0,C.set('#fff'));I[k]=m;g.add(m);return m};for(const k in G)mesh(k);
  const core=new THREE.Mesh(cyl(1,1,1,28).translate(0,.5,0),new THREE.MeshStandardMaterial({roughness:.9})),base=new THREE.Mesh(sector(.1,1,Math.PI*.9999,1,.1,48),new THREE.MeshStandardMaterial({roughness:.8}));
- const foot=new THREE.Group(),plinth=new THREE.Mesh(SQUARE.trim,new THREE.MeshStandardMaterial({roughness:.8})),crane=new THREE.Mesh(CRANE,stoneM);for(const k in squareM)foot.add(new THREE.Mesh(SQUARE[k],squareM[k]));foot.add(plinth);foot.children[0].castShadow=foot.children[0].receiveShadow=crane.castShadow=true;
- const roof=new THREE.Group(),lid=new THREE.Mesh(new THREE.LatheGeometry([[0,.5],[2,.5],[2.16,.42],[2.16,.1],[2.05,0],[0,0]].reverse().map(p=>new THREE.Vector2(...p)),44),base.material),top=new THREE.Mesh(ROOF[0],mf);const neck=new THREE.Mesh(cyl(1.6,1.6,FH+.1,40).translate(0,-FH/2,0),base.material);roof.add(lid,neck,top,new THREE.Mesh(FLAGS,stoneM));
+ const foot=new THREE.Group(),plinth=new THREE.Mesh(SQUARE.trim,new THREE.MeshStandardMaterial({roughness:.8})),crane=new THREE.Mesh(lean(CRANE),stoneM);for(const k in squareM)foot.add(new THREE.Mesh(lean(SQUARE[k]),squareM[k]));foot.add(plinth);foot.children[0].castShadow=foot.children[0].receiveShadow=crane.castShadow=true;
+ const roof=new THREE.Group(),lid=new THREE.Mesh(new THREE.LatheGeometry([[0,.5],[2,.5],[2.16,.42],[2.16,.1],[2.05,0],[0,0]].reverse().map(p=>new THREE.Vector2(...p)),44),base.material),top=new THREE.Mesh(lean(ROOF[0]),mf);const neck=new THREE.Mesh(cyl(1.6,1.6,FH+.1,40).translate(0,-FH/2,0),base.material);roof.add(lid,neck,top,new THREE.Mesh(lean(FLAGS),stoneM));
  for(const m of[core,plinth,lid,top])m.castShadow=m.receiveShadow=true;const rise=new THREE.Mesh(ramp,base.material);rise.position.y=BASE;const rw=wide(t,BASE+.4);rise.scale.set(rw,1,rw);rise.castShadow=rise.receiveShadow=true;g.add(core,rise,roof,crane);const[x,z]=spot(t);g.position.set(x,0,z);foot.position.copy(g.position);scene.add(g,foot);return towers[t]={t,g,foot,crane,rise,swing:0,I,mesh,mb,mf,mp,core,plinth,roof,top,n:0,lo:0,hi:PER,spin:.4,want:.4}};
 // far away the small figures take on some of the tower's colour, so a tower reads as one shape
 const put=(T,k,a,rad,y,s,c,sy=s,sx=s)=>{const m=T.I[k]||T.mesh(k),i=m.count++;const cs=Math.cos(a),sn=Math.sin(a),e=spare.elements;e[0]=cs*sx;e[1]=0;e[2]=-sn*sx;e[3]=0;e[4]=0;e[5]=sy;e[6]=0;e[7]=0;e[8]=sn*s;e[9]=0;e[10]=cs*s;e[11]=0;e[12]=sn*rad;e[13]=y;e[14]=cs*rad;e[15]=1;m.setMatrixAt(i,spare);C.set(c);if(low&&T.tint&&m.material===T.mf&&!/^(eyes|awn)/.test(k))C.lerp(T.tint,.15);m.setColorAt(i,C)};
@@ -74,22 +77,23 @@ const build=(T,n,{dy=0,sq=1,fall=false,pop=1}={})=>{const{t,I}=T;T.n=n;const tur
  T.crane.visible=n<PER;if(n<PER){T.crane.position.y=BASE+n*RISE+FH;T.crane.scale.z=wide(t,T.crane.position.y);T.swing=n*STEP+(fall?1.9:0);for(let l=n;l<Math.max(n+1,RING);l++){const z=BASE+l*RISE;put(T,'deck',l*STEP,0,z-FH+.03,wide(t,z),l===n?NEXT:DECK,1)}}
  if(n<PER)for(let l=Math.max(0,n-RING+1);l<n;l++){const z=BASE+l*RISE,w=wide(t,z);put(T,'deck',l*STEP,0,z+(l===n-1?FH*(sq-1):0),w,DECK,1);if(rnd(o+l+77)<.34&&l<n-1)put(T,'pot',(l+.3)*STEP,R*w*.62,z+FH+.02,1.15,'#fff')}
  for(const k in I){I[k].instanceMatrix.needsUpdate=true;I[k].instanceColor.needsUpdate=true}
- const h=Math.max(.1,(n-RING)*RISE+FH);T.core.scale.set(1,Math.max(.1,BASE+n*RISE-.1),1);T.roof.visible=n===PER;if(n===PER){const c={};for(let i=0;i<PER;i++)c[seq[o+i]]=(c[seq[o+i]]||0)+1;T.best=+Object.keys(c).sort((x,y)=>c[y]-c[x])[0];T.top.geometry=ROOF[T.best];const y=BASE+(PER-1)*RISE+FH-.02,w=wide(t,y);T.roof.position.y=y;T.roof.scale.setScalar(Math.max(.92,w));T.top.position.y=.5}
+ const h=Math.max(.1,(n-RING)*RISE+FH);T.core.scale.set(1,Math.max(.1,BASE+n*RISE-.1),1);T.roof.visible=n===PER;if(n===PER){const c={};for(let i=0;i<PER;i++)c[seq[o+i]]=(c[seq[o+i]]||0)+1;T.best=+Object.keys(c).sort((x,y)=>c[y]-c[x])[0];T.top.geometry=lean(ROOF[T.best]);const y=BASE+(PER-1)*RISE+FH-.02,w=wide(t,y);T.roof.position.y=y;T.roof.scale.setScalar(Math.max(.92,w));T.top.position.y=.5}
  ren.shadowMap.needsUpdate=true;dirty=true};
 
 /* ---- surroundings ---- */
 // in rings: triangles that reach from the tower to the horizon are drawn inexactly and cut through its base
 const ground=new THREE.Mesh(new THREE.LatheGeometry([260,120,60,32,18,10,5,0].map(r=>new THREE.Vector2(r,0)),48),new THREE.MeshStandardMaterial({roughness:1}));ground.receiveShadow=true;scene.add(ground);
-const far=new THREE.InstancedMesh(rbox(1,1,1,.06).translate(0,.5,0),new THREE.MeshStandardMaterial({roughness:.9}),150),wood=new THREE.InstancedMesh(TREE,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}),70),lamps=new THREE.InstancedMesh(new THREE.PlaneGeometry(.34,.5),new THREE.MeshBasicMaterial({color:'#ffcf7a'}),900),cloud=new THREE.InstancedMesh(sph(1,16,12),new THREE.MeshStandardMaterial({roughness:1,emissive:'#fff',emissiveIntensity:.25}),40);
+const far=new THREE.InstancedMesh(rbox(1,1,1,.06).translate(0,.5,0),new THREE.MeshStandardMaterial({roughness:.9}),150),wood=new THREE.InstancedMesh(lean(TREE),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}),70),lamps=new THREE.InstancedMesh(new THREE.PlaneGeometry(.34,.5),new THREE.MeshBasicMaterial({color:'#ffcf7a'}),900),cloud=new THREE.InstancedMesh(sph(1,16,12),new THREE.MeshStandardMaterial({roughness:1,emissive:'#fff',emissiveIntensity:.25}),40);
 wood.castShadow=wood.receiveShadow=true;const FS1=new THREE.Vector3();{let li=0;const M=new THREE.Matrix4();for(let i=0;i<150;i++){const x=-85+rnd(i)*195,z=-42-rnd(i+300)*50,w=3+rnd(i+60)*4,h=3+rnd(i+90)**2*20;M.makeScale(w,h,w).setPosition(x,0,z);far.setMatrixAt(i,M);for(let j=0;j<6;j++){M.makeTranslation(x+(Math.floor(rnd(i*9+j)*4)-1.5)*w*.21,1+Math.floor(rnd(i*7+j*3)*(h-1.5)),z+w/2+.03);lamps.setMatrixAt(li++*7%900,M)}}
  for(let i=0;i<70;i++){let x=-22+rnd(i+500)*66;const z=i<30?6.5+rnd(i+700)*4:-7-rnd(i+700)*11;if(i<30)x=(Math.floor(i/3)-3)*7.4+3.7+(rnd(i+500)-.5)*1.2;const s=(.7+rnd(i+800)*.75)*(i<30&&Math.abs(x)<5?.4:1);M.makeRotationY(rnd(i+900)*6).scale(FS1.set(s,s*1.1,s)).setPosition(x,0,z);wood.setMatrixAt(i,M)}
  for(let i=0;i<40;i++){const c=Math.floor(i/5),j=i%5;const s=[2.6,2,1.7,1.4,1.2][j];M.makeScale(s*1.15,s*.8,s*.8).setPosition(-38+c*14+[0,2.6,-2.4,4.6,-4.3][j],10+rnd(c+40)*19-[0,.5,.4,.8,.7][j],-24-rnd(c+20)*14);cloud.setMatrixAt(i,M)}}
-for(const m of[far,wood,lamps,cloud]){m.frustumCulled=false;scene.add(m)}
+for(const m of[far,wood,lamps,cloud]){m.frustumCulled=false;m.renderOrder=1;scene.add(m)}ground.renderOrder=2; // what the towers hide is not drawn at all
+cloud.layers.set(1);
 const puffs=new THREE.InstancedMesh(sph(1,16,12),new THREE.MeshStandardMaterial({roughness:1,emissive:'#fff',emissiveIntensity:.3,transparent:true,fog:false}),24);{const M=new THREE.Matrix4();[[-4.9,4.6,-11,1],[5.2,2.4,-13,1.25],[-6.2,-2.6,-9,1.25],[6.2,-4.8,-8,1.3]].forEach(([x,y,z,q],c)=>{for(let j=0;j<6;j++){const u=[1.25,1,.95,.7,.62,.5][j]*q;M.makeScale(u*1.1,u*.78,u*.8).setPosition(x+[0,1.25,-1.2,2.2,-2.1,.4][j]*q,y+[0,-.2,-.16,-.4,-.42,.55][j]*q,z);puffs.setMatrixAt(c*6+j,M)}})}puffs.frustumCulled=false;scene.add(puffs);
 const stars=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(Array.from({length:900},(_,i)=>i%3===0?-130+rnd(i)*300:i%3===1?8+rnd(i)*110:-150)),3)),new THREE.PointsMaterial({color:'#dfe2ff',size:1.7,sizeAttenuation:false,fog:false,transparent:true}));scene.add(stars);
 const bitsM=new THREE.InstancedMesh(paint(sph(1,8,6),'#fff'),new THREE.MeshStandardMaterial({roughness:.8}),260);bitsM.count=0;bitsM.frustumCulled=false;bitsM.setColorAt(0,C);scene.add(bitsM);let bits=[];
 const ring=new THREE.Mesh(tor(1,.035,8,60).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));ring.visible=false;scene.add(ring);let ringAt=-9;
-const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const skyT=new THREE.CanvasTexture(skyC);skyT.colorSpace=THREE.SRGBColorSpace;scene.background=skyT;scene.environment=env;
+const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const skyT=new THREE.CanvasTexture(skyC);skyT.colorSpace=THREE.SRGBColorSpace;scene.background=skyT;
 const lerp=(a,b,k)=>a+(b-a)*k,blend=(a,b,k)=>{const o={};for(const i in a){const x=a[i],y=b[i];o[i]=typeof x==='number'?lerp(x,y,k):Array.isArray(x)?Object.values(blend({...x},{...y},k)):'#'+new THREE.Color(x).lerp(new THREE.Color(y),k).getHexString()}return o};
 const sunDir=new THREE.Vector3(-26,42,40);let hour=12,busyT=()=>false;
 const refresh=T=>{if(!busyT(T))build(T,T.n)};
@@ -98,13 +102,13 @@ const setTime=h=>{hour=h;const[a,b]=sunTimes();const q=Math.min(h-a,b-h),k=q>=1.
  scene.fog.color.set(L.fog);ground.material.color.set(L.ground);far.material.color.set(L.far);wood.material.color.set(L.leaf);sun.color.set(L.sun[0]);sun.intensity=L.sun[1];hemi.color.set(L.hemi[0]);hemi.groundColor.set(L.hemi[1]);hemi.intensity=L.hemi[2];
  // the sun crosses from left to right and sinks; after dark the moon stands on the left
  const u=Math.min(1,Math.max(0,(h-a)/(b-a))),day=new THREE.Vector3(lerp(-44,44,u),16+34*Math.sin(u*Math.PI),40);sunDir.copy(day).lerp(new THREE.Vector3(-26,42,40),nf);
- lamps.material.color.set('#c3d6df').lerp(C.set('#ffcf7a'),Math.min(1,nf*2));glassM.color.set('#8cc3d6').lerp(C.set('#ffbe5c'),Math.min(1,nf*2)).multiplyScalar(1+.3*nf);stoneM.color.set('#fff').lerp(C.set('#c4bcdc'),nf);poolM.opacity=nf;poolM.visible=nf>.01;stars.material.opacity=nf;stars.visible=nf>.01;cloud.material.color.set('#fff').lerp(C.set('#3b2b86'),nf);cloud.material.emissiveIntensity=.25*(1-nf);puffs.material.color.copy(cloud.material.color);puffs.material.emissiveIntensity=.3*(1-nf);scene.environmentIntensity=.25*nf;ren.toneMappingExposure=L.exp;bitsM.material.emissive.set('#ffc46b').multiplyScalar(nf);if(bloom)bloom.strength=.34*nf;
+ lamps.material.color.set('#c3d6df').lerp(C.set('#ffcf7a'),Math.min(1,nf*2));glassM.color.set('#8cc3d6').lerp(C.set('#ffbe5c'),Math.min(1,nf*2)).multiplyScalar(1+.3*nf);stoneM.color.set('#fff').lerp(C.set('#c4bcdc'),nf);poolM.opacity=nf*(light?.4:1);poolM.visible=nf>.01;stars.material.opacity=nf;stars.visible=nf>.01;cloud.material.color.set('#fff').lerp(C.set('#3b2b86'),nf);cloud.material.emissiveIntensity=.25*(1-nf);puffs.material.color.copy(cloud.material.color);puffs.material.emissiveIntensity=.3*(1-nf);ren.toneMappingExposure=L.exp;bitsM.material.emissive.set('#ffc46b').multiplyScalar(nf);if(bloom)bloom.strength=.34*nf;
  for(const T of towers)dress(T);ren.shadowMap.needsUpdate=true;dirty=true};
 const dress=T=>{for(const m of[T.mb,T.mf]){const f=m===T.mf,u=m.userData;m.roughness=f?.55:lerp(.82,.3,nf);u.glow.value=f?lerp(.17,.42,nf):nf*.1;u.amp.value=still?0:lerp(.085,.04,nf);u.pulse.value=lerp(.12,f?.9:2.2,nf)}T.mp.userData.glow.value=lerp(.72,1,nf);C.set(L.tower[T.t%5]);const c=C.clone();T.core.material.color.copy(c).multiplyScalar(L.core);T.plinth.material.color.copy(c).multiplyScalar(lerp(.86,1.1,nf));refresh(T)};
 const clockNow=()=>{const d=new Date();return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600};
 
 /* ---- people: a crowd on the open top of the tower, walkers round every tower, newcomers on umbrellas ---- */
-const crowdOf=(g,n,m)=>{const x=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,...m}),n);x.frustumCulled=false;x.count=0;x.setColorAt(0,C.set('#fff'));scene.add(x);return x};
+const crowdOf=(g,n,m)=>{const x=new THREE.InstancedMesh(lean(g),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,...m}),n);x.layers.set(1);x.frustumCulled=false;x.count=0;x.setColorAt(0,C.set('#fff'));scene.add(x);return x};
 const body=crowdOf(PERSON.body,260),headM=crowdOf(PERSON.head,260),hairM=crowdOf(PERSON.hair,260),armM=crowdOf(PERSON.arm,520),brolly=crowdOf(PERSON.brolly,16,{side:THREE.DoubleSide});
 const FM=new THREE.Matrix4(),FQ=new THREE.Quaternion(),FP=new THREE.Vector3(),FS=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);const AM=new THREE.Matrix4(),AZ=new THREE.Matrix4();let cheer=-9,guests=[],hitAt=-9,hitL=0;
 const stand=(id,x,y,z,face,s=1,sy=1,up=0,swing=0)=>{s*=1.12;const i=body.count;if(i>=258)return;body.count=headM.count=hairM.count=i+1;FM.compose(FP.set(x,y,z),FQ.setFromAxisAngle(UP,face),FS.set(s,s*sy,s));for(const[m,c]of[[body,WEAR[Math.floor(rnd(id*3)*8)]],[headM,SKIN[Math.floor(rnd(id*5+1)*4)]],[hairM,HAIR[Math.floor(rnd(id*7+2)*4)]]]){m.setMatrixAt(i,FM);m.setColorAt(i,C.set(c))}for(const q of[-1,1]){AM.makeRotationZ(q*(.32+up*2.35)).setPosition(q*.082,.245,0);if(swing)AM.multiply(AZ.makeRotationX(swing*q));AM.premultiply(FM);armM.setMatrixAt(armM.count,AM);armM.setColorAt(armM.count++,C.set(WEAR[Math.floor(rnd(id*3)*8)]).multiplyScalar(.9))}};
@@ -122,7 +126,7 @@ const folk=t=>{body.count=headM.count=hairM.count=brolly.count=armM.count=0;cons
 const most=Math.min(3,devicePixelRatio||1),steps=[most,...[2.5,2,1.5].filter(x=>x<most)].map(r=>({r}));steps.push({r:Math.min(1.5,most),light:true},{r:1,light:true});
 let level=0,best=0,sharp=false,frames=0,spent=0,fast=0,skip=60,calm=0,moves=0;const ratio=()=>sharp?most:steps[level].r;
 const redo=()=>{const p={...P};resize();Object.assign(P,p);skip=8;frames=spent=0};
-const setLevel=i=>{level=i;const l=!!steps[i].light;if(l!==light){light=l;ren.shadowMap.enabled=sun.castShadow=!l;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});ren.shadowMap.needsUpdate=true}redo()};
+const setLevel=i=>{level=i;const l=!!steps[i].light;if(l!==light){light=l;poolM.opacity=nf*(l?.4:1);ren.shadowMap.enabled=sun.castShadow=!l;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});ren.shadowMap.needsUpdate=true}redo()};
 const measure=(busy,dt)=>{if(!busy){moves=0;calm+=dt;if(calm>.6&&!sharp&&level){sharp=true;redo();dirty=true}return}
  if(++moves<3)return;calm=0;if(sharp){sharp=false;redo()}if(skip>0){skip--;return}if(dt>.4)return;frames++;spent+=dt;if(spent<1||frames<6)return;const mean=spent/frames;frames=spent=0;
  if(mean>.024){fast=0;if(level<steps.length-1){best=level+1;setLevel(mean>.05?Math.min(steps.length-1,level+2):level+1)}}else if(mean<.0185&&level>best&&++fast>4){fast=0;setLevel(level-1)}};
@@ -137,14 +141,14 @@ const aim=(v=view,t=focus)=>{view=v;focus=t;const T=towers[t],a=vw/vh,tn=Math.ta
  if(v==='menu'&&towers.length<2){const h=Math.max(5,topY(T)+(T.n===PER?5:1.6));Q.x=x;Q.z=z;Q.y=h/2;Q.d=fit(7.6,h+.8);Q.p=.17}
  else if(v==='menu'){const n=towers.length,w=Math.min(n,5);Q.x=spot(n-1)[0]-(w-1)*3.7;Q.z=-1;Q.y=(HT+5)/2+(a<.8?1:0);Q.d=fit((w-1)*7.4+6.4,HT+8);Q.p=.13}dirty=true};
 // high: 0 to 1, close to the top of a tall tower; the haze takes the colour of the sky and clouds hang around
-let high=0;const place=()=>{const d=P.d;{const hh=d*Math.tan(cam.fov*Math.PI/360),was=low;low=vh/2/hh<34;if(was!==low)for(const T of towers){for(const k in LOW)if(T.I[k])T.I[k].geometry=low?LOW[k]:G[k];T.lo=-1}
+let high=0;const place=()=>{const d=P.d;{const hh=d*Math.tan(cam.fov*Math.PI/360),was=low;low=vh/2/hh<34;if(was!==low)for(const T of towers){for(const k in LOW)if(T.I[k])T.I[k].geometry=lean(low?LOW[k]:G[k]);T.lo=-1}
  // only what the camera can see
  for(const T of towers){T.g.visible=T.foot.visible=Math.abs(T.g.position.x-P.x)<hh*vw/vh*1.12+3.6;let a=0,b=PER;if(T.lo<0&&!T.g.visible)continue;if(!low){a=Math.floor(((P.y-hh*1.5-BASE)/RISE-6)/12)*12;b=Math.ceil(((P.y+hh*1.6-BASE)/RISE+6)/12)*12}a=Math.max(0,Math.min(PER,a));b=Math.max(12,Math.min(PER,b));if(T.g.visible&&(a!==T.lo||b!==T.hi)){T.lo=a;T.hi=b;refresh(T)}}}
  cam.position.set(P.x,P.y+Math.sin(P.p)*d,P.z+Math.cos(P.p)*d);cam.lookAt(P.x,P.y,P.z);const s=Math.min(40,Math.max(7,d*.36)),k=sun.shadow.camera;
  scene.fog.near=d+5-high*2;scene.fog.far=d+(view==='room'?62:95)-high*34;scene.fog.color.set(L.fog).lerp(C.set(L.sky[1]).lerp(new THREE.Color(L.sky[0]),.35),high*.9);puffs.position.set(P.x,P.y,P.z);puffs.visible=high>.02;puffs.material.opacity=high*lerp(.95,.5,nf);
  if(k.top!==s){k.left=k.bottom=-s;k.right=k.top=s;k.near=1;k.far=160;k.updateProjectionMatrix()}sun.target.position.set(P.x,P.y,P.z);sun.position.set(P.x,P.y,P.z).add(sunDir)};
 const resize=()=>{vw=innerWidth;vh=innerHeight;const r=ratio();ren.setPixelRatio(r);ren.setSize(vw,vh,false);cam.aspect=vw/vh;const off=(pads[1]-pads[0])/2;cam.setViewOffset(vw,vh,0,off,vw,vh);cam.updateProjectionMatrix();
- if(!composer){const rt=new THREE.WebGLRenderTarget(vw*r,vh*r,{type:THREE.HalfFloatType,samples:most>2?2:4});composer=new EffectComposer(ren,rt);composer.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new THREE.Vector2(vw/2,vh/2),.34,.5,.8);composer.addPass(bloom);composer.addPass(new OutputPass());bloom.strength=.34*nf}composer.setPixelRatio(r);composer.setSize(vw,vh);bloom.setSize(vw*r/2,vh*r/2);aim();if(!act)Object.assign(P,Q)};
+ if(!composer){const rt=new THREE.WebGLRenderTarget(vw*r,vh*r,{type:THREE.HalfFloatType,samples:most>2?2:4});composer=new EffectComposer(ren,rt);composer.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new THREE.Vector2(vw/2,vh/2),.34,.5,.8);composer.addPass(bloom);composer.addPass(new OutputPass());bloom.strength=.34*nf}composer.setPixelRatio(r);composer.setSize(vw,vh);bloom.setSize(vw*Math.min(r,1.6)/2,vh*Math.min(r,1.6)/2);aim();if(!act)Object.assign(P,Q)};
 
 /* ---- sound ---- */
 let ac,combo=0;const NOTE=[0,2,4,7,9,12,14,16,19,21,24];
@@ -196,9 +200,19 @@ const step=(t,dt)=>{if(act){const e=Math.max(0,t-act.at);if(!act.hit&&t>=act.at+
  const M=spare;bits.forEach((b,i)=>{const s=b.s*Math.min(1,b.l/b.m*2.2)*(b.g<0?1.6-.6*Math.min(1,b.l/b.m):1);M.makeScale(s,s,s).setPosition(...b.p);bitsM.setMatrixAt(i,M);bitsM.setColorAt(i,C.set(b.c))});bitsM.count=bits.length;bitsM.instanceMatrix.needsUpdate=true;bitsM.instanceColor.needsUpdate=true;
  const re=(t-ringAt)/.5;ring.visible=re<1&&!still;if(ring.visible){const s=R*1.02+re*1.7;ring.scale.set(s,1,s);ring.material.opacity=(1-re)*(look==='night'?1:.7);ring.material.color.set(look==='night'?'#ffb3f0':'#fff')}
  return act||crown||bits.length||ring.visible||towers.some(T=>T.mb.userData.wt.value<2)};
-let lt=now(),lp=0,slow=0,running=0;const draw=()=>{place();if(nf>.02&&!light)composer.render();else ren.render(scene,cam)};
+let lt=now(),lp=0,slow=0,running=0;
+// the whole picture, or, while only people and clouds move (they are on layer 1), a copy of the rest with its depths and just them on top
+sun.layers.enable(1);hemi.layers.enable(1);cam.layers.enable(1);
+const rest={ok:false,size:new THREE.Vector2()},whole=()=>{if(nf>.02&&!light)composer.render();else ren.render(scene,cam)};
+const draw=()=>{place();rest.ok=false;whole()};
+const keep=()=>{const s=ren.getDrawingBufferSize(new THREE.Vector2());if(!rest.quad||!s.equals(rest.size)){rest.size.copy(s);rest.color?.dispose();rest.deep?.dispose();rest.color=new THREE.FramebufferTexture(s.x,s.y);rest.deep=new THREE.WebGLRenderTarget(s.x,s.y,{depthTexture:new THREE.DepthTexture(s.x,s.y)});
+  if(!rest.quad){rest.m=new THREE.ShaderMaterial({uniforms:{c:{value:null},d:{value:null}},depthFunc:1,toneMapped:false,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D c,d;void main(){ivec2 p=ivec2(gl_FragCoord.xy);gl_FragColor=vec4(texelFetch(c,p,0).rgb,1.);gl_FragDepth=texelFetch(d,p,0).r;}'});
+   rest.quad=new THREE.Scene();const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),rest.m);q.frustumCulled=false;rest.quad.add(q);rest.dark=new THREE.MeshBasicMaterial({colorWrite:false})}rest.m.uniforms.c.value=rest.color;rest.m.uniforms.d.value=rest.deep.depthTexture}
+ place();cam.layers.set(0);whole();ren.copyFramebufferToTexture(rest.color);
+ scene.background=null;scene.overrideMaterial=rest.dark;ren.setRenderTarget(rest.deep);ren.render(scene,cam);ren.setRenderTarget(null);scene.overrideMaterial=null;scene.background=skyT;cam.layers.enable(1);rest.ok=true};
+const quick=()=>{if(!rest.ok)keep();ren.render(rest.quad,cam);scene.background=null;ren.autoClear=false;cam.layers.set(1);ren.render(scene,cam);cam.layers.enable(0);ren.autoClear=true;scene.background=skyT};
 const loop=id=>{if(id!==running)return;requestAnimationFrame(()=>loop(id));const t=now(),real=t-lt,dt=Math.min(.04,real);lt=t;const crowd=folk(t),flowing=flowStep(t),busy=step(t,dt)||flowing||crowd;if(id!==running)return;
- measure(busy||dirty,real);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty||!still&&t-lp>.05){draw();lp=t;dirty=false}};
+ measure(busy||dirty,real);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty){draw();lp=t;dirty=false}else if(t-lp>.032){if(towers.every(T=>T.mb.userData.wt.value>=4))quick();else draw();lp=t}};
 
 /* ---- hands: a sideways drag turns the tower, a tap goes close to its top and back ---- */
 const ptr=new Map();let moved=0;
@@ -228,6 +242,6 @@ const api={
  open(el){el.style.visibility='';return new Promise(ok=>go(el,false,.46,()=>{shape(el,0);ok()}))},
  stop,wake,tone:tone2,get running(){return!!running},get won(){return won},
  // for tests and demo.html
- setTime(h){clock=1e9;setTime(h)},T:{towers,P,Q,ren,scene,get light(){return light},get sharp(){return[level,ratio()]},get view(){return view}},
+ setTime(h){clock=1e9;setTime(h)},T:{lean,build,folk,draw,quick,go(v){aim(v,curT());Object.assign(P,Q);place();folk(now())},towers,P,Q,ren,scene,get light(){return light},get sharp(){return[level,ratio()]},get view(){return view}},
 };
 Tower(0);resize();setTime(clockNow());clock=now();return api}

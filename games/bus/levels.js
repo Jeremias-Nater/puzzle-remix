@@ -1000,4 +1000,1004 @@ hgeefff/#hE#EH#/eegeFhh/FegfdhD/a.eAdae/f#dfE#A/#dEfdaa;fgehhedfeeadfa;
 ##fa##/FhHfEb/aaAh#A/DgEAG./beGgba/AgdHgH/HhhDHa;fhegaahdgbha;
 g#ebc#c/cbge.bc/g#gcgc./##dcg##/agceghc/da#g#.a/a.ahdha;cgebccggdaha;
 gccghf/aAgbc./Fg##.e/#aFHdh/AeGedb/.gfBdd/h#f.#f/HhdAaD;cfgagheddabfh;
+hh##bb/be##ea/#eg.h#/eagaae/ge##ab/aegfef/gebfg#;bheagegaebff;5,6,u,bfff
+aeegdda/##dag##/e#egg#f/bhgh.ge/.gb#he#/bgfbgdf/ee.ebee/##bdd##;agdeghbefgebedb;6,4,l,ebbb
+#agb#c/hhaBcg/ccgAbB/#fhCC#/cBHfHC/fhCbf#/cfFHcf/fcfHh.;agbchhbcfccfhf;
+cf##fc/.cAffc/ffFac./Cf##../#faFfF/#FdDfb/#ade##;fcfcafffadbe;0,5,r,fabe 4,6,u,bae
+b#b.##d/fhd#fdb/ee#AfhA/###E##a/#GDg.G#/EDh#eh./be#HE#e;dbafehgdeheb;2,6,u,debhb
+e.eaae/EcddeE/GC.Da./hEgdee/EgchgC/.ecDgE/G.ChD.;gcaedeeedchg;
+.g##bg/hhhagh/gh.hd#/bd#ghd/##ea##/ggghha/aa##aa;ghhbgdahaega;5,2,l,bgeaea
+bbhhd#/hDdeFe/#dgDee/#b.fF#/#ggdE#/c#fG#F/CccfAc/ffacaf;dbhefdeggfaccf;0,2,r,egg
+h#ehehe/#dceeh#/fff.edb/db#chcb/fgg.gf./f##h##a/c#acc#a;hecehdfbfgca;
+dhbbag/bAfD.B/ch.bCc/f.fbDd/BDdGg./gg.BfG/a.fbAA/aAaahf;bdgbghfdcfbaaa;
+#a#ba#/hhhah#/hBhHE./aeeffA/.eeeHa/aC.c.b/b####c;abhheheaafcb;5,1,l,bhfaab
+fe#a.e#/#ff#d##/ddgdede/ddd.ag#/a.gfd.b/hefbh.e/#f###a#;efddadgehbfa;6,3,l,bhaa
+ddba.b/fa.gbf/gafafa/c#dg#g/fcfga#/#.gff#/h#aa#h/hfa.fe;bdfaggafcfaefh;5,4,l,cefef
+#c#c#g#/eheec../G#dfh#g/EF.hfDd/F#####d/ed#d#fe/#d#d#d#/dhDhFHd;cehgdfefdhdd;
+#e.aga/#eaae#/GaaaaA/e#FG#f/eBcdCc/DfBAdd/dAeAbd;eagaeacfaddb;
+#eeb##/dbedeg/gbdgfg/ah.g.f/ba.hgf/#.eac#/cahaea/#ccaba;ebdfgeghaabcca;0,7,u,bcca
+beggd#/eE#hBb/.a##ad/gHHD.B/.fFbfC/fAc.bE/fEeBcd/bf##d#;ebdgahfcbfedbg;5,7,l,bdggg
+cecefd/dDf.ef/.ad.FC/Fh.D.a/daAgfg/.gbaBG/aHbGhG;cefddfagghab;
+bccacbc/#.gfC.#/#Bb#Cb#/aBAgcfg/CdgdFg#/fCdDdfc/#GDFCFg;ccbafgbcgdfdcfg;6,4,l,fcfgg
+bbae.e/bffF.d/afA..E/bBahAE/fffH.e/.CDDEG/gecEbg/eaHFFc;baeffeaebgfhdc;
+#dgeg#/#caae#/chGec./Dh###H/ad##dg/#daadG/#dd#aG;gedcahgdadaa;0,6,r,aaaa 3,6,u,daa
+f#ffg#f/ef.afge/ff#he#./bfhadhb/g.d.hh#/b##d##./aha#c.c/##aac##;fefghfbdahac;
+f#fhf#e/ccg#DEh/cagdH.g/#.ecDA#/DDbbBaC/C##.##c/.cf#fcF/d#Ef##f;fghcdebacdcffe;4,7,u,fee
+ghhdhd/HAaDhD/Cd##gh/G.c.Ac/bd##fF/#FbFfE/hb###.;dhadhgfcbfhe;4,6,u,fheeh
+gg##.b/..##b#/#geg##/ac##.a/ge##a./.cgg.e/#ahhaa/#.ge##;gbecgagheaaa;5,1,l,bceagh 4,7,u,eaaaaa
+ge##eg/hBbhhg/.gfgde/gDhhgb/Dg.gd./HdGH.F/Hg##gD/H#ffFh;ebghgdgdfhghhf;1,7,u,hhf
+ag#b#cc/dgbdagg/b#bch#d/eaeb#cg/aeagbah/egg.hec/gff#cfe;cdgbaghgbaceef;
+d.hdcd/c.##cf/.f##h#/cchfcg/#ggddg/agaa.g/bb##gg;dfcchggdgabe;0,4,r,dgbeee
+dccdc/##H#c/EBbDc/Abeca/feEAh/ae.aA/FfeaH/Afaff;dccbehaaeffa;
+gegeb.b/.#g#.#h/#chgcgE/Fbe#hcg/B#FaE#e/ag.Bbaf/gddaAg#;ebgghcefbgadac;6,6,l,daccc
+eedheh/eeeeee/hd##df/bbdeeb/ffdfff/.#ch#d/chhc#e;eedehfefdbhc;
+bfaaha/#fhbf#/a#hbhh/e####e/fffefh/a.bbfc/bebeff/bfa#cc;ahbfhefcfbfeab;3,7,u,efb
+d#d#d/.bgbb/gG#cc/#c#.#/#cfcC/bFa#./Gfba./bBA#A;dgbccfgbabac;0,4,r,ggabc 3,7,u,bacc
+bch#bhh/bhbcdhh/hfdcbhd/bdhabbf/bdbadhf/ahahhaa/bh#h#.b;bdhbhbcfdhahhba;
+cd###dc/h.#haec/de###Ad/h.hc.b#/g.dgbhf/dEBgfca/#h#f#Aa;cdheadbhcfgag;0,6,u,acggg
+effd.fa/e##ca#c/.a.bddd/#dcedh#/###e###/gcehhb#/cg#b#g.;afdedcbhecgg;6,5,l,ecggg
+bagaba/bg##d./.#db#b/gdcgcb/.d#dd#/dg#.gf/#cfdfe;bagdbdcgffde;5,4,l,fdf 0,6,r,fee
+#.e.ff#/hh.h.../eeafF../..af#../.a.bdaF/.ea.#fa/#DdbE##/###fb.#;hfeafdabfefe;1,7,u,ffe 2,7,u,ffeee
+ecfhbbc/eeh.fh#/f#ech#b/eha#beh/hfehbhf/e##a##f/#aheab#/ahhhhha;ecbfhehfehbahah;
+e#cee#f/c#GcG#g/eG#bfea/Aagfef#/fG#b#e./faaB..a/e##F#.F/###f#e#;ecagffegbeaf;
+ehghhe/HcEhhG/dc##gG/#ggCc./a#Gc#./ead.e./#aaAd#;hgegchdcgeaa;0,3,r,gcgea
+##aaa##/cddaae#/eaeeeed/a#e.e#h/#df#ce#/e.eehfa/da.hcde;aadeeeefcdhea;6,1,l,fee
+fcabaag/dBeefDG/fbDfcBb/dfEagd./cbfa.cH/#Cddda#/#hdc.H#;abbgcffeddcahd;
+c#hb#h/bec#.h/#achh#/bfbfhe/##.f#b/.eag.a/cbda#a/a#ddc#;hbcehfabdgca;1,7,u,ggc
+f#eaa#e/ffA#eac/.#aga#C/.#bA###/ac#A#bA/B#g.eGe/bH.aEdb/#dhaAaB;efaacbgaadheab;0,7,u,adh
+##bb##/hHebDg/DEgge./dbhh../e#hC#C/E#bc#G/#BGhfE;bghedbhcgeef;0,6,r,egeeff
+..hdf/dcdhg/hcf.f/gffg#/a..ch/hfccg/acd.d/fafdh;dghfcfhcagfd;4,3,l,fgg
+d#fd#d/fdddDf/#D##d#/cbb.d#/cDbec./beEhbc/.EeHcb;ddfdbdcecebh;5,3,l,cdeh
+e#ahbhe/#age.Hb/Ff#gF.B/#.GbfG#/abfa#F./.GEead#/###e###/dcaBGD#;ehbagffbeagdcc;6,7,l,ccccc
+hfehfb/h#hg#b/#db.g#/hb.hgb/ggcbgb/hbeceb/cfhddh;hgehhbgcfbbd;
+f#ee##/gfb.dE/dfbgdF/Cbb#fg/ccdbcG/D.fgcb/CgdCcc;efbgdcdbfgcc;
+hffhfh/cddffh/hbh.fd/gbabaa/ah.agh/h#hg#h/a#hc#c;fhhfdgbachha;
+bgbcc../#b###g./f##c#fb/fa#c#g#/d#acgfb/daacagd/aaf.faf/fadc#fd;bcgbfgdcafcadaf;0,1,r,cbgcd
+dhcddc/.cAb../EaaFab/ehFH.H/Had.HE/bADAfa/ae.eed;cdhabefhdaae;
+bcccbbh/#h#B#b#/#H.#Gg#/eBe#Bfe/f#fda#g/##d.A##/#cbcDf#/fF.#ab#;cbbhfgedabfcf;6,7,l,ffcf
+#bbba#/hb#.ah/dah.gg/.ba#ag/#acca#/cddgb./g#ad#b/g#a#dd;bagbhadacgdbd;3,7,u,bbddd
+bgbbb/gbbAe/eGaFa/cEEcc/#fee#/FeeeB/#dbdB/.daaa;bbegcafeedba;
+bb##gb/.gHfHH/dC##C#/#fg#.#/c.fGEg/C#.DEG/ccbFEd/#c###C;bghcfgegfdccb;5,2,l,ggfgf 0,7,u,cbb
+hbbbcb/DdD.bB/hc##Ff/bBcb.b/h#FH#H/Hcccca/B.##aC/CbeEea;bcbdhbfccbahe;
+ce.cebf/#Cb.GF#/gg..fgg/c#HgB#b/bb#B#Eh/cAbaAbh/c#caC#C/ba#A#Bb;cbfggehcabbbac;
+bfbfb./.bCehf/##C.dE/#CbHdH/#Ddd.#/DBEDeD/bCbE#C;fbchebdedbdc;4,6,u,edbc
+ggffgb/BEcccc/f#eC#e/h.b.dc/cc.cah/#D.aad/dAhbAd/#D##b#;gfebcccdhaabdd;0,5,r,abddd
+ffddb/bddgb/BAgfG/DHDhC/aCbBF/##Hhh/.aHaa/f#cAf;bdbfdhgahacf;
+ffaba/ba.ba/b.aab/d#g#f/d#b#d/ffff#/..fgb/g#fb#;afbabdffgbeg;4,5,l,ebge 4,7,l,geg
+fefafe./##ee.##/.#ggeg#/caae#cc/#hh#h../#hdc.h#/#d#h#.#/##..h##;feegahchdhchb;6,2,l,hhhhhc 0,4,r,dcbbb
+fdadaf/#a##f#/f.BBdf/#E.G.#/efGega/#gaA#b/#aaag#/aaaAa#;fafdgbeaaagac;5,7,l,gaccc
+.f##fe/#h##h#/cfDgg#/ed.cde/fG##gh/.fFhfG/cghHF#/fC.fcc;fdhggecfcfhfhc;5,6,l,hfchc 5,2,l,hcf
+hhbfhh/.fhfb#/#bhh.#/#hfhf#/#hg#.h/abcgcb/fa##cf/f.##gf;fhhbhfhbgcfacf;0,4,r,hcacff 5,1,l,fbc
+#bbbf##/bh#b#eD/FhBbha./gafddfh/bbGEbG./.Bbf.f#/Fa#H#hf;bfhbdbabfgehfc;6,5,l,efccc
+dhdhch/behcff/B.gEC./hhEdG./ee.bbH/bfEbeE/HHe.G.;cedbgehebfhh;
+g#gg#b/.ebefg/#fgbhg/h#ge#h/gggfg./.hbbh./fdfdfd;ggbefghgbhdf;0,2,r,hgb
+bbb.e/fe#ae/afcae/effff/c#c#e/cccga/gaccg/aceee;beeaffccagce;
+ddggfb/#f##g./#ddgd#/#bag.#/gbabdh/b#hh#f/bcfbc#;gfdbgdafbhcb;0,1,r,faf 5,6,u,bcb
+gd##dg/D#Gb#./#ch..C/..#hGb/Cc##hg/e####g/ee..A#/aa.fe.;dghbcgceaeaf;5,6,l,eaaaff 0,2,r,cbce
+#h#d#h#/DdfdBdf/Cc#H#cF/#DbE.c#/#bcCba#/eEcacaC/b#Bbb#B;dhdfcecbcabb;
+ggddc/dccdG/dddbd/dHDdb/Hbd#./hHhfh/hHFHh/F#h#H;gdcdddbhhhhf;
+ggg.fc/Gg#Fcc/gC#dHH/d.##cC/#dGef#/.aahAg/bae#e.;cggfcdhaegab;3,6,u,agbab
+fhdadff/faFHaad/aFafbhF/fffbb.F/##BeB#./gEFb.gF/##F.ge#;fhdfaafbffebg;
+haab.e/#habb#/aGAgee/fb.Afb/a####H/EDee.g/#a##Bf;baeahgfbeadf;0,6,r,ddafff
+cffgfg/ag##cA/#cdeD#/aC...a/gcafdd/AAecff/#A##dd;gfcacadefdag;0,6,u,eagg
+bhhbdg/#h##gh/a.h#bd/.hfgf./ahdada/bddgha/a#bg#b;hbhdfgdhagab;0,1,r,hfg
+bbdde/EBeAe/dEbdE/gbEbd/Gg#E#/ca#a./ccdCc/ggceg;debbedageccg;
+bcdfbac/#cb.he#/hhcfee#/bcad.bc/#fhgbf#/gh#g#hf/#.###d#;bcefacdhhbgfhg;3,6,u,gfhg 6,2,l,ahgh
+hhbhdb/#.bcd#/g#c.#b/dcddee/a#gd#e/hh.ha#/b.fgfb/de#efd;hdbcdeghafbed;2,7,u,ade
+cgfh#c/#hcgF#/gfH.Dd/aA##bb/GD..C#/CbgdBb/gcDEee;chfgdbagdcbe;5,4,l,adb
+#hdcdc#/h#hcD#A/cehcDeD/AeeeAcH/e#edE#h/Ed#h#ah/daEhgeD/g#e.a#g;hdcedcaehehegda;
+fc#gf/bb#bf/#c.c#/.geea/ge#.a/#cdaa/gabgc/#ab.d;fbcgeaacgbde;0,5,r,cee 0,7,r,gbde
+cf.ee/f#f#./dbcfb/b.EFc/HAdgh/fadAg/#aha#/ag#GG;efbcdfhaagga;2,7,u,aaag
+eagga.e/hAEahD./.geDhed/#e#e#e#/CacDagd/daeaa.a/#AeCgAe;gaheeadecdaaged;0,6,u,dgded
+eeeeeg/..gee#/#gffF#/#Egeb#/#D.gb#/bd.GeF/edaegE/a#gg#a;geefgeedfbega;5,1,l,efef
+fa.daf/ffaDFd/#dDfh#/DHhdB#/#hBHb#/fb...f/#fBEd#;afdfdhbhbdfe;5,3,l,hdbee
+abghga/aAdabA/bFdaEg/ah##Ha/#dfeE#/.f.Gef/#EGf##;gbaahadefefg;4,6,u,efg
+hadgdhg/acdHaga/acBA#dC/dgHABad/HA#b#gA/b.ghBBB/#bba#a#;hgdadaacgbhbab;
+gbhdhh/dabdab/de##g#/#eeea#/f#ed##/fde#.g/fffegg;hbdgaeedeffg;5,2,l,geef
+bb##e#/BBecb#/c#aE#a/.H.Aaa/Hc##a#/#aDdd#/dcd.A.;bbechacadade;5,4,l,aeee 5,1,l,bchcd
+d#h#h#e/.eada.a/.dhded#/#dgfgd#/dedagd./##d#f##/fea#fef;aehddgfddeaf;6,2,l,fda
+cfce./dcff#/dddgd/d.gcc/#fef#/.cehh/f#a#e/#eff#;cfdgedfchaef;4,1,l,egahfa
+ff##fff/##dC.##/eh.cccc/#DhdF.#/#GDegE#/c##dC#a/c.fhhgF/acafdhH;ffccdeghdhfac;
+c#h#c/aehff/fdchc/d.eah/eddca/ec#dh/cfcee/dhffc;cahefdcdhfec;
+ehefe#/abfehc/CheEae/#fEhEc/C#gh#f/AdA.BB/g#fD#g/ca.a.c;feehbcaehfgdac;0,3,r,hdf
+#e##eg/#aaca#/#BGga#/C..Gbb/EacgcG/cefg#c/##C.#g;aeagecbgcfgc;5,2,l,aeg 0,2,r,efcfc
+efbfe/ee#gh/hbhgf/gdgee/#hbgg/fgd.#/afahd/ahfgg;feegbhhgdfga;
+##eec##/##.f.##/#cf#f.#/..cbeb#/hb###f./#ffcfhg/gcgggfe/c#.#.#.;efcbhfgfcgee;6,3,l,hgf 3,7,u,eeeee
+f#hb#h/AGfGHh/beBf.h/F.bffe/gabhga/aeaGba/#Aaag#;hhgffbbaeaga;
+hc.hdh/hhddch/###C##/Cc.H#F/c##h#f/.a##ef/.DbeHd/b#bhAD;hhcdhcbeahdf;1,7,u,haeh
+f..#.../gbb...b/#gggfgf/#a.#d.#/#f..d.#/#abbd##/#f#c#.#/#fd..ad;fbggdabfccda;0,7,r,ccacad 0,2,r,gacbc
+agg../#c.ac/hadgb/.bbdc/.ghgc/dghch/b.haa/hhbhh;agcbcgahdbhh;0,1,r,acb
+b#b#./bdb#b/b#d#c/eechh/.adac/hgegc/aa#c#/c#dda;bdbechagcdaf;1,7,u,gdfaff
+h#hc##/fdb.fc/dhbdga/b#.da#/c#gd#e/g#fd#c/dca.de;hfbcddgadace;5,3,l,adcaae
+ee##ed/ebdgfd/begg../b#gf##/efggfe/gcag.c/fgd#a./c#df#a;ebdeggfgfadceh;1,7,u,deehhh
+aefcca/Egac../efafcB/BcaBF./cBFb.g/e.bfbB/eaBge.;efaccabbfgeb;
+d#ga#d/GHcHee/ggg.eh/.cAdhG/Gggfef/ae##ef/fCfhHF;ghdgaecgfhef;
+#db#.b#/acbacd#/ed#.aee/g#c#e#g/#.cgec#/ce#.#b./.bg#eeb/#.gc.g#;bcadeegcecbg;6,1,l,cec
+gb#g#c#/#CCeb.#/#bceggC/#cG#fg#/eaGFGfe/e#a.a#./ehdhHdc/c.#c#gd;cgbecgfeahgcd;
+d#aada/hcahde/faaehc/ec##cb/dhdbce/eaaeff/f#dh#f/.fbahc;dacheafcfedhba;
+ddadcca/BhBgbhH/#chBbC#/Bg#a#ch/eg#h#.G/..fF#cg/e#fe.#g;dcahbbgchgef;
+gcgccg/A#ee#./Fa##ab/FBebbb/#bHHh#/EfDdDg/H.g.hh/g###EE;gceabbfhgdeh;
+fbaddf/caacad/ahaefd/bc.cec/hcdd#h/hfffhe/b####h;dfacacedbhhf;
+####d#/#b##d#/e.#Dff/h#FhBb/f.ABaA/egahh#/e.ffFa/D#gh##;dfbhaaffghedb;5,5,l,faf 5,7,u,ghddbb
+#hea#/eaa.h/geaag/g.hhg/eahae/.#h#a/fcfgg/a#bbc;ahageahegfcb;1,7,u,efcb
+ed##ee/edbbed/#.edb#/.e##dc/ebccb./gehege/h#e#db;eedcdbebheeg;1,6,u,heeeg
+ceee.ef/beecf#B/Cf#d#eD/bgbbb.d/eg#a#ag/EE.f#ba/#fedDe#/#dbG#f#;eebcfedgbadfebg;4,7,u,gbg
+gc##fc/#gffb#/#cf.dc/#.dbg#/.#db#./ebbcce/efbbf#;cbffgdcbbefa;5,6,u,faaa 0,2,r,fbfb
+ggagh/baDdb/d.db#/hAggE/aDebb/d#g#e/haDgd/dbgAG;gdabhdbgeadg;
+#gahah#/dChCadh/.dD#gdG/#eeghd#/hcff.ag/Bgbfe.B/###A###/#Hhha.#;ahcddhggebfah;
+d.dgcdd/#dcdAA#/hE#.#gA/gh#b#eG/FgHh.eb/HD#c#bB/D.hfCfD/#gbcC#b;ddgacebhhdgfbc;
+bgeghb/g.g.ee/gd##hb/da#gbb/bhdcfa/fcfcac/cdddc#;gebhgbdaccfd;
+eeegae/gcgdec/adeaca/#heae#/hagdge/##.d##/cadcca/#dahg#;gecaedeaghdca;
+eeg.h#d/G.d.ecC/da#CFFg/H#ddd#A/#CFddc#/h#ahd#c/acgfCCg/gHafFHa;ecgdhdfdacfgcha;
+#bcghb#/g.#h#eb/##g.c##/.cehfcd/dh#c#ha/#fcdchc/cefcafa;bghcechcdafcf;0,5,r,cfcf
+cgeedg/g#eg#d/dc##gd/#h.gcg/dgd.hg/hf.c.g/cddcfg;egdcgdhgdfgc;0,3,r,dgf
+cbg#dbd/#acaa.b/#g.acaa/##gaa#a/bg#d#.d/bg#d#a#/ggg.dag/.bae.ee;bcdgaaaadadgebg;0,1,r,aadadd
+fhdfhdd/.h#c##c/f.###g./#aegc../a.a#.a./g#..a#./e.###cf/#.bgb##;hdfcagafecbbg;5,7,u,cbbbgg 0,3,r,fafecb
+geeehfg/h.e.Fh./GGFEEfE/ee#c#fb/fc#C#Cg/gcaGCgg/aAgbg.B/##G####;hegeffegcbcgagg;4,7,u,ggg
+fdgd#gg/###f###/bbffdca/c#fbb#c/aabafa./fcaacc./#hcbc.#/facahhf;dgfbfaccabcahf;
+ecgecgg/#aecA##/h##a##b/da#.afa/F.Dh.dF/fhBhhAf/#.#aaB#/hF#d#dd;cgaehadbffahd;
+dhacc/be#ae/hda.d/cfAcb/CagbE/ahBfC/hgbfG/#h#Hb;cadechbafbgh;
+hccdc./C.hCgG/.hfG.H/hcdDfe/BghFBb/ffggf./aaa.eE;cgchbdhgffea;
+cbchchc/ggDg.cD/#.HgCD#/hFEfgbh/DGEhA.f/FD.ebAa/#d#f#f#;ccgghbdehdffa;
+aga.aa/ag#hhg/#gagg./##gg##/#fc.hf/efbcgf/ffbfcb/h.##e#;agghagbcffcehf;5,7,u,fcf 0,4,r,ehcch
+c#dd#./D###Ec/.adedA/eb##EA/ebcc.e/debFeC/e.fF#B;dacedeebcbfb;4,6,u,bbcbbb
+a#aga#h/#ahhgg#/gh.dgAd/ghGg#cC/HfgCaCd/cE###Ce/#eeffc#/C.c#e.e;gahcdgahcgefec;
+#ccc#/#fbcd/dccdb/e##ff/he.bg/gfaee/ea#df/gfa.e;cdcfbhdegeaf;0,1,r,ddhh
+h#eh##e/#g.Hgg#/bA#a#bd/bE.#CaC/Dca.Ccc/##a..##/eda#eE#/f#h#Aaf;hegacbdcaaefh;1,7,u,afhh
+.####d/ggaaaa/DgaagD/A#BeHg/HbbAah/gB##ea/baab#e;daghaagebbae;4,6,u,eee
+gb.dbh/Gh##Db/H#Fd#h/hff#Dg/FfFeCh/ecdfff/cfDFeF;bghdhcffffed;
+bgb#ded/deefg.b/#d#g#.d/#ggfdg#/c##e###/hffgdg./ch.fhgc;bdgedfgdefghc;0,2,r,eddfe
+h##h#dd/dh###hh/.#a..#h/a.ag#dd/d.hba.a/.h#a#g#/ga..eha/#ehhce#;hdhdagahacebh;6,5,l,accbbh
+.bbd.db/dddGGDc/GbggB../ecechGg/bfhge.G/bf.baBF/afa#aff;bddggcgbhebffaa;3,6,u,haa
+#bcaebc/#BA##f#/aeg#ggc/fE#c#dG/##fhf.#/.gBgdHf/b#CbCbF/b#bD.#h;cbegfahdfgbcb;
+gebbbh/hc##bG/.cCbGe/HHe.EH/dccgbh/#Ceeg#/HgddHh;bghecbhcdgeh;
+dhfcdd/.aDdfb/D#cd#D/aafhcc/dhbHa#/ChbbAB/#aCHb#;ddfcdhbachab;
+hfbba/abhha/cfc#b/c#f#b/b#e#c/#c.de/c.e.c/#d#cc;habcfbcedccf;0,5,r,cdf 0,7,u,ccff
+g#ad#./bhdbhg/a#db#h/gaaaga/age.ba/.cgace/#gbgg#/aa#acb;dgabhaagebgcac;2,7,u,eccc
+hfb#f/hhhfg/#gbgb/hbf#./a#h#g/aafdf/ead.g/adeeg;hfbhgfbagdae;0,2,r,bba
+#acae#/chHhA#/BeGgge/#Gged./bbChh./de.gdd/g#dg#g;ahegcbghdedg;0,3,r,hde
+#habha#/aeb.hbe/ehcegeh/dg#e#.g/.##c##e/df#e#fe/f#chd##;habeehegcdfff;6,6,u,ffffff
+##dd##/dCedeG/#dCCec/#G##E#/C.##Cg/aE.b.b/bba#b./g#ba#g;dcedgceabbga;0,2,r,deaaga
+afbaab/aafbdc/#df.c#/hc#dah/f#hb#g/#fgf#g/bffb##;baafdchbfgfb;5,6,u,bbfb
+#c#fcb#/geb##fe/afbacg./gcfaeh#/a##c.#b/a#db.#b/hf#fc.h;fcbgacehafdb;2,6,u,add
+eg###g/efge.E/.e##hF/hehFhf/efE..h/AeFcAf/f#EEe#;gfheeefhefac;5,6,l,hacfc
+gd.ad/.#fgd/aabgf/fbfbf/#dfc#/hd#b#/b.ccb/eebhh;dgafbfcdbhbe;4,5,l,bdbe
+bbfhfc/.cbcfc/h#bh#f/.ffchb/hc##ch/ba##gc/cgggag/bbg.b#;cbfhfbcchgabga;5,7,l,aaaa
+ea##ea/#h.ceA/ddd#HG/d#dG#H/.cdChh/#e##D#/ded.Hg/.hGhe#;aehdcdghdheg;5,7,u,hgg
+ebddbb/hbbdab/##e.##/c#e.#e/fheaeh/ca##fe/eeccce/#ceef#;bbdaheefcece;
+d#g#g/edcEg/dFffc/b..Eb/F###f/fhcHf/cBaf./f#CAc;gfdeffbchcah;1,7,u,hahhh
+.gcghh/gGgbcg/e####./h.cbb./e#ef#c/#FeAce/FaeEec;hgcgbeceafed;0,5,r,aeddd
+.gceeg/e#GGgg/b####c/#ccabc/EB.aaC/fefcE./G#FC#c;eggcbcacfedg;0,3,r,ddggd
+geaaa/AEgfa/FhefG/hDAb./A.f.a/FdBdA/FFhd./DfdbF;eagdafahfdbf;
+g#ggg#f/BD#B#Ag/.D.gfd./aefgcb#/f.gCFcE/#G#f#c#/ceGeGca;gfgbdgecafcge;6,3,l,ege
+hb.fgg/bhdg.d/g.dFhb/g.g.dF/GHBhbb/gegDeg/hegD.g;bghdfdhgggeb;
+ff#f#he/#f#d#f#/#d#e#h#/#Hc.eH#/He.cFdc/A##c##h/cceAea./DddE.ee;fehfdccheead;
+cc#c#cc/F#ccC#c/Bcgc#b./Cf#B#DF/fDEggDf/##.fe##/#.F.eFB/Bbcc#Cf;ccccfgbfdecfb;
+affhaf/ff#caa/a#ae#C/chbeBh/fe##Eb/ah.AeH/eaHAAa;affcahbaehea;
+b#dbd#g/b#d.##./G.hHeGh/f#fF##h/##hhH##/#.EeDhe/gbeBDgd/gebhbBb;dbghfhedhbegb;
+ccbce./.bd.HH/achdD./daBcHh/hcfEeA/gE.DGE/.dgfFe;cdbhcaehdefg;
+eh#b##b/hdE#eCd/#.hchH#/cb#D#df/f#ahd#f/.a#a#ag/gGgd..A/fgfaFG#;hedbhcfdgaagffg;6,7,l,ffgfgg
+..#.#ad/cddacc./#.cdccd/#.a#c##/ccd.bba/....bfb/.#bfb#g/.#gagb#;ccddacbgbafb;6,7,u,abfb
+ff##.f/#afeff/aabeaa/aabgba/gefafg/##ba##/g#cb#b/bgbccg;faffeaabagbcbg;0,1,r,faab
+##fa##/c#df#h/feEdCe/.#f.bh/#daah#/fhcffh/gBafbh/gG.Aaf;dffeafcbhhga;
+dddeaa/bbaebd/a#ea#g/addd.e/degeee/ge##ff/ed#fee;bdeaaddeegef;
+ce..h/hChEc/#H.h#/HEFbF/F#D#b/fcbgd/gfdgf/g#Ghh;cehhdfbfgghc;1,7,u,ghcc
+#g#g#c#/H#dCD#h/dcHG.hd/#fc#dB#/.#CHd#f/hhhHfHH/fh.bbHh/#hC#FFg;gdcdhchbhfhhfgf;0,7,u,ggfff
+cdahhdc/#dh..F./#gdbdG#/bd.cgga/f.#FGa#/.#Bc.ch/gC###H#;hcddafggbchb;6,6,u,bbhb
+#bbhb.#/.h#.gh#/##hee##/#eb#hg#/ceg#bgd/fccgdgg/.ccced./###.#f#;hbegghgbedcfc;6,1,l,gehgbf
+agaag./ba.aga/b##baa/#.dae#/#d##f#/fefdee/#e##f#;aagbadeeffed;0,6,r,dfeedd 5,6,u,fee
+bc#f#fb/cbbbhff/dc#d#bd/fbh#chb/#h#f#bf/fe.ech#/bfebcdb;fcbbdfbhhedcfbh;6,5,l,hddhhh
+hfcddd/hE##fF/eE##aH/acBbbb/cBha.#/hh##bh/#EHEhe/BH#Fhh;dfhecabbehhhbf;2,7,u,fbbf
+ca.hhh/#ad#eb/aff#eb/g#cd#d/#dged#/.ddgda/##.b##/adcccd;hfacdebgdcdda;0,1,r,fcdda
+d#d#f/b#dHf/Cbhec/Db.DE/fbdcB/bfeBf/bCbch/bbcfB;dchfdbbebfcb;
+eeaaae/eE.eCC/acb.ab/a.Ee.D/ddADB./bfbEda/B.afdf;aaebceeddbaf;
+#b#b#ff/#gAfGG#/fB#a#aA/#cfddd#/#CDaAc#/dFEEE.d/cEcce.G/#eG#g.#;bgfaacddfeceg;
+#h##h#/aaaeh#/#a##a#/dceeg./#.adg#/ac#ceg/.ec#ac;haadegecacgf;5,1,l,aedg 3,6,u,gcgfff
+egbdgg#/CgeBaad/ebdbaEE/ceBdDgc/bc.BDCc/chgcchc/c#bcH#B;gdaegecbbcdcbhc;
+hafebbb/fahchhe/gagcbch/f#cg##h/c#bcb#b/bb#.#.b/be.#.b#;afbchchgebbb;
+###b##b/Aeebb.B/AA#cd.d/e#eDb#C/F#CEC#e/#CeEF.#/.e#g#cF/hGH#hG#;bbdeecacfgeh;
+ebbdbdd/.#eeb#B/be#g#B./CAaDddg/#baBCC#/Ea#g#da/#.###e#/Dde#EAe;ebdbgbdaceade;
+f#ffb#b/gc#c#bb/ebd#g.c/g#.eg#b/#hheeh#/eb#d#db/bgfaged/#df#.d#;fbcgbedhgefdba;6,7,u,faa
+#cadea/dabccc/bgeebe/de##eb/ffbggb/h#.f#c/b#hh#b/##cb##;abcdeegchbfb;
+.gcagfa/f#gFc#a/#a#a#a#/#eEcha#/#ddADh#/##A.a##/A.#E#Bb/aAAbha.;agcfdhaaeaab;
+afgagd/.hhcff/dfhcfd/a#ag#c/hgghaf/d.haga/ad##da;ahdcfgfaghad;
+.b###cb/d####ba/cAfffgD/fC#g#DF/a.bCaCa/AAb#afc/.bgg.G#;bcdffagcaagbd;6,6,l,gaddd
+aahhab/daahba/eacbec/ae##ad/aeaec#/a#.e#b/dcbccb;bhaeeaaacdcb;
+dddee/ff#ae/agg#f/ddadb/ge#ae/ae#bd/bg.dg/##h#a;edgfadebagdh;0,7,u,gdhh
+d#cc#c/ddecE#/che#fh/h.##Hc/fhadhf/fa.c#f/hA##cc;dcechfhhfadc;5,1,l,hfhdd
+ac#c#d./ge.d#Gb/gABagd#/Gb#Gdc#/a#a#.#a/DedADba/DBDAE.a;dcgabgaebddaa;6,3,l,aba
+#abhh#/b.ahb#/e#ah#g/egdegd/#hd..#/feaddf/#aa#ef;hbeahddgafef;0,6,u,eff 5,1,l,dhf
+fcdc#a/a#dc#f/e.ggAG/gFEeed/GcFgHg/g#hf#f/gAeafc/haFecf;fedcagggefhcfa;
+ahcad/dHcad/acdHd/bEbBE/d.bea/.fbfc/.cAfc/hbh.H;cahdedabbcfh;
+#.ea#/C.eEF/eE.cb/aefa#/G.fcc/#C#B#/BcCBb/#ggg#;eaefccbbgghc;4,7,u,hggch 0,7,u,hbc
+fhchch/fcfhgh/.hbcbh/ggbbhb/hcaaab/bb##ch/#hb.h#;hfchbchbbagh;
+ebccbc/cdege./a##B#./Gad.ag/a#cd#g/.DacdD/a#dgGd;cbedgcaagddh;1,6,u,dhhh
+bhbgb/fghgf/ghgf#/.fgd./##f##/.dddd/hdhda/ffahf;bghfgfdddahf;4,2,l,dfad
+addddc/ac##fa/fcdb.c/bcbbch/#ddhfd/bhhddb/d#hd#h;dacfdcbbdhdh;
+#beea#/hfbhfE/aBfBHh/ahCbhf/fBaa.c/B.bacc/cC##Bf;fbehhabcbafc;
+.bb#b/ggBFf/f.bg#/GG#g#/#gEg#/###E#/addaH/A.hha;bfbgggeeadha;4,2,l,bged 4,3,l,eeeaa
+behebb/.####./eh##dg/#g##h#/.c##dg/affadc/#hh#ec;behgdachfced;3,6,u,hccfdd 0,6,u,acede
+d#bgh/#ada#/ad.da/ggbgb/afcgb/bgdch/cdehe/ebffa;bdagghadbfce;
+.e#f#f./f##h###/hh.hfea/.fe..ga/#..fh.#/#h#h#.g/g.gga.g/.#.h.##;fehfghaghbgf;6,7,u,bgfgf 0,5,r,ghbbf
+dddff../####b##/cac#afe/#.abba#/aagggcg/e#dg.#a/ad#g.ad/d.#e#dd;dfabgdegacad;
+ff##fc/aFahc./FHdbca/D#Ahf#/a#.b#h/Abfhdh/b#BBF.;fchfaadbhbfc;1,6,u,fccc
+bcbbggh/hhbhbhg/#fccaf#/#aa#bh#/a#cfc#e/dd#gceg/ad#e#ge/af.effe;gbhcfhabcgefeda;
+h#ee.#e/fhfhef#/ehdHaa./.B#h#ab/De#H#Cg/CeBDheD/cgGCDBb;efhehadbchcedbg;6,1,l,echcdb
+ffffff/#g##Gf/ddddG./.dhdd#/#Cfe.#/hggbcC/gebEb.;fgfdfddhcegb;0,1,r,fdhd
+fbbfa/Cf#cc/EBEEA/a#F#F/aAAGF/hhgbh/hBbHh/bb.Bg;bcfaefaghhbb;
+ddh#bbc/.#D.e##/cCb#HHF/#e#.#c#/eEfEC.b/Fc#fheh/b.h.hf./bf#.#Hh;dhbcceffehbh;
+.#.h##f/cfEF#.f/ehh.bf#/fHh.cc#/#H#.#H#/#cdCbb#/#f#e#dg/fg.#ddg;fhfehchbcdfdg;6,3,l,hhcfdd
+ddb.b/h.#d#/EbdBe/#G.e#/beDcC/#gedD/HDEcg/#Ggh#;dbghbedcdheg;4,1,l,ghhbdh
+eh##ef/efggfh/geeggg/fg##be/hhdgb./hfhedg/gg#deb/hfgehh;fghegbeghfdghe;
+##.#hda/dhade.h/#..#he#/g#gccde/adabghb/.#d.#ch/...#fga/gffgf##;aheddgchabffg;5,7,u,abff
+.eebbe/fccccb/c#fe#./c#####/fe##f#/efff.c/##dh#c;ebccfedfhcff;5,4,l,cfff 0,6,u,dhdfhf
+badbg/dDF.B/gGHhD/hhaFh/AdfdA/A#h#h/faHaf/h#faA;bdgadfhhhfaa;
+aehae/he#fh/#faa#/dfaee/#ga.#/dfafg/agfa#/#fea#;eafhaefgafda;4,6,l,fdfaa
+#dfh#fd/aafffhd/e#feh#e/ah.fhee/hff#g.e/##eee##/f#gee.a/aefgaa#;fdfahehgfeeeafa;6,7,u,faa
+dd.a.b/ba##hb/#dahdh/.###dd/.g###d/ccfcda/#ceffa/degcce;bhdaddffaeccgd;0,6,r,gdd 0,2,r,dafff
+ehhcec/eDhee#/De##d./FhhDfd/f#.h#c/.#cb#b/b.cbb#;edhcefhbdcba;5,1,l,dbc 5,6,l,aaa
+geeddc/.cdGdc/.bGb.b/CcFedD/Bcb.bh/ffHb.B/hhbhH.;dcgedbcbhfbh;
+dedeeha/d.d#geh/#gacgea/c#ddc#e/cc#a.ac/cfc#gbg/c#.#f#d/.#fbb#a;edhgdaecadgbfcc;0,2,r,hddg
+cc##gh/hccbcd/hbbchd/gh##hg/h.ahde/..hdae/ea#fd.;hcgchbdeahdf;2,6,u,ffd
+#gfbb#/#fgh.#/hbbgg#/#g#gfd/bb##hd/dbaeec/cb.ec./cae.ce;bfgghbbdecace;0,3,r,ebca
+hhhhab/BgaHg./hbGbeg/abgHbG/hhhH.h/db##bD/ed##bE;hbahggbhhbed;
+#ggdg#/fd##ff/g#e##d/fGEgd./#Ffhh#/DebbhF/#HDeh#/BhffeE;gdfgfdehhebf;
+geefb/gbaff/cg#bb/abceh/bbbca/ah#ha/#bdha/dh.dh;gebfabchbadh;
+gf##bg/fbhhgf/bbgbgh/.h##b./hgahcc/cbeabf/f###ba;fggbbhhcbafe;1,6,u,eef
+fbebefb/##f#D##/#eecaEa/DAbdEab/#H.HdC#/ehaEedg/DDCdg.g;bfedaebhcaedgd;0,2,r,bad
+.gggdd./g#fdddd/g#hfh.h/h##h#gh/#a#a#f./hchhagc/##ghch#;dgdfhghcghahcf;1,6,u,ghcff 0,4,r,ccf
+dgdhh/Dd.bG/dGhB#/Db.bD/c.dcH/BBabH/c.cA./ab.cc;hddgbdbhbcac;4,2,l,dbh
+e#g#e/GaGgE/gaGdf/AFfdF/fA#fa/aBG.b/Gbfbd/GfBBF;eggfadfgabfb;
+gecag/aahce/g#h#c/#hbe#/#hede/#.dh#/dhdfg/gfedf;cagheebdhdfg;0,4,r,bbdg
+ga#e#aa/AaEEeaA/acccede/F#dDagf/g#eda#A/.ddaf.f/.f.ef#e;aaegcdeafafed;
+hhh#hh/hbaga#/##gg##/ffagac/b.fcaa/c#ffba/a#g.a.;hhbaggffabca;5,1,l,bbfgb
+#.fffb#/#fccffb/##cdbd#/ddd.hdh/hh#.#de/e##e##./#c#e#f#/cbfebcf;ffbcdhddheebfc;0,1,r,dhhdeb
+dfbfdf/bbhD.e/edHfeH/CHh.Gh/aFgdbh/ch.fBc/DbbAaH/BB.g..;bfhedfhdchbabg;
+feeggff/eaAggaE/FaAGAff/H#cgf#e/.hF.gah/#feFG.g/.Cfa#af;gfeaafgfehcgfae;4,6,u,ceee
+ccc#ccc/#c#g#g#/#aaggc#/ch###.e/hd#.#gg/#fdd#a#/efhe.ed/#.#e#e#;cccggahdfeedf;6,7,l,fddfff
+##g#d#c/hDg#cdc/H#gfF#D/a##d##./ffhh#Dh/hc#h#aH/.#fac#./fd.Ddch;cdghdfhhafcd;
+#fhbbb#/fefbbhh/##eeb##/ffeffgh/e.#e#.h/gf###ga/ffhafaf;bhffbehfgefa;
+hahhe/#eh.#/hfahf/hhfhe/ad#fd/chddd/ffccf/ffdhh;hhfeadhhfcfd;
+cbacab/.bcbbA/#Ccbc#/gggD#f/#hdhh./##fD##/d.AfBB/DaBa#D;acbbcdhgafbd;
+degedg./hFdHdDb/bgEhede/C#afa#B/h..EcbF/HH#e#bE/CBccEac;degdebfhehabcc;
+.#ccff/#####f/aaaf.f/#fac##/ceac.a/#ec.ge/hehc#g;fcfaccageeha;0,5,r,eeahaa 0,3,r,gcc
+chhhhc/.aaggg/FfheeH/He.gfc/af..gF/g.HdfF/D.fdfh;cghhefgahffd;
+cgaggag/ab###gc/fg#b#bb/b.fdfbf/dhehfhc/cdehhfe/c##c##h;agcbgffdbhech;
+ccbccc/gGbeec/#a.GB#/hAffef/hAhg#d/#aGdH#/gHahda;cgcbfaehgdha;
+gbbbg#./ga###CC/hcc#chh/.h.e.cH/a##E##a/Bbeaeg#/HbA#a#F/E.e#g..;bghcahcebeagef;6,5,l,geeeff
+ecaec.e/AaeeaA./c.#a#EG/#afGcc#/cGg##aF/g#g#b#C/FFcbBa./bfbcB#f;ecaeagcagfcbfb;
+agggg/ahggg/hhg.g/#ab##/hbhcb/c#h#./cc#b#/cc.bb;gaghgbhccbdf;4,6,l,dddfff
+.hhbhg./###g#g#/CGcg.g#/##bBb##/.hBB.A#/bab..Cc/ca#.#eC/C#cEb#c;hgbghcbgbaecc;6,2,l,hghgge
+fgccc.e/egf#f.e/.gg#G#g/g#.hc#a/hAac#gH/.B#a##c/##ga.##/hHbAhB#;cfgegahcgabh;
+dhbbe./bEee#C/D.hHDa/gdggcd/g.##ea/.gAced/cecaee/c#GA#a;bhedadgegccea;
+#bbgcg/gcbFfh/#chfh#/cff.F./h#ch#c/.bg.g#/#GbBH#;gbhcffhcbgeg;5,5,l,eegegg
+f#hf#g/gedheb/bdeg#f/h#eh#g/geh.bb/bhdbed/hheh.d/#gdee#;fhedghbgebhde;
+bgcgga/CdbcbC/a#Da#D/aea#ce/.#eg#f/ffcGgA/FggFfG;gbcdaecafgfg;
+g.###fg/d#CAG#D/Dg#bgfh/HADb.bG/B#HeB#F/db#d#da/dCcee.d;gdgfadhbbdce;
+gbbaha/a####d/ghgfeh/bdfdce/cdfe.d/a.##dc/#ab.ea;bghaedfdcaeb;0,6,r,ebeb
+h#ddd#./ch#d#c./h.#.#hd/gca#hdg/##aae#g/ehchhah/#ahehe#;ddcghhacaheeha;6,6,u,hcca 0,6,r,eeaaa
+ceefbc/dFgecf/bH##.d/#hhg.#/fdDHBg/ehhede/adffaa;fcedgbhhedfa;
+cccee./.efgbh/ageafg/hfdhbe/ea##hb/fbhbbf/d#fh#./.####d;cgeefhabfhbd;
+.#bhghh/#.fFgBg/.H#b#gE/hBefFgg/#hchF#E/#ggfbc#/Cbcc#.e;hbggfhefcbghce;0,4,r,ghehce
+#abad#/BBdHDA/A#aa#h/fF##d#/#hcFf#/d#f.#a/aACGcg;abadhfcgafdh;5,3,l,gfhdhh
+gf##f./CcHCCC/cfffgf/#cgB.G/#Gbhc#/B.bhh./#baaB#;ccffcgghbbha;0,3,r,cgahh
+#fefhf#/eh###hc/#e#c#e#/dbbgcec/d.ddeag/cbehdag/#aeaeaa;fheebcdcagdeah;0,6,r,cdhh
+fffbdbf/Dc#f#cD/FgccCbd/DdbDgd./CEdD.Ce/bGdEdcH/BhbHbBc;ffbdddcceghdbbc;
+afaff/hbaah/#a.ae/dded./bbbbe/gged./dd#bg/#d.d#;fahabedbgedd;0,2,r,heed
+#hbhhc#/#acabac/bb.cc.A/#c##bDb/#aHh..#/daHGcdc/#Hdcdg#;habccbdaghdch;0,3,r,dghh
+#eeaa.#/F##a#eB/dd#e#EA/d#Deb#c/bcBccAA/aBBc#Fb/bAEecDB/daFfeff;eaeabccbdabeffd;
+hhghh/hgada/ddfcf/cagf./agggh/acgaa/#dda#/ga#gd;hfhgcagdaagd;
+cchc.c/cfadfc/he##da/eaddde/ahadda/defede/#f#ff#;cchdadafdeef;
+hd##gh/hfecde/fcfgec/#echh#/hegdhe/eece#./dcddhh;hfdgeeccehhd;
+#g.hhc/CfAgfa/g####h/A#.d#h/#eHE.c/DggHgf/#hg.gE;hcafghgegddh;0,6,r,ddh 0,4,r,gdhd
+ceeccc/aaaca./aeaac./#a.ce#/e.##ab/bc##ce/hbfe#e;ecaacaecfbeh;4,6,u,fefhh
+ee.heec/bBdc#ee/dh#hhbc/dfeDDHh/eH#e#hF/H.hdff./fHf#abA/#bb#ha#;echdbeehdfhahfb;
+gggddad/agdgaaa/fa#e#fc/gc.#agf/cedcegc/bdbbgcc/cbaabcb;gdfaaggecdcabcb;
+eccceea/#ba.ab#/dbbbdcd/#hd#bdd/d.cfdch/gadadd#/fghaf.g;ecabbcddhdgadfa;6,5,l,adaa
+fbhghh/#FBfE#/CEBhFc/g.eFc#/A#gh#A/af.hfA/#.####/#Hhcc.;hfebcgfhafahcc;5,3,l,faafh 0,7,r,cccc
+###f###/ffhfchf/b.hc#hg/eehcfbe/geahbeb/#..#ah#/#agabb#/fha#a.f;fchfbhgeaebahf;3,7,u,ehf
+#hch#/bbbhB/ABC.#/cacaf/faAah/fdcbH/fddCA/FhfAa;bhbaccaahffd;
+ddfeae/bbBAeB/hbDFaf/bb##hb/gh###b/hc#Cgh/h#Bb#g/b.BbCb;adfebbhbhgbcb;
+gf##ff/fhhagg/ahf..g/gaafaf/#ccf.f/##.cg#/##h###;fghfgafachcd;0,4,r,achcdd 3,6,u,dch
+dcbffa/CCdFfd/cAcbhb/.#ff#d/DDabFB/B#HF##/GcfHGg;cfdafdfcbhbg;
+bccbbc/c#.AcA/.c##fF/HhHff#/#A##A#/ffadfa/Fbf.BD;bccafafhdabf;5,3,l,aaadb
+#daa#/#b#d#/adfdb/dfbaa/caf.d/b#g#b/gcgf#/c..e#;adfbadgbcfef;4,6,l,bef 4,7,l,ffeff
+hbbebhb/#h#b#bd/##.gc##/dhdedgb/#bggcg#/bgg#bgh/.dgbhef/ef#e#bf;bhbedcggdgbhbef;0,1,r,ced
+#dede#/f#de#e/de.d.c/fhcffd/hedffb/gfc#gf/gd##fb/#d.b.h;eddfefchgdfb;
+#e##e#/eebece/c#ea#a/ehcebb/h#ha##/bfhaaf/h#ab#f/bhfff.;eceeabhabfhf;
+fg#f#gf/.eeGEAa/fee.f.E/efdeeHa/edgf#.H/ecGE#hb/dbcFcgc/#bccf##;fgaefheeedgfcbc;
+#.#d#f#/Hc#f#cc/d#..d#D/#FD#Dd#/DHaah.c/.adHde#/#c#FdEf;cdfdhaddhefcc;6,5,l,dcc 2,6,u,hhecfc
+babbaga/aabgb.b/aga#bab/gabecc#/bcbgeee/gegg.db/edeeedg;baababggbceeegd;
+cdd#cac/cea#cdD/Aa.cdEa/d#..D#e/.hg#dhd/Hb#C#ba/bdFDGfg/FbCcdbB;cdeadcdahgbbfdc;
+gh#.gh/#h##ga/a#af#./.#be#a/ab#efa/a#af#d/b.a#ec;ghacdfaehaba;0,1,r,cddhca 3,6,u,haah
+aeacah/eH##g#/HGecCF/c#cg#f/cggfcg/gGcccc/gccc.c;acehgcfggccc;
+eefee/#EEB#/acbCa/Fcbf./ea#ee/gbdGg/HdBhd/ggbGH;ebfceeabghdg;
+hddbbdb/e#hee#d/#edgege/a#dhd#e/f##e##./bdf.da#/###b###/#..ffh#;bddheegedbffah;6,5,l,hffah 0,2,r,egb
+.#ggc#c/gad#hAA/hd..Aac/.Ad#aF#/edHBfAG/af#g#bb/fEBDfeC/c##b#fC;gcadahfgadbebfc;6,3,l,gbd
+a#ee#a/ef##a#/.f##bg/#f.e.#/gaecbc/ebchca/c#hc#d/gdhdd#;aefecbghcdad;5,7,u,add
+bfbebe/ff##fe/D#dd#f/eCcEfD/dhhcdd/hDdcCE/e#DdHc/.HDhee;bfefdehccedddh;
+f#ef#e/aeAfag/cg##H./Chhe.c/#dgCdg/gheGe./fBfbgh/bd.fcc;feacghehdcgbgf;0,4,r,hgg
+#cbc.c#/.hbbe#f/eh.hccf/ceeceff/#eggccd/ffffgdf/gc#g#df;chbecegccffgdff;0,4,r,ccgff
+..efee/aaffgg/dg##aa/g#dd#a/aaadd#/.gfahb/gaafha/d###bh;eafgagddaafbha;1,7,u,aafba
+ehedfh/dcfeeh/effhgf/#cheg#/#dddc#/b#fggd/g#gh#g/.aagg#;hfdeecfgdhgagb;5,7,l,abb
+.hbahc/BAA.cb/dfbbbF/hFC.C./CCFcbF/..dfdc/Bccccb;hbcafbfdcccb;
+ceceeb/.BdcbB/BdeBe./fceb.c/dhdB.e/Hc.BfC/HEHhcF/dehdc.;beeccdbhcdbfeh;
+bhehhg/#haaab/gebcah/abhbca/he##gh/b#fcfh/ffff#.;hhabeagbhfcf;
+#fbbh#/a.#Bbh/h.DHd#/hbhda./AfF#aA/ee##Eb/BehHeb/hf##hh;bhbdfhaafeebhh;5,2,l,bfafeh
+fff#d/BdDgg/Cafgf/.DbcD/bbCCf/dAbhC/#AEE#/hBCeh;dfgbfcbdaceh;
+hc#chc/hbfaac/cc#b#f/efacba/bbecag/ae##bc/fgfafg/fafaf.;chacbcefbagffa;
+ffc.#./cC.#D#/fe#fc./#.#Ef#/#E.cCg/h#gG#e/hEc.CD/hh##d.;cfecgefchhdb;0,4,r,ecfh 5,1,l,hbbb
+ggfdddf/hDHb.gD/dgceggg/bhcceg./.G.gBAf/aGgehah/GhcccGg;dfggdbcghechagg;
+gbgehh/bBeGhB/gb#beh/gbha#h/Ab##ga/Gd.gb#/#.dbD#/.d##dd;ghebghbbagdddb;5,5,l,dgddbb
+##hbb##/ah.b#ab/gh.aage/###.###/.bgehcc/#gc.e.a/.he#bea/.g.aah#;bhagechbaegac;6,7,u,ccc 0,5,r,age
+aggbga/#egab#/eggb.h/#be#.a/#eebah/egabgg/#haaa.;ggabehbaaegd;0,6,r,ddd
+.bgaba/#b.ab#/bg.ggg/#b##bb/ebgbb#/bfbdb#/beeef./e##f#d;bgagbbbbefdfea;5,4,l,fff 2,7,u,deaaa
+chfafd/ch##FF/#cF.D#/fFefaa/.gEGdb/ahb#E./dFDagA/##bd##;cfhaffdegabd;
+dcfbc/gbdfc/hfGd./#hdfb/GDffh/g.dgB/#g.d#/#.bh#;cdbgfhfddgbh;0,3,r,ddhbh
+h#cch#h/#f#.cc#/g.#h.h#/cgahcc#/##d.d##/cgffccf/e#fgfgg/egedgcg;hchcafdccggfge;6,2,l,aac
+a#a..#a/#abaae#/abceebe/fce#cga/e.ggeg./#fgffe#/afaa#f#;aagcbeeafgefaa;6,6,l,aaa 4,6,u,gea
+a#da#a/cb.a.a/c.ddba/#debac/gdd.ge/e####e/eegdha/ggddee;aadcbeadgehedg;0,3,r,aeghh
+ahcfba/bebeee/fafcah/e#ea#b/b#hdd./agb#dc/hhggh#;abefhcaebdhg;
+dffdf/#cfD#/cgffd/DhdcC/hcgCA/ag#hb/gag.g/gBbGG;dffcdgchabgg;
+ggage/E.Caa/HhhEa/.add./BDc.e/bbHC./#AbED/bHD.e;ghaeadcebhdb;0,6,r,hdb
+geeef./e#fg#f/e#gged/dgegaa/#gcea#/eeegcc/edegee;efggedecagee;
+#c#b#d#/dbbddd#/.cbbbce/.f#f#df/.hg#hch/ebee#gf/gbf#bfg/gefgf.f;dbcdfbchebfgegf;6,1,l,cce
+ghbbb/gghhg/.geEd/DF.HG/HdfHd/fef../cfccc/cDcdf;bghgehfdfdcc;
+d.gcabd/HacDa#h/bgbhGeB/#hc.Hb#/.#c.HbC/GEdefDg/#FgfC##/gdGdgdd;adbghchbecgfdgd;
+aa#ad/dbedd/.H#dd/b.Dbd/dgH#E/.#ggE/hg.hg/BBf#h;addbdehggfhb;3,7,u,fgfhb
+cdddgg/FagcaD/#Fadd#/f.Ega./aGc#e./#e.hHh/HHbbg#;dacgdfgeahbh;5,6,l,abh
+c#gaag/gGADaf/GaCcfb/Bd##g./DBaaaF/ghEgaG/#EHHE#;agcfadgbghae;
+efedebe/hfhcdfb/ghaedcc/cadcehg/geebef#/caccd.h/f#fcd#h;fehecagdcdbefhc;
+#chb#/cbcch/cfcab/#hhc#/chhcf/h#a#g/.ccgh/hdadd;chbcchafcghd;0,3,r,cfg
+aeeaef/..egGa/gfAbdd/dbBGDa/eEbEDE/d.fgfa/Bbe.fg/dd.fd.;ebeggefaddadbf;
+cbbheg/bffGfG/BHCEhE/.bbfCb/cBbBfC/#b##B#/gfgGc.;bfechgbbbfcg;
+a####a/baea.#/abb#hh/ae##.h/ehhgg./hgeg#h/#h#ddd;abaehhhggehd;2,6,u,eghh 0,6,u,hheg
+bdhhb/d#d#b/.fee./ffeeh/afaeh/a.fhf/g#.#e/cgch#;bdheeffachgc;4,7,l,cccgc
+b#bbba/ebGAfg/#cB.g#/#EcAc#/Ecfdcd/dBDfdC/fBdfbf;bgbafcecddbf;
+#a.agga/da#.#g#/gdab#gg/#daaab#/dfa#agf/dahe.ed/gfhghag;gadagbfgaadehg;6,1,l,gbge
+#aeafe#/f.#a#f#/#aCEca#/Cg#F#f./g##c##c/hFCghHc/CF#F.Cc;eaaffgccchfc;6,1,l,afcc
+.#eee#f/#Dhehh#/#Efdffh/#ce.Cc#/effh.fa/#Fhbbe#/efd#bAf;ehefdhbfcaffe;0,2,r,aff
+gffggg/#eEgC#/cCD#gf/#dDFe#/a.Eafc/cfebec/eBEaBE;gfegdcfecabe;
+gf##.f/f#a.#g/bc.hc#/h#bh#h/gcaaaa/hbe.hh/#edaa#;fgbchhaaeahd;0,6,u,haa 5,6,u,eddh
+g#gff#./eGh#bd#/#gc#fF#/hdcggd#/E#fH.#c/C.cheBE/ehheeb./BbEfgbe;gfeghcfcbdhebge;6,3,l,cgg
+eeaceb/#b##fb/#fe.c./Efbebe/#ACbE#/#gGb.#/aGEacb;ecfbabeecgba;0,1,r,cacab
+..#c#cd/chfdcdc/hf###.h/cc#b#c#/ha#e#cc/fcgehca/a#####./ghb.beg;dcchfchcahegb;6,3,l,hhh
+hdehdf/EFhDhh/.d.HFe/aegfFf/#A##d#/GeEg.b/B##a#D;hdfhfedaegbg;2,6,u,bggg
+b#f#e/dEfbb/#f.cA/adacg/C.EcE/gEc.C/acca./gC#ae;bfaedgceccga;0,2,r,gdgg
+ddada/ggfhf/#ahGF/bcCGc/b#B#h/.agbb/hAHab/bBBHg;dgafhcgbhbab;
+hhhhhbh/bBhfhg#/H#hHf#e/fHEFgGg/eeEhhhD/.dGfgbb/eeFeeBD;hhbhhgbheffeged;
+#fde#/Ea.fg/gfddA/.egfB/#.aF#/eCccf/fbEbh/##h#E;edfgabfcehfg;0,7,u,fhggfg
+##dba##/.aaabb#/bffa.b./eedeede/e##a#eg/eb#b#gg/#g###b#;badafbegeebg;6,1,l,fbgeg
+#bbe.#/abeb.a/#bbeb#/#bdbdd/hd##d./hdddeg/.egehg;bbeabdddeghg;0,3,r,adggg
+#hh.ag#/#a#g#g./h.h#ha./#h.#.h#/.bche.f/fea#.ba/..d#c.c/#a#ed##;ghahbhfaeccdb;0,1,r,fbhcc 2,7,u,dcbbb
+#deee#/d.dh.b/d#aa#b/h#aaad/ee##.d/bahgdd/#ghgeh;edadbahdgehe;0,6,u,dehee
+gd###gg/bb.fcc./.##h#cd/#h###GF/#h#e#hf/Cc#g#dB/#FE..h#/fc.#.gE;gcbfdhgecfhcg;0,4,r,cfh 0,3,r,ccggg
+.geghe/b###hg/.#df#h/bafbcf/e#cbfa/fg.gbf/dbgbad/c#b###;ghebfcafdbgbb;3,7,u,bbbb
+ghhegg/dhdeDh/cbcBcH/c#Eh#g/BHfh.g/H..#Cc/g.hhfh/fH##h#;ghecdhbcghfhhc;5,7,l,hccc
+c#g.c#c/ga#e#.c/ACacgec/e#fc.#c/aceafAE/CHeCchf/aH.caca;cgcaeecacfahc;
+#bbbhh#/#d#dbd#/..gg.hg/b.h#f#g/hb#a#fg/hgfffff/dfeaed#;dbhgbghfffeda;6,6,u,efad
+gcccag/#c##ac/f#fc#./e.gbfb/##be##/.hcced/h#ff#./d#hf#d;cacgbhcfefhd;0,1,r,achhh
+dgb#fdc/bgbbgga/#cbcaf#/acdedcd/hf#h#.g/.bhheg#/ech#ech;gcdbafbcgehdche;6,5,l,cdeec
+ahheaf./#heeea#/eeaaa.f/D#E.F#a/#dheEd#/eHeEeec/hadEdd#/#C#c#a#;heaafeeehdaedc;
+gafagbf/aBABgA./faHbafd/aHcaadc/B#fFb#a/dBh.dbD/hChHbdA;gfafbabdahachbd;
+eecaea/#ac.bc/ccecbb/g####c/#be.cg/dg.e.d/g####d;aeccgbcedebg;0,4,r,ebebg 0,1,r,gec
+hfaaff/gHcGaC/d.##.c/dDdd.h/hhDee#/bhEGbB/bB##g.;fahcgdedhbbg;5,4,l,gbg
+dbba.c/cabcgc/ccdgca/dc##gd/d#gb#b/da#.bc/f#aa#./ff##gg;bdgaccdcbgaf;
+bhhcbh/dah.hh/H.DhdH/..AbCb/DD.bcb/bGBAGG/gD.bGG;hbhdachdbbgg;
+ed#e#e#/C#dec#g/ecEAdha/#Hh.gGa/Ggeh..c/.#g#H#h/ACaAaca;eedcgaghheaca;0,3,r,aee
+fa#hddc/CC#F#HF/DfdhFhg/.fa.c.h/.ggaDDg/EghGebe/#e#eecb;cdaffhdgghebecc;0,6,r,bcccc
+fbgced/GCedfg/F.b.bC/#ea.gG/#bbbG#/hCACgh/gC##.h;gfcedbbgchag;0,3,r,dag
+c##c##c/cca#GaC/.#Bbc#c/cA#.#ba/aGbebG#/G.Cecbg/A#CGd#G/##ddF#e;ccacabgbggcefd;0,7,u,ggff
+hfhee/fHhfh/F#f#d/HDFDg/#G.b#/gb..a/EAEab/.ebE#;hfhefdgbeabd;4,7,l,bdbdd
+fah.hg/.Adhac/Ahc.c./ha.gha/AfCh.d/hHCchg/fdahHa;hacgdfachahh;
+#fbbf#/caffab/ff.dag/abdgbb/#gg#c#/cgaddg/ggddga;fbbfgacgaddg;
+#gbb#h#/hbchbdg/bdg.f.d/dccfd#h/.hbghc#/fff.cce/gf#e#g#;bgchdbffhdcgeeh;6,4,l,deeeh 6,6,l,ehh
+#a#agh/gh.geh/#ehgff/fd##ae/dbedbg/bbebeg/dhddbh;hagfegbehdbd;
+f##b##b/Ag###Ab/A.hHd.g/he#H#Ad/dhh#Cef/.eccc.g/f#####f/cAC#afF;abhedfghfacc;
+dd#gb/#b#dc/bcbgc/e.#cb/hhhcc/#h.h#/b.#bd/#.d##;dgbcbcehbhdc;3,7,u,dccc 0,1,r,gebehb
+bbeeeb/f#.b#G/EHbhFh/febFfE/Bbefdg/heHehg/DBhdGH/#G.gh#;ebhbffgebedhhg;
+hhhcg./DcG.DD/cCG.cg/.fGFaa/fbdAcF/.geB.F/Bddfee;hgdaccgfbfed;
+af#ff/.aee#/#eea#/ceceh/h.gc#/#hggb/gghfh/.hb.f;faeechgfbhgd;0,5,r,bfgddd
+##ghh#g/#fg.hh#/#efGhe./#f.#h.#/c#eae#e/G.be.ae/##a#E##/ccg..Bg;ghehfgebeagc;0,2,r,gebg
+ge.eaa/efg.b#/ea###e/gf.b.f/#beeh#/fgehee/hfheeh;eagfegbhfehe;5,1,l,gfgh
+##ca##/e..ac./d#ea#e/#dcdg#/#eeeb#/agdgda/aa#e#a;acedgeeadbaa;2,6,u,eeaba 4,6,u,dbaa
+cgcggc/gFccHh/gGfgDf/.bdhC./e####G/dgeeeb/gBegeg;cggchfgdbege;
+chfhfb/ffbfh#/cfbcfc/fg##cc/bhgff#/hb##.f/#gebf#;hfcffbcghbef;5,4,l,ehe
+ddd#gfg/#g#b#g#/ggfdfgf/#g#b#d#/bgfdbfh/g.dh.cb/b.#hc.g;dggffgdbhbdgc;2,6,u,ddcg
+d##.##d/.e#e#ba/##afb#d/c#fgb#e/ccegeba/hbg.eef/g#eb.#e/hhg#ghh;deafbgebechcgh;3,7,u,chcc
+cgggaag/D#gCb#b/#CaeBd#/gDGDEfB/Hddeghe/hBfEfgh/.hb..eH;gcagbddfeghbeh;
+#hdhdh#/.##A##G/badbaba/DbaAabg/.Cdb.gc/##Afe##/ccfdcf./ee###AC;hdababgcdfaec;
+ggggd/hfhgF/d#Fhh/fhcd#/gceCH/c.ehD/ffEcc/hdh#d;gdhgfchfehcd;
+bbb#bce/c#.eE#b/ECBAegA/g#E#c#c/##Aag##/#h#c#fF/#.caha#/#F.cch#;bebeagccachf;
+hffcg/ghfHf/faCcD/BAfhg/adaeb/h.abE/Ae.Hb/BD.b.;gcfhfdabahbe;
+d#ad#d/a#acc#/chhaah/#cb.ah/dc.chd/ccccbe/d####e;adchbacchdce;5,1,l,bchec
+#eehgf#/#hegFhf/fgF#..f/h##B###/dF#a#ab/#c.bca#/#bcBb##;ehgffhfdabcb;0,1,r,ffhhdd
+hh#a#ha/.#ee.#h/ha#a#eh/#aaabgh/ca#a#ga/a##hc#./hb#h#be/hbheaeb;ahheaahgcbeahb;0,3,r,cgb
+a#aga#a/#abebea/cce.a../g#bgah./b.hahb./#c###h#/ghhhc.c/h#.#g#h;aaebgachhbcgh;0,1,r,gcb
+..#.dda/#h###dh/.agfhh#/aa#.#hG/#.gghd#/#f.d.g#/#.bDe.#/eB#..bb;dhaahfggdbebb;2,7,u,ebbbbb 6,2,l,afag
+abaaafa/Ef#.#.F/.#F.E#a/bb##GDe/fBbB##D/f#####G/#.gEb.G/CC#gbB#;aafefbgbdbgecc;2,7,u,cec 6,7,l,decgc
+#d##g#/dfdf.g/ff.hff/##fg##/ch.hfc/ffcecc/a#efc#;dgfhfffcaecc;1,6,u,fae 5,6,u,accc
+eeh#eh/#.h.e#/eeghg#/h####h/h#df#./he.#fa/b#bdah;heeghhebdfah;1,6,u,ebdfah 5,2,l,gheh
+hc##bh/#hecc#/#f#fba/ahaebh/ffehf./feeeef/#e##a#;hbcfehafeeaf;0,2,r,efafa
+behh.h/AbhbBf/f.ffeg/hbG.he/a.aEg./fgfgeg/AaEaB.;hhbgbefaafeg;
+heccg./GH#eg./f.hhEc/#.EFF#/Hh##eh/heAfEe/#HEhfh;gcehfehheahf;0,6,u,ahaf
+#.#.#.#/Ede#.aD/Ad.#ba#/G#...bg/#hh.ebd/C.eEE.g/..d.a.D/#cffCa.;daebgdheacfgc;0,7,r,ccg 0,4,r,hagfgc
+deeeed/#BdeE#/cBbdd#/D####g/df##DA/#Df.AE/Ffd..e/#dadg#;eedbdcdffddaeg;5,2,l,cdcf 0,5,r,fdedg
+ggegeg./.#####e/ggfceha/a.#.#ea/#b.#b.#/hhaheaa/#c.ccff/hch##bc;gegeafbhchac;
+hdchhh/dgg..g/#hcdc#/#h##f#/bf##d./ebdafd/#faaf#;hgdchfdbfaef;5,6,l,feff 0,6,r,bef
+eg#e#hh/#gfhfg#/##ged#c/DEgefed/cf#c#cC/#CGFfa#/#.##.Aa/Afaaf.f;hgefefgdccfaa;
+..a#gb/ea##gF/EehGF#/aeefe#/E.DbhD/heb#bb/.#dd#c;agfebehebcdd;5,3,l,ecbcdd
+b.b#.dd/...cbd#/##ac###/gacgf.a/c.#a#hg/#fggfh#/agacah#/####g##;dbcagafgcghafd;6,6,l,fdfdd 6,1,l,agagcf
+##aaa##/#.ff.b#/.cfbbaa/g#dda#c/cgdcchh/heccgec/####hh#;afbadcgcehhc;2,6,u,ehc
+cgcb.b/HbhggB/#bfdd#/eaAHad/Dbaafa/e#gc#f/gDeg#d;ghcbfadabedg;
+##dd##/#FEdhe/#dfdf#/hBD.Ec/f#bc#b/#bBcBC/DcfhFD;ddfehbcfcbdd;0,5,r,cdddd
+ebdefbb/efffggf/h.bfgd./hfb#abh/afbgffg/abd#cff/dgdbcdc;egbffhdbgfbcfad;
+hgddg/adGaD/ahgha/agad./gEhEe/Gdg.h/feF.g/He.Fe;adgghadehgfe;
+#ff#f#/dd#dd#/hdaadh/ad.ah#/#dhaa#/hbbbh#/befffb;fddhdaahbebf;5,3,l,deeb
+fhfdda/##fd##/bhah.g/b#ac#h/GcbHCg/a.B.hg/GAAAGa/#Ga#.#;fdahcbhgbaagg;3,7,u,bbgg
+ee#d#de/beaAede/#.eb.B#/eedAh.A/gahaAA#/dDg#dd./#HghHgG;eedbeaahdadgghc;0,6,r,dcc 6,4,l,aghc
+.h.h.gg/.#.h.gb/d#b#d#b/..d#..b/.f.h.hb/g#hg#d#/dgb.cg#/fg#.#g#;hgbdbhgfdggc;6,6,l,ggcc 6,5,l,dfg
+.f.eheb/#bg.fhb/g.faage/#a#h###/#h#abbe/#dgdh.#/#hegaf#/fb###ef;efhbagdhahgebf;0,1,r,hdhahg
+ccaaaa/a#cedf/df##ed/fhacea/d#hhfd/facacf/fhh.fd/aahfa.;ecafddahafafch;
+.ghhd/.dHFd/dgbbd/ffbE./bbbHf/ehef#/.g.ed/Eehe.;hdgbbfedhfee;4,5,l,efe
+#bhhb#/dfcchb/dhbhdh/#fd.c#/hdddbh/f#dbbg/ghbdgb;hcdhdfbbdbgh;
+ghegcc/cggehg/gg##he/abccfg/gb##gg/caddd./fgfaff/bfbbb#;gcghgegbcfdafb;
+bef#fea/gfbcecg/cfgcafa/dd#f#fc/cafabcd/.c#c#fa/#hhhhhh;feagcbcdffcahh;
+bdeaa#b/e#Bbh#e/b##bd##/c..hcDf/#h#A#Cc/ffcgcag/g.Affag/g##F##g;ebbadchgfcfga;
+h.aaafa/h#Fad#A/..dggbh/#dgfbB#/ee#E#.#/.DG#dE#/##g#e##/ebe.beb;afahdgbedgeeb;6,5,l,dge
+g.##gg/ddDdd./Ee##dE/d.HEdD/ChHecC/H#hc#./EegEgc/ECgdD#;gddedcehhgceda;5,7,u,hdaaa
+ahb#aa/b#bG#A/ag#GHh/#.##.H/Gh#fGA/gFfd#g/gGhhh./#dfdf.;bahagghfgdhfc;0,7,r,fchcc
+#d##ff/hfbbd./#bdbdh/gbgf#./#cdc.f/e#ad#b/cececg/#cacc.;fdbhbcfdgbaecc;0,2,r,hcfb 0,4,r,abb
+#gcege#/gcdedag/ChDgdd./#cgHgA#/hahgHgH/Hchdhhh/#.aaHc#/#.ahHh#;ecgdgdahhghcahh;
+eaffaf/afeafa/f#a##c/fcaehf/gf##ac/ggbh#a/hfffbf/#fb.f.;eaffaafgcfhfb;
+.aacaa/Dc##aB/.Adcc#/Bc##Bd/bDcEbe/bbbE.h/hhbb.B;acbadbcbdebh;5,2,l,dbd
+hhgddd/afgfha/h#fa#g/FgF#Ag/#GHGhF/.hg.Hh/cdadgc/cacdcc;dahfgfhgahgdcc;
+#bbbfb#/hGa.agb/bc#.#hg/Bccfefe/efdhdab/ffdbadA/#a#d#D#;bbhgfacebfdda;
+f#gfg.a/gGgagAg/#.g#fg#/#h#C#H#/#De.DD#/GebCbhe/bbhCCh./gbgHCbc;afggghdbhebccg;
+ccehec/hhcccC/cg##Fe/FdGDgc/cd..Gc/C#bf#G/fgffBb;echccgdfcgbf;
+baababf/BabAgGC/DfgfBaG/Hd#D#ca/gE.FFcC/afcgegg/age#hhc;afabbggdccfgaeh;
+ghaghhb/EDdbgbh/EhaaeDA/hdggga./d.edE.e/ABeaaBb/aeeaa.A;ghhabedaegadbea;
+efefea/f#.a#c/ac##hc/hg###h/ee##e#/.gge.e/ee##e#;afechegeegdf;5,4,l,gddfdf 5,6,u,eggf
+cee#bde/ebehbce/#dc##ag/dha.gg#/h##a##f/bgg#d.d/h#cfb#f/#dcbc.#;becedhgahgbcfd;6,3,l,hgh
+ccegcfc/dD#C#De/g##G##e/#Hhcf.#/HBff.bh/bGbH#fb/#BfHGg#;dcecgfhhfbbg;
+hcbhhb/..CHbg/hhgc../ggHeCa/cebabA/Hgc.GH/abaEA.;bhhcceghbaga;
+.##g##g/ggGeee#/#g.gg.#/.g.c#.b/a.abcG./BAbabbf/#B..cAg/#fb##c#;geggacbbgfabc;0,6,r,gac 4,7,u,fcb
+.bfeae/eBbfFE/aACAcE/F#Ed#./h#ee#h/efD.Fa/Ddcadd/h#####;efbacefeaddh;
+a#haa#a/###A###/bgdhghg/.ad#D#B/B#DbB#d/fD#a#Aa/feae.a#/#bFbA.#;ahdagbbdfaaeb;6,6,l,ebb
+bgbb#./B.##aB/#B##gG/ca.ehA/h#h.#f/#b##eF/bbGgg#;bgbachffeggb;0,2,r,ccffeg 5,6,u,ffgg
+cg#ccc/#cCaag/gghcC#/hgDccc/gBbaBD/.bdbfb/gdFhcD/GD##fg;ccggcachbdbdfg;
+h##he#c/.ffehec/##fD###/#.c#dD#/gAFAD.e/d.FDgDg/deFeAf#;hcefdfageddf;6,6,l,dff
+acacac/##c.cc/f#cc#h/ff.fdh/G.Ffdc/Ddfhgg/hh.DF#;acccfhfddgfh;5,6,u,dfh
+abhhc/#hBg#/hhhag/fAHCA/bh#gf/abfcf/.HAFB/fbbbb;hgacbhbhfafb;
+##had##/caddag./##h.d##/c#cca#./ghe#ghf/eaf#.dd/#cace##;ahdcgdeacfch;5,6,u,cccfhh
+ae#eaa/EaAaaa/afEF#./#eaade/#aca.#/Eh##ah/ef.eCh;aeaeaafaedhc;0,3,r,addc
+ffbbb/fae.b/gabgb/cc#ae/eg#cg/gbhgf/ff#ba/bhhaa;fbbcaeggfhba;
+eehea/dAfFG/dhFah/gdgEf/f.bFB/dCeBa/c###d/cDaEA;ehdagffbcead;
+fdfgdda/abagcc#/#bcbag#/gebagge/ea.ffbh/afbeeae/hhbbfab;dgfacbagebfebah;
+.c#g#cd/#c###cc/eccdddg/dg#.#.c/#eegdc#/cdceef#/e##hb#b/gbhghff;cdccgddceefhgb;0,1,r,cdd
+aaa#he/Eh##Ee/egbCHc/Gg.cEd/bgDbD./#d##b./fgDgb.;aehegbcgddbf;0,5,r,bdff
+eb#.#hb/cb#e#.h/h#adf#c/f.cdfbe/b#cff##/dcabad#/ac#a#.#/##gafhd;hcbebdfafcagdh;6,5,l,dgghh
+ccf#./ef.cc/#cfc#/.e#.h/##ec#/fccch/#dfch/bb#fc;cfcehccfbddd;0,6,r,bdd 2,7,u,dddddd
+cgedgce/c#deg#E/Ed#E#gb/f##B##./bF.#gga/#.#d#a#/Ah.dadh/f#H#a#A;egcdebgafhad;
+eeagbeb/e##gg#b/#eacae#/bcc#.dd/#aggceh/.acheed/#bahbh#;ebgacdeeaghcbh;0,4,r,cghh
+aggghh/G#bg#g/b#hh#a/#hba.d/dDddhH/dhBHHh/b##...;ghgbhahddhbf;2,6,u,hffbf
+hhbhhb/Cdh.eg/cBH..d/beebCE/ehEech/ghEd../C.cebg;hbhheceedbgc;
+c#.bfgf/gcg#FgB/##cF###/.bbGfb#/HGfCehH/#c.#d#a/.gcGAEe/#BdEdA#;gfbcgfcbehgdae;0,5,r,ege
+eeeede/d####e/dedehb/hehbdh/ed#ehb/bb.fhe/faafhb/fhfahf;eehdedbebfhhaf;
+aeeaad/#h##e#/#fccc#/d.ccfd/cbbhgb/##hg##/ghffgh/fgfhg.;eadccbfhghfg;
+.decd/.dcE./bbbbE/cgHbH/ffffB/bHGEb/ebfgf/HeHh.;debchbfgbefh;
+geg#fgf/gfedbgf/#eCcfD#/bhg#dcD/aG.gf#g/da#c#a./cbhd.c./CDdcdCH;ggefcfdbgadchdc;
+ce#cff/cee.fh/hhh#h#/#h#hh#/hhehh#/aae.ea/fhaf#./dfd.dh;cfhehhhhaeafhd;5,2,l,hhhaha
+f#fcd#b/c#Cbf#F/bH#b#fF/feDffEh/BG#b#.a/H.gdgea/GEeageG;fcbbffahdggee;
+dccccg./#c.fdcg/eeb.fg#/ae#f#ea/d#adb##/#.g#ed#/ff#fghh/#g##ed#;ccgdfeebagehdf;6,2,l,heeeb
+ahadff/AaFaHd/dhbFHd/.F...H/hGAfB./GDg.GB/gbbbdg;fahdfadhgbgb;
+#bhhh#/#bcfc#/#fddcD/cCc.fF/a####f/#a##../ac.fCf;hcdbcfaffcae;0,5,r,aeee 0,2,r,baaffc
+fgfd../dFfGdA/.eaFba/Baabfb/.gBAa./aaGEbG/.Egggg;ffgbdaaegabg;
+#g#h#g#/dd#b#he/cfdhdb#/adehfdh/hagcbc./ff.fheh/fbbab#b;hdgdcafbehbfhb;5,6,u,bbh
+.a#a#da/eachdah/CedeheH/C##a##C/#cD.fcg/CcfDCe./g#eD.#h/Ff#F#Ch;adhaedchecfcgcf;0,4,r,ccfg
+gddcd/cbgCh/dhdBh/adgad/dc#Bd/CG#GA/A#aGC/caCC.;dhdcbgdagacc;
+fddf./ba.gf/a#a#e/#dbbg/#eea#/a.gfb/dd#fb/fdaaf;fdgebaabfdaf;0,3,r,abaff
+faadcf/#aDdFc/cB##.b/gbhEhc/h.##gG/#gbCBh/ffbCe./eaafHa;acdfbghgchefab;0,1,r,hgg
+ceggffc/ch.geeF/DdGhhfh/#fd#hH#/bgFFgde/FhdeBdF/AaHEBAH;fcghegdhdfbfhae;
+egg.g/heegc/ghhdc/egcce/#bdg#/gdbch/bedhd/.dgch;gegddechbhgc;
+cab.af/ac.fbc/h#hc#h/hfb#fh/c.fecf/f#fe.f/a#he##;bahccffheffa;5,6,u,ffafa
+#adbdd#/caab##a/.hcbfea/hgf#aff/ghc#.fc/feh#ffe/h#h#f#a/##.gc#c;dbacfhahgfeffca;0,7,u,fffaa
+dhd#dhh/.h#dh.d/#d###g#/dgeahhg/dddegg#/#aeegad/egdhcdg/h#dcd#.;hhddggdadgehdec;6,4,l,gec
+cfccdf/CddeAc/CECGF./GdAg.C/geCgaa/adgdGa/gg...A/Aa.ggG;cfdgcdeacagagg;
+#.ggbe#/C#eBebc/AC#.#g./fC..Cc#/Had#Aga/.#d#a#D/c.F.f.#;gbecgcadfahc;6,3,l,gcgh 6,6,u,hac
+fbacdfb/##cdd#A/#ccaaa#/a.f#agd/cb###aa/FGffddD/dg.gc.d/g####G.;dfbacaagcddfg;
+ffafae/fefgBA/.fgbEB/bgaa.g/fhgabB/B.bb.B/hdgd.F/Bdh.bF;afbfegbabgbhfd;
+d####f/fhgehf/ebb.dd/hgfbbd/defdfh/h#fefg/ebhhf#/#bhee#;fdehbgdfhbfeeh;5,6,l,eeh
+bg##bb/gghbbh/#g.h.#/.#bhfh/gd##gg/dcheff/fggff#/de.ehh;bgbhgfhchfegd;5,6,l,cch
+hehed/EEBhF/fdDHf/Ebegc/habaA/ccggC/#.hhH/#Hcc#;eehfdabghchc;
+#hffg#/gf.hff/cg##b#/haafhb/c#bchh/bcacac/.#.a#b;fhgbfhacbacc;5,2,l,baccc
+aecgc/gfaee/gfbba/af#fc/#acc#/adcdf/fgb.d/hhhgg;egcfabfacdgh;
+bbddbc/dd##ca/dCgfED/eaEFfa/Beeggb/#bgge#/#Ggg.g;bddcaebfeggg;
+bdb..#b/..f.dhd/f#f#d#d/hff..h./#h..d.#/f.#fh../beb#h.f/#ge.b#g;bdfdhfhfbega;0,7,u,fegaaa
+cfhhcf/dccCfA/fccFHC/.ahac./..c.hC/Gg.FDC/cCCcgc/dcghgG;cchafhfcgcdccg;
+e##b##b/Dd#a#aa/DfdDfbE/dACFfce/ggecEEe/fEDGadd/E.Eae../#FeeeE#;bdedaecfaefgdee;
+d#fc#f/g#dg#f/d.DaaG/#.ggcg/ga.bdc/a#aB#A/#eaAD#/Gaebge;fdcggadbaaeg;
+hde..d/#d##hb/eebhhf/#bhhh#/efdb.b/gbhded/g#dd#g;hdefbhhdbedg;0,1,r,efhd
+baebe/e.bbb/.#b#a/ad.g#/.fddh/bg#hf/heebh/#ffh#;ebbadgfbhhef;4,3,l,fgbhef
+fagaa/haagc/hgeag/a#c#h/cg#.e/g#c#a/ehfac/he#ee;aagghacfeech;2,7,u,fhc
+cccc#./c.cddc/ecd#ch/be#ehe/bebbfe/#bb.ff/##.b##;ccdceehbbfbb;0,5,r,hbbbbb
+hbcchd/e.eddh/d#g.#c/gaddd#/e.##bc/db##b#/dbcea./abcc#e;hcddbedagcbce;5,3,l,gcce
+##ee###/Fh#f#ch/#cEfEE#/FageEef/.##f##C/.egahGa/Ahac.cH/bDdDhc#;efecaeghfhdcab;6,7,l,abb
+..dcd/cdcgh/gcgc./bHCCH/bfbFc/affCF/FdDda/daD.D;dcghcfcfbdda;
+cbc.a/#abgb/.cagg/ehh.#/#h#f#/ba#f#/#bhb#/##g##;abcghfeabhga;0,1,r,eafaeg 4,5,l,hahgaa
+gg##e#./#bc.eb./g..f.ce/#f#c##c/g.#.#c./c.#d#gd/#.hgcc#/#hah.cc;gecbfcghccda;0,7,r,adca 0,1,r,bcf
+ccgghff/c#gdg#g/.hgg.gh/..ff#g#/ggd##.#/b.dga#e/e.#g#ge/#.#bag#;fgcghdggfgbae;6,3,l,ffab
+gghddd/#hhhdg/hf##hh/eA.ahd/afc#h./d.ebFF/eEBfce/#CBef#;dghhhdfeacbef;
+hfggggd/CgcGDah/gfCFgDH/gGGBf#F/ga#d#fD/.aeedeB/baBbaba;ggcdhagffgbdbae;
+ffffff/##EF##/.feBea/g#Bb#a/g.#f#A/Ddff.d/cc#Dcd;fffebafgdcdc;2,6,u,gfcccd
+bdd.fb/cfdFb#/H#cbbg/#.##f#/fgf.Bc/bf#fgG/GgGg#B;fbdbcghfgbfg;5,1,l,ghhbf
+ggdaha/gfggdd/fhh#cg/faf.aa/ff##ff/fb##fc/bbcffa;gdghafafcffb;
+gb#abag/#a#G#../#g#G###/dc.bhDc/d#dgd#B/#Hdchh#/bHbBbbb/.b###BH;agbdgdhcbhbb;
+.gdhh/eehhD/geAaD/bheeD/Agahh/.bBAh/ddeha/d.dD.;dhhegedbaadh;
+cdccdf/fccdf./#cfccf/##chh#/e..h.e/ba##hh/baebae;fdccfchheeab;0,2,r,fhee
+gcfhf/FFfch/GHfGH/GhfHg/hFdF./.hcG./dddDd/.bbbh;fhgffgchddhb;
+bbddab/bdfbda/dfehbd/ha##fe/ebcg#b/hbbgbc/b#cg#.;babddefhbcbg;
+#gfgg#/d.fggd/e#fd#D/#EgdCd/dh##aE/Dhh.C./aeAeEE;gfgddehdcaee;0,3,r,dcee
+hchfdhd/b#D#d#C/BfafFdh/BaC.F.a/bFfBdHF/h.#H#Hb/H##f##.;hdcafdbffbhh;
+#ahaff/Bhh.#f/DdcacF/HdBcGh/fgb.Hf/#g##a#/gFgCaF/c.agFc;afhbdfcgfhagc;
+bhbhh#/hhbCAB/#chaa#/CFaAbf/hH##bg/HahHfg/hGggg.;hbhacbfhahgg;
+hhbhhb/Hh##bh/#Hcch#/D#cf#A/bggbfd/.dGfb#/.addbA;hbhhcfgbdadb;5,5,l,dbb
+bggabbc/ae#e#ga/#.cedc#/abaab.a/facdcaa/#c#b#.#/#afdhhh;bgaecbaaadchfa;0,6,r,afaaa
+dacaceb/de#b#ae/ecdaebe/#dgb..#/bacg.ad/dbcbedd/#dbce##;ecbadeaddcgbbe;5,6,u,geb
+hhchhh/#Ff..H/#HdFh#/dgccD#/##.d##/EdcGdc/Eecccd/##Dd##;hfhhcdcgdcde;0,1,r,hcg
+cbbbbc/b####a/ff##ca/cb.afa/fac.ac/ccdhff/fdhfc#/da..ff;cbbafafcdfchaf;5,6,l,aahff
+cbc#bee/Cc.#B.#/dC#C#CD/eE#.#dg/eg#C#Af/#fE.bG#/faAcCac/A#cbA#b;cbecdegfaacbc;
+hddbhb/bdfb#f/fbdbgg/gd##dh/a#bb#b/gacb#b/ghchca/#gbh.#;bhfbddgbgcahb;
+ccbddc/#a##d#/#a##c#/dbacbh/haada#/ecaae./ed#.eb;cdbacadhebae;5,4,l,hbbaee
+aed#.ge/eHF#eah/gDhEeAa/DEagdfH/ddhFD.F/a#fge#h/EefDd.#/#eEGg.#;efgdeaaehdhfdge;
+#babb#/ba##b#/eacbed/b#db#d/cebbe#/c#e.#g/.dbedd;babdcebbedgc;5,4,l,bgccgc
+cdaeb/.aAcd/d.CdC/.bHhe/cEAaE/DCdCc/HB.BE/cBAbe;acdbecdhebac;
+#bbhh#/e#hc#b/acBhHc/Ddaah#/eEe..b/geeada/.#Ba#.;hbcahdeeaabg;5,3,l,aaagg
+bfcdcc/eE##Db/GeDEeF/.FcdGd/GcDdcG/bfdbeb/gC##FC/Cb#gdf;ecfbddegbcdcgf;
+h#aa#a/bB##dh/DaCcgh/#abcAC/#DDdE#/eC##Cg/BegD.b/#C..c.;ahdbaccegdcbe;0,7,u,bceee
+#a###a#/acceceE/##ah###/#aa#da#/e#ha#Gb/.bheEDG/g.eaEAa/B.#E#Da;acehaeeabgda;
+.behff/FbFAed/EfehFb/AHdCah/H#ce#A/H#De#a/.Ffafc;ffbheahedcfa;
+hd#dh/###h#/fahd#/#hhh#/a.gfa/c#f#g/#c.ff/ccfff;dhhhgfaffccc;4,2,l,hfghc 0,6,r,cccc
+ca##.#/#aceae/gegggc/.#FF#e/F#g.#f/#heega/aAeFhh;cagfeeefgaha;0,5,r,aaa 0,1,r,fee
+gg#g#af/#aCa#.#/.faaceA/#.eeBCa/#bcc.c#/G#EAgbc/EFgCbc#/#b#bae#;geacbacfacebg;
+dh.dfd/#bfab#/fdh.dd/ddbhag/dhdhag/dhdhdh/dg##dh;dfahdbhddgdh;
+fhffh.h/F##f##h/fc.Hcff/cGfffHf/f#fF.aF/ggbaAAF/A#fabb.;hffhcfffgfaba;
+##aa#./#FH#Ad/H.Dbgb/cfB##c/#h##.f/#ggCd#/e.HdEC;adbfhcgdchec;0,4,r,cehcc 0,1,r,dhdcc
+bbdhbb/bghcbh/gc##ag/cdbadb/#aeeb#/afadef/.d#dfa;bhbdcbgaeafd;
+facgfae/egagaaa/ggecfgf/##aab##/##f.c##/db#a#bd/#bdfbb#;aegfagcfabbd;
+dd#ddd/D###Aa/ggef.a/BBE#gF/fgfEBG/E#ga#A/eFf#gE;ddafbgeegafg;3,6,u,agg
+bb#d##e/eAD#h.b/ahd#AE./h#.h.#h/#.DHdD#/F#d#.#g/fg#cdcg/hhGDg##;beadhhddgcghf;6,7,u,chfg
+ec##ge/#c##e#/.ggcc#/.fff.g/a#ga#a/d#gb#c/#bc.cd/hacdbh;ecgfcagdcbha;0,6,r,chaa
+aahgaa/AaGghH/G#.##D/ggfGF#/gAdGdg/g#aa#f/#.gdf#/EE##D.;aaghgdgfgadfe;5,3,l,fdfe
+hhcg#c/##.a##/#chDd#/#dGag#/#a.c.e/hc##ec/ChdG.h/###c##;ghcadcgehcdf;2,7,u,ddfff 0,4,r,cgeg
+#bggg#/#GGgB#/caAaba/fbfabC/Fab.fF/d.fDCd/fbBfbf;ggabbcffadbf;
+cfhdch/#hche#/#defh#/dhd#ed/faccef/ebaaad/b.fbab/bbeafc;hcdhdfeaebafcb;
+#beegg/f#Gb#b/BFEehf/Hfebeh/g#b.#f/fCFGBb/FCCgbf;egbfbhfebcgf;
+d#ad#e/f.dChA/FE.BBF/.acaeh/c#.h#F/cgAB#C/h##g#c/aHGfHf;dacefhbfcahg;
+gcdcc/Ccgac/a.dCF/gcdcg/adfG./f..Gf/dbfBG/BGFgd;cdccafgggdfb;
+#ebe#/b.Fe#/AhB.a/E#fE./hbcec/H##HF/eHebF/.hHAe;ebfechabhfeh;4,1,l,fchbhf
+gffbbbg/f##C##g/FC.ceef/EA.bDEf/#HbD.e#/EdaHeeh/#d.baH#/de#H#dh;bgcfdfeebahehd;
+#dcdc##/gdddc.a/ddg.hh#/h#gd.#f/c##a##f/hcccchh/c##.##f/hhf##ff;dcdghdachchff;6,2,l,dha
+b#gcc#g/b.bbgfa/g.b#gb#/#.eeca#/gegfgf#/.eadfcg/dc###ec;gbcbgfaegcfcdeb;6,2,l,cffc 6,4,l,cdebbb
+edddbga/###b##b/Aa#a#f#/hEaE.hh/.g###hA/a.cAhgF/.Gch#.c/#g###g#;bdaeghfachagah;3,7,u,haahh 6,2,l,afa
+dg##cg/gcddga/#ffaf#/gdgdcc/babdcb/c.bddb/bd#bbb;cgfdcgdadbbb;
+#fb#cb#/gcfgfcf/hcbfhcc/#ggaag#/efagc.c/dac#had/eehhhda;bccfhgcgfaehda;
+dchgc.h/fdc.eef/dh###gb/gecdgff/cgcecgc/bffeacb/d.a#de#;hedfcfggcbdceae;6,6,u,eaee
+bg#.#aa/.fg#ba#/ab###gf/g####cc/fbhc.ag/addc.cd/b#..d#d/bdcgh.h;abgafcdbghdc;
+#b##bd/HedAeb/#eHaDd/hdh.de/a#hE#H/#Ach.#/#hCbh#/cBh..B;beddaehhhachb;0,2,r,aehha
+e#ce##e/B#Hdd#C/be..ee#/EfCbdAD/.#fea#d/dHHHaag/##h#h##;ecebdehhafdga;6,2,l,feaagg
+#c.ghh#/.CHgEda/eGCgfcE/#gAfCf#/#ce#.E#/aAG#dDd/#adAEd#;hgccfaegdead;
+.dfb#bd/a#aA##B/.##d###/#fff.F#/aefegac/abgcaAG/B#b#e#b;bafdfecgaabb;0,3,r,cbab
+hdbbd#/hDhacg/DaDdGa/dCdcGc/#bCA.#/f#AD#f/GgaCFg;hdbgacddcagf;
+cbdcbb./bcccace/eddaeca/ha#b#ca/ddghadb/c#f#h#h/f#hh##g;cbdeccbahadhfgb;4,6,u,fgbbb
+e#ee#e/bccbcc/abcccc/a#ce#e/.bbab#/bbbaga/agddgd;ecebccabbdag;
+#ddbba#/.cedbae/.#ec##c/fccfce#/faaabe./bb.eaed/bbbebdb;daebccfaeebbbdb;6,3,l,ebdbbb
+gdd..gd/fg.ddb./#febdec/dh#f#c#/dg#e#gd/a#agh#a/#bbgbg#;dgdfbecghdagb;0,2,r,cbhg
+ffdg#gc/dg#d#bf/cachdag/#gbabg#/##..d##/h.hbd.d/fgb##fd;fgacgdbhdbdfg;4,6,u,bgdfg
+aa##ea/aAeeeA/ghccGg/f#fA#f/aDhcDa/f#e.#e/H.fFde/De#ded;eaagcaehffded;
+abbabe/afabbf/ca##ca/ac##ba/feecch/haaa.c/#a##h#;babafaccehac;5,6,u,ccc
+h#hh##/hH.HgG/fg##GG/gGfbeE/fbgfec/bECEGF/CcCfec;hhgfggbeefcc;
+#h#h#h#/#eeca.h/ce#a#a./f.hfac#/#ag#a.#/ee...dd/cegc#gc;heacfhaedgcc;6,3,l,hfdccc
+dccfhh/chhhdd/##FH##/gg.Bgg/bg##f#/G.##gC/abdGEd/.EccDG;hcdhfggbdcgcea;5,4,l,ccceaa
+eh..#.e/h#hg##e/#fbhb../a#.g.#./.e.bba#/#.#h#d#/#.e..h#/d.ae#.a;hebheabgdafe;6,4,l,aaefef 0,2,r,gbbde
+ddbdbd/h#bh#h/hbdabd/hhaahb/#h##a./ff.dhc/da##ca;ddbhabhhacdf;0,4,r,cdf
+fddhdf./dh#.#../#f.####/#Dg#.g./Ad..Aee/h##.##./egHhgcc/.#..ceE;dfhdgaghecce;0,3,r,hga 1,7,u,gccec
+eeaaae/##H.##/b#ah#d/cfhaFh/haHaf#/hBACaD/..Dcac/CGgH.a;eahafhcdabaghc;5,4,l,abghc
+gegbcfe/ddfaega/fafddcc/efbcdfc/.cefgce/#ffdbc#/ffc#ggf;faegcddbcffecfg;
+.e#c#ba/aGeacea/.#aab#c/#bDEeb#/.fdbgdd/fbB.dDb/GgeBGgF;aecabedgbbdfg;
+#cdbd#/#hhge#/bchcbg/e.ghec/ffhdcf/heeeac/gaag#g;hdcehbgfceag;
+#fcff#/fDeeff/DbedbF/dB.CCF/HDcChf/#hDcf#/#FdfDd;fbdedchffcfd;
+###c#c#/fFchf.H/a#f#A#h/DdbgHf#/ga.GF.d/dgDhddB/aG#gdhd/.AddBAD;chfagfdhbddgad;
+#hehfe/ehbbbh/bf###d/bfhhdh/gbegeh/.ecehe/cgedge/g#cgee;ehfbbhdeheggce;
+ddffc/#cGg#/hcC.g/#fdGC/#Cbd#/DHgG./E.bHg/EabAe;fdccgbgdhage;0,3,r,gdag
+feff.b/f###f#/eggbgf/cbggcc/.c##cd/gcbbc./bbbd.b;fecfbggccdbb;5,1,l,cced
+cfdf.c/D.ccCc/d.Ab../cdfdgC/cc.dCe/CAbAdb/dEgdeg;fcddaccbcged;
+hchhe#/#.hE.#/#H##Ec/fG#.h./gg.GG./#.Gg.#/#.hGg#/ba#ab.;hhecgfggabhb;2,7,u,ahbb 0,2,r,cffbhb
+cfh#ef/.#hB#c/FB#c.f/h#bF.e/EB##bf/bhfAfe/#.ehbf;fhcbefbfbhae;0,6,u,abbhea
+##dfd#/c#ff#./g..dbh/b.h#hg/b#ah#g/fgghag/#h##a#;fdhggbahcfah;5,6,l,fchha 0,6,r,fhcaa
+d#d.cg/CGCgd./g#hH#a/a.accg/g.cFch/ccfcCc/#F###c;dcghgaccfccd;0,6,r,ccddd
+agbege/.DaeaF/##ffb#/BgGh.C/cHhCdD/#C##h#/h.hhCg/c#Gh#h;efgbahdcchgh;
+dddccc/D.d.Cf/#cDcf#/eHafe#/.egGHh/a.#aH#/#h#ggg;cddfchagehgf;0,6,u,gfhff
+gc.gg/fEceC/eeFfg/ghcge/gc.f./FGfaE/hAhgG/.gacg;gcgefhfcegga;
+fecde/edaec/a.aC./da.bf/FcafA/acbce/.afec/fcBca;edacbfeafacc;
+e####h/hdfDfe/HfcccE/DFfchb/hfhHhb/hFBfhc/.chh#f;efhdfbccfhhh;
+e#g#b/ebEc#/dfbgD/#gcDf/BDfcB/#d#hE/ggDhe/.heDg;ebgcdfbhddge;0,5,r,bdd
+g.cagc/acgddc/gg##ga/ccffe#/fdgfge/f#ca#c/aeagfc;cgagcdfefgca;
+##e##/cCC#b/eE.#b/EEGhe/#GBB#/gBeB#/BHGhb/ceGBF;ceebghbegcbf;4,5,l,cegcff
+d#f#f/.#.da/ab#af/#dabf/#effa/#ace#/#.ce#/cccdc;fdaabfecdacc;0,3,r,abcaa 0,4,r,cddc
+##g##/affgb/aagaf/cbhac/dahch/#.dc#/#hhbh/c.ccd;gfaabhcchdcd;0,6,r,cdcdd
+##ggg##/gd.aagd/.d#a#d./#d.dg.f/f###f#./fcfggg#/cf.eccf/dfd##f#;gadgdgfcefdfcf;6,7,l,dcc 4,7,u,eefff
+hdghee/#g.hfe/f####d/abccdg/#hcb.d/bf.fhf/g#####;ehdgfdcbhfga;0,4,r,hagag 0,1,r,dfd
+ggcgc/C#E#e/EFfg#/Fg#gf/aggad/#AGh#/dGD.B/b###b;gcefgahgdfgb;4,2,l,hhggff
+d.dhdha/hdhhgde/cacgae#/ccdahd#/###.###/c.dcdbd/fa#a#.a/dbadbff;dahhcgeddacdbaf;6,2,l,gae
+cfdggg/.cfFdb/c#dd#f/dD.FfD/dHbd.F/f.hfff/bF##f#;gdcfffdbfdhf;5,6,l,fhf
+#bcc#/cdhda/gghd./baa#b/#g#eh/eebce/#b#ce/gbcg.;cdabhgeebcgh;0,6,r,eghhh
+.hahgc#/ACAhHcH/G#####b/gBhbDfA/BE###eb/.FFaBDa/A.a.ade;acghhbbaefda;
+baaebc./e#c#B#c/d.AEdaa/dC#dbDa/g#gBg#c/#CdbC.#/.cDdcD#;bceaadcbgddcdg;6,6,l,dgdgdg
+ghcghe/G.chgc/ceabGa/fHhfae/fBhABg/b####b/bbe.ab/aBEcec;hgcgaefhbcbabe;
+bgbddbd/BgBGgBg/#CBcbgg/agacbGf/F.d#FFD/ggdGF#d/Ggddfga;bgdgbbcgfaddfgg;
+ggeede/.#dd#b/gb##e#/fdfcf./bdeh#d/d#.e#a/cc##bb/#hahb#;edgbdfcehadb;5,2,l,dda
+.e#c#ef/#.#f#.f/.e.f.gf/cgd.#e./fca#efg/d.ede#d/.afeddf/d#.##ha;effgcedfaeddah;4,7,u,ead 1,7,u,adhah
+#fcdhc#/h#ffc##/hc#d#bh/.#hda#h/haa#eah/.cadhhh/b.ea.ec/fdfdbhf;cfdhaeahhcbdhf;
+ba#bbb/#aabbb/d##.ag/dd##h./deefhh/dedffe/#.eeg#;bbbaahgfeded;0,1,r,abbga
+cc.dcc/#ggcgc/fd##cd/#ddff#/fchfdf/h#.h#a/#hcc.#;ccgddchfafhc;0,1,r,chhaac
+fcfdbf/cfhfcb/d#ef#./#bdhh#/gggcge/ae.ggh/hhcaac;cfdfbhgegcha;
+h#h##h/#eeef#/dhccdf/.decee/dhdhhd/cdchc./gd##fg/chgdcc;hecedfhdhcdgc;
+aaabha/##fF##/hBHhBc/aCaCbc/fb.hcc/#.##h#/g.cCbg/gG.gcG;aahbfhccbcgg;
+fgbbab/##hfh#/fgfgf./ccffh#/ec.caf/.eccfc/#a##.e;bgfhfafceccg;0,6,r,ccggg
+ehe.eb/fhfB.b/hBHcFd/BbChbb/Dfbeh./h.fdcf/EHeff./.FhFFf;ehfbcbbhdffehf;
+#faheh#/#haeaF#/.fCgEAG/#..ca##/chaChgc/Dhheehd/c.H##e#;hefacaghehdcg;6,6,u,dggg
+g##b#ag/hggacaa/bccfagh/h#cgb#h/hf#.afh/c.chhhc/h#.h##c/#hc.a#a;aghgbchafchhcab;0,7,u,babb
+#h#h#h#/.#hh..c/a##f##G/cca#Hfc/##.#fg#/aaFaaGC/faaaEHH/cf#E#f#;hhfgcaefhafac;6,7,u,efhf
+debeeh/bc#cbe/h####d/a.fagc/ghaeeg/agfegd/aeeafa/aaegee;bcdaheeggfeaae;
+cc.ehc/ehhEh./Gggeff/e.a.ce/AFgcea/ga.CHe/g.HeAA;cefgheaehcga;
+haahae/eDghFe/d#..#G/dFGdHF/ceBdbb/df.DhC/e#DE#d/#fc.Cc;ahedgfbdechdcf;0,7,u,hfc
+abb#aha/##hdb##/##aah##/#ddadff/f.###../dfdh#.f/dd#g#ff/dhgee#f;abhdadfffhgde;5,7,u,hfge
+g#cg.##/gGe.c.H/cggee#c/HahgcaG/#B#a###/bc#g#gF/.B#H#Gg/#hFfh.#;egghcgcabhfg;
+b#be#./Bef#.f/bdbBfb/BeceDb/c#cH#f/fcCcDF/#hheH#/ehdDHd;febcbbfcehdhd;
+ba#ag/gahhC/EGHHb/Hbdh#/cdefa/ac#De/caFdF/dD.cc;agbhhcdeafdc;
+hhddc/..d.h/hh.bh/becb#/eceb./h.ddd/eaaba/chhcc;dhhcbbedeach;4,3,l,ebe
+aa##ee/ea##c#/bfacea/cffcca/cbbece/hdhhcd/#h##h.;aecefachbchd;0,6,r,hcd
+dadag/g#a#e/#dgee/h.hhe/feddg/bb#.g/#fb##/.dbbb;dagehgedbfdb;0,2,r,egddfd
+ahabh/gggha/fbdgh/bdabh/gab../fhggg/b#e#g/eafed;hagbghadgbfe;
+ggfgff/#dFHF#/hF##Gd/BgbDeh/g#gb#B/bge.eE/ED##Be;gffdhgbebged;2,6,u,gdd
+ddc.c/#dc#./dchdh/#dhe#/aadcc/##d##/dacdf/f#ddd;cddchceadddf;0,1,r,ccee 1,7,u,ddf
+c##f##f/.g###ef/gebddg#/cbg#g.h/d.ehah./#e.heh#/hg##.h#;fgcedghbhahef;6,6,l,haef 6,2,l,cbhaff
+bhfghh/ggcgEC/ffbddD/cgGb.a/.h.ec./FBa.ch/ehF.FA/bcabaa;hbcdfggceahfba;
+#h#h#h#/bgdGBBA/#Ga#bA#/.bAdBgg/eaC.gD./dDe#E#A/d.ccChc/F#Hfaa#;hgbabgdadechcfa;6,7,u,chfa
+.####a/dd.dcd/##.d#d/cffaaa/cfafgf/aafga./gg##ge/#gag##;dadafcgfegag;4,7,u,eegg
+bbceb/bECgc/ebBE./GefHG/e.cbh/fchBB/eF.eC/eE.ee;ebbcegcbhfee;
+#eaa#/fffef/df.AE/ddd#f/bhFdb/bFbHd/fbBfF/hefee;afeffbdbhdef;
+bea.bf/aeg.eb/#agdd#/gdhahf/gaggfg/d#ad#h/gdgccc;eagbafdhdggc;
+ce.be/Cccg./Cfcge/CCbc./eb.eg/EfCeC/CABaa/EbfEb;ecgfbccceaeb;
+b#dd#d/dhdh.#/aabbbd/#ggabg/bchaaa/b####d/cbd#b.;ddhbgaabbcdb;0,3,r,bdbcb
+cb#a#b#/ec.he../#b#h#c#/bh#.#hh/gffehab/dfghadf/h#.b.#f/d#####.;bceahhbfhdgf;3,7,u,hgf
+gedeeed/bbbdg#./beegbb./bhd#db#/ebahhd#/#h#a#a#/#egf#f#/hg.gf.g;dbebgedbhaehgfg;6,3,l,eghg
+#cca#h#/#hbh#a#/#cae..#/ad#d#de/efbefbf/#c#.#c#/d#eae#d/.fdfafc;hacfdbeecafd;
+h#hg#b/bg##gh/gefcgb/gcacae/fe##a./#f#hf#/hhhef#/dfeddh;hggbcfeafhhdee;5,6,l,heeee
+edefe/efGgf/e.hGd/DGdEH/GheGC/Gee../cgdDG/.aCaA;fgeeghdecdga;
+#bbg#/bh#hf/afaga/chbbh/fhabc/hgbdc/g.bgd/gabda;bhbfagchadgb;
+eaaceaa/cGeeeCa/cc#A#dc/gdg#dEg/GDdgD.d/#Db#.B#/Gd.gbg.;acaceedgdgdgb;
+ehg.h./edhGdG/F..C.E/ddEaDC/ecFFFc/eCDFca/FafFbf/ff.bfb;eghddcacfefffb;
+hbfff./h#eg#b/#dgb.a/egdhha/#geac#/#edae#/e.ahac;fbhgaehdagce;0,2,r,ghcg
+fhhfch/bccccf/#Bcc.#/#.##C#/.ddhc#/eEebfh/cF##ff;fhcccbdehffc;5,4,l,hdffcc
+hecdhd/egcgda/ddbecb/#gb#g#/ge##hd/fddeed/.gffaa;ecdhbdggeadf;
+##fe.fg/#.#e#F#/fddD.ff/fFDegD#/ad.Bffe/fB#E#dA/###d##b;fegdffddebafef;6,3,l,gdefee 0,6,u,aefff
+aaha#f/EHF.H#/gaaAa./.eFgaE/#ega.#/Aeeeab/e##a#b;afahgeaeaaeb;5,1,l,aeaab
+c#a#.#c/a#.ga#c/adgdadg/##a#a##/fbabgge/eeeeafb/bb#e#gh/#bh..c#;caadgagebefbhc;6,7,u,fchc
+fd##ff/a#hc#a/d#hc#d/a#hg#./d#gh#d/.agddd/hahbhd/ah#.b.;fdaddahbghhc;2,7,u,bhc
+dfdaf/.#f#a/gbggB/DGe../eeCba/cgEeC/eEg.#/#E#e#;fadgecbgeehg;2,7,u,hhghgg
+gbdddc/#dBdH#/bchggb/bC##db/heghhh/h#fhh./F#gh#h/he#fEG;dgdcbhbhghhfe;
+cabhaf/#fcfb#/ChbchE/gAeg.e/EGceEC/gCg#gd/Dd##Cc;fahcbggeedcc;
+#bbggb#/AaafdEa/FffbfaB/ha#f#fh/EgG.bDe/fHedgfe/a.Aag.e;baebfgdfgafeah;
+hcadhc/cadaed/c..he./cf.ffc/h#fh#h/#aeha#/fhchf#;adehcfchafhc;5,6,l,acc
+aa##aa/e#..#e/#gcaae/d#.##c/f#ga#a/daf#hc/dada.a/ddfad#;aeacagahdfadd;0,2,r,haad 5,7,u,gdh
+dggdgb/##ggb#/ddg.b./d#dd#h/##h.##/#bdbac/dcbhd#/##b###;bgdgdbdhcabad;0,5,r,caadaa 3,7,u,dabb
+bg#gb/#gcb#/..#f#/ebefb/#..f#/fcab#/#cace/#cfca;gbfbecacfaeh;4,2,l,feaaa 0,7,r,ehheh
+#caaa#/aafdcc/dadffd/gdhccd/gffghf/ggch#g/gcccdd/gd##.g;acdfacdhfgcgdg;
+hhbcgce/hcc.gbE/ebbdbhe/bGDchgh/CdegdCc/cD.Dhgd/Deh..hd;hcecbbghgdedchd;
+deded/#f#F#/#eee#/gg#a#/e.ga./BBFdb/cdhFh/CHhF.;defegadbfhhc;4,3,l,fadhch
+cdcgdb/bFfdcd/GcgDBb/bCDcFg/g#gB#g/#ag.g#/Ggg.aa;dcbdgfcbggag;
+##dc.#/ag#ddc/cacaa./g####a/gg##hh/ceecga/#e.e#h;cdaaghgceeee;4,6,u,geeee 0,6,u,eeee
+fgf#fcc/##ggf#g/ea#g#.e/fea#a.c/..aa.f#/hf.eefe/.ch...f/#c#ea#.;gcfgffaecaefeh;6,4,l,fcgf 2,7,u,efeh
+feefcc/#e##f#/HC.bhb/f.FeFb/fbdbef/ehDdfd/hBdHdH;ceffhbfebddh;
+ffg#gfh/.dd#hd#/#h#b#g#/hg.gccc/##cc.##/g#hdcbb/ggh.df#;fgdhhcgcbdhfgf;6,1,l,hhgdfh 6,6,l,ffff
+##hh##/#GgBb#/dGgHH#/cgbG.h/#Gg..#/hcgheC/gGHGdg;hbghgggdghce;5,2,l,gghdee
+##.#ca#/ebcbaab/#bfece#/#f.b..#/#b.fbbb/g##e##d/ghd.g../#d#g#hg;abcebefbgdhgg;0,4,r,eegg 0,7,u,ghg
+ccchc/hhhbc/cHaha/GBbgg/b#b#B/bBbgg/b.#eA/ebbeg;cchhbbgaebgb;
+a#dhb#a/aACaA.c/#hbhc#A/.dgDbDG/bD###a#/#EbGeA#/g.ebGDg;acbhadgdabeg;
+ccedd/bEebC/gDbFG/#gf##/..eeg/Eggdd/Ad#fD/#.dad;cebdgfegdada;0,7,u,aaaa
+eebabge/dbgeede/.gdAhbb/H#ahd#D/B#gCH#a/fcaGcHG/dH#F#fA;beeadgbhgadchf;
+chdchh/bBbedC/EHDede/e.##ee/.#f.#d/deeFD#/.hhffd;cbhdeedehdff;5,5,l,fdf
+fggfgd/b#ggd#/gffgf./gged.a/bhfae#/gb##.a/dh#d.h/aa##be;ggdfgfgbebhdaa;5,1,l,gbgdba
+gge.cg/BceeEE/gg##gc/A#fe#b/eBffA#/AAeaaa/Afffae;egcgebafefaa;
+hgb#bf/gdddhg/d#dh#d/fghhff/gffadf/ahh.db/#agaa#/hdaffh;gdhdfbhfdagafh;
+gfgfhfh/#cC#fC#/afH#f#C/a#c#g#c/cEgA.ce/#.#c#e#/#.G##c./gcGcg.g;fgchfcaegccg;
+ff##fg/#gbfgb/bbba../ab##ca/g#dg#a/hfhhaa/dd#f.f;fgfbbacgahfd;0,1,r,ffccg
+.cfh.h/ECE.ah/bgfFfG/fGeEbB/FGeFce/h.afgf/cG.hgh/A.gcCg;hfcefbgfaegghc;
+bgaggg/g#bhaa/#b.gh#/.#dh#./eegdhg/dh##eg/ee##h#/ebe.ea;ggahbdgheeeab;5,6,l,aaebb
+bhhh./b.h.#/hb.#f/fFddh/#dGfc/FefFf/cfcG#/FAGAa;hbhfdcffegfa;0,4,r,feef
+eaeba/abbdd/eD#eE/CheCa/#cBb#/CchFf/FBg.h/agcag;baedeccabhfg;
+a####a/Cbehca/hbbcCc/fgFEhc/.EBafc/dadGcG/dFbacb/#f##F#;achcbefgdacbf;
+ad.aac./Acchhcd/DE.cdAf/DdaaAhc/dedAdfd/chedhfC/HceeD.e;hadafccdadecdhe;
+ahdadh/cCf.Fg/HdcCc./Cgcg.d/acacCc/..cdAA/dcc.fc;dchgcacfaccd;
+.g###cg/#cCGG##/.gG.hg#/gggchc#/#f#g#c#/.f.c.dA/.fd#cAA/h#.#Fc.;gcggfchgdcaafc;1,7,u,cdaffc 6,3,l,gaac
+b#ba#a/#dhach/#ddb#h/.hdceb/#dffb#/#.heb./#ghbe#/#.bbgg;ahbdcbdfehbg;0,1,r,cfd
+efefaf#/f.#.#fg/ea.ab#f/#f#g#gb/fgdgffb/bb#.##a/afdaghf;fafebggffabdh;0,3,r,bdhh
+ehffffh/fefhfdd/#ad#ef#/#fhaga#/#aa#gag/d##c##g/a...ccf/ddaa.gf;ffhfdeaahgfgcad;0,4,r,hhfg
+aebbf/b#ffe/#g#a#/ag.ec/#c#gf/dhfcf/hdhff/#hggd;bfeacgffdghh;0,4,r,gfhh
+##d#d##/gdaDffA/d#A#d#c/###h#.f/hff.c.g/f#fcc#g/bbBffhc/ff#.#Fc;dadfgcfcfhbf;
+bdbebe/aggdgg/de##ae/gadcda/dd##a#/cccgea/cddec.;bdegaeagcddc;
+cf##c./.#hc#c/ffc.ed/CeCcbh/dD##de/#Dh.cc/adCdcB;cfcedchbdcda;0,5,r,bddaa
+a#a.caa/aag.aca/..ha#hc/f#####a/hfgebef/#eaagab/#d#a#b#;caaahgbfaeda;0,5,r,add
+abbhff/fahaaa/hc##fa/a#hc#b/cchfca/ch#f.e/eeeeea;hafabacfheec;
+eh#e##h/aceddhd/#c#H#h#/.dBFhaB/aAdfaCf/##ABH##/HhHdh.H;dehchadafbhh;
+#eeaaa/f.##e./#gf#b#/bhhgfb/gh.c.#/ff##cb/c###bc;aefgbhcfbgca;0,2,r,ggfbca 1,6,u,cgaa
+.#ffd#h/hcafd.c/ae.#cad/e#a.hee/.e.ahd./..ehdd#/##hfa##/##fhh##;fhadceadefhhb;6,5,l,fhbbb
+#.eaea#/begaccb/#bgg#cd/##.#f##/##.dh##/f..dcf./#..fffb;eabgcdhdffbc;0,2,r,ddhhd 0,6,u,bcbc
+f#h#f/f#f#C/D.afh/Cahd./#f#hc/eHB#A/h.EBD/.e#c#;fhcdfahbeecg;4,7,l,ceg 0,4,r,ebecgg
+eheh#e/#eeeg#/ggHc#c/gbCfbB/Ffgfbg/bffBbb/#bc.cC;heecgffbgbbc;
+ffefaa/gf##af/EGedef/dheaE./AdeeeG/efFehA/#hfE.#;afgfeehdeafe;
+geebb/#gceg/#dbbc/dcdc#/g#b#./b#h#a/aeh.a/##g##;gebccdbgheba;0,1,r,ccegbh 4,3,l,beb
+#gcgg##/eg.cc.#/#dg.gg#/ag#f#ad/cghede#/#f.bf##/#chbcae;gcggfdbehacce;6,4,l,bcc 0,6,r,hcee
+bbgcgc/#cgae#/ge##b#/g.faae/babffe/ff##be/bg.ebb;gbceaagffbbe;5,2,l,aaf
+bdffe/ddffe/bgfdd/#.bb#/agdha/befhc/dbacd/#dghc;fbedfdghabcd;
+ff#ff/fc##f/f.egf/ed.gf/cdcd./.fcfa/aeabg/bf##b;fffedcgabfch;2,7,u,hchch
+dfgddd/c.Ffdc/gGhCbf/bhfdEb/f.fedD/e.EfF./eE.H.D;dfcdbghffede;
+#ge#eeg/#e#e#e#/hbgh.bh/.#b.b##/#gbfbeg/fefd#fg/a#dg.#g/#eaaaaf;egehbbfgdegfaac;0,7,u,ccac 0,4,r,dfg
+bfdff/bbbdd/ff#cb/bbc.f/cbfcf/f#g#g/ceaeb/eacag;fdbfbbcfgcea;
+gggcg/gfhhg/.ghfg/#hhg#/fgdhe/dcceb/#ggbd/dedbd;ghgcgfghedbd;
+b#he#a/cBHcea/gAe.ch/bcAgcc/#GEgb#/gde#ed/dG##Aa/B####b;hbageeccgabd;
+ffhhdfh/#a#a#H#/CddAadc/h#ada#h/.e#c#eA/egedAAG/E##E##g;fhadahcdeaeg;
+#eb.#/d.ed#/AE#e./CG#EH/HbCD#/cECab/#gaE#/ddef#;edbedhgceafc;4,7,l,gfccf 4,1,l,dhe
+eb.de./#DdEED/gDEdbB/cdddg./cGdD.c/##cc##/aAAaaA;bdeedgddccaa;0,1,r,edc
+bhhcbab/cbhchcb/#ca.hhc/fhabhcb/fc#f#eh/#dgdce#/gbgbed#;bcahhhbcfcdbeg;
+fhhcfh/fhhHC./.bcdDd/cCg.CG/cbcDbg/d.gdec/..GgEA/eAAGgg;hhfcdccbgdgeag;
+bfefe/#fBB#/ebbhg/db#Bh/BdDGc/cH.bh/gaAAh/bCbhb;efbbhbdaghcb;
+haaehe/Aafh.H/Dg.GaA/.ag..d/dFEeGg/BfGeb./abHhae;aehgfgaaedhb;
+cghgggg/gG#a#hG/g#h.a#e/e.#c#.H/b#HBe#h/abbHHhH/hcAAbcb/#c.ha#c;ggghhcaeabbhhc;
+fdd#.dd/CCdcdff/#Dc#.Dd/#c#e#e#/ch#a#Eg/.ehgHcG/#caEcf#/#F.cAe#;dfddcgcechgefac;0,2,r,gcggcf
+ffhccc/f####./hH###./eEdge#/EddGd#/deCG.C/##gG#g;cfheddegcggf;5,4,l,gegfff 0,6,u,dcg
+.ccc.cc/#ehcge#/eh#c#e./#h.gec#/dg#c#ee/eeeeded/#fa#eff;ccgeheecdefae;3,6,u,aeea
+gg##hd/Ggdgg#/AA.fhb/DHeFeG/FEaAAG/bBgBe#/BAeedd/C#cdBc;ghdgagaefbedbc;
+ffdhfc/cfhcdd/f#f.#H/c#a.#a/Aeefhf/dcehEC/.Hfd#.;fdchfafechde;4,6,u,eed
+efcaaa/cfacee/a#ac#f/cbeb../eg###c/ggb#bb/#geegb;cafeacebgbge;0,6,u,ege
+cbbbc./ghhce#/de##.a/agfgeg/dh##ad/fd##.f/#d.gh#;cbheadgdhfga;5,6,u,dha 0,6,r,haga
+c#cgc#c/bhghhea/gchabba/aebaggc/gb#bbhh/bbaech./bbhbhcc;cachgbhgaecbbbh;
+dccbb#/caBDEc/DaAcae/CeAafh/#eehf#/.C..fg/##.hG#;cbdcaaehefcg;1,6,u,eccg
+#aggha/adFcgh/.dcddf/edHC.F/c#.CfF/ddEfdd/e###.C;gadfhcdfecdh;1,6,u,hhh
+e#e#g/##e##/#egag/#eag#/#gadb/hgddc/hcgcf/hhb#.;egeadggbchhf;0,2,r,eggh 3,7,u,bhff
+#d##d#/h#fcd./bfe#cf/gfgeec/ghb.gf/f#.f#b/dhfgbf/g#h#.#;dceffgbghhfbdg;5,7,u,hdbd 3,7,u,gbhgg
+dbacccb/#da.fb#/###d#e#/#afeffh/ecaff#h/a#h#.ha/f.cecee/ffehhh#;cbdfahefcaheehf;0,3,r,hhee
+cach.f/Db.bge/..CCbh/CGF.eC/ghcchd/hcHaaD/.eefeE;cfgacbecdhhe;
+ffafaf/ffdDAa/ef#fcD/caFEaf/fE##aA/AbCb.a/af##ab;afdfafefacab;
+#e#e#e#/d#eea#h/bhafebc/cfaabac/dhcf.d#/bcbaddd/b#fbb#c;eefaacdbhcbbfdc;6,4,l,fbcfcc
+fbbgf/beHge/fheee/eGGeh/ghgee/h.c#e/A#c#e/EaAHc;befgeghehaec;
+cbcbcfe/g#Haa#b/a#fGe#e/gfah.FA/gefFeah/HggGhGH/ecG..cc;cbfgeaahhgfgec;
+hhbfh/aBdfh/AAfhh/EFBcc/fgfeC/..Dgb/Gdgg./be.gB;hbhaffegcdbg;
+..ddf/.bfbd/gbbdg/b.dgf/dced./bcdhe/adchc/c#ch.;fgdbbddcecha;1,7,u,eaa
+hbdhb/d.hbb/cbdbd/bfbaf/bdbba/c#c#b/d#gga/eefge;hbdbbdbacfge;
+hbbfb/dbdgh/adbdg/#b#b#/hgbca/cdada/acfba/.ffff;bdbhgbdafcaf;
+hcbhh#h/c.#.#hc/aehba.b/e##h###/e#ahg#./###h##f/g.bgbbg/g##f.ff;chbahehgfbgf;2,7,u,fgf
+##hh##/.bah.H/#A.hh#/#Hcabh/chhhdC/HeHhbE/DdhHFe;hhahbhhcfedh;0,3,r,hfhf
+bbaafb/bbacFc/#e.ec#/fababF/ffdd#a/bf##Bf/afdaaE;bcbaaffefbda;
+beaee/a#.#B/#cBb./G#f#c/h.bDB/.f#aD/#g#dh/egeE#;ebacbfdhgeee;0,2,r,cfh 4,7,l,eeeeee
+df##dd/#eeffb/hbehdd/#dabbb/#c.eb#/geegcg/cc##ca;fdedbbhacegc;0,3,r,hca
+aebgee/dgb#gb/aahhdc/d#fc#d/db.dfh/#bfcb#/acaacc;ebgahdcdfbac;
+hhehe/eeedf/f#.#e/f####/dgdhc/g.gc#/hdc.b/c#bdd;heefdghccbdc;1,7,u,hcc 4,5,l,ccbc
+dfdfdfd/#aedcd#/c##a##e/dcea.ce/fe#e#ge/cdgebbd/#.gecc#/bf#c#cf;dadfeecgdecfbc;
+ggh#dh/#gd.hg/b.ggfg/gfbhbd/##ff##/hbhebc/h.cehf/ef##cf;hggdfgbfhbechf;0,1,r,gfhfb
+#d###dc/dc#f#dc/b#.ff#./b#.gh#d/g##g#gd/#h#h#../gd.dddb/ecc.dgd;cddbgddcghefe;0,5,r,ceeeee
+egaccf/acfhFH/d##h#g/gEEeFa/HdddhH/#edf.#/bEbFdB;cfgahedhfedb;
+bcdbbdc/##dd###/#a.#cg#/#deceb#/c#dab#h/ggcbafh/ebh.gfg/f#.bg#b;bdcdgaebbchgf;
+#cd.c#/#bebBg/eA.DdB/agce#b/dbgdg./#.#DDc/CGbAb#;cbbeggddadbc;0,1,r,bgddc
+#hhee#/##.e#a/a.eccc/bDde.e/.baHa#/gaBdaf/#abfb#;ehecdabbafag;5,4,l,baagfg
+fheeeh/#fgfAh/#AgFf#/f.FfaD/EF##eg/.eHEfh/g.dDhf/fFgfe#;ehafgfffgeehdf;0,1,r,fge
+ahc#aad/c#eda#e/afefaca/f#hah#f/b.fdfb#/bgbhabg/hhehb.e;aecafdhafbbghhe;6,4,l,hghe
+gaacd.a/#c#.#Dd/b.###.g/#cAcegA/dfdFffe/bC#H#AC/b.Ghg#./G#F.##f;adcgefacbdhfg;0,3,r,edh
+fc#f#hh/fcdcheh/bddbchd/deabchd/#f#e#c./..#f#ga/###.###;cfhdhedbcafg;0,4,r,afgg
+b#gbg#b/##g.g#./#a#g#a#/chhhada/.aagdff/ahh#aae/.accede/eefheaa;bgghadaafhceea;
+ddhbh/h.dfD/Fdh.B/.hddd/fAFAe/ehebF/eEeeD/aEf.e;hhfdbeddafee;
+ce##cc/#ggeEe/fGEEdd/ffHhff/G#Hg#h/g####H/Eggg.e;ceedgffhhegg;0,1,r,dhfe
+daddba/caaaac/ddfeff/gb#aea/age.bd/#a##d#/agahch/ahadda;abdcaafdegdaah;
+eaeeea/#daee#/.deedg/a#gahh/aaacge/gg.hca/.#gg##;aeedeaagcghg;5,6,u,cgg
+dd.cgd/#eeFc#/GcceAf/EC.aga/gcHeDh/dhfDEg/gF##FF;cedfgcaehfgd;
+hh##fh/hh.Hhf/#ahEFE/Aedca./.hgddd/##bd##/b.ccCb;hfhehacddgcb;0,2,r,ccggd
+hg##hh/.cCC#G/GccGc#/#g##d#/cgf.D#/C.dgG./GGC#ge/gddFdd;hgcgccgfddggde;5,2,l,dfgge 5,4,l,dge
+bh##dd/bfgdbd/bfghbh/h##h#d/.ggfdg/ebeaah/bhebba/eghhee;dbhfbdhggeaebh;
+b#h#b#b/.bBfHbh/b#.fb#f/b##F##f/fh#.#.h/##D.hd#/faCHahd/.dF##F#;hbbfbfhdahfcfd;6,7,l,hccf 3,7,u,afdfd
+h#h#a/##e##/ehaa#/feee./..ahh/.hehh/f#a#f/#afh#;aheehhfafdgg;0,7,u,gfdggg 4,7,l,fggdd
+e#b.f##/ebefbFf/d##f#f#/#gbB.d#/eeceg.c/#F###c#/fCFEEeG;efbfdcebcgfe;6,2,l,dcbc
+ghcggc./bcc#hcb/##ch.##/hhbbh../f#bfb#f/.f#f##e/#bddfa./.dfa##a;gcbhhcbfafdfbe;5,7,u,bffebe
+fhhhh/h#.#f/egfeh/#eebe/#g#b#/.aa.f/fgfgf/g#f#a;hfheebggabff;0,3,r,bbb 4,4,l,egbf
+b..ba./da##dd/f#ad#a/bfafd#/#a.af#/hchdf#/ahacfb;adbfahacdfba;5,5,l,cbbaaa
+.gaag/#agg#/fgdbd/#abdh/fghfb/aaabf/ffbfa/fhfba;agdgbbfahffa;
+da#h#d./e.eda.h/#HhEDDd/#D#h#d#/cc###aC/h#ee.#d/fhhfFHh/#e#H#H#;hdadehdchfeh;
+##fbha#/c.afafd/bahfd.h/ch#b#.h/h#fad#h/ch.hf../e##a##e/##dded#;fhbdaafhchde;
+fbbbbfb/##h#hB#/af#cHfg/d#bCc#G/eAecGbc/#g..bca/fg###.a/#Da#gd#;bbfhgcbcaegdaf;0,5,r,eaf
+#c#d#c#/#cf.bhf/cfdhcda/#hhbaaf/#a###c#/hdd.cdc/#hggca#/#.gc.c#;chdfbacadfhccg;0,1,r,abffc
+a#abc/f#b#c/fbacd/cdcab/feFeb/befA./ecdCa/ceecf;acbdfbcfeaec;
+a#c#a#a/##aa.#d/#cdhadc/eb#b#bh/ee#.#bb/#e.bab#/ea###be;acdahbbbeaee;0,2,r,hbaeee
+agcgeag/#C#c#b#/gebaeed/bD.gded/d#dee#e/edgdgG./#ghdHh#;agebcdegdedgh;
+haahh../#f###fG/a.#g#.a/a#.Cc#./.ccc#d#/gc..Ga./..#D#.#/#Cc#AD#;hfagaccdgcad;6,4,l,agcdd 0,1,r,fagd
+fcfabf/b.Fcha/hhbf.h/cC..fB/GBHhH./bhh.Ab/ccGGbb;fbchafchhbgb;
+#ec#h#/ehebeb/acehhb/gbh.gg/chhhde/a#hb#b/hdhcch/ahhdch;ehbehgabhcdhhc;
+gegeceb/f##C##c/#aDdGa#/.aDFfAH/.bAdBAa/##dDa##/ah.aaHa;cegddbafaaha;
+#beeeb#/fb.B.b#/BBe.cbb/bheBbef/#HccCb#/dC#b#bF/A#Ddc#h/#AggGa#;beebbbfbchcdga;
+he#gff/hA##ge/dhGBEf/#Badha/DAfbdf/ha##.h/#hFhh#/CCAcDd;feghdahbfadhc;
+ehehc/GcHEg/cfeEE/#fhE#/cghcC/Ddhce/D.#fE/CgcgG;hcegefhedccg;
+eaehgb/abhceb/cc##hg/b#bb#b/bbc#ga/.fffhc/fehbef/fcbbhe;ebaghbcbchfefb;
+fbd#bbd/##fbg##/#cdegf#/ab#b#g#/b.#h#ha/hb#a#.f/ceb#.ec/#ccfcf#;bfdgbeahbccf;
+bbbggc/cec#cb/.#ce#b/G#Ea#e/CeedFa/dfhHba/ecdECe/hHfhCH;bcecgbehafedch;
+#hfad#/ef##ed/gdaheh/.#dddd/geddaa/aaaedd/e#aafg/gg##gd;ehdddefaadgga;
+gd##g./#g#ag#/aaadee/#...a#/ggeede/befdbf/dd##b#;gadgaedeebfd;5,6,l,efd 5,3,l,aeedd
+ea##ce/ac##aa/cahaae/hhhehe/hchc.b/hecb.a/addehc/eccedb;aeechahhcabedc;
+heehdf/d#fd#h/eGFfdf/aBDAgg/#DfBd#/hB.#De/heaDhE;defhfdabgdhe;
+h#adg.a/dhahdcd/gc#g#gg/ggggdgc/ch#c#ge/hehhhc#/hhhdhbb;ahdgggcdhcghhbe;6,5,l,gbe
+heggh/chc.e/ceg.c/fdFc#/fbeBb/db.ce/AFb.a/.af.f;hgeccfbdbeaf;4,3,l,edb
+.egea/#gGb#/cAcAg/#EBC#/egDee/#fFd#/EdBgd/eH#eH;gaecbegfdehd;2,7,u,fhdd
+ggg#gca/##gcc#h/ghagace/egdchdc/ede#hfh/dcefcd./.fdf.hf/#.gfce#;gaehcgcghfddcef;
+####h#/CheHhe/ahhhHe/A.hceE/Da.C.e/da##aa/D#daaa;hhecehaaaddb;1,6,u,dbdbb
+gfa..b/bAF.B./agggg./FAFaag/afgafa/hgaGEa/EHhE.A;abggffgaahae;
+ffffffh/h##h##a/gaeaehg/h#eaaaa/#eeagh#/e.caec#/#..#cgh;ffhagaheaecgehb;6,5,l,egeg 0,6,u,hbhbb
+#ffaa#/faaFAa/cgGGFe/AaAfEc/#E##Eg/geEbCe/g.BeEb;faafgceaegeb;
+hadhdb/ehadae/#e#bc#/caab#f/dcfff./f###ca/#ddcfc;edahbcaffcdf;0,6,r,fff
+.#ccc#./#cf.fC#/##dbF##/HgbcdbH/..#d#Ga/h##G##./AaGgGda/Da###a#;ccfdbgghaade;6,7,u,deee
+#dffhf#/hdd#hh./hd#d#ad/a#eh.#h/d#e.d#a/gb.hhb#/gg#h#dh/#e#b#h#;fdhhdagebdhh;
+cgcfff/agcfc#/gecfce/fecghb/#abgg#/cbagbh/b.hbcg/hg##hh;cffcgegahcbbgh;
+ccbcb/bbbhh/hd#.b/dff#f/ffabd/ggg.f/g.#gg/#ae.b;cbhbffdgabge;0,7,u,abee
+ff##fd/cgggdb/dcg.bc/##gb##/h.a.ge/ffhahh/e#h#a#;fdgcbgahhefe;5,6,u,eee 1,6,u,hef
+hbahchb/ccceece/cecbffc/fc#f#ac/echff.a/aec#hbh/hhabbha;bchecaccfefahhb;
+bbba..a/a#daa#./#FAHdhH/#f.D##f/AC####b/DBehF.#/#Ha.Ff#;abadhfcbehadf;0,2,r,cbeadd 0,3,r,ceh
+aa##cg/#gf#.#/cd##ca/#ghdh#/d..hhf/adghda/bg.b#g;gcadfhhadgbg;0,3,r,dfh 4,6,u,gabgg
+eggeee/e#e.#f/hh.gee/f#fe#e/#hee.e/#adah#/aeddhg;eeegfheehadg;0,4,r,ehgg
+bah#cca/B#aBhc./.CDeaD#/#a#aDH#/fBaeCce/Ab###da/fdd..f#;abcdahcebdaff;6,6,l,bfff
+hchffcd/cd#d#df/#dehgd#/#g..ag#/aga#ggf/debfaab/#ebc#.a;chdfdggefaabdc;4,6,u,fddcc
+fb##fb/d#c.#d/aha#bd/caghbf/b#hb#c/#fegec/fdegcc;fbdcbaehgcfd;0,5,r,fdd
+##a#aa#/cF.#gFc/caG#Gfc/fBcaabb/aCcfhFE/hDaCacG/DgedGhe;fagbccacfaehgd;
+eb#e#be/ffBgfbb/#BgAFE#/EagffHe/g#g.F#H/ggeEhfG/egeaefe;ebffagbeeegghf;
+beeaa/aebee/fb#bf/.bafg/e#aga/ddgdg/a#bga/aaaag;beefabgdagaa;
+#gcgc#/h.h#.c/hgg#ge/#fe..a/#a##a#/cefchh/#hghg#/hfh#c#;gchehgacfhfg;5,7,l,fffgg
+bdddaa/#fhff#/fgfgaf/a#bf#a/bdaahh/dd.gaf/a#hhhf;dfafgbhfaadh;
+a.dg.h/ag.dAh/AdDdd./gdagbb/cChdDa/aBg.HA/hCga.h;ahddgdcaabhg;
+gfbfgg/#ccbf#/cb##ce/ecefee/f#b##c/bbggef/#g.gaa;gfccbefebgag;0,6,r,agg
+ggaa#d./agCBFdb/ca#b#dC/gb#F#.f/bg#g#B./#acb#b#/aa#c#bA/#caccC#;gdacbfbgabcca;
+eehebe/.EEFhf/H.##B#/CfBchh/##chc#/bbcAcc/f.bbaC/#AC#b#;eehfbhcccabbfd;3,7,u,bffddd
+fee..a/AHaGfC/.gfBc./gHfEcB/FabFH./GAGfga/.ccffC;ecagfhfbfagc;
+#d#f#f#/cfbfed#/cc#d#eb/bfch.bh/bfeccgh/eg..egf/h#bhfed;dbfefccgbehdhf;1,6,u,ddhf
+cgcgccb/aab#cgg/#bbbec#/agaeefg/#aaeef#/fg#g#eb/g#b.b#b;bccgagabefegb;
+d##.##./e##e#h#/df#e#c./dgf#gee/agafgfe/fg#g#cg/#f#c#gg/#ag#gg#;defaggfcegggh;6,1,l,gghgh
+bdada/fBfbF/AfEdd/aEfEe/#F#a#/hAeaa/eaeeD/.DhhE;bdaeffaaeedh;
+efde.f/dbdeab/fd##bb/gcgab#/acbbbb/db#fdf/bgc#bf;fedbabgbdbcf;
+cccffd./fdhgbfh/#dbhh.#/bhf#deg/#ffb#h#/e.edd.f/#bbf#g#;fdbhcgfdhbef;
+e#ge#d/gd##hg/Eh.adh/.heAh#/ad.cce/##.C#d/cGCgCd;gdehhedacccg;5,3,l,ehcccg
+dbc#bcb/E.#D#.E/eAA.bdC/##D..#a/hDHH##b/Fcd#cbH/#f.cHh#/e.#E#fe;bcdeabdhhcfe;
+fae#hee/hE#B#EE/AH#e#.a/#aFcfae/cbBhFfF/e#Ebh#a/Fh#a#ec/BeafBAF;ehfeaacebfhefba;
+e#ece#c/#ChddA#/a#haD##/aa#.#g#/.ecaaHe/#g#E#G#/Eec.ce./.aa#ggG;ecdahecaggea;
+eebeb/bebdb/#eed#/geebd/f#hdg/hgdhg/gfgeg/ggfd.;ebebdehgdggf;
+a#ag#g/ghag#./#hhbGB/##hg##/d.Bh#./BFdfff/g#hbhf/#g.#hf;aggbhhdbffhgfa;0,7,r,aafa 0,2,r,bhdfgf
+#a.fdfa/.AhAdHd/g#a#A#H/#.fg#.#/Cbg#ecc/#DBdcD#/Cdcbddc/E#c#E#c;dafahgbddcecc;
+c#d#d#c/CDfCdfd/cc#f.Dd/#dd#.gd/#b#.Dg#/be.#g#e/c.ebBBe/c.Bgcee;dccdfddgbbegce;0,3,r,dgg
+b#b##c/c#ba#c/ag##ha/#gdd.h/.hdg../ge##ae/ha##ge/h#ffh#;cbahgdegaghf;0,3,r,gga 5,7,u,ggf
+eeggd/egdde/dgfeg/e###f/gfcaa/bbhhb/.hdcd/caccc;gedfegdabhcc;
+deee.h/BhahCH/aBBad./h.Cdha/h.hacc/Hh.Hca/HBcB.b;headhbcbahch;
+ad.dda/aaAabe/gdEdFb/D.Fg.b/Gga..A/eEggf./gegegA;aaegddfabgge;
+ebbebbb/EEe##ee/AbffeEE/e#Eff#A/gggfcaD/DB#D#Ba/cCA.afb;beebeeafgdcfba;
+#dddc.#/.ccc.Ce/E.dd.F#/#e#c#f#/dg#a#D#/faFbgag/b#dDa#./a#gB##a;dccdfegafgdba;6,2,l,fgfg
+.gfgeff/f#gFE#e/#FBFfF#/hHabHhA/#dh.BA#/#.dhFd#/#hFH.h#/###f###;fegffbadhfhh;
+fhfeefe/hfheeef/###f###/caffeee/fcaf.fc/ef#f#dd/dfdfa#f/efd.fed;feehffacfefdfed;
+hdfffd/fdeecf/ffgcc./##hc##/fgffcc/cghfec/#ccccf;ffdheccfgcfc;
+cdec.ed/dfbee.e/B##c##F/gggggA#/eHE.Fab/eH#B#ca/eccgBHa/aaA#aAb;decbfeggeahcaab;
+gd#daad/#f#ggd#/#ddHd.#/H#aha#b/ddF.Hh./AgDfa##/#.#bDbd;gddahfaddbhag;2,6,u,haaagg
+.aacbb/.Aeb.a/cECAcA/.Ecfb#/FB##ec/#DBcC#/DbBfdc;acabebfedcbc;5,3,l,ebe
+agaghc/ahCcGD/HC##cA/Dd##AA/Ga.#Ec/eeHhga/egheEA;gachcadaegeh;
+f#ff#d/#hFDh#/ChFbF./##dB##/##gh#./#hgbGH/e.gCc.;fdfhgbhhcgea;5,1,l,ghhhe 0,5,r,egaaa
+defcdc/aa##ce/fefdg#/egggeb/gfhfag/ebag.#/hhbf.g/ga###a;deafcegbfghga;
+gh#g#hg/#hf#f.#/#bga.g#/da#b#fa/fb#d#fF/#dADc.#/#f##Ac#;hggfaffbdacd;3,6,u,cdad 0,1,r,gff
+#ffaaf/BhccEe/.eHDdc/gAb#bh/#Dbbh#/hehh.B/eHgegH;facehdbbgheh;
+#cfcfa#/Fc.caff/###a#c#/g#heEef/G##h##./e.cfhFE/hB###he/#Hbgb.f;cfafcheefhbg;
+cbcab/cBGbE/CbCCA/.b#ab/f#B#G/BbfBF/effeg/ffffB;ccbabgbefbff;
+##.b###/#be.fe#/debffbe/###e##g/h#dbb#h/dceeceg/.gcdde#;bfebedecdghg;6,6,l,hdggg
+fffeed/DBFHeF/.DeBcf/Ccc.c./.cchEB/EcfbHf/fdDBbd/f.fC.F;fefdehbcccfdbf;
+fg.bg/.g.Ff/#hAg./Dg.aA/Ebabh/.hCEg/AedCH/hHEeE;fgbahcaeghde;0,2,r,cda
+fbfcbe/bcgf../#c#bc#/de##ed/be##c#/bgcfde/fff.fe;fbeccgdbefff;5,4,l,gffff
+##fff##/#Gegggg/fa#e##f/#.B#hh#/bGdh#.h/Db.hccH/#HdcHh#;gefgafbhdchh;0,1,r,efaa
+h#hh#f/fe##af/eg##bb/abcgee/gccfca/.#bg#e/e.bcgf/gc##fb;hfaegbecbfgc;
+db.fdbc/fgdFdff/.fGEfhb/.HhEffg/cdHdcfe/fdhfdd#/.HF.f.f;dfbfgchedffdhff;6,5,l,fff
+##.#.##/#.b#bf#/#bfbfb./g..g.#d/ce#hb.d/#ded.de/#ecehg#;fbbeghddceea;0,5,r,ceeaaa 0,2,r,hede
+.h.ccbh/bcbHBbC/Afffcfg/abaDced/fgF#Fde/.gHfGfh/#g.geh#;bhbcfcadgffehg;
+dahhea/h#ag#A/EafGG./#Cacc#/FhbdDb/GEB#bH/GfhBbg;aaghdcefbbhg;
+df##cf/ccbc.f/.bdedb/dd##cc/#dceea/#eaaec/ccccc.;fcdcbdececac;0,4,r,cce
+gcecc/h.CEC/fEgg./Fh.h./D#h#c/fehEd/C#c#C/AAdA#;cegchfdhcead;4,7,u,hdedd
+g.f#f#f/dfdfhd./ad###fd/gah#..h/d#gce#g/.a###ge/#g.c.g./#.aggc#;dfgdfhgaecaag;0,6,r,aeaaaa
+cggege/cdeded/#ddde#/dddecd/d.##ca/c####d/#ch..a;dcgeedddcahc;0,6,u,achchc
+hadff/AAhfd/gehAa/ADG.f/bHHGe/bffBF/hb.fE/.fbB.;fahadgfehbfb;
+g..fbhg/f.#g#bb/#headff/caccaea/dc#e#ch/deeaed./#eacefe;gbhffaedccdaee;0,2,r,fdd
+abbff./agafB./c.eDHe/hg.gfH/eeCdAe/Chadha/ha..Aa/edFDdf;abfhegcdahefad;
+#d#ce#/H#cb#e/dCEdea/CEcEBC/gGcaEA/cHgeGd/FfGDBC/fGdE.h;cedbeaedgccghf;
+b#db#b/cDecEh/cCCHac/hhEeGH/hedd.E/eg.agd/de##ae;ebdchhcadege;
+hg#ff/fFaFF/#faf#/fGaeh/.Gfha/gbeba/Ggfag/gefbG;fgffaheabfgg;
+adba#/adddb/eeCDb/#.d##/cegh./#C#cc/gfFhg/aaAFa;addbechgfaca;0,5,r,haca
+bg#...b/ebbgBhb/H#gch#./.#e..#e/#bEcEdc/ghD#eG./#gBg.H#/###.###;gbhbeecbdghge;0,6,r,ggeee 0,4,r,bdh
+bhbgch/bd##.f/ggahdc/aagaef/#cacg./.#ga#d/acfc.e;bhadgafcgeca;0,4,r,aea
+gggcgg/G#bC#g/gcec#c/#bbGD#/gaCbDA/gaadAE/GBaBe.;ggccgbdeabag;
+eehedad/hdAHff#/chFCffh/fc#F#.c/h.efF.c/FeBbGfg/bB#b##G;edhafcfhffcebbg;6,1,l,afceb
+#.gff#/eddfbf/gd##df/cfbfff/bdcffd/gefcff/cf.cec;fdfgdffcebfc;
+#fa.a#/#.dfaf/c.#.cc/#ebd.#/.d##be/he##eg/b.##eg/#.##e#;afdcebgehbha;0,7,u,hbahha 5,7,l,gbhhba
+#caffa#/##CaC##/g#aee#H/Hea.fef/.a#f#Ga/fadf.Ea/d#FHe#G;afceafahegfdc;1,6,u,dccfc
+f#hh#f/fe.eEf/a#Fh##/Cahecc/hEGfAg/aagHbh/aBHehH/hBbhbB;fhefecahaghhbb;
+gadfg/gdfAa/cfEE#/d#eEe/c.fbb/b#cE#/#.fH#/#hhf#;gadfeecbfchf;4,2,l,ccfcff
+g###a/adcgD/FFG.A/ddCcf/#bee#/CdedH/DCbdc/#.bH.;adfgcecdbhdd;0,7,u,hdddd
+hddbbdh/bh#b#fb/fbbchf./hbgfffh/fchhgfh/ggf#fgg/dfddbcf;dbhhfbfbcghffgd;
+bbdeb/egEBB/d#.#b/.hagD/#AHb#/d.#bg/Dgdh#/edBad;bbedaghbdgde;4,6,l,ggeed
+#b#cb#/#dbfgf/dgccd./cgfhdh/hc##.h/dchbhg/.#####;cbgdfchdhgbc;5,6,u,dgbc 3,6,u,ccbg
+da#d#.a/cdaC#Ca/dagdGD./g#Cae#g/#CeG.E#/bbcgbE./Ec#B#ee/cggeb#C;dacdaggecebbceg;5,7,u,ebg
+aaaccba/#abcha#/fb#.#hh/f#bb##a/#aba.ad/#efeab./#eaggh#;caabbhafagdebh;0,5,r,dhb 0,4,r,dgbh
+bcaaa./##bc##/#b.c.e/cbdbec/b#g##a/e#cda#/#ga.ee;acbdcbegagef;0,2,r,degg 0,6,u,ggfff
+cccbbb/#g##f#/ffffgg/f#ca#a/c#ea#c/cgceh./.ee#c#/h.gehc;cbfgfacechgec;5,6,l,egcc
+c.gdd#/cgdgag/gc.agc/a####c/.ccfca/a.##cf/ccbcba/b#chh#;dcggacacfcbch;1,7,u,cfhc
+dd#e#d./#gcEEc#/gGbbg#g/ChEchhh/hc#B#ac/#geeG##/AaeeBgD/dgbbhed;degcbhgcehbaged;
+h##h##a/h#..A##/Dad#ggE/gDd.bhh/gB#ggDb/gDdH#dd/g##bg#e;hadgghbgddebd;2,6,u,bebddd
+d#d.c##/egcCGdd/#adAgE#/HEd..gH/Bb###fa/#G##gb#/fg###fh/fgf#fg.;cddgeahgfbgf;
+hbhfh/eaB.C/A#.#b/#aFg./ge#Fg/dgaeg/dcGGG/.DeeC;bhafgggedcae;0,3,r,geaa
+bf##hh/h#fa#f/heafhh/hehcf./cheh.h/eahbfc/hehhbe;fhhhbcaehefh;
+h#hehe/#gcCGc/FFfCfE/##fc##/cCb.ad/dbFaCc/#bdCa#/Ffacca;hecffcgbadccfa;0,1,r,fga
+aa##ca/aggBaG/acdggc/EeGBd#/#edfa#/.HEFbe/aefhhA;acgagbdeefah;
+.adbd/d.ggB/Badba/EdAhG/afaha/HccBa/fefB./aCe.d;adbgadabefch;
+hghffaf/cd#c#c./afdgbfh/dgfdd#b/gabgde#/dgceecd/#eceff#;fchagfbgddedecf;6,4,l,def
+dfgfcf/#cefg#/c.#fcc/aegead/.feah#/##ch##/chedc./f#efcf;fgcfedcaehcf;
+##cc.##/a#gh.#e/fh.gcdf/a#gha#e/#bdfad#/a##f##a/efafabb/b##b#ba;chgdffaaeabb;
+d#dh#h/#bdHb#/#cbhhE/#bchc#/egcbcf/#gCfG#/ae.beA;dhbhccbfegea;0,2,r,efea
+bfbdee/BdeeDe/#cGa#e/ac##ac/E.Geb#/beGHh./.#Hh#b;dbeeagcfebhh;5,4,l,ffhh
+dee#g.h/he.fgch/#g#g#b#/cg#.#f#/eh#g#.a/d.fhdea/cca.cbb/#hec#.#;ehggehfbdacc;
+gcdggc/ecC..d/hHdDdd/aGgg.a/cghccc/Ggc.a./eE.Aaa;gdhcdccegaag;
+dhhgh.a/d..a#ee/ag###dg/dd###a#/ae#b#dd/a#cahah/h#bcc#b;hgdaedadhacb;6,3,l,add
+ffff#/fghfh/g#a#a/gahdd/dddg#/dg.d#/ed#../#f#.#;ffghaddgedfb;4,4,l,gfe 4,5,l,edfbbb
+egeeh/cc#ac/gaah#/hdhhg/#ghhh/bgbd./##g##/#bba#;echaghdhgbba;0,4,r,dhbaba
+ee.#eeg/e#HcD#H/c#hce#g/ga#a#dD/BacbAc./.#Hcc#c/hbcaa.H;ehedgccabcah;
+gdaaba/d#BdDF/dDGHGF/hHhHab/H#.a#F/b#fB#f/ddbFDA;dadgbhfahbfd;
+haga.c/Bch.#A/hb#gcc/fGbAAG/aAfgbf/C#Cg#a/gAbgBg;hcaabggcfgab;
+gdfhfd/#gh#d#/gdhgdd/baabfb/gb##ag/h#bb#./#bhbbh;dfhgdgabbhbh;0,6,r,hhh
+ddfdf/FfDhe/HbDEC/DChec/hcBH#/eHeBA/caff./a#E#c;fddhecfbhcea;
+..#g#a./.#cca#a/#b#.#.#/#dcg.c#/#D#G#.C/dC.Bddc/e#eCBDe;acgbdcddcdee;1,6,u,dddee 0,4,r,ddedc
+edhdhd/ehcaea/ec##ea/h#db#e/e#.h#c/eh#.bh/#hbh.e;dehecahebhbd;0,6,r,bbbdd
+fa..#aa/.h###f#/.f#.#h./hg#a#a./.#.af#d/c#eef#./g#dde#g/dced#ed;afhacgdedefa;4,7,u,fea 6,1,l,aac
+#effeh#/#he#.ce/hbgbfee/c#ggc#b/#.hhbc#/cc#h#bg/bgg..dd/##affd#;ehefcbghbcdgfaa;1,7,u,faaaaa
+hhbhaa/.#cgeg/cehbb#/hbgcb./#c#cb#/e#ha.h/.eahce;bhagcechbahe;5,2,l,aeha
+ddgaaa/abb#dh/bahbba/#gbhf#/dg##h#/chhf.c/dc##ea/ggeadg;dagabbhfhcdeag;5,4,l,fae
+ahaaab/A.AhaH/bhghga/acghHh/hg.Cbg/HGhfcF/h.g..C/cG.gcF;haabhachgghfgc;
+fdb#ehc/CefcHfH/hh#H#De/HgADchb/cbAeAcB/ggaHaB./BfeffAE;fehcbdhcghabeaf;
+dcdbcb/gBdgc#/DdeDD./Ee.gag/e#e.#a/g.aehh/AHaAcc/##aac#;bcddgdgaeeaach;5,1,l,ddga
+fhhae/cefba/cH#Bf/gABhb/#egg#/cH.bB/ddgdG/gggHg;hbfacedbhggg;
+d#de#d/eeeegA/GGeAgG/gG##Be/aggege/cBChh./cbHg.G;deeeaggcggbh;
+ahheed/Dah.ad/.faf.e/hgf.dA/heaaAe/eAdggh/d..aaa;ehdgaeafadah;
+cfcdcdf/a#afa#d/#h#c#h#/edcddgh/checg#g/hbg#ecb/gbh.gbe/e#beb#c;afcddcehbgchgbe;
+gg#bbgd/b#BDd#./#d#a#BD/#EcCeG./dbBDgcD/fhgAae./.#HhB#b;gddbabcdgehbf;0,2,r,dff
+.#eeee/h#Ge##/GchhHc/Aga#Ea/CEehE./#Dhd#d/Dd##dD;ehgaechedddd;0,5,r,ddddd
+c#gf#c/F.#CBE/bBAfbe/G...BE/g#ba#a/#E##bb/hhdDdb;cfgaebbbdhea;0,5,r,heeaaa
+fgcgg/cgcff/#ege#/eaaee/.#g#a/#aa.a/.heh#/he.e#;gcfegaeaehdd;0,5,r,ded 4,7,l,dddd
+#hhga#/dggg#e/.hagdg/#gccd#/bgadgd/g#cg#e/d#g#b./#.gggb;hgagcdggdgebb;0,7,u,bebb
+cd.gggd/BcCGG.G/gG#ffdD/b#.dD#f/DgFfDF./GhghgbD/gHGbbgB;gcgdgffbddgbhg;
+#b#b#ec/cggbeeg/#gcgbg#/ffffcff/.fb#fca/#b.ebe#/#fbd..#/#be#da#;begcfgfbcfbead;0,5,r,cda
+daaacd/dc#gah/#hahg#/#hbcb#/gaagcc/cgabgh/bb.abh;adhcbcbgagha;
+ffef../ceEcEc/efDaDF/.fbe.e/..Ecca/Cdcdbe/BcdDac;fcefeedbacdc;
+dedeed/FEdeDE/a#faaf/eE##d./fhHcFf/CEHhCh/##CH##/.ggcgc;deedafefhchcg;
+bcbd.bc/h#dcc#c/hag#gcd/chcaga#/c#acc#./a#dde#a/aeedaca;bcdchcgacaeda;
+cbcbc/gcccb/#ccgh/#cgf#/g#h#d/b#f#d/.fdff/dfbgb;cbcghcdffbgd;0,2,r,dhdg
+#..aba#/Abddaba/B##a##b/#f#h#.#/hF#d#.f/ff.hbDd/Cebbfce/#E##bcd;adabbhfcfebd;
+gfcfa#f/edgcaed/e#hbcea/ghe#ede/hf#f#fb/bccafae/###.#e#;fgceeadbhefcaf;1,6,u,caff
+###a###/gggaefg/ghfa#ee/be#g#fg/.#g.e#h/gfggbfb/gehegb./bef##eh;agfgeehggbefgbh;4,7,u,ggbhh
+dhdeebb/dDhhhbe/#d#h#h#/HG#.#B./d#gHg#H/#dgcBC#/ffggbDe/eDf.#cE;ebhhddbhgcgdfe;
+eeg#be#/b#.#a#c/gdAdB.d/gdaGcgd/.#eee#d/G##B##c/#dcbcb.;ebgaddegcbcd;0,6,r,cdd
+ddhfh.f/#eaEFhd/FfBddg#/e##G##H/f##c##f/.cBd.cf/#h.fAh#;dfhgefdabcfh;6,2,l,gba
+bb##bg/#Gfcc./Gg#aa./#FhF#h/a.hHC./ghHgF#/fGgFGg;bgfachghfgga;5,5,l,ggaaa
+edhhhc/ccdeee/ecfd#c/eeefcf/a.hhhe/#faaf#/g#aa#g/fafffg;hcedeefchafafg;
+fefefc/#fgCf./a#f.#./aa##ec/#bf#c#/dEbfGb/dd.eee;fefcgcebfeda;0,1,r,eccgfe
+hfffha/eaeaae/#b##h#/dedebe/fedaba/#fcee#/cc##ee/#e###.;fhaebeaedfecf;0,7,u,ffff
+##cgc##/##GDG##/DHhhCch/ecHceH#/Bed.ffc/affCbba/f##.##.;gchdchefcfba;6,3,l,fca
+#ddde#/eh##de/cchdhd/E###Ce/H#aa#e/fbfAag/fbb.gH/H#ag#a;ddechehfbaga;
+ee##bg/#bgbc#/.ge.eb/#bg.g#/#ddgde/cccdbh/hhhde#;beggbdcechdh;5,6,u,cchhd
+ad#ba/e..db/baaeg/eabag/aabbd/#bcbg/##c#a/#hhh#;abdeagbabchh;0,5,r,bhchh
+decee/dCccE/cdcCd/ecdec/d#a#A/gEgaA/A.eaE/bbGB.;ecdccdeegaab;
+#bbfgf/C#g##f/.ebecc/e###eG/f#cCa./ea.He#/aFAf.#/##ffh#;fbgeccefaahhff;5,5,l,hcafh 1,7,u,ahhfff
 `.trim().split('\n');

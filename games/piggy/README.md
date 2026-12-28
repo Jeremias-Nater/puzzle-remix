@@ -18,3 +18,4 @@ Tap a pig: it rides once around the picture and shoots the outermost cubes of it
 - Owner: look and feel and picture quality like Pixel Flow, with a name, pigs and pictures of our own. No frogs.
 - The subjects come from [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google (font: SIL Open Font License 1.1).
 - The colours were made easier to tell apart after the levels were out. `make-levels.mjs` picks the nearest colours, so making one of the first 400 again gives a slightly different picture.
+- Power-ups were measured with the simple test player, from the moment all 5 places are taken (share of hard levels still won): nothing 41 %, extra place 82 %, two places (carrying on) 97 %, super pig 92 %. "Send any pig" (46 %, at best 55 %) and "a pig fires everything at once" (75 %) were taken out for that.

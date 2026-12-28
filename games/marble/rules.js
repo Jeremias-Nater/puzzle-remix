@@ -4,7 +4,7 @@
 // marbles of its colour, leaves, and the next one moves up. Lost: every place on the belt is taken and nothing on it fits.
 // Boxes hold 9 marbles (or 18) and trays 3, so everything is counted in threes. The rules decide at once and always in the same way;
 // how the marbles bounce is only for show.
-export const COUNT = 1000, CAP = 10, QUEUES = 4, SHOW = 4; // threes on the belt; queues of trays; how many trays of a queue can be seen
+export const COUNT = 2000, TOUGH = 1000, APART = 1e4, CAP = 10, QUEUES = 4, SHOW = 4; // threes on the belt; queues of trays; how many trays of a queue can be seen
 export const DIRS = {u: [0, -1], r: [1, 0], d: [0, 1], l: [-1, 0]};
 const WALL = -1, STEPS = Object.values(DIRS);
 
