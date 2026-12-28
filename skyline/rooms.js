@@ -36,6 +36,15 @@ const DEC=[
  mergeGeometries([sec(1.45,R+.4,FULL,.09,FLOOR-.03,'#565d78',0,6),sec(1.5,1.56,FULL,.07,.36,'#ffd23f',0,6),sec(R+.38,R+.42,FULL,.1,FLOOR-.04,'#c3cada',0,6),...[-.27,.27].map(x=>paint(at(rbox(.26,.02,.035,.008),x,FLOOR+.066,onArc(x,.24),0,x/R),'#fff')),paint(at(rbox(.5,.045,.1,.02),0,.665,1.78),'#fff6cf')]),
  mergeGeometries([[.12,.19,1.78,'#b87a48'],[.31,.185,1.76,'#a56a3b'],[.495,.19,1.78,'#b07343']].map(([y,h,q,c])=>sec(1.45,q,FULL,h,y,c,0,4)).concat([-.36,.36].flatMap(x=>[.2,.6].map(y=>dome(x,y,1.75,.02,'#7a4b26')))))];
 DEC[0]=mergeGeometries([DEC[0],sec(1.45,1.52,FULL,.02,.3,'#4c9a63',0)]);
+// something long that runs along the rooms, e.g. a snake: f(u) gives [distance from the middle of the tower, height, half depth, half height,
+// corners: 1 round, .4 a soft box] for u from -.5 to .5, the left and right border of a room. Where f fits at the borders, room follows room without a seam.
+// tint(u, a): how bright, a: the angle around it, 0 is the front, PI/2 the top
+export const loft=(f,{from=-.5,to=.5,n=14,m=10,c='#fff',tint}={})=>{const P=[],I=[],K=[],k=new THREE.Color(c);for(let i=-1;i<=n+1;i++){const u=from+(to-from)*i/n,[r,y,a,b,e=1]=f(Math.min(to>.49?1:to,Math.max(from<-.49?-1:from,u)));for(let j=0;j<=m;j++){const v=j/m*Math.PI*2,q=Math.cos(v),h=Math.sin(v),R1=r+a*Math.sign(q)*Math.abs(q)**e,t=tint?tint(u,v):1;P.push(Math.sin(u*STEP)*R1,y+u*RISE+b*Math.sign(h)*Math.abs(h)**e,Math.cos(u*STEP)*R1);K.push(k.r*t,k.g*t,k.b*t)}}
+ const w=m+1;for(let i=0;i<n+2;i++)for(let j=0;j<m;j++){const o=i*w+j;I.push(o,o+w,o+1,o+1,o+w,o+w+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));g.setIndex(I);g.computeVertexNormals();const N=g.attributes.normal;for(let i=0;i<n+3;i++){const x=i*w,y=x+m,v=new THREE.Vector3(N.getX(x)+N.getX(y),N.getY(x)+N.getY(y),N.getZ(x)+N.getZ(y)).normalize();N.setXYZ(x,v.x,v.y,v.z);N.setXYZ(y,v.x,v.y,v.z)}
+ g.setIndex(I.slice(m*6,-m*6));return g.toNonIndexed()};
+// flat things on the back wall
+const hang=(g,x,y,out=0)=>{const a=x/1.53;return at(g,Math.sin(a)*(1.525+out),y+x/(R*STEP)*RISE,Math.cos(a)*(1.525+out),0,a,0)};
 const wall=shade(sec(1.4,1.5+.02,FULL,FH-.19,.1,'#fff',0,5));
 const wheel=(x,z)=>[paint(at(cyl(.105,.105,.09,16),x,.1,z,Math.PI/2),'#2a2235'),paint(at(cyl(.05,.05,.1,10),x,.1,z,Math.PI/2),'#dfe5f0')];
 const carG=mergeGeometries([paint(at(rbox(.74,.19,.36,.08),0,.2,0),'#fff'),paint(at(rbox(.42,.18,.31,.07),-.04,.35,0),'#3d4f72'),paint(at(rbox(.36,.05,.29,.025),-.04,.445,0),'#fff'),paint(at(rbox(.03,.17,.32,.01),-.03,.355,0),'#fff'),paint(at(rbox(.05,.05,.3,.02),.36,.14,0),'#e8ecf5'),paint(at(rbox(.05,.05,.3,.02),-.36,.14,0),'#e8ecf5'),...[-.23,.23].flatMap(x=>[...wheel(x,-.15),...wheel(x,.15)]),dome(.35,.235,.12,.04,'#fff2a8'),dome(.35,.235,-.12,.04,'#fff2a8'),dome(-.355,.235,.12,.034,'#ff5a5a')]);
@@ -57,13 +66,18 @@ const SIGN=[
  [...[0,1,2,3].map(i=>pz(cyl(.034,.034,.045,10),0,-.068+i*.045,['#e2466b','#fff','#3f7fe0','#fff'][i],1,.02)),pz(sph(.036,8,6),0,.095,'#d8dde8',1,.02)],
  [pz(sph(.062,10,7),0,-.015,'#4fb3a2',[1.1,.9,.7]),pz(sph(.016,6,5),0,.055,'#2f8375',1,.02),pz(tor(.032,.01,5,10),-.075,-.01,'#4fb3a2',1,.02),pz(cyl(.01,.018,.06,7),.078,.005,'#4fb3a2',1,.02,0,-.8)],
  [...[-.052,.052].map(x=>pz(tor(.038,.009,5,14),x,-.025,'#2f2b45',1,.02)),pz(B(.075,.013,.013),0,.012,'#ff7a45',1,.02,0,.25),pz(B(.06,.013,.013),.0,-.02,'#ff7a45',1,.02),pz(B(.04,.012,.012),.045,.045,'#2f2b45',1,.02)]];
+const wave=(u,out=0)=>[R-.03+.07*Math.cos(u*Math.PI*2)*(1-out)+.29*out,FH/2+.01+.09*Math.sin(u*Math.PI*2)*(1-out)],easeOut=x=>{const k=Math.min(1,Math.max(0,x));return k*k*(3-2*k)},THICK=.158;
+const skin=(u,v)=>{const top=Math.sin(v),spot=Math.cos(u*Math.PI*8)*.5+top*.75;return top<-.45?1.18:spot>.62?.74:1};
+const snake=(tail,neck)=>low=>loft(u=>{const[r,y]=wave(u,neck?easeOut((u+.25)/.42):0),k=tail?Math.sqrt(Math.min(1,Math.max(0,(u+.24)/.3))):1;return[r,y,THICK*k,THICK*k]},{from:tail?-.239:-.5,to:neck?.17:.5,n:low?5:20,m:low?5:12,tint:low?0:skin});
+const SNAKE={tail:snake(1,0),mid:snake(0,0),neck:snake(0,1),solo:snake(1,1)};
 export const G={
+ ...Object.fromEntries(Object.entries(SNAKE).map(([k,f])=>['snake_'+k,f()])),
  frame,postL:post(-1),postR:post(1),wall,dec0:DEC[0],dec1:DEC[1],dec2:DEC[2],dec3:DEC[3],dec4:DEC[4],
  gate:mergeGeometries([stick(.4,FLOOR+.06,R+.2,.035,.2,'#e9ecf4'),...[0,1,2,3].map(i=>paint(at(rbox(.085,.05,.05,.015),.4,FLOOR+.3+i*.08,R+.2,0,0,Math.PI/2),i%2?'#fff':'#ff4d6d'))]),
  bead:paint(sph(1,10,6),'#fff'),
  head:mergeGeometries([paint(at(sph(.27,18,14),0,0,0,0,0,0,[1.12,.96,.9]),'#fff'),...eyes(.05,.07,.22,1.05,.12)]),
  pipe:slope(paint((()=>{const g=new THREE.TorusGeometry(R+.02,.06,8,8,STEP);g.rotateX(Math.PI/2);g.rotateY(Math.PI/2-STEP/2);const p=g.attributes.position;let x=0,z=0;for(let i=0;i<p.count;i++){x+=p.getX(i);z+=p.getZ(i)}return g.rotateY(-Math.atan2(x,z))})(),'#fff')),
- plankA:paint(at(rbox(1.13,.23,.09,.035),0,0,0,0,0,.2),'#fff'),plankB:paint(at(rbox(1.13,.23,.09,.035),0,0,0,0,0,-.2),'#fff'),
+ plank:mergeGeometries([loft(()=>[R+.1,.425,.045,.135,.35],{n:6,m:16}),...[.35,.41,.49].map((y,i)=>sec(R+.1,R+.149,FULL,.01,y,i%2?'#d2c4b4':'#c4b4a2',0,6))]),
  screw:mergeGeometries([paint(at(cyl(.27,.27,.05,24),0,0,.02,Math.PI/2),'#8d97aa'),paint(at(new THREE.SphereGeometry(.24,20,8,0,Math.PI*2,0,Math.PI/2),0,0,.04,Math.PI/2,0,0,[1,.5,1]),'#f4f6fb'),paint(at(rbox(.3,.075,.05,.015),0,0,.145),'#5d6679'),paint(at(rbox(.075,.3,.05,.015),0,0,.146),'#5d6679')]),
  hole:at(mergeGeometries([paint(at(cyl(.42,.46,.16,26),0,0,-.05,Math.PI/2),'#6cbf58'),paint(at(tor(.34,.075,10,30),0,0,.05),'#ffcf3f'),paint(at(new THREE.CircleGeometry(.33,28),0,0,.05),'#12082a'),paint(at(tor(.235,.03,6,28),0,0,.055),'#7a4be0'),paint(at(tor(.14,.018,6,24),0,0,.055),'#4b2a94'),...[[.05,.2,.02],[-.17,.08,.015],[.12,-.15,.017],[-.06,-.06,.012],[.2,.03,.011]].map(([x,y,q])=>dome(x,y,.065,q,'#fff3c4',1,6))]),0,0,0,-.25),
  house:mergeGeometries([paint(at(rbox(.34,.32,.28,.03),0,.16,0),'#fff6e6'),paint(at(cyl(0,.32,.24,4),0,.43,0,0,Math.PI/4),'#ff6b4a'),paint(at(new THREE.BoxGeometry(.1,.17,.02),0,.09,.145),'#a9713f')]),
@@ -80,19 +94,19 @@ export const G={
  ...Object.fromEntries(SIGN.map((g,i)=>['sign'+i,mergeGeometries([stick(0,.13,-.02,.012,.1,'#5b4a68'),paint(at(cyl(.15,.15,.035,22),0,0,-.03,Math.PI/2),'#fffaf0'),paint(at(tor(.15,.018,6,24),0,0,-.015),'#5b4a68'),...g])]))};
 // the same pieces with few triangles, for when the tower is small on the screen
 const bx=(x,y,z,w,h,d,c)=>paint(at(new THREE.BoxGeometry(w,h,d),x,y,z),c),sl=(a,b,h,y,c)=>sec(a,b,FULL,h,y,c,0,2);
-export const LOW={board:bx(0,0,-.035,.62,.62,.06,'#fff'),frame:mergeGeometries([sl(1.05,R,FLOOR,0,'#dcdcdc'),sl(1.05,R+.05,LINTEL,FH-LINTEL-.01,'#fff')]),bead:paint(sph(1,5,4),'#fff'),postL:post(-1,0,1),postR:post(1,0,1),wall:shade(sl(1.4,1.52,FH-.19,.1,'#fff')),
+export const LOW={...Object.fromEntries(Object.entries(SNAKE).map(([k,f])=>['snake_'+k,f(1)])),board:bx(0,0,-.035,.62,.62,.06,'#fff'),frame:mergeGeometries([sl(1.05,R,FLOOR,0,'#dcdcdc'),sl(1.05,R+.05,LINTEL,FH-LINTEL-.01,'#fff')]),bead:paint(sph(1,5,4),'#fff'),postL:post(-1,0,1),postR:post(1,0,1),wall:shade(sl(1.4,1.52,FH-.19,.1,'#fff')),
  dec0:mergeGeometries([sl(1.45,1.92,.09,FLOOR-.03,'#5dbb63'),sl(1.45,1.85,.06,.62,'#5dbb63')]),dec1:sl(1.45,R+.35,.1,FLOOR-.04,'#8ed376'),dec2:sl(1.45,R+.2,.08,FLOOR-.02,'#fdf6ff'),dec3:mergeGeometries([sl(1.45,R+.38,.1,FLOOR-.04,'#565d78'),sl(R+.38,R+.42,.1,FLOOR-.04,'#c3cada')]),dec4:sl(1.45,R-.03,.57,.12,'#dd9b58'),
  gate:bx(.4,.45,R+.2,.06,.5,.06,'#ff9db0'),head:mergeGeometries([paint(at(sph(.27,9,6),0,0,0,0,0,0,[1.12,.96,.9]),'#fff'),bx(-.08,.07,.25,.08,.1,.06,'#1d1430'),bx(.17,.07,.23,.08,.1,.06,'#1d1430')]),
  pipe:(()=>{const g=new THREE.TorusGeometry(R+.02,.06,4,2,STEP);g.rotateX(Math.PI/2);g.rotateY(Math.PI/2-STEP/2);const p=g.attributes.position;let x=0,z=0;for(let i=0;i<p.count;i++){x+=p.getX(i);z+=p.getZ(i)}return slope(paint(g.rotateY(-Math.atan2(x,z)),'#fff'))})(),
- plankA:bx(0,0,0,1.1,.22,.09,'#fff').rotateZ(.2),plankB:bx(0,0,0,1.1,.22,.09,'#fff').rotateZ(-.2),
+ plank:sl(R+.05,R+.145,.27,.29,'#fff'),
  screw:mergeGeometries([paint(at(cyl(.26,.26,.14,12),0,0,.06,Math.PI/2),'#eef1f7'),bx(0,0,.135,.3,.08,.02,'#5d6679'),bx(0,0,.136,.08,.3,.02,'#5d6679')]),
  hole:at(mergeGeometries([paint(at(cyl(.42,.46,.16,12),0,0,-.05,Math.PI/2),'#6cbf58'),paint(at(tor(.34,.08,5,16),0,0,.05),'#ffcf3f'),paint(at(new THREE.CircleGeometry(.33,14),0,0,.055),'#12082a')]),0,0,0,-.25),
  house:mergeGeometries([bx(0,.16,0,.34,.32,.28,'#fff6e6'),paint(at(new THREE.ConeGeometry(.32,.24,4),0,.43,0,0,Math.PI/4),'#ff6b4a')]),tree:mergeGeometries([bx(0,.09,0,.08,.18,.08,'#9a6a41'),paint(at(sph(.2,7,5),0,.33,0),'#4fb56a')]),
  vial:mergeGeometries([paint(at(cyl(.185,.14,.43,9),0,-.02,0),'#fff'),paint(at(cyl(.21,.21,.05,9),0,.21,0),'#fff'),bx(-.07,-.02,.17,.05,.06,.03,'#241335'),bx(.07,-.02,.17,.05,.06,.03,'#241335')]),
  car:mergeGeometries([bx(0,.2,0,.74,.19,.36,'#fff'),bx(-.04,.35,0,.4,.14,.3,'#3d4f72'),bx(-.04,.44,0,.36,.05,.29,'#fff'),bx(0,.09,0,.58,.12,.38,'#2a2235')])};
-export const CAST=/^(frame|bead|head|house|tree|car|hole|dec1|dec3|fig\w+)$/;
+export const CAST=/^(frame|bead|snake_\w+|plank|head|house|tree|car|hole|dec1|dec3|fig\w+)$/;
 export const SIGNS=SIGN.length,AWN=['#f0506e','#3fa7e0','#ffb52e','#46b98a','#9a6fe0','#ff7f4d','#e868a8'];
-export const CAP={board:PER,pic:PER,awnC:60,awnW:60,deck:RING,pot:RING,plankA:PER,plankB:PER,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,postR:PER+1,wall:PER+1,dec0:PER+1,dec1:PER+1,dec2:PER+1,dec3:PER+1,dec4:PER+1,gate:PER,bead:PER*14,head:PER,pipe:PER,screw:PER,hole:PER,house:PER,tree:PER,berry:200,vial:PER,cork:200,car:PER};
+export const CAP={board:PER,pic:PER,awnC:60,awnW:60,deck:RING,pot:RING,plank:PER,snake_tail:PER,snake_mid:PER,snake_neck:PER,snake_solo:PER,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,postR:PER+1,wall:PER+1,dec0:PER+1,dec1:PER+1,dec2:PER+1,dec3:PER+1,dec4:PER+1,gate:PER,bead:90,head:PER,pipe:PER,screw:PER,hole:PER,house:PER,tree:PER,berry:200,vial:PER,cork:200,car:PER};
 // roofs stand on y=0, about 4 high
 const coil=[];for(let i=0;i<70;i++){const u=i/69,a=u*Math.PI*5.2,r=1.35*(1-u*.72);coil.push(paint(at(sph(.42-.1*u,12,9),Math.sin(a)*r,.4+u*2.3,Math.cos(a)*r),i%8<4?'#8fdc4e':'#ffd23f'))}
 {const h=mergeGeometries([paint(sph(.27,18,14),'#8fdc4e'),...eyes(0,.09,.2,1.1,.12)]);coil.push(at(h,0,3.05,.35,0,0,0,2.2))}
@@ -111,11 +125,14 @@ export const KINDS=['snake','hole','fluid','car','screw']; // the rooms drawn he
 export const ALIAS={parking:'car'}; // games whose id is not the name of their room
 // what the message says when n levels of a game are in a row
 export const RUN=[n=>({en:`Your snake is ${n} levels long`,de:`Deine Schlange ist ${n} Level lang`}),n=>({en:`Your street is ${n} levels long`,de:`Deine Strasse ist ${n} Level lang`}),n=>({en:`${n} tubes on one pipe`,de:`${n} Gläser an einem Rohr`}),n=>({en:`${n} cars in the queue`,de:`${n} Autos in der Schlange`}),n=>({en:`${n} screws in one plank`,de:`${n} Schrauben in einem Brett`})];
+const WHOLE={}; // figures that are as wide as the room and reach its borders
 const ROWS={}; // kinds with other figures in the rooms before the last one of a run, and how many
-// A game can bring its own room: {wall, decor, figure, low, roof, row}, see AGENTS.md. Only figure is needed. It returns the room's number
+// A game can bring its own room: {wall, decor, figure, low, roof, row, last}, see AGENTS.md. Only figure is needed. It returns the room's number
 export const PICS={}; // kinds with a picture for every level: how to load them
-export const addRoom=({wall:c='#b9a7d6',decor,figure,low,roof,row,pictures})=>{const a=ROOM.length;if(pictures)PICS[a]=pictures;ROOM.push(c);G['dec'+a]=decor||sl(1.45,R+.07,.08,FLOOR-.02,'#f3ecff');LOW['dec'+a]=sl(1.45,R+.07,.08,FLOOR-.02,'#f3ecff');G['fig'+a]=figure;LOW['fig'+a]=low||figure;CAP['dec'+a]=CAP['fig'+a]=PER+1;
- if(row?.length){ROWS[a]=row.length;row.forEach((x,i)=>{const n='fig'+a+'r'+i;G[n]=x.figure;LOW[n]=x.low||x.figure;CAP[n]=PER})}
+export const addRoom=({wall:c='#b9a7d6',decor,figure,low,roof,row,last,pictures})=>{const a=ROOM.length;if(pictures)PICS[a]=pictures;ROOM.push(c);G['dec'+a]=decor||sl(1.45,R+.07,.08,FLOOR-.02,'#f3ecff');LOW['dec'+a]=sl(1.45,R+.07,.08,FLOOR-.02,'#f3ecff');const add=(k,x)=>{const n='fig'+a+k;G[n]=x.figure;LOW[n]=x.low||x.figure;CAP[n]=PER;if(x.whole)WHOLE[n]=1};G['fig'+a]=figure;LOW['fig'+a]=low||figure;CAP['dec'+a]=CAP['fig'+a]=PER+1;
+ if(row?.length){ROWS[a]=row.length;row.forEach((x,i)=>add('r'+i,x))}
+ if(last)add('end',last);
+
 
  ROOF[a]=roof||at(figure.clone(),0,0,0,0,0,0,5);ROOF[a].computeBoundingSphere();return a};
 // for games without a room: an arcade machine in the colour of the game
@@ -123,7 +140,7 @@ export const arcade=color=>{const m=(w,h,d,x,y,z,c,b=.03,rx=0)=>paint(at(rbox(w,
  figure:mergeGeometries([m(.4,.58,.26,0,.29,0,color),m(.44,.1,.3,0,.56,.01,'#ffd23f'),m(.3,.2,.03,0,.41,.13,'#1b1238',.01,-.12),m(.09,.09,.03,0,.41,.15,'#7ef0c0',.01,-.12),m(.4,.05,.14,0,.25,.17,'#fff',.02,.2),paint(at(sph(.03,8,6),-.1,.31,.18),'#ff4d6d'),paint(at(sph(.022,8,6),.06,.285,.19),'#5cc4ff'),paint(at(sph(.022,8,6),.13,.285,.19),'#ffd23f')]),
  low:mergeGeometries([bx(0,.29,0,.4,.58,.26,color),bx(0,.41,.14,.3,.2,.02,'#1b1238'),bx(0,.56,.01,.44,.1,.3,'#ffd23f')])}};
 // what a game's own room.js gets to build with
-export const TOOLS={THREE,mergeGeometries,paint,at,sph,cyl,tor,rbox,dome,stick,sec,rnd,R,FLOOR,FULL};
+export const TOOLS={THREE,mergeGeometries,paint,at,sph,cyl,tor,rbox,dome,stick,sec,loft,hang,rnd,R,FLOOR,FULL};
 
 // a game's figure is made as large as fits between floor, lintel and posts, and stands at the front edge: its size and its distance from the middle
 export const SPACE={high:FH-LINTEL-.01-.23,half:.33,front:.05}; // half: of the width between the posts, on a floor of normal width
@@ -132,18 +149,20 @@ const boxes={},fit=(f,w,shop)=>{const b=boxes[f]??=(G[f].computeBoundingBox(),G[
 /* ---- the figures of a run of rooms ---- */
 // a: the kind; white and steel: these colours as they look at this hour; l to e the first and last room of the run; n rooms stand; pic: the picture of a room, if it has one; o the number of the tower's first room; pop: 0 to 1 while the last one jumps out
 export const figures=({put,T,C,a,l,e,n,o,t,pop,white,steel,pic})=>{const id=o+l;
-  if(a===0){const cs=FIG[0].filter((_,i)=>i!==[2,0,9,3,9][t%5]),col=cs[Math.floor(rnd(id)*cs.length)],shop=opens(o+e+1)?1:0,stop=e+.17,end=e===n-1?(e===l?l-.2+.37*pop:e-.83+pop):stop;
-   // the head looks out in front of the room, under the awning if there is one
-   const pt=u=>{const y=BASE+u*RISE+FH/2,k=Math.min(1,Math.max(0,(u-stop+.42)/.42)),out=k*k*(3-2*k),v=u*Math.PI*2+rnd(id)*6;return[u*STEP,R*wide(t,y)-.03+.07*Math.cos(v)*(1-out)+.29*out,y+.01+.09*Math.sin(v)*(1-out)-.07*shop*out]};
-   for(let u=l-.2,i=0;u<end;u+=.075,i++){const[g,r,y]=pt(u);put(T,'bead',g,r,y,Math.min(.16,.09+i*.02)*(1+.09*(i%4===0)),i%8<4?col:C.clone().set(col).multiplyScalar(.86))}const[g,r,y]=pt(end);put(T,'head',g,r,y+.01,(e===n-1&&e===l?Math.max(.01,Math.min(1.05,pop*1.2)):1)*(shop?.8:1),col)}
+  if(a===0){const cs=FIG[0].filter((_,i)=>i!==[2,0,9,3,9][t%5]),col=cs[Math.floor(rnd(id)*cs.length)],shop=opens(o+e+1),grows=e===n-1&&pop<1,end=grows?(e===l?l-.2+.37*pop:e-.83+pop):e+.17;
+   // the head looks out in front of the room; while the snake grows, its front end is made of beads
+   const pt=u=>{const y=BASE+u*RISE,[r,h]=wave(u,easeOut((u-end+.42)/.42));return[u*STEP,(r-R)+R*wide(t,y+.3),y+h]};
+   const m=grows?Math.max(l,e-1):e+1;for(let q=Math.max(l,T.lo);q<Math.min(m,T.hi+1);q++){const z=BASE+q*RISE;put(T,'snake_'+(l===e?'solo':q===l?'tail':q===e?'neck':'mid'),q*STEP,0,z,wide(t,z+.3),col,1)}
+   if(grows)for(let u=m===l?l-.2:m-.5;u<end;u+=.045)put(T,'bead',...pt(u),THICK*(m===l?Math.sqrt(Math.min(1,(u-l+.24)/.3)):1),col);
+   const[g,r,y]=pt(end);put(T,'head',g,r,y-(shop?.07:0),(e===l?Math.max(.01,Math.min(1,pop*1.2)):1)*(shop?.8:1),col)}
   else for(let q=Math.max(l,T.lo);q<=Math.min(e,T.hi);q++){const z=BASE+q*RISE,w=wide(t,z+.3),r=R*w,g=q*STEP,last=q===n-1,p=last?Math.max(.001,pop):1,k=o+q,shop=opens(k+1);
    if(a===1){const s=shop?.57*Math.min(1,w*1.15):.77*Math.min(1,.8+.07*(q-l));if(q===e)put(T,'hole',g,shop?r-.1:r+.07+.24*s,z+.2+.46*s,p*s,'#fff');else put(T,['house','tree','berry'][k%3],g,shop?r-.17:r+.02,z+.2,p*.93,'#fff')}
-   if(a===2){const c=FIG[2][Math.floor(rnd(id)*5)],s=.88,y=z+.205+.245*s,d=shop?r-.13:r-.03;if(q>l||e>l)put(T,'pipe',g,0,z+.37,w,white,1);put(T,'vial',g,d,y,p*s,c);if(q===e)put(T,'cork',g,d,y,p*s,'#fff')}
+   if(a===2){const c=FIG[2][Math.floor(rnd(id)*5)],s=.88,y=z+.205+.245*s,d=shop?r-.13:r-.03;if(q>l||e>l)put(T,'pipe',g,0,z+.37,w,C.clone().set(c).lerp(white,.45),1);put(T,'vial',g,d,y,p*s,c);if(q===e)put(T,'cork',g,d,y,p*s,'#fff')}
    if(a===3){const s=.9*Math.min(1,w*1.04);put(T,'car',shop?g+.03:g,r+.05+.2*s,z+.195,p*s,FIG[3][k%6]);if(q===e)put(T,'gate',g,0,z+(shop?.03:0),w,'#fff',p*(shop?.84:1))}
-   if(a===4){const d=shop?r+.09:r+.11+(q%2?.1:0);put(T,q%2?'plankA':'plankB',g,d,z+.42,p,BOARD[(k+id)%5],p,p*w*.97);put(T,'screw',g,d+.055,z+.42,p*.74,steel)}
-   if(a>4){const f='fig'+a+(q<e&&ROWS[a]?'r'+k%ROWS[a]:''),c=pic(k,last);
+   if(a===4){put(T,'plank',g,0,z,w,BOARD[id%5],p);put(T,'screw',g,r+.15,z+.425,p*.7,steel)}
+   if(a>4){const f='fig'+a+(q<e&&ROWS[a]?'r'+k%ROWS[a]:q>l&&G['fig'+a+'end']?'end':''),c=pic(k,last);
     if(c){const s=shop?.74:1,h=g+(shop?.085:-.045);put(T,'board',h,r+.13,z+.19+.32*s,s,'#efe9ff');put(T,'pic',h,r+.13,z+.19+.32*s,s,c);if(!shop)put(T,f,g+.185,r+.2,z+.215,p*.5,'#fff')}
-    else{const[s,d]=fit(f,w,shop);put(T,f,g,d,z+.2,p*s,'#fff')}}}
+    else if(WHOLE[f])put(T,f,g,0,z,w,'#fff',p);else{const[s,d]=fit(f,w,shop);put(T,f,g,d,z+.2,p*s,'#fff')}}}
 };
 
 /* ---- people ---- */
