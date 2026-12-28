@@ -1,6 +1,6 @@
 // Gummy Munch: slide every gummy to the monster of its colour. Rules in rules.js, looks in draw.js.
 import {play, now, tone, buzz, calm} from './kit.js';
-import {COUNT, hard, OUT, SHAPES, size, parse, grid, fits, eater, reach, eat, solve, solved} from './rules.js';
+import {COUNT, hard, OUT, SHAPES, size, parse, grid, fits, eater, eat, solved} from './rules.js';
 import {COLORS, gummy, monster, wall} from './draw.js';
 
 let lines = null;
@@ -18,23 +18,20 @@ let look = LOOKS[0];
 const kit = play({
   id: 'munch', name: {en: 'Gummy Munch', de: 'Gummi Mampf'}, levels: COUNT, hard, start, resize, cancel, pause(on) { paused = on; last = now(); if (on) drop() },
   powers: [
-    {id: 'hint', name: {en: 'Show the next move', de: 'Nächsten Zug zeigen'}, price: 15, icon: '<svg viewBox="0 0 40 40"><path d="M20 3a12.500 12.500 0 0 0-7 23c1.500 1.200 2 2.500 2 4h10c0-1.500.5-2.800 2-4a12.500 12.500 0 0 0-7-23z" fill="#ffd23f"/><path d="M15.500 33.500h9M17.500 37h5" stroke="#c9d6ee" stroke-width="2.800" stroke-linecap="round"/><path d="M13 15a7.500 7.500 0 0 1 5-6" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></svg>'},
-    {id: 'ice', name: {en: 'Stop the clock for 20 seconds', de: 'Uhr 20 Sekunden anhalten'}, price: 25, icon: '<svg viewBox="0 0 40 40" fill="none" stroke="#8fdcff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v32M6 12l28 16M34 12L6 28M15 6l5 4 5-4M15 34l5-4 5 4M6 18l1-6-5-1M34 22l-1 6 5 1M34 18l-1-6 5-1M6 22l1 6-5 1"/></svg>'},
+    {id: 'ice', name: {en: 'Stop the clock for 30 seconds', de: 'Uhr 30 Sekunden anhalten'}, price: 25, icon: '<svg viewBox="0 0 40 40" fill="none" stroke="#8fdcff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v32M6 12l28 16M34 12L6 28M15 6l5 4 5-4M15 34l5-4 5 4M6 18l1-6-5-1M34 22l-1 6 5 1M34 18l-1-6 5-1M6 22l1 6-5 1"/></svg>'},
     {id: 'fork', name: {en: 'Eat any gummy', de: 'Ein Gummi wegessen'}, price: 40, icon: '<svg viewBox="0 0 40 40"><path d="M18 20L6 34" stroke="#c9d6ee" stroke-width="5" stroke-linecap="round"/><path d="M15 15l10 10c3 0 5-1 7-3l5-5M20 14l7-8M24 18l8-8" fill="none" stroke="#c9d6ee" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><rect x="21" y="3" width="15" height="15" rx="5" fill="#ff4a5c"/><path d="M25 7h5" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></svg>'},
   ],
   power(id) {
     if (!s) return false;
-    if (id === 'hint') { if (tips.length) return false; drop(); tips = solve(s, 20000, true) || []; aim(); if (!tips.length) kit.hint({en: 'No hint here. Make some room first.', de: 'Hier gibt es keinen Tipp. Mach erst etwas Platz.'}, 2500); return tips.length > 0 }
-    if (id === 'ice') { if (!s.secs) { kit.hint({en: 'This level has no clock.', de: 'Dieses Level hat keine Uhr.'}, 2000); return false } frozen += 20; clock(); return true }
+    if (id === 'ice') { if (!s.secs) { kit.hint({en: 'This level has no clock.', de: 'Dieses Level hat keine Uhr.'}, 2000); return false } frozen += 30; clock(); return true }
     drop(); kit.hint({en: 'Tap the gummy to eat.', de: 'Welches Gummi soll weg?'}); return new Promise(done => fork = done);
   },
-  revive: {name: {en: '30 more seconds', de: '30 Sekunden mehr'}, price: 40, go() { left = 30; revived = true; clock() }},
+  revive: {name: {en: '60 more seconds', de: '60 Sekunden mehr'}, price: 40, go() { left = 60; revived = true; clock() }},
 });
 kit.slot.innerHTML = '<div id="clock"><i></i><u style="left:45%"></u><u style="left:20%"></u><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b></b></div>';
 const box = kit.slot.firstChild;
 
 let c = null, s = null, lv = 0, U = 40, X = 0, Y = 0; // size of a cell and where the board starts
-let tips = [], ghost = null; // the slides up to the next bite, and the way of the first of them
 let tries = 0, tried = -1; // lost in a row on the same level
 let revived = false; // went on after losing: one star at most
 let left = 0, frozen = 0, running = false, paused = false, last = now(), fork = null, drag = null, asked = 0;
@@ -43,7 +40,7 @@ let view = [], faces = [], bites = [], crumbs = [], touched = false; // what is 
 async function start(l) {
   const own = ++asked; s = null; drag = null; fork = null; draw(); const all = await load(); if (own !== asked) return;
   lv = l; s = parse(all[l]); if (tried !== l) { tried = l; tries = 0 } s.secs = Math.round(s.secs * (1 + .15 * Math.min(3, tries)) / 5) * 5; // a little more time after every lost try
-  left = s.secs; tips = []; ghost = null; frozen = 0; running = touched = revived = false; bites = []; crumbs = [];
+  left = s.secs; frozen = 0; running = touched = revived = false; bites = []; crumbs = [];
   const t = now(); view = s.gums.map((g, i) => ({x: g.x, y: g.y, pop: 0, pic: null, born: calm ? 0 : t + (g.x + g.y) * 28})); faces = s.mons.map(() => ({open: 0, bite: -1e9, blink: -1e9, party: 0}));
   look = LOOKS[(l / 50 | 0) % LOOKS.length]; ['bg', 'panel', 'btn', 'line', 'muted'].forEach((k, i) => document.documentElement.style.setProperty('--' + k, look[i]));
   box.style.visibility = s.secs ? '' : 'hidden'; clock(); tip(); resize();
@@ -79,7 +76,7 @@ kit.canvas.addEventListener('pointerdown', e => {
   if (fork) { const f = fork; fork = null; tip(); running = true; const inner = g.inner; g.inner = ''; if (inner) s.eaten++; swallow(i, null); f(true); return }
   running = touched = true;
   if (g.ice > s.eaten) { view[i].pop = now(); tone(1500, 1300, 0, .06, .07); buzz(8); return wake() }
-  ghost = null; drag = {i, id: e.pointerId, dx: px - g.x, dy: py - g.y, x: g.x, y: g.y, tx: g.x, ty: g.y, grid: grid(s), bump: false}; try { kit.canvas.setPointerCapture(e.pointerId) } catch (e) {} tone(300, 380, 0, .06, .08); buzz(6); wake();
+  drag = {i, id: e.pointerId, dx: px - g.x, dy: py - g.y, x: g.x, y: g.y, tx: g.x, ty: g.y, grid: grid(s), bump: false}; try { kit.canvas.setPointerCapture(e.pointerId) } catch (e) {} tone(300, 380, 0, .06, .08); buzz(6); wake();
 });
 kit.canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; 
   // every point the finger passed, not only the last one: a quick turn round a corner must not be cut short
@@ -105,14 +102,7 @@ function slide() {
 }
 function drop(eats) {
   if (!drag) return; const d = drag, x = Math.round(d.x), y = Math.round(d.y), m = eats && eater(s, d.grid, d.i, x, y); if (m) return meal(m, x, y);
-  drag = null; s.gums[d.i].x = x; s.gums[d.i].y = y; aim(); wake();
-}
-// the way of the ghost that shows the next slide; a slide that is done makes room for the next one
-function aim() {
-  ghost = null; while (tips.length && !tips[0][3] && s.gums[tips[0][0]].x === tips[0][1] && s.gums[tips[0][0]].y === tips[0][2]) tips.shift();
-  if (!tips.length) return; const [i, x, y, bite] = tips[0], a = grid(s), all = reach(s, a, i), way = []; let k = all.findIndex(p => p[0] === x && p[1] === y);
-  if (k < 0) { tips = []; return } for (; k >= 0; k = all[k][2]) way.unshift(all[k]);
-  const m = bite && eater(s, a, i, x, y); if (bite && !m) { tips = []; return } if (m) way.push([x + OUT[m.side][0] * .8, y + OUT[m.side][1] * .8]); ghost = {i, way, t: now()}; wake();
+  drag = null; s.gums[d.i].x = x; s.gums[d.i].y = y; wake();
 }
 function meal(m, x, y) { const i = drag.i; view[i].x = drag.x; view[i].y = drag.y; drag = null; s.gums[i].x = x; s.gums[i].y = y; swallow(i, m) }
 // gummy i goes to monster m, or to the fork
@@ -120,7 +110,7 @@ function swallow(i, m) {
   const g = s.gums[i], v = view[i], t = now(), color = g.color, [w, h] = size(g.shape); if (!v.pic) picture(i);
   if (g.inner) v.pop = t; else bites.push({pic: v.pic, x: v.x, y: v.y, w, h, out: m ? OUT[m.side] : null, t});
   if (m) { faces[s.mons.indexOf(m)].bite = t; const flat = m.side === 't' || m.side === 'b'; crumble(color, flat ? g.x + w / 2 : m.side === 'l' ? 0 : s.c, flat ? m.side === 't' ? 0 : s.r : g.y + h / 2, OUT[m.side]) } else crumble(color, g.x + w / 2, g.y + h / 2, [0, 0]);
-  tips = []; ghost = null; eat(s, i); v.pic = null;
+  eat(s, i); v.pic = null;
   for (let k = 0; k < 3; k++) tone(330 - k * 50, 150, .05 + k * .1, .07, .16, 'triangle'); tone(520, 780, .34, .1, .08);
   buzz([12, 40, 12]);
   s.gums.forEach((q, k) => { if (q.ice && !q.gone && q.ice >= s.eaten) { view[k].pic = null; if (q.ice === s.eaten) { view[k].pop = t; crumble('e', q.x + .5, q.y + .5, [0, 0]); tone(1400, 2100, .1, .12, .08) } } });
@@ -158,11 +148,6 @@ function draw() {
     const b = (t - v.born) / 260; if (b < 1) { live = true; if (b <= 0) continue; const q = b - 1; k *= 1 + 2.4 * q * q * q + 1.4 * q * q }
     if (on) { c.save(); c.shadowColor = '#000a'; c.shadowBlur = U * .3; c.shadowOffsetY = U * .1; put(v.pic, v.x, v.y, w, h, 1.03); c.restore() } else put(v.pic, v.x, v.y, w, h, k);
   }
-  if (ghost && !drag) { // the next move, shown again and again
-    live = true; const {i, way} = ghost, g = s.gums[i], v = view[i], [w, h] = size(g.shape), n = way.length - 1, len = 500 + n * 130, p = (t - ghost.t) % (len + 700), q = calm ? n : Math.min(1, Math.max(0, (p - 250) / len)) * n, k = Math.min(n - 1, q | 0), f = q - k, a = way[k], b = way[k + 1];
-    if (n > 0 && v.pic) { c.globalAlpha = .65 * Math.min(1, p / 150, (len + 700 - p) / 250); put(v.pic, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, w, h, 1.04); c.globalAlpha = 1 }
-    c.strokeStyle = '#fff'; c.lineWidth = .07; c.globalAlpha = .5 + .5 * Math.sin(t / 160); for (const [x, y] of SHAPES[g.shape]) { c.beginPath(); c.arc(v.x + x + .5, v.y + y + .5, .3, 0, 7); c.stroke() } c.globalAlpha = 1;
-  }
   s.mons.forEach((m, k) => {
     const f = faces[k], [w, h] = drag ? size(s.gums[drag.i].shape) : [0, 0], mine = drag && s.gums[drag.i].color === m.color, flat = m.side === 't' || m.side === 'b', cx = flat ? m.at + m.len / 2 : m.side === 'l' ? 0 : s.c, cy = flat ? m.side === 't' ? 0 : s.r : m.at + m.len / 2;
     const p = (t - f.bite) / 420, goal = mine ? 1 : 0; let open = f.open += (goal - f.open) * Math.min(1, dt * 14), z = 1; if (Math.abs(goal - f.open) > .01) live = true;
@@ -178,4 +163,4 @@ function draw() {
 }
 if (!calm) setInterval(() => { if (s && !paused && faces.length) { faces[Math.random() * faces.length | 0].blink = now(); wake() } }, 1700);
 // for the tests: the level, and where on the screen the first cell of gummy i is when it lies at x, y
-self.test = {grip(i, x, y) { const q = SHAPES[s.gums[i].shape][0]; return [X + (x + q[0] + .5) * U, Y + (y + q[1] + .5) * U] }, tip: () => tips[0], ready: l => !!s && lv === l, state: () => s.gums.map(g => g.gone ? null : [g.x, g.y, g.color])};
+self.test = {grip(i, x, y) { const q = SHAPES[s.gums[i].shape][0]; return [X + (x + q[0] + .5) * U, Y + (y + q[1] + .5) * U] }, ready: l => !!s && lv === l, state: () => s.gums.map(g => g.gone ? null : [g.x, g.y, g.color])};
