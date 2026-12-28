@@ -30,7 +30,7 @@ const kit = play({
     layout(); dirty(); return new Promise(ok => { choosing = {id, ok} });
   },
   cancel() { choose(false) },
-  revive: {name: {en: 'Extra place', de: 'Extra Platz'}, price: 40, go() { const f = lost; lost = null; over = false; wait.push(null); fresh = now(); sit(f); last = 0; dirty() }},
+  revive: {name: {en: '2 extra places', de: '2 Extra Plätze'}, price: 40, go() { const f = lost; lost = null; over = false; wait.push(null, null); /* one for the pig that had none, one free: others may still be on the belt */ fresh = now(); sit(f); last = 0; dirty() }},
 });
 const text = document.createElement('canvas'); text.id = 'text'; kit.canvas.after(text); // numbers, above the 3D picture
 function choose(done) { const c = choosing; if (!c) return; choosing = null; c.ok(done); kit.hint(''); layout(); dirty() }
@@ -58,7 +58,8 @@ function help() {
   if (choosing) return;
   kit.hint(lv === 0 ? (!taps ? {en: 'Tap a pig. It shoots cubes of its colour.', de: 'Tippe auf ein Schwein. Es schiesst Würfel in seiner Farbe ab.'} : '')
     : lv === 1 && taps < 3 ? {en: 'A pig with shots left waits. When all 5 places are taken, the next one has no room.', de: 'Wer noch Schüsse hat, wartet. Sind alle 5 Plätze besetzt, ist für den Nächsten kein Platz.'}
-    : lv === 2 && taps < 3 ? {en: 'Waiting pigs can go again: tap them.', de: 'Wartende Schweine können nochmal los: Tippe sie an.'} : '');
+    : lv === 2 && taps < 3 ? {en: 'Waiting pigs can go again: tap them.', de: 'Wartende Schweine können nochmal los: Tippe sie an.'}
+    : lv === 43 && taps < 3 ? {en: 'A pig with a ? shows its colour once it is in front.', de: 'Ein Schwein mit ? zeigt seine Farbe, sobald es vorne steht.'} : '');
   layout();
 }
 function full() { shake = now(); sfx('no'); buzz([8, 30, 8]); dirty() }
@@ -98,10 +99,10 @@ function step(dt) {
 }
 
 /* ---------- where things are: the picture's middle is 0, x to the right, z to the front, a pig is about 1 wide ---------- */
-const SIDE = 1.75, HALF = .7; // from the picture to the middle of the belt; half its width
+const SIDE = 1.75, HALF = .7, SPAN = 13.2; // from the picture to the middle of the belt; half its width; room for all waiting places, which leaves the counter at the gate free
 let gl = null, g = null, W = 0, H = 0, k2 = 1, cell = .4, gap = .1, len = 1, rows = 3, view = null, eye = [0, 1, 0], built = '', px = 20, K = 1; // px: screen pixels per unit; K: pigs off the belt are bigger where there is room
 const halfW = () => w * cell / 2, halfD = () => h * cell / 2, waitZ = () => halfD() + SIDE + HALF + .72 + .95 * K, queueZ = () => waitZ() + 1.9 * K, row = () => 1.6 * K;
-const waitAt = i => { const n = wait.length, d = Math.min(2 * K, 14.6 / n); return [(i - (n - 1) / 2) * d, .16, waitZ()] }, queueAt = (i, k) => [(i - (queues.length - 1) / 2) * 1.9 * K, 0, queueZ() + k * row()];
+const waitAt = i => { const n = wait.length, d = Math.min(2 * K, SPAN / n); return [(i - (n - 1) / 2) * d + (n > PLACES ? .7 : 0), .16, waitZ()] }, queueAt = (i, k) => [(i - (queues.length - 1) / 2) * 1.9 * K, 0, queueZ() + k * row()];
 function stopAt(p) { // when a pig passes stop p, in laps
   const pw = w * cell, ph = h * cell; let s = SIDE;
   if (p < w) s += (p + .5) * cell; else if ((p -= w) < h) s += pw + 2 * SIDE + (p + .5) * cell; else if ((p -= h) < w) s += pw + ph + 4 * SIDE + (p + .5) * cell; else s += 2 * pw + ph + 6 * SIDE + (p - w + .5) * cell;
@@ -172,10 +173,10 @@ function frame() {
   for (const p of pops) { more = true; const t = (n - p.t) / 170, s = size * (t < .3 ? 1 + t : 1.3 * (1 - (t - .3) / .7)), [x, , z] = cubeAt(p.i); put(cubes, x, .06 + t * cell * .9, z, t * .8, s, s, s, 0, RGB[p.c], .8 * (1 - t)) }
   // the places
   const taken = wait.filter(f => f).length, alarm = taken >= wait.length, beat = alarm && !calm && belt.length ? .5 + .5 * Math.sin(n / 110) : alarm ? .7 : 0;
-  wait.forEach((f, i) => { const [x, , z] = waitAt(i), s = i === wait.length - 1 && n - fresh < 260 ? back((n - fresh) / 260) : 1, k = Math.min(K, 14.6 / wait.length / 1.72); if (s < 1) more = true; const mix = (a, b, t) => a.map((v, j) => v + (b[j] - v) * t); put(plates, x, 0, z, 0, s * k, 1, s * K, 0, mix(THEME.plate, RED, beat)); put(pits, x, 0, z, 0, s * k, 1, s * K, 0, THEME.pit) });
+  wait.forEach((f, i) => { const [x, , z] = waitAt(i), s = i === wait.length - 1 && n - fresh < 260 ? back((n - fresh) / 260) : 1, k = Math.min(K, SPAN / wait.length / 1.72); if (s < 1) more = true; const mix = (a, b, t) => a.map((v, j) => v + (b[j] - v) * t); put(plates, x, 0, z, 0, s * k, 1, s * K, 0, mix(THEME.plate, RED, beat)); put(pits, x, 0, z, 0, s * k, 1, s * K, 0, THEME.pit) });
   const show = (f, x, y, z, turn, s, o = {}) => { put(pigs, x, y, z, turn, s * (o.wide || 1), s * (o.high || 1), s * (o.long || 1), o.tilt || 0, o.hidden ? MYSTERY : RGB[f.c], o.glow || 0); if (f.n || o.hidden) labels.push([o.hidden ? '?' : f.n, x, y + .98 * s, z + .2 * s * Math.cos(turn), s * 1.08, undefined, o.faint]) };
   const glow = choosing ? .35 + (calm ? 0 : .25 * Math.sin(n / 150)) : 0; if (choosing && !calm) more = true;
-  wait.forEach((f, i) => { if (!f) return; const [x, y, z] = waitAt(i), t = calm ? 1 : (n - f.t) / 300, k = ease(t), [sx, sz] = place(1), land = n - f.t - 300; if (land < 200) more = true; const q = land > 0 && land < 200 && !calm ? Math.sin(land / 200 * Math.PI) * .16 : 0; show(f, sx + (x - sx) * k, y + Math.sin(k * Math.PI) * 1.6 + .1 * (1 - k), sz + (z - sz) * k, Math.PI, 1.15 + (1.12 * Math.min(K, 14.6 / wait.length / 1.6) - 1.15) * k, {wide: 1 + q, high: 1 - q, glow}) });
+  wait.forEach((f, i) => { if (!f) return; const [x, y, z] = waitAt(i), t = calm ? 1 : (n - f.t) / 300, k = ease(t), [sx, sz] = place(1), land = n - f.t - 300; if (land < 200) more = true; const q = land > 0 && land < 200 && !calm ? Math.sin(land / 200 * Math.PI) * .16 : 0; show(f, sx + (x - sx) * k, y + Math.sin(k * Math.PI) * 1.6 + .1 * (1 - k), sz + (z - sz) * k, Math.PI, 1.15 + (1.12 * Math.min(K, SPAN / wait.length / 1.6) - 1.15) * k, {wide: 1 + q, high: 1 - q, glow}) });
   // the queues
   queues.forEach((q, i) => {
     const s = calm ? 0 : 1 - back((n - slide[i]) / 260); if (n - slide[i] < 260) more = true;
