@@ -1,6 +1,7 @@
-// Makes levels.txt, and solutions.txt for the tests. The same code gives the same levels. Usage: node make-levels.mjs
+// Makes levels.txt, and solutions.txt for the tests. The same code gives the same levels. Usage: node make-levels.mjs [level ...]
+// With level numbers (from 0) it makes only those again; levels that are out keep their places.
 import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads';
-import {writeFileSync} from 'node:fs'; import {cpus} from 'node:os';
+import {readFileSync, writeFileSync} from 'node:fs'; import {cpus} from 'node:os';
 import {COUNT, SHAPES, size, SIDES, parse, format, grid, fits, solve} from './rules.js';
 const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
 
@@ -60,8 +61,8 @@ function random(o, r) {
 const used = (s, u) => (!u.way || s.gums.some(g => g.way)) && (!u.ice || s.gums.some(g => g.ice)) && (!u.inner || s.gums.some(g => g.inner)) && (!u.sleep || s.mons.some(m => m.sleep)) && (!u.wall || s.walls.some(w => !w[2])) && (!u.crumb || s.walls.some(w => w[2])) && (!u.cookie || s.gums.some(g => g.color === 'x')) && (!u.rainbow || s.gums.some(g => g.color === 'w'));
 function make(l) {
   if (FIRST[l]) return [FIRST[l], solve(parse(FIRST[l]))];
-  const o = plan(l), r = rng(l * 7919 + 13), found = [], K = 10;
-  for (let t = 0; found.length < K && (t < 700 || !found.length); t++) {
+  const o = plan(l), r = rng(l * 7919 + 13), found = [], more = l >= 200 && l % 10 === 9, K = more ? 45 : 10; // the hard ones are picked from more
+  for (let t = 0; found.length < K && (t < (more ? 4000 : 700) || !found.length); t++) {
     const s = random(o, r); if (!s || !used(s, o.use)) continue; const w = solve(s, 1000); if (!w) continue;
     const slides = w.filter(m => !m[3]).length; let last = -1, changes = 0; for (const m of w) { if (m[0] !== last) changes++; last = m[0] }
     if (l > 8 && slides < 2 || slides > 5 + l / 20) continue; found.push({s, w, hard: slides * 2 + changes * .5});
@@ -72,8 +73,8 @@ function make(l) {
   return [format(s), w];
 }
 if (isMainThread) {
-  const out = [], n = cpus().length;
-  await Promise.all(Array.from({length: n}, (_, w) => new Promise((ok, no) => new Worker(new URL(import.meta.url), {workerData: {w, n}}).on('message', ([l, x]) => out[l] = x).on('error', no).on('exit', ok))));
-  writeFileSync(new URL('levels.txt', import.meta.url), out.map(x => x[0]).join('\n') + '\n');
-  writeFileSync(new URL('solutions.txt', import.meta.url), out.map(x => x[1].map(m => m.slice(0, 3).join() + (m[3] ? '!' : '')).join(' ')).join('\n') + '\n');
-} else for (let l = workerData.w; l < COUNT; l += workerData.n) parentPort.postMessage([l, make(l)]);
+  const only = process.argv.slice(2).map(Number), n = cpus().length, todo = only.length ? only : Array.from({length: COUNT}, (_, l) => l), old = f => only.length ? readFileSync(new URL(f, import.meta.url), 'utf8').trim().split('\n') : [], levels = old('levels.txt'), ways = old('solutions.txt');
+  await Promise.all(Array.from({length: n}, (_, w) => new Promise((ok, no) => new Worker(new URL(import.meta.url), {workerData: todo.filter((_, k) => k % n === w)}).on('message', ([l, [line, way]]) => { levels[l] = line; ways[l] = way.map(m => m.slice(0, 3).join() + (m[3] ? '!' : '')).join(' ') }).on('error', no).on('exit', ok))));
+  writeFileSync(new URL('levels.txt', import.meta.url), levels.join('\n') + '\n');
+  writeFileSync(new URL('solutions.txt', import.meta.url), ways.join('\n') + '\n');
+} else for (const l of workerData) parentPort.postMessage([l, make(l)]);
