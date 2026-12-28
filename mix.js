@@ -2,9 +2,9 @@
 export const BREAK = 30, LONGEST = 120, HARD_GAP = 3; // HARD_GAP: hard levels are at least this many levels apart, if another game has a normal one
 // number: levels finished   current: the game that is on or comes next
 // wins, last: per game, how many and when   paused: per game on a break, the number at which it returns
-// breaks: per game, how long its last break was, until a level of it is won   picked: games the player chose or extended by hand, the latest first
+// breaks: per game, how long its last break was, until a level of it is won   played: the game a level was started of last   alt: the other game offered beside it
 // hard: per game, how hard its next level is (0, 1, 2)   lastHard: the number of the last hard level
-export const fresh = () => ({number: 0, current: null, wins: {}, last: {}, paused: {}, breaks: {}, picked: [], hard: {}, lastHard: -99});
+export const fresh = () => ({number: 0, current: null, wins: {}, last: {}, paused: {}, breaks: {}, hard: {}, lastHard: -99});
 export const isPaused = (s, id) => (s.paused[id] ?? -1) > s.number;
 export const active = (s, ids) => { const a = ids.filter(id => !isPaused(s, id)); return a.length ? a : ids };
 // "not this game for now": it stays away for a while and then turns up again by itself. Sent away again without a win in between,
@@ -15,11 +15,10 @@ export function rest(s, ids, id) {
   return () => { delete s.paused[id]; if (was) s.breaks[id] = was; else delete s.breaks[id] };
 }
 export function goTo(s, id) { s.current = id }
-// by hand: play a level of this game now
-export function pick(s, id) { delete s.paused[id]; s.current = id; s.picked = [id, ...s.picked.filter(x => x !== id)] }
-export function front(s, id) { s.picked = [id, ...s.picked.filter(x => x !== id)] }
-// for the menu: what was chosen by hand first, then the rest as they are in the list, games on a break last
-export const order = (s, ids) => { const rank = id => (isPaused(s, id) ? 1e6 : 0) + (s.picked.includes(id) ? s.picked.indexOf(id) : 1e3 + ids.indexOf(id)); return [...ids].sort((a, b) => rank(a) - rank(b)) };
+// by hand: play a level of this game now, also if it is on a break
+export function pick(s, id) { delete s.paused[id]; s.current = id }
+// for the menu: the game after id, round and round, games on a break last, without `but`. null if there is none
+export const following = (s, ids, id, but) => { const l = [...ids.filter(x => !isPaused(s, x)), ...ids.filter(x => isPaused(s, x))], at = l.indexOf(id); return [...l.slice(at + 1), ...l.slice(0, at + 1)].find(x => x !== but) || null };
 // another game: one of the two that were not on for the longest time
 export function other(s, ids, rnd = Math.random) {
   let a = active(s, ids).filter(id => id !== s.current).sort((x, y) => (s.last[x] ?? -1) - (s.last[y] ?? -1)); if (!a.length) return active(s, ids)[0];

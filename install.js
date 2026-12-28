@@ -43,5 +43,5 @@ export function setupInstall(played) {
   }
   addEventListener('beforeinstallprompt', e => { if (!ANDROID) return; e.preventDefault(); event = e; if (installed) { installed = false; save('installed', null) } refresh(); if (!box.hidden) show() });
   addEventListener('appinstalled', () => { installed = true; event = null; save('installed', '1'); hide(); refresh() });
-  $('b-inst').textContent = t('Install app'); $('b-inst').onclick = show; refresh(); return {offer};
+  $('b-inst').innerHTML = GET; $('b-inst').ariaLabel = t('Install app'); $('b-inst').onclick = show; refresh(); return {offer};
 }

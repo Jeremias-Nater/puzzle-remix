@@ -2,14 +2,13 @@
 import {SHAPES, size} from './rules.js';
 export const COLORS = {a: ['#ff4a5c', '#b51f3a', '#ff8b8f'], b: ['#ff962b', '#bd5a08', '#ffc27a'], c: ['#ffd92e', '#c09000', '#fff08c'], d: ['#43c451', '#1b7d34', '#93ea8c'],
   e: ['#38a5ff', '#1660b8', '#93d4ff'], f: ['#9a5cf5', '#5a28ad', '#c9a3ff'], g: ['#ff7ac6', '#bb3c88', '#ffb8e2'], h: ['#f6eddc', '#a8987f', '#ffffff'],
-  w: ['#ff7ac6', '#7a4bc4', '#ffffff'], x: ['#d39a5c', '#82501f', '#ecc08a']};
-const RAINBOW = ['#ff5c6c', '#ff9f38', '#ffdc3a', '#52cc5c', '#40a9ff', '#a067f7'];
+  x: ['#d39a5c', '#82501f', '#ecc08a']};
 const TAU = Math.PI * 2;
 // a sign for every colour, so that nobody has to tell colours apart; about 1 wide
 const SIGNS = {
   a: 'M0 .42C-.3 .2-.46 0-.46-.18A.24 .24 0 0 1 0-.24A.24 .24 0 0 1 .46-.18C.46 0 .3 .2 0 .42z', b: 'M-.4 0A.4 .4 0 1 1 .4 0A.4 .4 0 1 1-.4 0zM-.17 0A.17 .17 0 1 0 .17 0A.17 .17 0 1 0-.17 0z',
   c: 'M0-.48L.14-.16L.48-.13L.22 .09L.3 .43L0 .25L-.3 .43L-.22 .09L-.48-.13L-.14-.16z', d: 'M0-.42L.46 .38H-.46z', e: 'M0-.48C.2-.18 .34-.02 .34 .14A.34 .32 0 0 1-.34 .14C-.34-.02-.2-.18 0-.48z',
-  f: 'M0-.48L.36 0L0 .48L-.36 0z', g: 'M-.15-.45H.15V-.15H.45V.15H.15V.45H-.15V.15H-.45V-.15H-.15z', h: 'M.12-.44A.45 .45 0 1 0 .42 .2A.38 .38 0 0 1 .12-.44z', w: 'M0-.5Q.08-.08 .5 0Q.08 .08 0 .5Q-.08 .08-.5 0Q-.08-.08 0-.5z'};
+  f: 'M0-.48L.36 0L0 .48L-.36 0z', g: 'M-.15-.45H.15V-.15H.45V.15H.15V.45H-.15V.15H-.45V-.15H-.15z', h: 'M.12-.44A.45 .45 0 1 0 .42 .2A.38 .38 0 0 1 .12-.44z'};
 const signs = Object.fromEntries(Object.entries(SIGNS).map(([k, d]) => [k, new Path2D(d)]));
 function sign(c, k, x, y, s, fill) { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = fill; c.fill(signs[k]); c.restore() }
 
@@ -26,10 +25,9 @@ function outline(shape, d, r) {
 export function heart(shape) { const [w, h] = size(shape), far = c => Math.hypot(c[0] + .5 - w / 2, c[1] + .5 - h / 2); return SHAPES[shape].reduce((a, b) => far(b) < far(a) - .01 ? b : a) }
 
 function jelly(c, shape, color, d, r) {
-  const [mid, dark, light] = COLORS[color], [w, h] = size(shape), path = outline(shape, d, r);
+  const [mid, dark, light] = COLORS[color], [, h] = size(shape), path = outline(shape, d, r);
   c.save(); c.translate(0, .07); c.fillStyle = dark; c.fill(path); c.restore();
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, light); g.addColorStop(Math.min(.5, .45 / h), mid); g.addColorStop(1, mid); c.fillStyle = g;
-  if (color === 'w') { const q = c.createLinearGradient(0, 0, w, h); RAINBOW.forEach((k, i) => q.addColorStop((i + .5) / 6, k)); c.fillStyle = q }
   c.fill(path);
   c.save(); c.clip(path); c.strokeStyle = light; c.globalAlpha = .55; c.lineWidth = .1; c.stroke(path); c.restore();
 }
@@ -55,12 +53,10 @@ export function gummy(c, g, ice) {
 }
 export function count(c, x, y, n, bg, fg) { c.fillStyle = bg; c.beginPath(); c.arc(x, y, .29, 0, TAU); c.fill(); c.fillStyle = fg; c.font = '700 .42px Fredoka, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, x, y + .025) }
 
-// a wall; left: how many until it crumbles, 0: never. look: [top, front, dots]
-export function wall(c, x, y, left, look) {
-  const [top, front, dots] = left ? ['#c9b79c', '#8a7658', '#a08c6d'] : look; c.fillStyle = front; c.beginPath(); c.roundRect(x + .01, y + .03, .98, .97, .14); c.fill(); c.fillStyle = top; c.beginPath(); c.roundRect(x + .01, y + .01, .98, .86, .14); c.fill();
-  if (!left) { c.fillStyle = dots; for (const [p, q] of [[.22, .22], [.78, .22], [.22, .66], [.78, .66]]) { c.beginPath(); c.arc(x + p, y + q, .06, 0, TAU); c.fill() } return }
-  c.strokeStyle = front; c.lineWidth = .05; c.lineCap = c.lineJoin = 'round'; for (const l of [[.06, .3, .24, .36, .3, .1], [.95, .22, .78, .34, .8, .55, .94, .62], [.1, .72, .26, .62, .34, .84], [.62, .84, .7, .7]]) { c.beginPath(); for (let i = 0; i < l.length; i += 2) c.lineTo(x + l[i], y + l[i + 1]); c.stroke() }
-  count(c, x + .5, y + .44, left, '#5b4a33', '#fff');
+// a wall; look: [top, front, dots]
+export function wall(c, x, y, [top, front, dots]) {
+  c.fillStyle = front; c.beginPath(); c.roundRect(x + .01, y + .03, .98, .97, .14); c.fill(); c.fillStyle = top; c.beginPath(); c.roundRect(x + .01, y + .01, .98, .86, .14); c.fill();
+  c.fillStyle = dots; for (const [p, q] of [[.22, .22], [.78, .22], [.22, .66], [.78, .66]]) { c.beginPath(); c.arc(x + p, y + q, .06, 0, TAU); c.fill() }
 }
 
 // a monster on the rim, drawn as if it sat on the upper one: the board is below y = 0.
@@ -73,12 +69,13 @@ export function monster(c, m, {open, look, sleep, full, up, blink}) {
   const t = sleep || full ? .07 : .17 + open * .1, n = Math.max(3, Math.round(m.len * 3)), a = -w + .05, step = 2 * (w - .05) / n;
   c.fillStyle = '#3a0d22'; c.beginPath(); c.roundRect(a - .01, -t - .02, 2 * (w - .04), t + .04, [.07, .07, 0, 0]); c.fill();
   if (!sleep && !full) { c.fillStyle = '#fff'; for (let i = 0; i < n; i++) { c.beginPath(); c.moveTo(a + i * step + .015, -t - .02); c.lineTo(a + (i + 1) * step - .015, -t - .02); c.lineTo(a + (i + .5) * step, -t + .13); c.fill() } }
-  const y = -.47 - open * .03, one = m.len === 1, eyes = one ? [-.2] : [-.38, .38];
+  const y = -.47 - open * .03, one = m.len === 1, eyes = one ? [-.2] : sleep ? [-.38] : [-.38, .38];
   for (const x of eyes) {
     c.lineCap = 'round'; c.lineWidth = .06; c.strokeStyle = m.color === 'h' ? '#5c4d36' : '#fff';
     if (sleep || full) { c.beginPath(); if (full) c.arc(x, y + .06, .13, Math.PI * 1.1, Math.PI * 1.9); else c.arc(x, y - .05, .13, Math.PI * .1, Math.PI * .9); c.stroke(); continue }
     if (blink) { c.beginPath(); c.moveTo(x - .13, y); c.lineTo(x + .13, y); c.stroke(); continue }
     c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, .17, 0, TAU); c.fill(); c.fillStyle = '#1d1433'; c.beginPath(); c.arc(x + look[0] * .07, y + look[1] * .07, .09, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x + look[0] * .07 - .03, y + look[1] * .07 - .03, .03, 0, TAU); c.fill();
   }
+  if (sleep && !one) { c.save(); c.translate(.42, y); c.rotate(up); sign(c, m.color, 0, 0, .26, m.color === 'h' ? '#8a785c' : '#fff'); c.restore() } // the number takes the place of the sign
   c.save(); c.translate(one ? .21 : 0, y); c.rotate(up); if (sleep) count(c, 0, 0, sleep, '#1d1433', '#fff'); else sign(c, m.color, 0, 0, one ? .28 : .3, m.color === 'h' ? '#8a785c' : '#fff'); c.restore();
 }

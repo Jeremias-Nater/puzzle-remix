@@ -1,11 +1,11 @@
 import assert from 'node:assert'; import {readFileSync} from 'node:fs';
-import {NEED, parse, begin, place, isFree, won, full, face} from './rules.js'; import {LEVELS} from './levels.js';
+import {NEED, parse, begin, place, isFree, won, full, face, bees} from './rules.js'; import {LEVELS} from './levels.js';
 // plays the known solution of every level by the rules, without power-ups
 export function rules() {
   assert(LEVELS.length >= 100); assert.equal(new Set(LEVELS.map(l => l.split('|').slice(0, 5).join('|'))).size, LEVELS.length);
   LEVELS.forEach((line, l) => {
-    assert(/^\d+\|[2-8]\|\d\??\|([a-z]\d+)*\|[ .s12LMNA-Hfwmd/]+\|([0-2][0-9a-z])+$/.test(line), 'format ' + l); const L = parse(line), s = begin(L);
-    assert(L.want.every(c => c.charCodeAt(0) - 97 < L.colours || !c), 'bee wants a colour that never comes ' + l); const seen = [0]; for (const a of seen) for (const j of L.near[a]) if (!seen.includes(j)) seen.push(j); assert.equal(seen.length, L.cells.length, 'comb in pieces ' + l);
+    assert(/^\d+\|[2-8]\|\d\|([a-z]\d+)*\|[ .s12LMNfw/]+\|([0-2][0-9a-z])+$/.test(line), 'format ' + l); const L = parse(line), s = begin(L); assert(Object.keys(L.goals).length + (bees(s) ? 1 : 0) <= 3, 'more than three goals ' + l);
+    const seen = [0]; for (const a of seen) for (const j of L.near[a]) if (!seen.includes(j)) seen.push(j); assert.equal(seen.length, L.cells.length, 'comb in pieces ' + l);
     const tidy = () => s.st.forEach((t, i) => { if (face(s, i)) for (const j of L.near[i]) assert(face(s, j) !== face(s, i), 'neighbours should have slid ' + l) }); tidy(); assert(!won(L, s));
     let tiles = s.st.join('').length;
     for (const [k, i] of L.way) {

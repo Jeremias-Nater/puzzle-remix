@@ -6,6 +6,9 @@
 <link rel="stylesheet" href="kit.css">
 <style>
 :root{--bg:#14284f;--muted:#b3c6ea;--panel:#1f3a6e;--btn:#2d5194;--line:#456cb3}
+#powers{max-width:100%}#powers #k-again,#powers #k-skip{flex:none}
+/* a phone held sideways: the board has the whole height on the left (see resize() in game.js) */
+@media (max-height:520px) and (min-width:600px){#top{grid-template-columns:1fr auto auto}#slot{justify-items:end}#k-hint{max-width:346px}}
 #clock{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:190px;height:36px;border-radius:12px;background:var(--panel);overflow:hidden;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
 #clock i{position:absolute;inset:0;background:var(--line);transform-origin:left}
 #clock u{position:absolute;bottom:0;height:9px;width:2px;background:#ffffff59}

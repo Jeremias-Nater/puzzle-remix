@@ -1,6 +1,6 @@
 // The rules of Gummy Munch, without a screen.
 // Gummies slide freely on the board. A monster on the rim eats a gummy of its colour that is pushed against it, if its mouth is
-// wide enough and nothing is in between. Every monster likes rainbow gummies, none likes cookies: those only lie in the way.
+// wide enough and nothing is in between. No monster likes cookies: those only lie in the way.
 // Eating only ever makes room and a slide can be taken back, so no level can get stuck.
 export const COUNT = 1000;
 // the rule of all games, by level from 0: 0 normal, 1 hard (every 10th from the 20th), 2 super hard (every 50th)
@@ -13,13 +13,13 @@ export const size = shape => [Math.max(...SHAPES[shape].map(c => c[0])) + 1, Mat
 export const SIDES = ['t', 'r', 'b', 'l'], OUT = {t: [0, -1], r: [1, 0], b: [0, 1], l: [-1, 0]};
 const STEPS = Object.values(OUT);
 
-// A level is one line: columns x rows ; walls x,y or x,y,n (crumbles after n were eaten) ; gummies ; monsters ; seconds
-//   gummy:   colour a-h, w rainbow or x cookie, shape number, @x,y, then: - or | slides only this way, *n frozen until n are eaten, +c a second layer of colour c inside
+// A level is one line: columns x rows ; walls x,y ... ; gummies ; monsters ; seconds
+//   gummy:   colour a-h or x cookie, shape number, @x,y, then: - or | slides only this way, *n frozen until n are eaten, +c a second layer of colour c inside
 //   monster: side t r b l, where it starts, width, colour, then: *n sleeps until n are eaten
 export function parse(line) {
   const [dim, walls, gums, mons, secs] = line.split(';'), [c, r] = dim.split('x').map(Number), list = s => s ? s.split(' ') : [];
   return {c, r, secs: +secs, walls: list(walls).map(w => w.split(',').map(Number)),
-    gums: list(gums).map(g => { const m = g.match(/^([a-hwx])(\d+)@(\d+),(\d+)([-|]?)(?:\*(\d+))?(?:\+([a-h]))?$/); return {color: m[1], shape: +m[2], x: +m[3], y: +m[4], way: m[5], ice: +(m[6] || 0), inner: m[7] || '', gone: false} }),
+    gums: list(gums).map(g => { const m = g.match(/^([a-hx])(\d+)@(\d+),(\d+)([-|]?)(?:\*(\d+))?(?:\+([a-h]))?$/); return {color: m[1], shape: +m[2], x: +m[3], y: +m[4], way: m[5], ice: +(m[6] || 0), inner: m[7] || '', gone: false} }),
     mons: list(mons).map(g => { const m = g.match(/^([trbl])(\d)(\d)([a-h])(?:\*(\d+))?$/); return {side: m[1], at: +m[2], len: +m[3], color: m[4], sleep: +(m[5] || 0)} }), eaten: 0};
 }
 export const format = s => [s.c + 'x' + s.r, s.walls.map(w => w.join()).join(' '),
@@ -28,7 +28,7 @@ export const format = s => [s.c + 'x' + s.r, s.walls.map(w => w.join()).join(' '
 
 // who is where: 0 free, 1 wall, i + 2 gummy i
 export function grid(s) {
-  const a = new Uint8Array(s.c * s.r); for (const [x, y, n] of s.walls) if (!n || n > s.eaten) a[y * s.c + x] = 1;
+  const a = new Uint8Array(s.c * s.r); for (const [x, y] of s.walls) a[y * s.c + x] = 1;
   s.gums.forEach((g, i) => { if (!g.gone) for (const [x, y] of SHAPES[g.shape]) a[(g.y + y) * s.c + g.x + x] = i + 2 }); return a;
 }
 export function fits(s, a, i, x, y) {
@@ -38,7 +38,7 @@ export function fits(s, a, i, x, y) {
 export function eater(s, a, i, x, y, side) {
   const g = s.gums[i], [w, h] = size(g.shape);
   return s.mons.find(m => {
-    if (g.color !== 'w' && m.color !== g.color || m.sleep > s.eaten || side && m.side !== side) return false;
+    if (m.color !== g.color || m.sleep > s.eaten || side && m.side !== side) return false;
     const flat = m.side === 't' || m.side === 'b'; if (g.way && (g.way === '|') !== flat) return false;
     const p = flat ? x : y, n = flat ? w : h; if (p < m.at || p + n > m.at + m.len) return false;
     if (m.side === 't' ? y : m.side === 'l' ? x : m.side === 'b' ? y + h !== s.r : x + w !== s.c) return false;
