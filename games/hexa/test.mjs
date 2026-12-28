@@ -1,5 +1,5 @@
 import assert from 'node:assert'; import {readFileSync} from 'node:fs';
-import {NEED, parse, begin, place, isFree, won, full, face} from './rules.js'; import {LEVELS} from './levels.js';
+import {NEED, parse, begin, place, isFree, won, full, face, messy, remove} from './rules.js'; import {LEVELS} from './levels.js';
 // plays the known solution of every level by the rules, without power-ups
 export function rules() {
   assert(LEVELS.length >= 100); assert.equal(new Set(LEVELS.map(l => l.split('|').slice(0, 5).join('|'))).size, LEVELS.length);
@@ -12,7 +12,7 @@ export function rules() {
       assert(!won(L, s) && s.tray[k] && isFree(L, s, i), 'move ' + l); tiles += s.tray[k].length; const steps = []; place(L, s, k, i, steps); tidy();
       for (const x of steps) if (x.k === 'clear') { assert(x.n >= NEED); tiles -= x.n } assert.equal(s.st.join('').length, tiles, 'tiles lost ' + l); assert(won(L, s) || !full(L, s), 'full ' + l);
     }
-    assert(won(L, s), 'no solution ' + l);
+    assert(won(L, s), 'no solution ' + l); const m = messy(s, 2); for (const i of m) { assert(s.st[i]); remove(s, i); assert(!s.st[i] && !s.seal[i]) }
   });
 }
 export async function solve(page, frame, level) {
