@@ -15,3 +15,4 @@ Tap a snake and it crawls out the way it looks. 1000 levels.
 - Owner: no diagonal snakes, coloured snakes, tap and hold shows the line, pinch zoom and pan.
 - Slips cost no life: a blocked snake counts only if the finger is on it and not right after a tap on the same spot (`slip` in `game.js`). Before that, a double tap on small cells often lost a life.
 - With "Reduce Motion" on (iPhone setting) snakes still crawl out: that is the game itself, not decoration. Before, they just vanished.
+- One power-up: "Show free snakes". The snakes it marks stay marked until they are tapped (they used to fade after 3.5 s). The magic wand is gone: nobody can get stuck, so one snake less of about 95 hardly helped (simulated, first-try wins on hard levels: 48 % without help, 50 to 53 % with the wand, 57 % with the marks). Letting 25 snakes out at once was tried too: three times "Show free snakes" does as much for less. Holding a snake shows its way for free.

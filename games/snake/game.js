@@ -21,25 +21,19 @@ function decode(s) {
 }
 const HEART = '<path d="M12 21C5 15.500 2.500 12 2.500 8.500A5 5 0 0 1 12 6.300a5 5 0 0 1 9.500 2.200C21.500 12 19 15.500 12 21z"/>';
 const kit = play({
-  id: 'snake', name: {en: 'Snake Escape', de: 'Snake Escape'}, levels: COUNT, start, resize, cancel,
+  id: 'snake', name: {en: 'Snake Escape', de: 'Snake Escape'}, levels: COUNT, start, resize,
   hard: l => l < 15 || l % 10 < 9 ? 0 : l % 50 === 49 ? 2 : 1,
   powers: [
     {id: 'hint', name: {en: 'Show free snakes', de: 'Freie Schlangen zeigen'}, price: 15, icon: '<svg viewBox="0 0 40 40"><path d="M3 20s6.500-11 17-11 17 11 17 11-6.500 11-17 11S3 20 3 20z" fill="#fff"/><circle cx="20" cy="20" r="7" fill="#2fd0b5"/><circle cx="20" cy="20" r="3.200" fill="#12211f"/></svg>'},
-    {id: 'wand', name: {en: 'Magic wand', de: 'Zauberstab'}, price: 40, icon: '<svg viewBox="0 0 40 40"><path d="M7 34L24 17" stroke="#9d8bff" stroke-width="6" stroke-linecap="round"/><path d="M27 3l2.600 7.400L37 13l-7.400 2.600L27 23l-2.600-7.400L17 13l7.400-2.600z" fill="#ffd23f"/><circle cx="35" cy="27" r="2.500" fill="#fff"/><circle cx="13" cy="8" r="2.500" fill="#fff"/></svg>'},
   ],
-  power(id) {
-    if (id === 'hint') {
-      const free = snakes.filter(s => !s.gone && !s.mode && look(s).free); if (!free.length) return false;
-      if (!free.some(inView)) fitView(); // zoomed in where none is free: show the whole board
-      glow = now(); dirty(); return true;
-    }
-    kit.hint({en: 'Tap the snake that should vanish.', de: 'Tippe auf die Schlange, die verschwinden soll.'}); refit();
-    return new Promise(done => wand = done);
+  power() {
+    const free = snakes.filter(s => !s.gone && !s.mode && look(s).free); if (!free.some(s => !s.lit)) return false; // all of them are marked already
+    if (!free.some(inView)) fitView(); // zoomed in where none is free: show the whole board
+    for (const s of free) s.lit = true; glow = now(); dirty(); return true; // they stay marked until they are tapped
   },
   revive: {name: {en: '2 more lives', de: '2 Leben mehr'}, price: 40, go() { hearts = 2; hud(); dirty() }},
 });
-let C = 1, R = 1, lv = 0, grid = [], snakes = [], left = 0, hearts = 3, dots = null, wonAt = 0, glow = -1e9, wand = null, ready = false;
-function cancel() { if (wand) { const w = wand; wand = null; kit.hint(''); refit(); w(false) } }
+let C = 1, R = 1, lv = 0, grid = [], snakes = [], left = 0, hearts = 3, dots = null, wonAt = 0, glow = -1e9, ready = false;
 
 let asked = 0;
 async function start(l) {
@@ -49,7 +43,7 @@ async function start(l) {
     const pts = cells.map(p => [p % C + .5, (p / C | 0) + .5]).reverse(); // from tail to head
     cells.forEach(p => { grid[p] = id; dots.moveTo(p % C + .58, (p / C | 0) + .5); dots.arc(p % C + .5, (p / C | 0) + .5, .08, 0, 7) });
     const h = pts[pts.length - 1], q = pts[pts.length - 2], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-    return {id, cells, pts, dx: h[0] - q[0], dy: h[1] - q[1], gone: false, mode: 0, t0: 0, shake: -1e9, col: 0, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], path: trace(pts)};
+    return {id, cells, pts, dx: h[0] - q[0], dy: h[1] - q[1], gone: false, lit: false, mode: 0, t0: 0, shake: -1e9, col: 0, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], path: trace(pts)};
   });
   // neighbours get different colours
   const uses = COLORS.map(() => 0);
@@ -74,9 +68,8 @@ function slip(x, y) {
   return again || u < 0 || v < 0 || u >= C || v >= R || grid[v * C + u] < 0;
 }
 function tap(s, x, y) {
-  if (!kit.playing || s.gone || s.mode || !wand && !look(s).free && slip(x, y)) return;
+  if (!kit.playing || s.gone || s.mode || !look(s).free && slip(x, y)) return;
   last = {x, y, t: now()};
-  if (wand) { const w = wand; wand = null; kit.hint(''); refit(); s.mode = 3; s.t0 = now(); flying.add(s); w(true); setTimeout(() => remove(s)); return dirty() }
   const w = look(s); s.t0 = now(); flying.add(s);
   if (w.free) {
     s.mode = 1; const h = s.pts[s.pts.length - 1], sx = cam.x + h[0] * cam.s, sy = cam.y + h[1] * cam.s; // it crawls on until its tail has left the screen
@@ -94,7 +87,6 @@ function tap(s, x, y) {
 const cv = kit.canvas; let g = null, W = 0, H = 0, DPR = 1, area = {x: 0, y: 0, w: 1, h: 1}; const cam = {s: 1, x: 0, y: 0, min: 1, max: 1};
 function resize() { DPR = Math.min(3, devicePixelRatio || 1); g = kit.fit2d(); W = innerWidth; H = innerHeight; if (ready) fitView() }
 function fitView() { area = kit.area(); cam.min = Math.min(area.w / (C + .3), area.h / (R + .3), 64); cam.max = Math.max(60, cam.min * 1.6); cam.s = cam.min; vel = null; cam.x = area.x + (area.w - C * cam.s) / 2; cam.y = area.y + (area.h - R * cam.s) / 2; dirty() }
-const refit = () => { if (cam.s === cam.min) fitView() }; // a hint came or went: it must not cover the board
 const inView = s => { const [x, y] = s.pts[s.pts.length - 1], X = cam.x + x * cam.s, Y = cam.y + y * cam.s; return X > area.x && Y > area.y && X < area.x + area.w && Y < area.y + area.h };
 function clamp() {
   const ax = (p, a, w, n) => { const b = n * cam.s, m = Math.min(60, (cam.s / cam.min - 1) * 200); return b <= w ? Math.max(a - m, Math.min(a + w - b + m, b + 2 * m <= w ? a + (w - b) / 2 : p)) : Math.max(a + w - b - m, Math.min(a + m, p)) };
@@ -171,16 +163,14 @@ function frame() {
   const x0 = -cam.x / cam.s - 1, y0 = -cam.y / cam.s - 1, x1 = x0 + W / cam.s + 2, y1 = y0 + H / cam.s + 2, shine = n - glow < 3500; if (shine) more = true;
   for (const s of snakes) {
     if (s.mode || s === held) continue; const b = s.box; if (b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1) continue;
-    const free = shine && look(s).free; g.globalAlpha = held || shine && !free ? .35 : 1;
-    if (free) { g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; g.lineWidth = .86 + Math.sin(n / 150) * .06; g.stroke(s.path) }
+    g.globalAlpha = held || shine && !s.lit ? .35 : 1;
+    if (s.lit) { g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; g.lineWidth = .86 + (shine ? Math.sin(n / 150) * .06 : 0); g.stroke(s.path) }
     const sh = n - s.shake;
     if (sh < 260) { more = true; g.save(); const a = Math.sin(sh / 22) * .09 * (1 - sh / 260); g.translate(s.sdx * a, s.sdy * a); drawSnake(g, s, s.path, s.pts, cam.s); g.restore() } else drawSnake(g, s, s.path, s.pts, cam.s);
   }
   g.globalAlpha = 1; if (held && !held.gone) { drawWay(held); drawSnake(g, held, held.path, held.pts, cam.s) } else held = null;
   for (const s of flying) {
     const dt = (n - s.t0) / 1000; let o, flash = false;
-    if (s.mode === 3) { // the wand: it turns into sparks
-      if (dt > .6) { flying.delete(s); s.mode = 9; continue } more = true; g.fillStyle = COLORS[s.col]; g.globalAlpha = 1 - dt / .6; g.beginPath(); s.pts.forEach(([x, y], i) => { for (let k = 0; k < 3; k++) { const a = i * 2.4 + k * 2.1, d = dt * 2.2, r = .16 * (1 - dt); g.moveTo(x + Math.cos(a) * d + r, y + Math.sin(a) * d); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r, 0, 7) } }); g.fill(); g.globalAlpha = 1; continue }
     if (s.mode === 1) { o = 9 * dt + 34 * dt * dt; // also with reduced motion: without it a snake would just vanish
       if (o >= s.end) { flying.delete(s); s.mode = 9; continue } }
     else { // bump into the one in the way and crawl back
