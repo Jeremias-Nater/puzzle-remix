@@ -25,8 +25,7 @@ const SHAPES={
   windows:(u,v)=>Math.abs(Math.abs(u)-.5)>.2||Math.abs(Math.abs(v)-.5)>.2,
   zigzag:(u,v)=>Math.abs(u-.38*Math.sin(v*5))<=.62,
 };
-// more pictures, only from level 1001 on
-const LATER={
+Object.assign(SHAPES,{
   butterfly:(u,v)=>Math.abs(u)<=.14&&Math.abs(v)<=.8||((Math.abs(u)-.52)/.48)**2+((v+.42)/.55)**2<=1||((Math.abs(u)-.42)/.4)**2+((v-.55)/.45)**2<=1,
   flower:(u,v)=>Math.hypot(u,v)<=.72+.28*Math.cos(6*Math.atan2(u,v)),
   clover:(u,v)=>Math.hypot(Math.abs(u)-.47,Math.abs(v)-.47)<=.53||Math.abs(u)+Math.abs(v)<=.6,
@@ -42,7 +41,7 @@ const LATER={
   letterS:(u,v)=>Math.abs(v)>.62||Math.abs(v)<.2||(v<0?u<-.4:u>.4),
   wave:(u,v)=>Math.abs(v-.3*Math.sin(u*4.5))<=.68,
   pinwheel:(u,v)=>{const a=Math.atan2(v,u)+Math.PI,k=a/(Math.PI/2)%1;return Math.hypot(u,v)<=1.15-.75*k},
-};
+});
 
 // Built backwards: each new snake has a clear way out past the ones already there, and later ones may fill that way.
 function build(c,r,mask,maxLen){
@@ -105,13 +104,18 @@ function tangle(v,aim){
   }
 }
 
-const names=Object.keys(SHAPES),later=[...Object.keys(LATER),...names]; Object.assign(SHAPES,LATER);
+const names=Object.keys(SHAPES),NEW=15,order=[...names.slice(NEW),...names.slice(0,NEW)];
+// half the levels are pictures, from level 10 on; the same one comes back after 60 levels
+const picture=n=>n>=10&&(n%5<2||n%10===3)?order[((n/10|0)*5+[0,1,3,5,6].indexOf(n%10))*7%order.length]:null;
+const maskOf=(shape,c,r)=>Array.from({length:c*r},(_,q)=>!shape||SHAPES[shape]((q%c+.5)/c*2-1,((q/c|0)+.5)/r*2-1));
+// is the level the picture it should be? Nothing outside, hardly a hole inside
+const shown=(n,v)=>{const p=picture(n);if(!p)return true;const m=maskOf(p,v.c,v.r),cells=v.snakes.flat();return cells.every(q=>m[q])&&cells.length>=m.filter(Boolean).length*.85};
 const TRIES=400,GOOD=6;
 // boards are built until GOOD of them fit; the fullest one is taken
 function make(n){
   rnd=rng(n*7919);
   const p=plan(n),k=kind(n),easy=!k&&n%10===1,mid=(p.win[0]+p.win[1])/2;
-  const shape=n>1000?(n%5<2||n%10===3?later[((n/10|0)*5+[0,1,3,5,6].indexOf(n%10))*7%later.length]:null):easy||!k&&n%10===5&&n>5||k===1&&n%20===0?names[(n/5|0)%names.length]:null;
+  const shape=picture(n);
   let best=null,bs=-1e9,good=0,scale=1;
   for(let i=0;i<TRIES&&good<GOOD;i++){
     const want=p.snakes[0]+(p.snakes[1]-p.snakes[0])*(.2+.6*rnd());
@@ -119,12 +123,12 @@ function make(n){
     let part=0;for(let y=0;y<20;y++)for(let x=0;x<20;x++)if(area((x+.5)/10-1,(y+.5)/10-1))part++;part/=400;
     const tall=shape?1.12:1.3+rnd()*.15,ideal=Math.sqrt(want*7.2*scale/part/tall),c=Math.max(6,Math.min(27,Math.round(ideal))),r=Math.round(c*tall);
     const maxLen=Math.round((5+(c*Math.sqrt(part)-5)/21*15+rnd()*3)*Math.min(1,(27/ideal)**3)); // no room for a wider board: shorter snakes
-    const mask=Array.from({length:c*r},(_,q)=>area((q%c+.5)/c*2-1,((q/c|0)+.5)/r*2-1));
+    const mask=maskOf(shape,c,r);
     const v={c,r,snakes:build(c,r,mask,maxLen)};if(!solve(v))throw Error('unsolvable '+n);
     const s=v.snakes.length;scale*=Math.max(.9,Math.min(1.1,want/s))**.5;
     if(s<p.snakes[0]||s>p.snakes[1])continue;
     tangle(v,k?mid:easy?.98:p.win[0]+(p.win[1]-p.win[0])*(.4+.5*rnd()));
-    const w=wins(v);if(!fits(n,v,w))continue;
+    const w=wins(v);if(!fits(n,v,w)||!shown(n,v))continue;
     good++;const score=v.snakes.reduce((a,s)=>a+s.length,0)/mask.filter(Boolean).length*4-(k?Math.abs(w-mid)*2:0);
     if(score>bs){bs=score;best=encode(v)}
   }
@@ -135,7 +139,7 @@ if(!isMainThread)parentPort.on('message',n=>parentPort.postMessage([n,make(n)]))
 else{
   const file=f=>new URL(`levels/${f}.json`,import.meta.url),levels=[];
   for(let f=0;f<COUNT/PER_FILE;f++)levels.push(...(existsSync(file(f))?JSON.parse(readFileSync(file(f),'utf8')):Array(PER_FILE).fill('')));
-  const todo=levels.flatMap((s,i)=>s&&fits(i+1,decode(s))?[]:[i+1]),all=todo.length,failed=[];console.log(all,'levels to replace');
+  const todo=levels.flatMap((s,i)=>s&&fits(i+1,decode(s))&&shown(i+1,decode(s))?[]:[i+1]),all=todo.length,failed=[];console.log(all,'levels to replace');
   await Promise.all(Array.from({length:availableParallelism()},()=>new Promise((done,bad)=>{
     const w=new Worker(new URL(import.meta.url)),next=()=>{if(todo.length)w.postMessage(todo.shift());else{w.terminate();done()}};
     w.on('error',bad);w.on('message',([n,s])=>{if(s)levels[n-1]=s;else failed.push(n);next()});next();

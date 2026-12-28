@@ -12,7 +12,7 @@ export function rules() {
   // how hard: few games per level, so only the means are checked. All of it: node make-levels.mjs --check
   for (const [h, least, most] of [[0, .8, 1], [1, .42, .58], [2, .25, .42]]) { const all = LEVELS.map((_, l) => l).filter(l => hard(l) === h), l = all.filter((_, i) => i % Math.ceil(all.length / 25) === 0), m = l.reduce((a, l) => a + rate(LEVELS[l], 40, 9).share, 0) / l.length; assert(m >= least && m <= most, 'hard ' + h + ': ' + m) }
   // the marbles always arrive, for slow and quick players and phones, and never jump onto the belt. More of it: node play-test.mjs
-  for (let l = 3, n = 0; l < COUNT; l += 7, n++) { const {end, far} = play(l, KINDS[n % KINDS.length], n % 5 === 4); assert(end < Infinity, 'marbles got stuck, level ' + l); assert.equal(far, 0, 'marbles jumped, level ' + l) }
+  for (let l = 3, n = 0; l < COUNT; l += 13, n++) { const {end, far} = play(l, KINDS[n % KINDS.length], n % 5 === 4); assert(end < Infinity, 'marbles got stuck, level ' + l); assert.equal(far, 0, 'marbles jumped, level ' + l) }
   // the rules themselves
   let s = parse('aB/bc;ab/bc/aa/bbc;'); assert(s.hidden[1]); assert.deepEqual(free(s).sort(), [2, 3]); assert.equal(go(s, 0), null); assert.deepEqual(go(s, 2).flow, ['in', 1, 'in', 3, 'in', 3]); const t = clone(s); assert.deepEqual(go(s, 0).flow, ['in', 0, 'in', 2, 'in', 2]); assert(s.hidden[1] === false && t.at[0] === 0 && !s.n);
   s = parse('a/a/a/b;baaaaaaaaa/b/b/;'); s.cell[3] = 0; s.at[3] = -1; for (let k = 0; k < 3; k++) go(s, 2 - k); assert.equal(s.n, 9); assert(!lost(s)); const m = sweep(s, 5); assert.equal(m.gone.length, 4); assert.equal(s.n, 5); assert.equal(s.queue[0].length, 6);

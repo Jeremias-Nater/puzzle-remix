@@ -54,12 +54,5 @@ export function fetch3(s, only) {
 }
 // after fetch3: layers in the middle that are empty now are left out
 export const tidy = s => { for (const q of s.shelves) if (q.layers.length > 1) { const l = q.layers.filter((l, d) => !d || !none(l)); q.layers = l } return settle(s) };
-// Another order: every place keeps being full or empty, only the goods change places, on open shelves. Then three alike are in front, and no set lies ready
-export function shuffle(s, r = Math.random) {
-  const spots = []; s.shelves.forEach((q, a) => { if (open(s, q)) q.layers.forEach((l, d) => l.forEach((c, i) => c && spots.push([a, d, i]))) }); if (spots.length < 2) return false;
-  const goods = spots.map(([a, d, i]) => s.shelves[a].layers[d][i]), was = goods.join(''), lay = g => spots.forEach(([a, d, i], k) => s.shelves[a].layers[d][i] = g[k]), ready = () => s.shelves.some(q => q.kind === 'w' && q.layers.some(l => l[0] && l[0] === l[1] && l[0] === l[2]));
-  for (let t = 0; t < 400; t++) { const g = goods.slice(); for (let k = g.length - 1; k > 0; k--) { const j = r() * (k + 1) | 0; [g[k], g[j]] = [g[j], g[k]] } lay(g); if (g.join('') !== was && !ready() && (t > 300 || alike(s) >= Math.min(2, spots.length / 6 | 0)) && !stuck(s)) return true }
-  lay(goods); return false;
-}
 // how many kinds have three goods in front
 export const alike = s => { const n = {}; let k = 0; for (const [, , c] of front(s)) if ((n[c] = (n[c] || 0) + 1) === 3) k++; return k };

@@ -42,9 +42,6 @@ def icon_ice():
     I = mat('#7fd6ff', .08, coat=1, sss=.3); [put(tube([(0, 0, -.46), (0, 0, .46)], .06, I), ry=a) for a in (0, pi / 3, -pi / 3)]
     for i in range(6): [put(tube([(0, 0, .22), (q * .15, 0, .37)], .045, I), ry=i * pi / 3) for q in (-1, 1)]
     sph(.11, mat('#ffffff', .1, coat=1), 0, -.03, 0); grp(models.mine(), z=.55)
-def icon_mix():
-    for a, c in ((0, '#ffc02e'), (pi, '#ff5d7a')):
-        m = mat(c, .15, coat=1); old = set(bpy.context.collection.objects); tube([(.33 * math.cos(t), 0, .33 * math.sin(t)) for t in [.35 + i * 2.0 / 24 for i in range(25)]], .075, m); put(plate([(-.19, 0), (.19, 0), (0, .27)], .15, m, .03), .33 * math.cos(.35), 0, .33 * math.sin(.35) + .03, ry=pi - .3); grp([o for o in bpy.context.collection.objects if o not in old], ry=a, z=.55)
 def icon_basket():
     R = mat('#ee3f4b', .2, coat=.8); D = mat('#b8202f', .4); n = 9
     lathe([(.3, .06), (.42, .5), (.46, .5), (.46, .56), (.4, .56), (.28, .1), (0, .1)], R, sm=40); [put(sph(.035, D, s=(1, .4, 2.4)), .385 * math.cos(a), .385 * math.sin(a), .31, rz=0) for a in [i * TAU / 16 for i in range(16)]]; tor(.4, .035, mat('#f7f9fc', .2), z=.56, arc=pi)
@@ -72,7 +69,7 @@ if __name__ == '__main__':
     def cam(w, h, e, samples=96): s = stage(w, h, PX2, samples=samples, center=(0, e + h / 2), engine_threads=1); return s
     for l in looks:
         if l == 'icons':
-            for n, f in (('ice', icon_ice), ('mix', icon_mix), ('basket', icon_basket)): s = stage(1.16, 1.16, 140, center=(0, .53), engine_threads=1); f(); shoot(s, f'{out}/{n}.png')
+            for n, f in (('ice', icon_ice), ('basket', icon_basket)): s = stage(1.16, 1.16, 140, center=(0, .53), engine_threads=1); f(); shoot(s, f'{out}/{n}.png')
             continue
         if l == 'decor':
             for n, f, w, h in (('lamp', lamp, 1, 3), ('plant', plant, 2.5, 1.9), ('crate', crate, 1.5, 1.15)): s = stage(w, h, 130, center=(0, h / 2 - .12), engine_threads=2); f(); shoot(s, f'{out}/{n}.png')
