@@ -116,7 +116,7 @@ export function createShow(view, on) { // on: {clink(strength), land(n), full(tr
       const top = tall ? 1.56 : .8, seen = !(b.lid && !b.lidT);
       if (seen) for (const m of b.list) { m.x = m.px = x + m.ox; m.y = y + .02 + m.oy; m.z = m.pz = b.z + m.oz; put('marble', m.x, m.y, m.z, R, m.c, m.q, shade) }
       if (b.lid) { let ly = top - .1, f = 0; if (b.lidT) { f = clamp((time - b.lidT) / .4); ly += f * 4 * (1.6 - f); if (f === 1) b.lid = 0 } const g = 1 - f * f; if (g > .02) { put('lid', x + f * 1.2, ly + y, b.z, g, '#5a6a94', f ? view.turned(f * 1.5, f, f) : null, can ? 1 : .8); if (!f) label('?', x, ly + y + .6, b.z, 2.5) } }
-      if (b.ice) { put('ice', x, .82 + (tall ? .4 : 0), b.z, tall ? [1, 1.45, 1] : 1, '#d5f3ff'); label(b.ice, x, tall ? 2.1 : 1.65, b.z, 2.3) }
+      if (b.ice) { put('ice', x, .82 + (tall ? .4 : 0), b.z, tall ? [1, 1.45, 1] : 1, '#d5f3ff'); label(b.ice, x, tall ? 2.4 : 1.65, b.z, 2.3) }
     };
     for (const b of boxes) if (b) box(b);
     for (const t of chutes) { const [x, z] = view.cellAt(t.x, t.y), a = view.turnOf(t.dir); if (t.list.length) label(t.list.length, x - Math.cos(a) * .35, 1.75, z + Math.sin(a) * .35, 2.1); label('>', x + Math.cos(a) * 1.1, 1.74, z - Math.sin(a) * 1.1, 1.1, a) }
