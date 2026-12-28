@@ -1,6 +1,6 @@
 // Hexa Hive: put stacks on the comb, equal colours slide together, ten of a colour are cleared. The rules are in rules.js.
 import {play, now, tone, buzz, calm, isDE} from './kit.js';
-import {NEED, hard, parse, begin, copy, place, settle, deal, isFree, isOpen, bees, left, won, full, run, top, face} from './rules.js';
+import {NEED, hard, parse, begin, copy, place, settle, dealFitting, isFree, isOpen, bees, left, won, full, run, top, face} from './rules.js';
 import {LEVELS} from './levels.js';
 
 /* ---------- pictures ---------- */
@@ -26,13 +26,13 @@ const ICON = {
 const kit = play({
   id: 'hexa', name: {en: 'Hexa Hive', de: 'Hexa Hive'}, levels: LEVELS.length, hard, start, resize,
   powers: [
-    {id: 'fresh', name: {en: 'Three new stacks', de: 'Drei neue Stapel'}, icon: ICON.fresh, price: 15},
+    {id: 'fresh', name: {en: 'Three stacks that fit', de: 'Drei passende Stapel'}, icon: ICON.fresh, price: 15},
     {id: 'move', name: {en: 'Move a stack', de: 'Stapel versetzen'}, icon: ICON.move, price: 25},
     {id: 'clear', name: {en: 'Take a stack away', de: 'Stapel wegnehmen'}, icon: ICON.clear, price: 40},
   ],
   power(id) { // false: nothing happened, so it costs nothing
     if (!L || over) return false; finish(); drop();
-    if (id === 'fresh') { deal(L, s); look = copy(s); trayT = now(); dirty(); return true }
+    if (id === 'fresh') { dealFitting(L, s); look = copy(s); trayT = now(); dirty(); return true }
     if (!s.st.some(t => t)) return false;
     mode = id; taken = -1; kit.hint(id === 'clear' ? {en: 'Which stack should go?', de: 'Welcher Stapel soll weg?'} : {en: 'Which stack do you want to move?', de: 'Welchen Stapel willst du versetzen?'}); dirty();
     return new Promise(ok => answer = ok);
