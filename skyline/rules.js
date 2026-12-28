@@ -16,6 +16,12 @@ export function rooms(list, wins) {
   const rest = Object.keys(wins).flatMap(id => { const k = Math.max(0, wins[id] - (have[id] || 0)); return Array.from({length: k}, (_, i) => [(i + .5) / k, id]) });
   return [...rest.sort((a, b) => a[0] - b[0]).map(x => x[1]), ...list];
 }
+// The level that was won in each room, counted from 0. known: per game the levels of its last wins, {"piggy": [0, 1, 3]}. For wins
+// from before levels were saved: as if none had been skipped
+export function levels(list, known = {}) {
+  const all = {}, at = {}; for (const id of list) all[id] = (all[id] || 0) + 1;
+  return list.map(id => { const i = at[id] = (at[id] ?? -1) + 1, k = Array.isArray(known[id]) ? known[id] : []; return k[i - all[id] + k.length] ?? i });
+}
 // saved as {"games": ["snake", "hole"], "rooms": "0101"}: one character per room
 export const pack = list => { const games = [...new Set(list)]; return JSON.stringify({games, rooms: list.map(id => String.fromCharCode(48 + games.indexOf(id))).join('')}) };
 export const unpack = text => { try { const {games, rooms} = JSON.parse(text); return [...rooms].map(c => games[c.charCodeAt(0) - 48]).filter(Boolean) } catch (e) { return [] } };
