@@ -4,7 +4,7 @@
 // Lost: all waiting places are taken and nobody who can get out fits the bus.
 // Kept as simple as the well-known games of this kind (owner's wish): one bus at a time, three seats each; besides that only flower
 // beds, hidden colours and subway exits.
-export const COUNT = 2000, SLOTS = 5, SEATS = 3;
+export const COUNT = 2000, CHALLENGE = 1000, SLOTS = 5, SEATS = 3;
 export const DIRS = {u: [0, -1], r: [1, 0], d: [0, 1], l: [-1, 0]};
 const WALL = -1, STEPS = Object.values(DIRS);
 
