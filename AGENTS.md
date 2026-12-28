@@ -40,6 +40,7 @@ No build step, no dependencies. German and English, by the phone's language.
 Everything a player reads comes in both, as in Swellrider.
 
 - The language follows the phone: the first of the browser's languages that is German or English. Every German (de-CH, de-AT, gsw) is the same German, anything else falls back to English. No switch in the menu. `?lang=de` or `?lang=en` forces one for testing, also for the games in the mix.
+- Reduced motion ("Bewegung reduzieren", on in many iPhones): movements that show what happens (snakes, cars, tiles, pouring, eating, screws, the tower growing) always play, at normal speed. Only shaking, flashes and confetti may be left out: ask `quiet` from `kit.js`, never `matchMedia`. `calm` is always false and only there for older code.
 - Every text is `{en: '…', de: '…'}` and goes through `say()`; `kit.hint`, `kit.lose` and the names in `play()` do that themselves. `isDE` (`base.js`, `kit.js`) is the only place that decides: never look at `navigator.language`.
 - That includes texts drawn on a canvas, `aria-label`s and the `name` in `game.json`. No words in pictures.
 - German says "du" and has no "ß" (one text for Switzerland too).

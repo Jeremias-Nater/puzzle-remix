@@ -6,7 +6,7 @@
 //                  hard: how hard the game's next level is (0, 1, 2), so that hard ones don't come one after the other
 //                  city: after `won` show no card with buttons, Puzzle Remix takes the level away and goes on
 //                  pause {on, coins, number, sound, vib, prices} | insets {insets}
-export const KIT = 5, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
+export const KIT = 6, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
 
 // German or English, as in Swellrider: the first of the browser's languages that there is (every German is the same one, also
 // Swiss German), else English. ?lang=de or ?lang=en forces one; Puzzle Remix hands it on
@@ -32,7 +32,9 @@ const T = {
 /* ---------- small helpers ---------- */
 export const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.innerHTML = html; return e };
 export const now = () => performance.now();
-export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// "Reduce motion", which many iPhones have on, only takes away what shakes, flashes or rains down (quiet). Movements that show what
+// happens in the game always play, so calm, which games used to skip them with, is always false.
+export const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches, calm = false;
 export const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
 const COIN = '<svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e39a12"/><circle cx="12" cy="11.300" r="10" fill="#ffd23f"/><circle cx="12" cy="11.300" r="7" fill="none" stroke="#e39a12" stroke-width="1.600"/><path d="M12 7.200l1.300 2.700 2.900.4-2.100 2 .5 2.900-2.600-1.400-2.600 1.400.5-2.900-2.100-2 2.900-.4z" fill="#e39a12"/></svg>';
 const I = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
@@ -64,7 +66,7 @@ const chime = {
 const COLORS = ['#ff6b6b', '#ffa23e', '#ffe066', '#7bd84f', '#2fd0b5', '#4db2ff', '#9d8bff', '#ff86c8'];
 let bits = null;
 function confetti(fx, stars) {
-  if (calm) return;
+  if (quiet) return;
   const W = innerWidth, H = innerHeight, k = Math.min(2, devicePixelRatio || 1), c = fx.getContext('2d'), power = Math.sqrt(H); fx.width = W * k; fx.height = H * k; fx.hidden = false;
   const own = bits = []; let last = now();
   const burst = (x, y, ang, n) => { for (let i = 0; i < n; i++) { const a = ang + (Math.random() - .5) * 1.1, v = power * (20 + Math.random() * 28); own.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 7, vr: (Math.random() - .5) * 12, l: 6 + Math.random() * 13, w: 5 + Math.random() * 4, c: COLORS[Math.random() * 8 | 0], p: Math.random() * 7}) } };
