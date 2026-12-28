@@ -55,7 +55,8 @@ export function createShow(view, on) { // on: {clink(strength), land(n), full(tr
   }
   let quietFor = 0;
   function enter(dt) { // from the funnel onto free places that come by
-    quietFor += dt; if (!line.length) return; allow();
+    if (!line.length) { quietFor = 0; return } allow(); // quietFor: places are free, but nothing that may go on has reached the opening
+    if (belt.every(m => m) || marbles.some(m => m.st === 'fun' && m.b.ok && m.z > FUNNEL.gate - .25) || !marbles.some(m => m.st === 'fun' && m.b.ok)) quietFor = 0; else quietFor += dt;
     for (let j = 0; j < N; j++) {
       if (belt[j]) continue; const [x, z] = place(j); if (z > BELT.z - 1 || Math.abs(x) > FUNNEL.mouth - .2) continue; let best = null, d = .9;
       for (const m of marbles) if (m.st === 'fun' && m.b.ok && m.z > FUNNEL.gate - .25) { const q = Math.abs(m.x - .3 - x); if (q < d) { d = q; best = m } } if (!best) continue; // only a marble that lies at the opening rolls on
@@ -63,15 +64,16 @@ export function createShow(view, on) { // on: {clink(strength), land(n), full(tr
     }
   }
   function roll(dt) { // the marbles in the funnel: circles on a slope
-    const l = marbles.filter(m => m.st === 'fun'), {top, end, mouth, gate, pin} = FUNNEL, pins = FUNNEL.pins(half), jam = quietFor > .5 && line.length > 0, dx = half - mouth, dz = end - top, len = Math.hypot(dx, dz), nx = dz / len, nz = dx / len;
+    const l = marbles.filter(m => m.st === 'fun'), {top, end, mouth, gate, pin} = FUNNEL, pins = FUNNEL.pins(half), jam = Math.max(0, quietFor - .35), wide = Math.max(.3, 1 - jam * .7), // marbles that hold each other up: after a moment pins let them pass, then they give way to each other more and more, so that they always roll on
+      dx = half - mouth, dz = end - top, len = Math.hypot(dx, dz), nx = dz / len, nz = dx / len;
     for (const m of l) {
-      m.age += dt; m.vz += 34 * dt; if (jam && m.b.ok && m.z < gate - .3) m.vx += (Math.random() - .5) * 60 * dt; if (m.z > 2.9) m.vx -= m.x * 2 * dt; // two that hold each other up are shaken loose
+      m.age += dt; m.vz += 34 * dt; if (jam && m.b.ok && m.z < gate - .3) { m.vx += ((Math.random() - .5) * 60 - Math.sign(m.x) * 14) * dt; m.vz += 10 * dt } if (m.z > 2.9) m.vx -= m.x * 2 * dt; // two that hold each other up are shaken loose
       m.vx *= 1 - .5 * dt; m.vz *= 1 - .5 * dt; m.vy -= 60 * dt; m.x += m.vx * dt; m.z += m.vz * dt; m.y += m.vy * dt; const floor = .05 + R + (m.lift || 0); m.lift = 0; if (m.y < floor) { m.y = floor; if (m.vy < -4) { hit(-m.vy * .5); m.vy *= -.36 } else m.vy = 0 }
       const wall = (px, pz, nx, nz, e = .4) => { const d = (m.x - px) * nx + (m.z - pz) * nz - R; if (d >= 0) return; m.x -= d * nx; m.z -= d * nz; const v = m.vx * nx + m.vz * nz; if (v < 0) { m.vx -= (1 + e) * v * nx; m.vz -= (1 + e) * v * nz; hit(-v) } };
       if (m.z < end + .2) { wall(mouth, end, -nx, -nz); wall(-mouth, end, nx, -nz) } if (m.z > end) { wall(mouth, end, -1, 0); wall(-mouth, end, 1, 0) } wall(0, gate + R, 0, -1, .15);
-      for (const [x, z] of pins) { const ax = m.x - x, az = m.z - z, d = Math.hypot(ax, az) || .01, q = d - R - pin; if (q < 0) { const ux = ax / d, uz = az / d, v = m.vx * ux + m.vz * uz; m.x -= q * ux; m.z -= q * uz; if (v < 0) { m.vx -= 1.6 * v * ux + (Math.random() - .5) * .4; m.vz -= 1.6 * v * uz; hit(-v) } if (az < 0 && Math.abs(ax) < .35) m.vx += (ax < 0 ? -1 : 1) * 25 * dt } }
+      if (!jam || !m.b.ok) for (const [x, z] of pins) { const ax = m.x - x, az = m.z - z, d = Math.hypot(ax, az) || .01, q = d - R - pin; if (q < 0) { const ux = ax / d, uz = az / d, v = m.vx * ux + m.vz * uz; m.x -= q * ux; m.z -= q * uz; if (v < 0) { m.vx -= 1.6 * v * ux + (Math.random() - .5) * .4; m.vz -= 1.6 * v * uz; hit(-v) } if (az < 0 && Math.abs(ax) < .35) m.vx += (ax < 0 ? -1 : 1) * 25 * dt } }
     }
-    for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const a = l[i], b = l[j], ax = b.x - a.x, az = b.z - a.z, dd = ax * ax + az * az; if (dd > 4 * R * R) continue; if (a.b.ok !== b.b.ok) { const up = a.b.ok ? a : b; up.lift = Math.max(up.lift || 0, Math.sqrt(4 * R * R - dd) * .95); continue } if (Math.abs(a.y - b.y) > .75) continue; const d = Math.sqrt(dd) || .01, ux = ax / d, uz = az / d, q = (2 * R - d) * .5, v = (b.vx - a.vx) * ux + (b.vz - a.vz) * uz; a.x -= ux * q; a.z -= uz * q; b.x += ux * q; b.z += uz * q; if (v < 0) { const k = v * .7; a.vx += ux * k; a.vz += uz * k; b.vx -= ux * k; b.vz -= uz * k; hit(-v) } }
+    for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const a = l[i], b = l[j], ax = b.x - a.x, az = b.z - a.z, dd = ax * ax + az * az, size = 2 * R * (a.b.ok ? wide : 1); if (dd > size * size) continue; if (a.b.ok !== b.b.ok) { const up = a.b.ok ? a : b; up.lift = Math.max(up.lift || 0, Math.sqrt(size * size - dd) * .95); continue } if (Math.abs(a.y - b.y) > .75) continue; const d = Math.sqrt(dd) || .01, ux = ax / d, uz = az / d, q = (size - d) * .5, v = (b.vx - a.vx) * ux + (b.vz - a.vz) * uz; a.x -= ux * q; a.z -= uz * q; b.x += ux * q; b.z += uz * q; if (v < 0) { const k = v * .7; a.vx += ux * k; a.vz += uz * k; b.vx -= ux * k; b.vz -= uz * k; hit(-v) } }
   }
   let loud = 0; const hit = v => { if (v > loud) loud = v };
   const trayAt = (q, t) => { const x = TRAY.x[q], z = TRAY.z + t.k * TRAY.step; if (!t.from) return [x, z, 0]; const f = clamp((time - t.from[2]) / .45), e = ease(f); return [mix(t.from[0], x, e), mix(t.from[1], z, e), Math.sin(f * Math.PI) * 1.8] };
