@@ -6,7 +6,7 @@ export const COLORS = ['#ee2b3b', '#ff8a12', '#ffd21c', '#2fae3e', '#19c7d6', '#
 export const CELL = 3.72, GAP = 1.02, R = .48; // from box to box, from marble to marble in a box, radius of a marble
 export const TRAY = {x: [-6.15, -2.05, 2.05, 6.15], z: 11.55, step: 1.86}; // the queues of trays
 export const BELT = {l: 6.2, r: 2.3, z: 7.45, y: .3}; // half the length of the straight parts, radius of the bends
-export const FUNNEL = {top: .5, end: 3.7, mouth: 2.25, gate: 4.25, pins: [[-3.3, 1.5], [3.3, 1.5], [0, 2.1]], pin: .26, half: c => Math.max(5.6, c * CELL / 2 - .1)};
+export const FUNNEL = {top: .5, end: 3.7, mouth: 2.25, gate: 4.25, pin: .2, pins: half => [[-half * .43, 1.25], [half * .43, 1.25], [0, 2.1]], half: c => Math.max(5.6, c * CELL / 2 - .1)};
 const LEN = 4 * BELT.l + 2 * Math.PI * BELT.r;
 // the place on the belt after f (0 to 1) of a lap, from the middle of the upper part to the left
 export function track(f) {
@@ -104,9 +104,10 @@ export function createScene(canvas) {
     // funnel: a smooth floor, two rails, brass pins
     const {top: ft, end: fe, mouth: m, pins, pin} = FUNNEL, floor = new T.Shape(); floor.moveTo(-half, -ft); floor.lineTo(half, -ft); floor.lineTo(m, -fe); floor.lineTo(m, -fe - 1.1); floor.lineTo(-m, -fe - 1.1); floor.lineTo(-m, -fe); add(extrude(floor, .05, 0), deep, false);
     for (const k of [-1, 1]) { const dx = half - m, dz = fe - ft, n = Math.hypot(dx, dz); add(new T.CapsuleGeometry(.27, n + .3, 6, 14).rotateZ(Math.PI / 2).rotateY(k * Math.atan2(dz, dx)).translate(k * (half + m) / 2 + k * .27 * dz / n, .4, (ft + fe) / 2 + .27 * dx / n), woody(th.wood, {roughness: .35})); add(new T.CapsuleGeometry(.2, .55, 6, 12).translate(k * (m + .2), .3, fe + .55), brass.clone()) }
-    for (const [x, z] of pins) { add(new T.CylinderGeometry(pin, pin, .8, 16).translate(x, .4, z), brass.clone()); add(new T.SphereGeometry(pin * 1.25, 14, 10).scale(1, .6, 1).translate(x, .82, z), brass.clone()) }
+    for (const [x, z] of pins(half)) { add(new T.CylinderGeometry(pin, pin, .8, 16).translate(x, .4, z), brass.clone()); add(new T.SphereGeometry(pin * 1.25, 14, 10).scale(1, .6, 1).translate(x, .82, z), brass.clone()) }
     // belt: a dark band between two brass rails, and an island with lamps
-    const shift = g => g.translate(0, 0, BELT.z); add(shift(extrude(ring(BELT.l, BELT.r, 1.5), .2, .03, 20)), std({color: th.belt, roughness: .75}), false); for (const w of [.82, -.82]) add(shift(extrude(ring(BELT.l, BELT.r + w, .2), .5, .08, 20)), brass.clone());
+    const shift = g => g.translate(0, 0, BELT.z); add(shift(extrude(ring(BELT.l, BELT.r, 1.5), .2, .03, 20)), std({color: th.belt, roughness: .75}), false); add(shift(extrude(ring(BELT.l, BELT.r - .82, .2), .5, .08, 20)), brass.clone()); // the outer rail is open where the marbles come in
+    { const l = BELT.l, a = BELT.r + .92, b = BELT.r + .72, g = FUNNEL.mouth + .12, s = new T.Shape(); s.moveTo(g, a); s.lineTo(l, a); s.absarc(l, 0, a, Math.PI / 2, -Math.PI / 2, true); s.lineTo(-l, -a); s.absarc(-l, 0, a, -Math.PI / 2, -Math.PI * 1.5, true); s.lineTo(-g, a); s.lineTo(-g, b); s.lineTo(-l, b); s.absarc(-l, 0, b, Math.PI / 2, Math.PI * 1.5, false); s.lineTo(l, -b); s.absarc(l, 0, b, -Math.PI / 2, Math.PI / 2, false); s.lineTo(g, b); s.lineTo(g, a); add(shift(extrude(s, .5, .08, 20)), brass.clone()) }
     { const s = new T.Shape(), r = BELT.r - 1.15, l = BELT.l; s.moveTo(-l, -r); s.lineTo(l, -r); s.absarc(l, 0, r, -Math.PI / 2, Math.PI / 2, false); s.lineTo(-l, r); s.absarc(-l, 0, r, Math.PI / 2, Math.PI * 1.5, false); add(shift(extrude(s, .42, .12, 16)), woody(th.wood)) }
     for (const x of TRAY.x) add(extrude(round(3.9, TRAY.step * 4 + .2, .5), .05, 0).translate(x, 0, TRAY.z + TRAY.step * 1.5), woody(th.board, {roughness: .7, color: new T.Color(th.board).multiplyScalar(.8)}), false);
     dark.set(th.belt).multiplyScalar(1.5); hole.set(th.belt).multiplyScalar(.55); box3 = [top - .2, low, Math.max(bw, wide) / 2];
