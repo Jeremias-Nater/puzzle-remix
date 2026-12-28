@@ -11,23 +11,20 @@ const THEME = {ground: hex('#3f3a68'), plate: hex('#56518a'), pit: hex('#2c2847'
 const mini = (c, more) => `<svg viewBox="0 0 40 40"><g fill="${c}"><path d="M7 7l9 4-7 7zM33 7l-9 4 7 7z"/><ellipse cx="20" cy="21" rx="14.500" ry="13"/></g><ellipse cx="20" cy="25" rx="6.500" ry="4.800" fill="#fff" fill-opacity=".55"/><g fill="#2a2238"><circle cx="13" cy="18" r="2.200"/><circle cx="27" cy="18" r="2.200"/><ellipse cx="17.800" cy="25" rx="1.200" ry="1.800"/><ellipse cx="22.200" cy="25" rx="1.200" ry="1.800"/></g>${more}</svg>`;
 const ICON = {
   place: '<svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="9" fill="#8fa2ff"/><rect x="8" y="8" width="24" height="24" rx="6" fill="#4c5cb0"/><path d="M20 12v16M12 20h16" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/></svg>',
-  pick: mini('#ff86c3', '<path d="M20 39V28M14 32l6-6 6 6" fill="none" stroke="#ffd23f" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>'),
-  blast: mini('#ff8a1c', '<g fill="#ffd23f"><circle cx="6" cy="33" r="3.500"/><circle cx="20" cy="36.500" r="3.500"/><circle cx="34" cy="33" r="3.500"/></g>'),
+  super: mini('#ff8a1c', '<g fill="#ffd23f"><circle cx="6" cy="33" r="3.500"/><circle cx="20" cy="36.500" r="3.500"/><circle cx="34" cy="33" r="3.500"/></g>'),
 };
 const kit = play({
   id: 'piggy', name: {en: 'Piggy Pixels', de: 'Piggy Pixels'}, levels: COUNT, hard: grade, start, resize,
   pause(on) { paused = on; last = 0; dirty() },
   powers: [
     {id: 'place', name: {en: 'Extra place', de: 'Extra Platz'}, icon: ICON.place, price: 40},
-    {id: 'pick', name: {en: 'Send any pig', de: 'Beliebiges Schwein losschicken'}, icon: ICON.pick, price: 25},
-    {id: 'blast', name: {en: 'A pig fires everything at once', de: 'Ein Schwein schiesst alles auf einmal'}, icon: ICON.blast, price: 50},
+    {id: 'super', name: {en: 'Super pig: one colour is gone', de: 'Superschwein: Eine Farbe ist weg'}, icon: ICON.super, price: 50},
   ],
   power(id) { // false: nothing happened, so it costs nothing
     if (!w || over) return false;
     if (id === 'place') { if (wait.length >= MOST) return false; wait.push(null); fresh = now(); dirty(); return true }
-    if (id === 'pick' && belt.length >= BELT) { full(); return false }
-    kit.hint(id === 'pick' ? {en: 'Tap any pig. It goes next.', de: 'Tippe auf irgendein Schwein. Es ist als Nächstes dran.'} : {en: 'Tap the pig that fires everything at once.', de: 'Tippe auf das Schwein, das alles auf einmal schiesst.'});
-    layout(); dirty(); return new Promise(ok => { choosing = {id, ok} });
+    kit.hint({en: 'Tap a pig: all cubes of its colour go, and all pigs of this colour too.', de: 'Tippe auf ein Schwein: Alle Würfel seiner Farbe verschwinden, und alle Schweine dieser Farbe auch.'});
+    layout(); dirty(); return new Promise(ok => { choosing = {ok} });
   },
   cancel() { choose(false) },
   revive: {name: {en: '2 extra places', de: '2 Extra Plätze'}, price: 40, go() { const f = lost; lost = null; over = false; wait.push(null, null); /* one for the pig that had none, one free: others may still be on the belt */ fresh = now(); sit(f); last = 0; dirty() }},
@@ -64,7 +61,7 @@ function help() {
 }
 function full() { shake = now(); sfx('no'); buzz([8, 30, 8]); dirty() }
 function launch(f, from) { const u = Math.min(-HOP, ...belt.map(b => b.u - gap)); belt.push({c: f.c, n: f.n, u, from, next: 0, hits: 0, shot: -1e9}); taps++; sfx('jump'); buzz(10); help(); dirty() }
-function tapQueue(i, k = 0) { if (belt.length >= BELT) return full(); const f = queues[i][k]; if (!f) return; launch(f, queueAt(i, k)); queues[i].splice(k, 1); slide[i] = k ? -1e9 : now() }
+function tapQueue(i) { if (belt.length >= BELT) return full(); if (!queues[i].length) return; launch(queues[i].shift(), queueAt(i, 0)); slide[i] = now() }
 function tapWait(i) { const f = wait[i]; if (!f) return; if (belt.length >= BELT) return full(); launch(f, waitAt(i)); wait[i] = null }
 function sit(f) { // back from the lap with shots left
   const i = wait.indexOf(null); belt = belt.filter(b => b !== f);
@@ -81,9 +78,13 @@ function hit(b, n) { // a ball arrives
   for (const d of [1, -1, w, -w]) if (bump[b.i + d] !== undefined && (Math.abs(d) > 1 || (b.i / w | 0) === ((b.i + d) / w | 0))) bump[b.i + d] = n;
   if (!calm && bits.length < 160) for (let k = 0; k < 3; k++) { const a = Math.random() * 7, v = 1.5 + Math.random() * 2.5; bits.push({x: b.to[0], y: cell * .8, z: b.to[2], vx: Math.cos(a) * v, vy: 4 + Math.random() * 4, vz: Math.sin(a) * v, s: cell * (.22 + Math.random() * .16), c: b.c, t: n, r: a}) }
 }
-function blast(f, at) { // takes the cubes from the outside to the inside, whatever is in the way
-  const edge = i => Math.min(i % w, w - 1 - i % w, i / w | 0, h - 1 - (i / w | 0)), all = cells.map((c, i) => i).filter(i => cells[i] === f.c).sort((a, b) => edge(a) - edge(b)).slice(0, f.n), step = Math.min(35, 900 / all.length);
-  all.forEach((i, k) => shoot(i, [at[0], .7, at[2] - .5], 150 + k * step, k)); gone.push({c: f.c, at, turn: Math.PI, t: now() + 200 + all.length * step}); dirty();
+function superPig(f, at) { // shoots away all cubes of its colour, from the outside to the inside, whatever is in the way; the other pigs of this colour go home
+  const {c} = f, n = now(), edge = i => Math.min(i % w, w - 1 - i % w, i / w | 0, h - 1 - (i / w | 0)), all = cells.map((x, i) => i).filter(i => cells[i] === c).sort((a, b) => edge(a) - edge(b)), step = Math.min(35, 900 / all.length);
+  const leave = (at, turn, own) => gone.push({c, at, turn, t: n + (own ? 200 + all.length * step : 0)});
+  wait.forEach((p, i) => { if (p && p.c === c) { leave(waitAt(i), Math.PI, p === f); wait[i] = null } });
+  queues.forEach((q, i) => { q.forEach((p, k) => { if (p.c === c && k < rows) leave(queueAt(i, k), Math.PI, p === f) }); const rest = q.filter(p => p.c !== c); if (q[0] !== rest[0]) slide[i] = n; queues[i] = rest });
+  for (const p of belt) if (p.c === c) { const [x, z, ox, oz] = place(p.u); leave([x, .2, z], Math.atan2(-ox, -oz)) } belt = belt.filter(p => p.c !== c);
+  all.forEach((i, k) => shoot(i, [at[0], .7, at[2] - .5], 150 + k * step, k)); dirty();
 }
 function step(dt) {
   if (!queues.some(q => q.length) && !rush && belt.length + wait.filter(f => f).length <= wait.length) rush = true; // nothing can go wrong any more: the rest goes by itself
@@ -138,14 +139,13 @@ kit.canvas.addEventListener('pointerdown', e => {
   if (e.button || !kit.playing || !w || over || paused) return;
   let hit = null, bd = px * .95 * K; const near = ([x, y, z], f) => { const p = project(x, y + .5, z), d = Math.max(Math.abs(p[0] - e.clientX), Math.abs(p[1] - e.clientY)); if (d < bd) { bd = d; hit = f } };
   wait.forEach((f, i) => { if (f) near(waitAt(i), {i, f, wait: true}) });
-  queues.forEach((q, i) => q.forEach((f, k) => { if (k < (choosing ? rows : 1)) near(queueAt(i, k), {i, k, f}) }));
+  queues.forEach((q, i) => q.forEach((f, k) => { if (k < (choosing ? rows : 1) && !(k && f.hidden)) near(queueAt(i, k), {i, k, f}) }));
   if (!choosing) { // the whole queue is a big button for its first pig
     if (!hit && e.clientY > project(0, .5, queueZ())[1] - px * .8 * K) queues.forEach((q, i) => { if (q.length && Math.abs(project(...queueAt(i, 0))[0] - e.clientX) < px * .95 * K) hit = {i, k: 0} });
-    if (hit) hit.wait ? tapWait(hit.i) : tapQueue(hit.i, hit.k); return;
+    if (hit) hit.wait ? tapWait(hit.i) : tapQueue(hit.i); return;
   }
   if (!hit) return;
-  if (choosing.id === 'pick') { if (belt.length >= BELT) return full(); hit.wait ? tapWait(hit.i) : tapQueue(hit.i, hit.k) }
-  else { const at = hit.wait ? waitAt(hit.i) : queueAt(hit.i, hit.k); if (hit.wait) wait[hit.i] = null; else { queues[hit.i].splice(hit.k, 1); if (!hit.k) slide[hit.i] = now() } blast(hit.f, at) }
+  superPig(hit.f, hit.wait ? waitAt(hit.i) : queueAt(hit.i, hit.k));
   choose(true);
 });
 
