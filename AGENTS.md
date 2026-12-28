@@ -99,11 +99,11 @@ A game names only the first price (`price: 40`). Puzzle Remix makes it grow with
 | First price, up to 100 wins | After 1,000 | After 4,000 | Help | Examples |
 |---|---|---|---|---|
 | 5 | 25 | 85 | Take back the last move | undo |
-| 15 | 70 | 260 | A tip or another choice, the board stays as it is | show a move, three new stacks |
-| 25 | 120 | 430 | Help for a moment, or another order | stop the clock, magnet, mix the colours, move a stack, send any pig |
-| 40 | 190 | 690 | One piece less or one place more | magic wand, eat a gummy, extra tube, extra hole |
-| 40 | 190 | 690 | Go on after a lost level, once per level: enough time, lives or room for a real chance | 30 more seconds, 2 more lives |
-| 50 | 240 | 865 | Clears a lot at once | fetch three cars, a pig fires everything at once |
+| 15 | 70 | 260 | A tip or another choice, the board stays as it is | show the next moves, show what is free, three stacks that fit |
+| 25 | 120 | 430 | Help for a moment, or another order | stop the clock, magnet, mix the colours, move a stack, open any box |
+| 40 | 190 | 690 | One piece less or one place more | eat a gummy, take a stack away, extra tube, two more places |
+| 40 | 190 | 690 | Go on after a lost level, once per level: enough time, lives or room for a real chance | 60 more seconds, 2 more lives |
+| 50 | 240 | 865 | Clears a lot at once | fetch three cars, clear the belt, a super pig clears one colour |
 
 - Skipping a level costs 60 at first, 70 after 100 wins, 335 after 1,000 and 1,210 after 4,000. Every power-up stays below that. A new shop makes things 5 or 10 dearer at most.
 - A win pays 10 coins after 30 wins, 20 after 100, 37 after 300 and 95 after 1,000. A skip costs 6 wins after 30, and about 3.5 from 100 on.
