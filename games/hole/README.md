@@ -1,6 +1,6 @@
 # Black Hole
 
-A hole swallows everything that fits, and grows. 1000 levels in 35 worlds.
+A hole swallows everything that fits, and grows. 1000 levels in 44 worlds.
 
 | Path | What it is |
 |---|---|
