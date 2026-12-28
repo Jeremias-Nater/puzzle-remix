@@ -7,7 +7,7 @@ Tap a snake and it crawls out the way it looks. 2000 levels.
 | `game.js`, `index.html` | The game inside the kit. |
 | `levels/<n>.json` | 250 levels per file, one string each. A new file also goes in `offline` in `game.json`. |
 | `levels-lib.mjs` | Level format, solver, the simulated player (`wins`) and what each level has to be like (`plan`). |
-| `make-levels.mjs` | Replaces only the levels that don't fit the plan, in their place, and makes missing ones. From 1001 on half the boards are pictures (butterfly, fish, crown ...), the same difficulty and size as before. |
+| `make-levels.mjs` | Replaces only the levels that don't fit the plan, in their place, and makes missing ones. Half the boards from level 10 on are pictures (`picture`: butterfly, fish, crown ...), as big and as hard as the others. Owner: pictures are cool, not only late in the game. |
 
 - A snake that leaves never blocks another one, so any order of free snakes solves a level and a player can't get stuck.
 - How hard a level is comes from the simulated player. Its share of mistakes is an assumption: if real players win more or less often, change it in `wins`, then run `make-levels.mjs`.
