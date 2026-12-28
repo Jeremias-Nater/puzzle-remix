@@ -34,7 +34,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 #top{z-index:7}.carded #slot{visibility:hidden} /* menu and coins stay in reach over a card */
 #card{position:fixed;inset:0;z-index:5;display:grid;overflow:auto;padding:calc(var(--t) + 64px) 16px calc(var(--b) + 16px);background:rgba(10,6,20,.55)}
 #card>div{margin:auto;width:min(380px,100%);display:grid;gap:14px;background:var(--panel);border-radius:26px;padding:24px;text-align:center;animation:pop .38s cubic-bezier(.2,1.5,.4,1)}
-#card h2{margin:0;font-size:40px;line-height:1.1;font-weight:700;color:var(--go)}
+#card>.bare{background:none}#card:has(.bare){background:none}.bare h2{font-size:52px;paint-order:stroke;-webkit-text-stroke:10px var(--panel)}.bare svg{overflow:visible;stroke:var(--panel);stroke-width:3;paint-order:stroke}#card h2{margin:0;font-size:40px;line-height:1.1;font-weight:700;color:var(--go)}
 #card p{margin:0;color:var(--muted)}
 #card .lost h2{font-size:30px;color:var(--fg)}
 #stars{display:flex;justify-content:center;gap:6px}
