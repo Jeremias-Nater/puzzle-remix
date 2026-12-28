@@ -2,6 +2,7 @@
 // by messages (list in AGENTS.md). A game that breaks can't take the others with it.
 import {fresh, isPaused, active, rest, goTo, pick, front, order, other, advance} from './mix.js';
 import {isDE, say, load, save, $} from './base.js';
+import {prices} from './prices.js';
 import {setupInstall} from './install.js';
 import {shops, people, rank, rooms, pack, unpack} from './skyline/rules.js';
 const T = {
@@ -115,7 +116,7 @@ async function show(id) {
   setTimeout(() => { if (n === turn) wipe.className = '' }, 120);
 }
 function begin(f) {
-  const info = {coins, number: state.number + 1, sound, vib, others: others()}; frames.delete(f.id); frames.set(f.id, f); // the latest last
+  const info = {coins, number: state.number + 1, sound, vib, others: others(), prices: prices(tower.length)}; frames.delete(f.id); frames.set(f.id, f); // the latest last
   if (f.on) send(f, 'pause', {on: false, ...info}); else { f.on = true; f.city = !!sky; send(f, 'start', {...info, city: f.city, insets: insets()}) }
 }
 function broken(f) { close(f); note(t('broken', say(byId(f.id).name))); failed.push(f.id); const left = active(state, ids).filter(i => !failed.includes(i)); if (left.length) return show(left[0]); failed = []; home() }
