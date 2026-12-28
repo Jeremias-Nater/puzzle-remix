@@ -181,7 +181,7 @@ hands.addEventListener('pointerdown',e=>{wake();ptr.set(e.pointerId,[e.clientX,e
 hands.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);if(!o||hover||act||crown)return;const p=[e.clientX,e.clientY],dx=p[0]-o[0],dy=p[1]-o[1];moved+=Math.hypot(dx,dy);ptr.set(e.pointerId,p);if(moved<6||ptr.size>1)return;const u=P.d*Math.tan(cam.fov*Math.PI/360)*2/vh;
  if(view==='menu'&&towers.length>1){Q.x=Math.min(spot(towers.length-1)[0]+3,Math.max(-3,Q.x-dx*u));P.x=Q.x}else towers[focus].want+=dx*.009;if(view==='room'){Q.y=Math.min(topY(towers[focus])+1,Math.max(1.5,Q.y+dy*u));P.y=Q.y}dirty=true});
 hands.addEventListener('pointercancel',e=>ptr.delete(e.pointerId));hands.addEventListener('pointerleave',e=>ptr.delete(e.pointerId));
-hands.addEventListener('pointerup',e=>{if(!ptr.delete(e.pointerId)||moved>5||hover||act||crown||!won)return;if(view==='room')aim('menu',curT());else{let best=1e9,b=0;for(const T of towers){const v=new THREE.Vector3(T.g.position.x,P.y,T.g.position.z).project(cam),d=Math.abs((v.x+1)/2*vw-e.clientX);if(d<best){best=d;b=T.t}}aim('room',b)}hands.style.touchAction=view==='room'?'none':'pan-y'});
+hands.addEventListener('pointerup',e=>{if(!ptr.delete(e.pointerId)||moved>5||hover||act||crown||!won)return;if(view==='room')aim('menu',curT());else{let best=1e9,b=0;for(const T of towers){const v=new THREE.Vector3(T.g.position.x,P.y,T.g.position.z).project(cam),d=Math.abs((v.x+1)/2*vw-e.clientX);if(d<best){best=d;b=T.t}}aim('room',b)}});
 
 /* ---- what the menu uses ---- */
 let clock=0,first=true;const sync=()=>{if(now()-clock>30&&!morph&&!act){clock=now();setTime(clockNow())}};setInterval(()=>running&&sync(),5000);
@@ -191,8 +191,8 @@ const pad=(top,bottom)=>{if(pads[0]===top&&pads[1]===bottom)return;pads=[top,bot
 const api={
  // the rooms in the order they were won, as game ids
  set(list){seq=list.map(kindOf);won=seq.length;reset();const T=towers[curT()];slotSpin(T,Math.max(0,T.n-1));T.spin=T.want;T.g.rotation.y=T.spin;T.top.rotation.y=-T.spin},
- // shows everything built. top and bottom: how many pixels of the screen the menu covers there
- menu(top,bottom){if(hover||act||crown||morph||later.length)reset();hands.style.touchAction='pan-y';aim('menu',curT());pad(top,bottom);aim('menu',curT());if(first){first=false;Object.assign(P,Q)}start()},
+ // the view between two levels: close to the top of the tower. A tap shows everything built. top and bottom: how many pixels of the screen the menu covers there
+ menu(top,bottom){if(hover||act||crown||morph||later.length)reset();const v=won?'room':'menu';aim(v,curT());pad(top,bottom);aim(v,curT());if(first){first=false;Object.assign(P,Q)}start()},
  // level won: el, the level's element, shrinks to a block and lands. coins: what the level paid. Resolves when the player can choose
  land(el,id,coins,top,bottom){gain=coins;ahead(kindOf(id),0);pad(top,bottom);wake();start();return new Promise(ok=>{done=ok;go(el,true,.52,()=>{const{T,l}=hover;hover=null;act={T,l,at:now()+.1,fall:still?0:.3,hit:false};after(.07,()=>el.style.visibility='hidden')})})},
  // level left without a win: it shrinks and flies off
