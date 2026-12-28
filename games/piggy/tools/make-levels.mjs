@@ -1,13 +1,21 @@
-// Makes levels.txt. The same code (and the same emoji font) gives the same levels. Usage: node tools/make-levels.mjs
-import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads'; import {writeFileSync} from 'node:fs'; import {cpus} from 'node:os';
-import {COUNT, PLACES, grade, lap, tap, done} from '../js/rules.js'; import {LIST, SCENES, subjects, compose, count, tens} from './pictures.mjs';
+// Adds the levels that levels.txt doesn't have yet, up to COUNT (new batches: see BATCHES in pictures.mjs). Lines that are there stay as they are.
+// Usage: node tools/make-levels.mjs           or, to make single levels again in their place: node tools/make-levels.mjs 75 205
+import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads'; import {readFileSync, writeFileSync} from 'node:fs'; import {cpus} from 'node:os';
+import {COUNT, PLACES, grade, lap, tap, done} from '../js/rules.js'; import {BATCHES, SCENES, list, subjects, compose, count, tens} from './pictures.mjs';
 const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
 const START = [...'❤🍓🐤⭐🍄🐱🍩🚗🐶🎁🦊🍉']; // the first levels
-function order() { // [subject, scene] per level; every subject comes once before one comes back, then with another scene
-  const kind = Object.fromEntries(LIST), rest = LIST.map(x => x[0]).filter(e => !START.includes(e)), out = [...START], times = {};
+function first(COUNT) { // [subject, scene] per level of the first batch; every subject comes once before one comes back, then with another scene
+  const LIST = list(BATCHES[0][1]), kind = Object.fromEntries(LIST), rest = LIST.map(x => x[0]).filter(e => !START.includes(e)), out = [...START], times = {};
   for (let k = 0; out.length < COUNT; k++) { const r = rng(77 + k), a = k ? LIST.slice(1).map(x => x[0]) : rest; for (let i = a.length - 1; i; i--) { const j = r() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } out.push(...a) }
   return out.slice(0, COUNT).map((e, l) => { const s = SCENES[kind[e]], t = times[e] ??= rng(l + 9)() * s.length | 0; times[e]++; return [e, s[t % s.length]] });
 }
+function later(n, subjects, seed) { // the same for a later batch; the kinds are spread evenly
+  const r = rng(seed), out = [], start = {};
+  for (let k = 0; out.length < n; k++) { const kinds = Object.groupBy(list(subjects), x => x[1]), a = []; for (const l of Object.values(kinds)) l.map(x => [r(), x]).sort((x, y) => x[0] - y[0]).forEach(([, x], i) => a.push([(i + r()) / l.length, x]));
+    out.push(...a.sort((x, y) => x[0] - y[0]).map(([, [e, kind]]) => { const s = SCENES[kind]; start[e] ??= r() * s.length | 0; return [e, s[(start[e] + k) % s.length]] })) }
+  return out.slice(0, n);
+}
+const order = () => BATCHES.flatMap(([n, s], i) => i ? later(n, s, 500 + i) : first(n));
 const side = l => l < 3 ? 13 : l < 8 ? 17 : l < 20 ? 20 : l < 50 ? 22 : l % 10 === 5 ? 20 : l < 100 ? 24 : 22 + l % 3 * 2, inner = l => l < 3 ? 13 : Math.round(side(l) * .77);
 // plays the picture forward and invents the pigs on the way: this is the known solution. Returns [pigs in order, taps with ~n for pig n]
 function invent(w, cells, r, unit, waitMost, greed) {
@@ -76,11 +84,14 @@ function attempt(l, P, [emoji, sceneName], less) {
   }
   return [easy(board, queues, rng(l + 4001), 300)[0], [w, cells.join(''), queues.map(a => a.map((f, i) => (i && r() < q.hidden ? f.c.toUpperCase() : f.c) + f.n).join('')).join('/'), way].join(' ')];
 }
+const names = order(); if (names.length !== COUNT) throw Error('COUNT is ' + COUNT + ', the batches have ' + names.length);
 if (isMainThread) {
-  const P = await subjects([...new Set(Array.from({length: COUNT}, (_, l) => inner(l)))]), out = [], info = [], n = cpus().length;
-  await Promise.all(Array.from({length: n}, (_, w) => new Promise((ok, no) => new Worker(new URL(import.meta.url), {workerData: {w, n, P}}).on('message', ([l, b]) => { out[l] = b[1]; info[l] = b[0] }).on('error', no).on('exit', ok))));
-  writeFileSync(new URL('../levels.txt', import.meta.url), out.join('\n') + '\n');
-  const show = (name, f) => { const a = info.filter((x, l) => f(l)); console.log(name, 'levels:', a.length, 'won by the simple player:', (a.reduce((x, y) => x + y) / a.length).toFixed(2), 'lowest', Math.min(...a).toFixed(2)) };
+  const file = new URL('../levels.txt', import.meta.url), out = readFileSync(file, 'utf8').trim().split('\n'), again = process.argv.slice(2).map(x => x - 1), todo = again.length ? again : Array.from({length: COUNT - out.length}, (_, i) => out.length + i), info = [], n = cpus().length;
+  if (!todo.length) { console.log('nothing to do'); process.exit() }
+  const P = await subjects([...new Set(todo.map(l => names[l][0]))], [...new Set(todo.map(inner))]);
+  await Promise.all(Array.from({length: n}, (_, w) => new Promise((ok, no) => new Worker(new URL(import.meta.url), {workerData: {todo: todo.filter((l, i) => i % n === w), P}}).on('message', ([l, b]) => { out[l] = b[1]; info[l] = b[0] }).on('error', no).on('exit', ok))));
+  writeFileSync(file, out.join('\n') + '\n');
+  const show = (name, f) => { const a = info.filter((x, l) => f(l)); if (a.length) console.log(name, 'levels:', a.length, 'won by the simple player:', (a.reduce((x, y) => x + y) / a.length).toFixed(2), 'lowest', Math.min(...a).toFixed(2)) };
   show('normal to 100', l => l < 100 && !grade(l)); show('normal after 100', l => l >= 100 && !grade(l)); show('after a hard one', l => l && grade(l - 1)); show('hard', l => grade(l) === 1); show('super hard', l => grade(l) === 2);
-  console.log('pigs, taps per 50 levels:', Array.from({length: COUNT / 50}, (_, k) => { const a = out.slice(k * 50, k * 50 + 50).map(x => x.split(' ')); return [a.reduce((s, x) => s + x[2].match(/\d+/g).length, 0) / 50 | 0, a.reduce((s, x) => s + x[3].length, 0) / 50 | 0].join(', ') }).join(' | '));
-} else { const names = order(); for (let l = workerData.w; l < COUNT; l += workerData.n) parentPort.postMessage([l, make(l, workerData.P, names[l])]) }
+  console.log('pigs, taps:', ...[x => x[2].match(/\d+/g).length, x => x[3].length].map(f => (todo.reduce((s, l) => s + f(out[l].split(' ')), 0) / todo.length).toFixed(0)));
+} else for (const l of workerData.todo) parentPort.postMessage([l, make(l, workerData.P, names[l])]);

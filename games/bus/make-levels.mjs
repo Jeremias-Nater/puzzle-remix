@@ -1,4 +1,4 @@
-// Makes levels.js, and solutions.txt for the tests. The same code gives the same levels. Usage: node make-levels.mjs [level ...]
+// Makes levels.js, and solutions.txt for the tests. Usage: node make-levels.mjs [level ...]
 // With level numbers (from 0) it makes only those again; levels that are out keep their places. node make-levels.mjs --check: how hard they are
 import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads'; import {readFileSync, writeFileSync} from 'node:fs'; import {cpus} from 'node:os';
 import {COUNT, SEATS, DIRS, parse, free, clone, go, won} from './rules.js'; import {rng, rate} from './bot.mjs';
@@ -41,7 +41,7 @@ export function open(line) { const s = clone(parse(line)); s.slots = Array(99).f
 function openRest(s) { while (!won(s)) { const l = free(s); if (!l.length) return false; go(s, l[0]) } return true }
 
 // a second look with other games, because the first one is partly luck
-const LEAST = [.82, .44, .28], MOST = [1, .58, .38], sure = (l, line) => { const a = rate(line, 400, 5).share; return a >= LEAST[hard(l)] && a <= MOST[hard(l)] };
+const LEAST = [.81, .44, .28], MOST = [1, .58, .38], sure = (l, line) => { const a = rate(line, 1200, 5).share; return a >= LEAST[hard(l)] && a <= MOST[hard(l)] };
 function make(l) {
   const p = plan(l), r = rng(l * 7919 + 5); let best = null, noise = hard(l) ? 5 : 3;
   for (let t = 0; t < 400; t++) {

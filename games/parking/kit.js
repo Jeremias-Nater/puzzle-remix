@@ -1,12 +1,13 @@
 // The kit: everything around the board, so that a game is only its rules and its drawing.
 // A game folder holds its own copy, needs nothing from outside and runs alone: open its index.html.
 // Inside Puzzle Remix the only things that cross the border are messages (see AGENTS.md):
-//   game -> remix  hello {hard} | spend {n} | skip {hard} | rest {n} | won {stars, coins, hard} | next {same} | other | home
+//   game -> remix  hello {hard} | spend {n} | skip {hard} | rest {n} | won {stars, coins, hard, level} | next {same} | other | home
 //   remix -> game  start {coins, number, sound, vib, insets, others, city, prices} | after {name, others, coins, bonus}
 //                  hard: how hard the game's next level is (0, 1, 2), so that hard ones don't come one after the other
+//                  level: the level that was won, counted from 0
 //                  city: after `won` show no card with buttons, Puzzle Remix takes the level away and goes on
 //                  pause {on, coins, number, sound, vib, prices} | insets {insets}
-export const KIT = 7, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
+export const KIT = 8, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
 
 // German or English, as in Swellrider: the first of the browser's languages that there is (every German is the same one, also
 // Swiss German), else English. ?lang=de or ?lang=en forces one; Puzzle Remix hands it on
@@ -164,8 +165,8 @@ export function play(game) {
   }
   function win(stars) {
     if (!playing) return; playing = false; if (asking) { asking = false; pause() } cover(false); const own = run; if (busy) { game.cancel?.(); busy = null }
-    stars = Math.max(1, Math.min(3, stars)); passed(); mark.hidden = true;
-    const gain = 10 + stars * 10 + EXTRA[hard]; after = null; tell('won', {stars, coins: gain, hard: rank()}); hint('');
+    stars = Math.max(1, Math.min(3, stars)); const was = level; passed(); mark.hidden = true;
+    const gain = 10 + stars * 10 + EXTRA[hard]; after = null; tell('won', {stars, coins: gain, hard: rank(), level: was}); hint('');
     chime.win(); buzz([15, 60, 15, 60, 50]);
     setTimeout(() => { if (own === run) confetti(fx, stars) }, 200);
     const rating = `<div id="stars" role="img" aria-label="${stars} ${say(T.stars)}">${[0, 1, 2].map(i => STAR(i >= stars)).join('')}</div><h2>${say(T.praise)[stars - 1]}</h2>`, pop = () => [...$('stars').children].forEach((s, i) => s.style.animationDelay = (city ? .05 : .2) + i * .15 + 's');
