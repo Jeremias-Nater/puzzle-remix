@@ -10,6 +10,8 @@
 //   solution: two characters a move: which of the three stacks, which cell (base 36)
 // The stacks come in the same order every time. Players' progress goes by level number, so don't change levels that are out.
 export const NEED = 10, LOCK = {L: 20, M: 40, N: 60};
+// 0 normal, 1 hard, 2 super hard, by the level's number counted from 0: the same rule for all games
+export const hard = l => l < 15 || l % 10 < 9 ? 0 : l % 50 === 49 ? 2 : 1;
 const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
 
 export function parse(line) {
