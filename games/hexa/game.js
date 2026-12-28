@@ -104,6 +104,11 @@ function resize() { g = kit.fit2d(); W = innerWidth; H = innerHeight; layout(); 
 function layout() {
   if (!g || !L) return;
   const a = kit.area(), xs = L.cells.map(c => c.x), ys = L.cells.map(c => c.y), x0 = Math.min(...xs), x1 = Math.max(...xs), rows = Math.max(...ys), above = 1.25, tray = 3.1;
+  if (H <= 520 && W >= 600) { // a phone held sideways: the comb has the whole height on the left, the tray is above the buttons
+    const w = (x1 - x0 + 2) * W3 / 2 + .1, h = rows * 1.5 * SQ + 2 * SQ + above, room = H - a.y - 12, right = Math.min(360, W * .46); R = Math.min(52, (W - right - 30) / w, room / h, right / 8.9, a.h / 2.9);
+    const mid = 12 + (W - right - 24) / 2, y = a.y + (room - h * R) / 2, step = Math.min(right / 3, R * 3.2); spots = L.cells.map(c => [mid + (c.x - (x0 + x1) / 2) * W3 / 2 * R, y + (above + SQ + c.y * 1.5 * SQ) * R]);
+    slots = [-1, 0, 1].map(k => [W - 12 - right / 2 + k * step, a.y + a.h / 2 + R * .9]); return sprites.clear();
+  }
   const wide = (x1 - x0 + 2) * W3 / 2 + .1, tall = rows * 1.5 * SQ + 2 * SQ + above, below = Math.min(a.w / wide, a.h / (tall + tray)), beside = Math.min(a.w / (wide + 9), a.h / Math.max(tall, tray)), side = beside > below; // on a wide screen the tray stands next to the comb
   R = Math.min(52, Math.max(below, beside));
   const high = (side ? Math.max(tall, tray) : tall + tray) * R, y = a.y + Math.max(0, (a.h - high) * .5), mid = a.x + a.w / 2 - (side ? 4.5 * R : 0);
