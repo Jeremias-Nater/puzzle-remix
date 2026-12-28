@@ -73,7 +73,8 @@ const build=(T,n,{dy=0,sq=1,fall=false,pop=1}={})=>{const{t,I}=T;T.n=n;const tur
  ren.shadowMap.needsUpdate=true;dirty=true};
 
 /* ---- surroundings ---- */
-const ground=new THREE.Mesh(new THREE.CircleGeometry(260,64).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({roughness:1}));ground.receiveShadow=true;scene.add(ground);
+// in rings: triangles that reach from the tower to the horizon are drawn inexactly and cut through its base
+const ground=new THREE.Mesh(new THREE.LatheGeometry([260,120,60,32,18,10,5,0].map(r=>new THREE.Vector2(r,0)),48),new THREE.MeshStandardMaterial({roughness:1}));ground.receiveShadow=true;scene.add(ground);
 const far=new THREE.InstancedMesh(rbox(1,1,1,.06).translate(0,.5,0),new THREE.MeshStandardMaterial({roughness:.9}),150),wood=new THREE.InstancedMesh(sph(1,12,9),new THREE.MeshStandardMaterial({roughness:.85}),70),lamps=new THREE.InstancedMesh(new THREE.PlaneGeometry(.34,.5),new THREE.MeshBasicMaterial({color:'#ffcf7a'}),900),cloud=new THREE.InstancedMesh(sph(1,16,12),new THREE.MeshStandardMaterial({roughness:1,emissive:'#fff',emissiveIntensity:.25}),40);
 wood.castShadow=wood.receiveShadow=true;{let li=0;const M=new THREE.Matrix4();for(let i=0;i<150;i++){const x=-85+rnd(i)*195,z=-42-rnd(i+300)*50,w=3+rnd(i+60)*4,h=3+rnd(i+90)**2*20;M.makeScale(w,h,w).setPosition(x,0,z);far.setMatrixAt(i,M);for(let j=0;j<6;j++){M.makeTranslation(x+(Math.floor(rnd(i*9+j)*4)-1.5)*w*.21,1+Math.floor(rnd(i*7+j*3)*(h-1.5)),z+w/2+.03);lamps.setMatrixAt(li++*7%900,M)}}
  for(let i=0;i<70;i++){let x=-22+rnd(i+500)*66;const z=i<30?5+rnd(i+700)*4:-7-rnd(i+700)*11;if(i<30&&Math.abs(x)<5)x+=x<0?-5:5;const s=.45+rnd(i+800)*.75;M.makeScale(s,s*1.15,s).setPosition(x,s*.95,z);wood.setMatrixAt(i,M)}
