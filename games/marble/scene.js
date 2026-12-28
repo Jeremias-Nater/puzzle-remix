@@ -44,7 +44,7 @@ export function createScene(canvas) {
   const ren = new T.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'}); ren.toneMapping = T.NeutralToneMapping; ren.toneMappingExposure = 1; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 1, 300), sun = new T.DirectionalLight('#fff1dc', 2.3), hemi = new T.HemisphereLight('#f4f8ff', '#d8b890', .5); scene.add(sun, sun.target, hemi);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 3.5; sun.shadow.bias = -.0006; sun.shadow.normalBias = .04;
-  { const p = new T.PMREMGenerator(ren); scene.environment = p.fromScene(new RoomEnvironment(), .03).texture; scene.environmentIntensity = .5; p.dispose() }
+  const shine = () => { const p = new T.PMREMGenerator(ren); scene.environment = p.fromScene(new RoomEnvironment(), .03).texture; scene.environmentIntensity = .5; p.dispose() }; shine(); // the light from all around; it lives only on the graphics chip
   const wood = grain(), cloth = felt(), std = o => new T.MeshStandardMaterial({roughness: .5, ...o}), lacquer = new T.MeshPhysicalMaterial({vertexColors: true, roughness: .34, clearcoat: .7, clearcoatRoughness: .15}), brass = std({color: '#f3c35a', metalness: .95, roughness: .22});
 
   /* marbles: glass with twisted ribbons inside. The look into the glass is a short walk along the bent ray */
@@ -128,5 +128,6 @@ export function createScene(canvas) {
   const ray = (x, y, h = .6) => { v.set(x / vw * 2 - 1, 1 - y / vh * 2, .5).unproject(cam).sub(cam.position); const k = (h - cam.position.y) / v.y; return [cam.position.x + v.x * k, cam.position.z + v.z * k] }; // the point on the board under a finger
   const render = () => { if (!light) ren.shadowMap.needsUpdate = true; ren.render(scene, cam) };
   const simple = () => { if (light) return false; light = true; ren.shadowMap.enabled = false; sun.castShadow = false; for (const k in P) P[k].material.needsUpdate = true; set?.traverse(m => m.isMesh && (m.material.needsUpdate = true)); return true }; // for slow phones
-  return {build, fit, put, begin, end, label, burst, sparks, cellAt, turnOf, turned, screen, ray, render, simple, dark, hole, live, Quaternion: T.Quaternion, Vector3: T.Vector3, forget() { for (const k in texts) { texts[k].map.dispose(); delete texts[k] } }};
+  const restore = () => { shine(); ren.shadowMap.needsUpdate = true }; // after the browser took the graphics away and gave them back
+  return {restore, build, fit, put, begin, end, label, burst, sparks, cellAt, turnOf, turned, screen, ray, render, simple, dark, hole, live, Quaternion: T.Quaternion, Vector3: T.Vector3, forget() { for (const k in texts) { texts[k].map.dispose(); delete texts[k] } }};
 }

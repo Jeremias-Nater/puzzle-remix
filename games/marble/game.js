@@ -72,6 +72,6 @@ kit.canvas.addEventListener('pointerdown', e => { // the box under the finger, o
   if (!s || !kit.playing || ending) return; const [x, z] = view.ray(e.clientX, e.clientY); let best = -1, d = CELL * .72;
   s.at.forEach((at, i) => { if (at < 0) return; const [bx, bz] = view.cellAt(at % s.c, at / s.c | 0), q = Math.max(Math.abs(bx - x), Math.abs(bz - z)); if (q < d) { d = q; best = i } }); if (best >= 0) tap(best);
 });
-kit.canvas.addEventListener('webglcontextrestored', wake);
+kit.canvas.addEventListener('webglcontextrestored', () => { view.restore(); wake() });
 document.fonts?.load('700 60px Fredoka').then(() => view.forget());
 self.test = {speed: 1, ready: l => !!s && level === l && kit.playing, spot: i => { const [x, z] = view.cellAt(s.at[i] % s.c, s.at[i] / s.c | 0); return view.screen(x, .6, z) }, out: () => s.out, idle: () => show.idle(), get s() { return s }}; // for test.mjs
