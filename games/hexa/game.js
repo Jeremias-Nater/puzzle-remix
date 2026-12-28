@@ -27,8 +27,8 @@ const kit = play({
   id: 'hexa', name: {en: 'Hexa Hive', de: 'Hexa Hive'}, levels: LEVELS.length, hard, start, resize,
   powers: [
     {id: 'fresh', name: {en: 'Three new stacks', de: 'Drei neue Stapel'}, icon: ICON.fresh, price: 15},
-    {id: 'move', name: {en: 'Move a stack', de: 'Stapel versetzen'}, icon: ICON.move, price: 20},
-    {id: 'clear', name: {en: 'Take a stack away', de: 'Stapel wegnehmen'}, icon: ICON.clear, price: 30},
+    {id: 'move', name: {en: 'Move a stack', de: 'Stapel versetzen'}, icon: ICON.move, price: 25},
+    {id: 'clear', name: {en: 'Take a stack away', de: 'Stapel wegnehmen'}, icon: ICON.clear, price: 40},
   ],
   power(id) { // false: nothing happened, so it costs nothing
     if (!L || over) return false; finish(); drop();
