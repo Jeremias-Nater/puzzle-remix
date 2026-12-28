@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Black Hole</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--bg:#1d1433;--muted:#b9abd6;--panel:#2b2047;--btn:#3f3163;--line:#54437f}
+#clock{background:var(--panel);border-radius:14px;padding:2px 16px;font-size:26px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
+#clock.low{color:#ff6b6b}#clock.ice{color:#9be4ff}
+#goals{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:4px;background:var(--panel);border-radius:14px;padding:2px 12px 2px 4px;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;min-height:42px}
+.chip.txt{padding-left:14px}.chip img{width:38px;height:38px}.chip.ok{background:#2f8f5b}.chip.bump{animation:bump .22s}
+#steps{display:flex;background:var(--panel);border-radius:14px;padding:3px 8px;gap:2px}
+#steps i{width:30px;height:30px;border-radius:10px;opacity:.5;display:block}#steps img{width:100%;height:100%;display:block}
+#steps i.on{opacity:1}#steps i.cur{opacity:1;background:var(--line)}
+#power{position:fixed;left:12px;bottom:calc(var(--b) + 106px);display:grid;gap:8px;pointer-events:none}
+#power div{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:14px;padding:3px 12px 3px 4px}
+#power img{width:36px;height:36px}#power i{display:block;height:8px;width:60px;border-radius:4px;background:var(--line);overflow:hidden}#power u{display:block;height:100%;background:var(--go);transform-origin:0 0}
+#arrow{position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px;pointer-events:none}
+#shout{position:fixed;left:0;right:0;top:29%;display:grid;justify-items:center;gap:6px;text-align:center;pointer-events:none;font-size:46px;font-weight:700;line-height:1;-webkit-text-stroke:7px var(--bg);paint-order:stroke fill;opacity:0}
+#shout.go{animation:shout 1.25s both}#shout div{display:flex}#shout img{width:66px;height:66px}
+#stick{position:fixed;left:0;top:0;width:104px;height:104px;margin:-52px;border-radius:50%;border:3px solid rgba(255,255,255,.4);background:rgba(20,10,40,.14);pointer-events:none}
+#stick i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(255,255,255,.75)}
+@keyframes shout{0%{transform:scale(.3);opacity:0}18%{transform:scale(1.12);opacity:1}28%,75%{transform:none;opacity:1}100%{transform:translateY(-30px);opacity:0}}
+</style>
+</head><body><script type="module" src="game.js"></script></body></html>
