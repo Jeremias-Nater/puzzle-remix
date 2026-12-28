@@ -6,5 +6,6 @@ Tap a box, its nine marbles roll through the funnel onto the belt and into trays
 - `make-levels.mjs` makes `levels.js` and `solutions.txt` and measures every level with the simulated players in `bot.mjs`; `--check` measures again. With level numbers (from 0) it replaces only those.
 - From level 1,001 on many boards have a shape (`SHAPES`); `node make-levels.mjs --more` adds levels up to `COUNT`.
 - New things come at level 7 (blocks), 16 (closed boxes), 31 (chutes), 46 (tall boxes), 66 (ice).
-- `play-test.mjs` plays levels with everything moving, but without a screen: every play has to come to rest. `node play-test.mjs 0 3` takes every third level (about a minute).
-- Try a level by hand: set `game-marble-level` in localStorage. `self.test.speed` makes it faster.
+- `challenge.js` and `challenge-solutions.txt`: 1,000 challenge levels, all hard and equally big (`?challenge` in the address shows them). `node make-levels.mjs --challenge` makes them, also with `--check`, `--more` or numbers. Chutes come at 31, tall boxes at 41, ice at 51, shapes from 61.
+- `play-test.mjs` plays levels with everything moving, but without a screen: every play has to come to rest. `node play-test.mjs 0 3` takes every third level (about a minute), `--challenge 0 3` the same of the challenge levels.
+- Try a level by hand: set `game-marble-level` or `game-marble-challenge-level` in localStorage. `self.test.speed` makes it faster.
