@@ -28,14 +28,18 @@ const kit = play({
     {id: 'wand', name: {en: 'Magic wand', de: 'Zauberstab'}, price: 40, icon: '<svg viewBox="0 0 40 40"><path d="M7 34L24 17" stroke="#9d8bff" stroke-width="6" stroke-linecap="round"/><path d="M27 3l2.600 7.400L37 13l-7.400 2.600L27 23l-2.600-7.400L17 13l7.400-2.600z" fill="#ffd23f"/><circle cx="35" cy="27" r="2.500" fill="#fff"/><circle cx="13" cy="8" r="2.500" fill="#fff"/></svg>'},
   ],
   power(id) {
-    if (id === 'hint') { glow = now(); dirty(); return snakes.some(s => !s.gone && !s.mode && look(s).free) }
-    kit.hint({en: 'Tap the snake that should vanish.', de: 'Tippe auf die Schlange, die verschwinden soll.'});
+    if (id === 'hint') {
+      const free = snakes.filter(s => !s.gone && !s.mode && look(s).free); if (!free.length) return false;
+      if (!free.some(inView)) fitView(); // zoomed in where none is free: show the whole board
+      glow = now(); dirty(); return true;
+    }
+    kit.hint({en: 'Tap the snake that should vanish.', de: 'Tippe auf die Schlange, die verschwinden soll.'}); refit();
     return new Promise(done => wand = done);
   },
   revive: {name: {en: '2 more lives', de: '2 Leben mehr'}, price: 40, go() { hearts = 2; hud(); dirty() }},
 });
 let C = 1, R = 1, lv = 0, grid = [], snakes = [], left = 0, hearts = 3, dots = null, wonAt = 0, glow = -1e9, wand = null, ready = false;
-function cancel() { if (wand) { const w = wand; wand = null; kit.hint(''); w(false) } }
+function cancel() { if (wand) { const w = wand; wand = null; kit.hint(''); refit(); w(false) } }
 
 let asked = 0;
 async function start(l) {
@@ -63,10 +67,16 @@ function look(s) { // how many cells are clear in front of a snake
   for (; x >= 0 && y >= 0 && x < C && y < R; x += s.dx, y += s.dy, n++) { const o = grid[y * C + x]; if (o >= 0) return {free: false, n, by: snakes[o]} } return {free: true, n};
 }
 function remove(s) { s.gone = true; left--; for (const p of s.cells) grid[p] = -1; if (!left) { wonAt = now(); kit.win(hearts) } }
-let combo = 0, comboT = 0;
-function tap(s) {
-  if (!kit.playing || s.gone || s.mode) return;
-  if (wand) { const w = wand; wand = null; kit.hint(""); s.mode = 3; s.t0 = now(); flying.add(s); w(true); setTimeout(() => remove(s)); return dirty() }
+let combo = 0, comboT = 0, last = {x: 0, y: 0, t: -1e9};
+// Is it a slip? A blocked snake costs a life only if the finger is on it, and not when the same spot was tapped just before (double tap: the snake there has left)
+function slip(x, y) {
+  const again = now() - last.t < 400 && Math.hypot(x - last.x, y - last.y) < 24, u = Math.floor((x - cam.x) / cam.s), v = Math.floor((y - cam.y) / cam.s);
+  return again || u < 0 || v < 0 || u >= C || v >= R || grid[v * C + u] < 0;
+}
+function tap(s, x, y) {
+  if (!kit.playing || s.gone || s.mode || !wand && !look(s).free && slip(x, y)) return;
+  last = {x, y, t: now()};
+  if (wand) { const w = wand; wand = null; kit.hint(''); refit(); s.mode = 3; s.t0 = now(); flying.add(s); w(true); setTimeout(() => remove(s)); return dirty() }
   const w = look(s); s.t0 = now(); flying.add(s);
   if (w.free) {
     s.mode = 1; const h = s.pts[s.pts.length - 1], sx = cam.x + h[0] * cam.s, sy = cam.y + h[1] * cam.s; // it crawls on until its tail has left the screen
@@ -84,6 +94,8 @@ function tap(s) {
 const cv = kit.canvas; let g = null, W = 0, H = 0, DPR = 1, area = {x: 0, y: 0, w: 1, h: 1}; const cam = {s: 1, x: 0, y: 0, min: 1, max: 1};
 function resize() { DPR = Math.min(3, devicePixelRatio || 1); g = kit.fit2d(); W = innerWidth; H = innerHeight; if (ready) fitView() }
 function fitView() { area = kit.area(); cam.min = Math.min(area.w / (C + .3), area.h / (R + .3), 64); cam.max = Math.max(60, cam.min * 1.6); cam.s = cam.min; vel = null; cam.x = area.x + (area.w - C * cam.s) / 2; cam.y = area.y + (area.h - R * cam.s) / 2; dirty() }
+const refit = () => { if (cam.s === cam.min) fitView() }; // a hint came or went: it must not cover the board
+const inView = s => { const [x, y] = s.pts[s.pts.length - 1], X = cam.x + x * cam.s, Y = cam.y + y * cam.s; return X > area.x && Y > area.y && X < area.x + area.w && Y < area.y + area.h };
 function clamp() {
   const ax = (p, a, w, n) => { const b = n * cam.s, m = Math.min(60, (cam.s / cam.min - 1) * 200); return b <= w ? Math.max(a - m, Math.min(a + w - b + m, b + 2 * m <= w ? a + (w - b) / 2 : p)) : Math.max(a + w - b - m, Math.min(a + m, p)) };
   cam.x = ax(cam.x, area.x, area.w, C); cam.y = ax(cam.y, area.y, area.h, R);
@@ -115,7 +127,7 @@ cv.addEventListener('pointermove', e => {
 function up(e) {
   if (!ptr.delete(e.pointerId)) return; if (ptr.size === 1) { pin = null; const [q] = ptr.values(); press = {x: q.x, y: q.y, s: null, pan: true}; return } if (ptr.size) return;
   const p = press, h = held; pin = null; dropPress(); if (!p || e.type === 'pointercancel') return;
-  if (p.pan) { if (p.t && now() - p.t < 60 && Math.hypot(p.vx, p.vy) > .15) { vel = {x: p.vx, y: p.vy, t: now()}; dirty() } } else if (!h && p.s) tap(p.s);
+  if (p.pan) { if (p.t && now() - p.t < 60 && Math.hypot(p.vx, p.vy) > .15) { vel = {x: p.vx, y: p.vy, t: now()}; dirty() } } else if (!h && p.s) tap(p.s, p.x, p.y);
 }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 cv.addEventListener('wheel', e => { e.preventDefault(); if (ready) zoomAt(e.clientX, e.clientY, cam.s * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016))) }, {passive: false});

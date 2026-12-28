@@ -21,6 +21,7 @@ const kit=play({
     if(!tubes.length||wonAt)return false;
     if(id==='undo')return undo();
     if(id==='tube')return addTube();
+    if(tip)return false; // it still shows
     const way=solve(tubes,20000);if(!way){kit.hint(STUCK);return false}
     settleAll();if(sel>=0)select(-1);tip=way[0];dirty();return true;
   },
@@ -47,12 +48,23 @@ async function start(l){
   if(own!==round)return;
   lv=l;const d=parse(text);tubes=d.tubes;par=d.par;first=tubes.length;shift=l;palette=Math.max(8,tubes.filter(t=>t).length);
   log=[];sel=-1;tip=null;stuck=false;pours=[];sparks=[];looks=tubes.map(look);
-  help();layout();dirty();
+  if(fresh)resume(l);else keep();
+  fresh=false;help();layout();dirty();
+}
+// the open level survives closing the app: phones often close it while it is in the background
+let fresh=true; // only the first level after opening goes on; every later start is a new try
+const KEY='game-fluid-open';
+function keep(){try{localStorage.setItem(KEY,JSON.stringify({l:lv,extra:tubes.length-first,log:wonAt?[]:log}))}catch(e){}}
+function resume(l){
+  let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!s||s.l!==l||!Array.isArray(s.log))return;
+  for(let i=0;i<Math.min(2,s.extra|0);i++){tubes=[...tubes,''];looks.push(look())}
+  for(const [a,b,n] of s.log){if(!(tubes[a]&&tubes[b]!==undefined&&a!==b&&amount(tubes[a],tubes[b])===n))break;const next=move(tubes,a,b,n);if(solved(next))break;tubes=next;log.push([a,b,n])}
 }
 function help(){
   const was=stuck;stuck=!wonAt&&deadEnd(tubes);
   if(stuck)kit.hint(STUCK);
-  else if(lv===0)kit.hint(wonAt?'':log.length?{en:'Fill each tube with a single colour.',de:'Fülle jedes Glas mit nur einer Farbe.'}:sel<0?{en:'Tap a tube.',de:'Tippe auf ein Glas.'}:{en:'Now tap the tube to pour into.',de:'Tippe jetzt auf das Glas, in das du giessen willst.'});
+  else if(lv===0)kit.hint(wonAt?'':log.length?{en:'Fill each tube with a single colour.',de:'Fülle jedes Glas mit nur einer Farbe.'}:sel<0?{en:'Tap a tube.',de:'Tippe auf ein Glas.'}:{en:'Now tap where to pour it.',de:'Tippe jetzt auf das Ziel.'});
   else kit.hint(lv===1&&!wonAt?{en:'You can pour onto the same colour or into an empty tube.',de:'Du kannst auf die gleiche Farbe oder in ein leeres Glas giessen.'}:'');
   if(was!==stuck)layout(); // the hint takes room
 }
@@ -63,7 +75,7 @@ function select(i){
 }
 function lift(i,y){const o=looks[i];o.from=liftNow(i);o.y=y;o.t=now()}
 function tap(i){
-  if(!kit.playing||wonAt)return;tip=null;
+  if(!kit.playing||wonAt)return;
   const a=tubes[i];
   if(sel===i){select(-1);sfx('down')}
   else if(sel<0||!amount(tubes[sel],a)){
@@ -74,7 +86,7 @@ function tap(i){
     settle(from);settle(i);
     const p={a:from,b:i,n,col:tubes[from].slice(-1),t0:q,before:tubes[from],target:a,y:liftNow(from)};
     sel=-1;looks[from].y=0;looks[from].from=0;
-    tubes=move(tubes,from,i,n);log.push([from,i,n]);
+    tubes=move(tubes,from,i,n);log.push([from,i,n]);tip=null;keep();
     looks[i].happy=q;
     if(!calm)pours.push(p);
     if(isDone(tubes[i])){
@@ -90,11 +102,11 @@ function undo(){
   if(!log.length)return false;
   settleAll();if(sel>=0)select(-1);tip=null;
   const [a,b,n]=log.pop();tubes=move(tubes,b,a,n);looks[a].wave=looks[b].wave=now();looks[b].cork=-1e9;
-  sfx('down');help();dirty();return true;
+  keep();sfx('down');help();dirty();return true;
 }
 function addTube(){
-  if(tubes.length>=first+2)return false;
-  settleAll();tubes=[...tubes,''];looks.push(look());tip=null;help();layout();dirty();return true;
+  if(tubes.length>=first+2){kit.hint({en:'There are only two extra tubes per level.',de:'Mehr als zwei Extra-Gläser gibt es nicht.'},2600);return false}
+  settleAll();tubes=[...tubes,''];looks.push(look());tip=null;keep();help();layout();dirty();return true;
 }
 function finish(){
   const own=round,steps=log.length,stars=steps<=par+2?3:steps<=par*1.35+3?2:1;
@@ -110,7 +122,7 @@ function resize(){g=kit.fit2d();W=innerWidth;H=innerHeight;layout();dirty()}
 function layout(){
   if(!g||!tubes.length)return;
   const {x,y,w,h}=kit.area(),n=tubes.length;let rows=1;size=0;
-  for(let r=1;r<=4;r++){const c=Math.ceil(n/r),s=Math.min(w/(c+(c-1)*GAP+.3),h/(r*(TALL+HEAD)),66);if(s>size+.5){size=s;rows=r}}
+  for(let r=1;r<=4;r++){const c=Math.ceil(n/r),s=Math.min(w/(c+(c-1)*GAP+.3),h/(r*(TALL+HEAD)),Math.max(66,Math.min(W,H)*.11));if(s>size+.5){size=s;rows=r}}
   spots=[];
   const pitch=Math.min(h/rows,size*(TALL+HEAD)*1.18),y0=y+(h-pitch*rows)/2+(pitch-size*TALL)-size*.1;
   for(let r=0;r<rows;r++){
@@ -211,7 +223,7 @@ function frame(){
     else if(sel===i)face=1;
     else if(n-o.happy<1300){face=2;more=true}
     put(x,y);drawTube(g,layers,{wave,phase:n/70,face,fy,glow:tip&&tip.includes(i)?GOLD:sel===i?'#fff':'',cork});g.restore();
-    if(tip&&tip.includes(i)){arrow(x,y-size*.75+(calm?0:Math.sin(n/140)*size*.1),tip[0]===i?-1:1);more=!calm||more}
+    if(tip&&tip.includes(i)&&sel!==i){arrow(x,y-size*.75+(calm?0:Math.sin(n/140)*size*.1),tip[0]===i?-1:1);more=!calm||more}
   });
   for(const p of pours){
     const dt=n-p.t0,f=poured(p),[sx,sy]=spots[p.a],[tx,ty]=spots[p.b],k=ease(dt/TRAVEL),back=ease((dt-(pourTime(p)-RETURN))/RETURN),dir=tx>W/2?1:-1;
