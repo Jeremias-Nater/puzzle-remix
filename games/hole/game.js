@@ -16,10 +16,11 @@ let gl = null, sim = null, waiting = true, stick = null, W = 0, H = 0, DPR = 1, 
 let stars = 0; try { stars = +localStorage.getItem('game-hole-stars') || 0 } catch (e) {} // all stars ever won: they unlock new looks for the hole
 const newest = () => SKINS.findLastIndex(k => k.stars <= stars); let skin = newest();
 const pics = {}, img = (name, gold = 0) => `<img src="${pics[name + gold] ||= gl.picture(name, gold)}" alt="">`;
-const powers = [['magnet', 25], ['giant', 35], ['freeze', 30]].map(([id, price]) => ({id, price, name: NAMES[id], get icon() { return gl ? img(id) : '<i></i>' }}));
+const BOUGHT = {freeze: 10}; // seconds, where a bought power-up lasts longer than a found one
+const powers = [['magnet', 25], ['giant', 25], ['freeze', 25]].map(([id, price]) => ({id, price, name: NAMES[id], get icon() { return gl ? img(id) : '<i></i>' }}));
 const kit = play({
   id: 'hole', name: D('Black Hole', 'Black Hole'), levels: COUNT, hard: rank, start, resize, powers,
-  power(id) { if (!sim || sim.over || sim.fx[id] > 0) return false; begin(); sim.start(id); return true },
+  power(id) { if (!sim || sim.over || sim.fx[id] > 0) return false; begin(); sim.start(id, BOUGHT[id]); return true },
   pause(on) { paused = on; stick = null; keys.clear() },
   revive: {name: D('20 more seconds', '20 Sekunden mehr'), price: 40, go() { sim.over = null; sim.time += 20; waiting = false }},
 });
@@ -50,7 +51,7 @@ function clock() {
   if (b.textContent !== x) { b.textContent = x; if (kit.playing && !waiting && s <= 5 && s > 0) tone(880, 860, 0, .07, .09) } b.className = sim.fx.freeze > 0 ? 'ice' : s <= 10 ? 'low' : '';
   const wild = sim.fx.frenzy > 0; $('heat').firstChild.style.transform = `scaleX(${wild ? sim.fx.frenzy / LASTS.frenzy : Math.min(1, sim.heat / HOT)})`; $('wild').className = wild && !sim.over ? 'on' : '';
   const on = Object.keys(LASTS).filter(k => sim.fx[k] > 0), key = on.join(); if (key !== shown) { shown = key; $('power').innerHTML = on.map(k => `<div>${img(k)}<i><u></u></i></div>`).join('') }
-  on.forEach((k, i) => $('power').children[i].querySelector('u').style.transform = `scaleX(${Math.min(1, sim.fx[k] / LASTS[k])})`);
+  on.forEach((k, i) => $('power').children[i].querySelector('u').style.transform = `scaleX(${Math.min(1, sim.fx[k] / Math.max(LASTS[k], BOUGHT[k] || 0))})`);
 }
 function shout(text, pictures = '') { const s = $('shout'); s.className = ''; s.innerHTML = `<span></span><div>${pictures}</div>`; s.firstChild.textContent = say(text); void s.offsetWidth; s.className = 'go' }
 
