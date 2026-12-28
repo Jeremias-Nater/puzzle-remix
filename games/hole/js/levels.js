@@ -52,15 +52,36 @@ export const WORLDS=[
   {id:'Garden',g:[9,'#8ed45f','#7fc653','#4f9a4a'],t:['ant ladybird seed','snail caterpillar butterfly berry','tomato carrot apple lemon','tulip pumpkin watermelon plant','wateringcan gnome chicken','sunflower beehive appletree','greenhouse stall hay','hut bluehouse','windmill mountain']},
   {id:'Arcade',g:[8,'#3f3570','#352b63','#1d1740'],t:['button sprinkle bean','coin candy dice','ticket cookie lollipop','popcorn gamepad camera filmreel','tv speaker robot','arcade jukebox sofa','car bus van','cinema bluehouse','tower wheel stadium']},
   {id:'Savanna',g:[0,'#f2cf7e','#e2b862','#c79a4c'],t:['ant seed bean','peanut pebble bone','banana egg pear','pineapple frog plant','monkey parrot bush','zebra lion rocks','giraffe hippo acacia','hut tent','elephant mountain']},
+  {id:'Sewing room',g:[2,'#f6e4ef','#e3b7cf','#8a5f86'],t:['button needle bean','thimble coin marble','spool cookie shell','yarn scissors mug book','sock beanie gift teddy','chair stool cat plant','sewingmachine mannequin table','fridge sofa bed','bluehouse hut']},
+  {id:'Pet shop',g:[1,'#e6f6ea','#b9e2c4','#5b9a86'],t:['seed crumb pea','bone peanut acorn','carrot goldfish shell','hamster snail book','fishbowl rabbit bucket','birdcage cat turtle parrot','kennel aquarium cattree','stall van taxi','bluehouse church']},
+  {id:'Camping',g:[4,'#5f9d63','#54905a','#3a5f48'],t:['ant ladybird match','acorn berry marshmallow','mushroom apple cookie','torch thermos mug frog','boot backpack lantern owl','campfire barrel rocks','tent canoe pine','camper hut','mountain lighthouse']},
+  {id:'Diner',g:[1,'#fbf3ee','#e98e8e','#4f8f94'],t:['crumb bean sprinkle','cherry peanut coin','ketchup donut egg','hotdog taco pretzel fries','sodacup milkshake burger pizza','dinerstool cone hydrant','table jukebox fridge','foodtruck taxi bus','diner cinema']},
+  {id:'Art studio',g:[3,'#e9d9c3','#dcc8ad','#6f86b0'],t:['button pea bolt','crayon marble dice','brush painttube apple','palette book mug','frame gift plant','stool chair teddy','easel statue lamp','sofa table piano','gallery temple']},
+  {id:'Fairy tale',g:[9,'#9fd977','#8fcd68','#b583c9'],t:['pea bean seed','coin gem key','apple tulip potion','slipper gingerman frog','mirror knighthelmet chest crystalball','throne cauldron owl','unicorn carriage tree','gingerhouse wizardtower dragon','beanstalk castle']},
+  {id:'Laboratory',g:[8,'#dfeaf3','#c3d5e4','#5c7a99'],t:['pill bolt button','coin marble pebble','battery lightbulb syringe','flask testtube gear mug','microscope globe book laptop','stool monitor robot','telescope washer desk','ufo rocket van','observatory hospital']},
+  {id:'Party',g:[5,'#4a3a86','#423378','#241b4d'],t:['sprinkle button crumb','candy coin cherry','cupcake cookie lollipop','partyhat streamer popcorn','balloon bubbly gift','discoball speaker guitar','firework djdesk table','stage bus stall','giantcake wheel']},
+  {id:'Polar sea',g:[0,'#e4f4fb','#cbe7f5','#4a93bd'],t:['flake pea bolt','icecube shell pebble','fish starfish egg','mitten beanie lantern','penguin seal barrel','walrus polarbear rocks','narwhal snowmobile snowpine','igloo sleigh hut','iceberg icebreaker whale']},
 ].map(w=>({...w,t:w.t.map(s=>s.split(' '))}));
 
 export const LAYOUTS=['scatter','rings','spiral','rows','grid','clusters','star','heart','waves','spokes','checker','streets','flower','smiley','squares','zigzag'];
-const LOOKALIKE=['tower tower2 tower3 controltower clocktower hospital','house bluehouse hut barn church','tree appletree','pine snowpine xmas','apple greenapple tomato cherry','orange lemon','car taxi police','van bus ambulance stall','cookie coin','bean pea seed crumb rice','pebble marble shell','hazelnut acorn walnut peanut','berry cherry','cake giantcake cupcake','crate barrel chest','bolt nail','castle temple','mountain volcano','ant ladybird','button sprinkle candy','boat ship','watermelon pumpkin','bucket mug pot'].map(l=>l.split(' '));
+const LOOKALIKE=['tower tower2 tower3 controltower clocktower hospital','house bluehouse hut barn church','tree appletree','pine snowpine xmas','apple greenapple tomato cherry','orange lemon','car taxi police','van bus ambulance stall','cookie coin','bean pea seed crumb rice','pebble marble shell','hazelnut acorn walnut peanut','berry cherry','cake giantcake cupcake','crate barrel chest','bolt nail','castle temple','mountain volcano','ant ladybird','button sprinkle candy','boat ship','watermelon pumpkin','bucket mug pot','lightbulb balloon','bone match needle brush','hamster cat','kennel hut','camper foodtruck van stall','fishbowl icecube','goldfish fish','seal walrus','dinerstool stool','thermos bubbly','marshmallow icecube','easel frame','telescope microscope','ball yarn','table desk'].map(l=>l.split(' '));
+// layouts that came later, see LATER: pictures and patches to look around in
+const MORE=['patches','moon','fish','butterfly','fir','cat','hourglass','maze'];
 export const TWISTS=['','lively','bombs','shy','party','stacks','night'];
-const MOVERS=new Set('ant ladybird duck crab chicken cat dog sheep pig cow penguin frog bee ghost robot astronaut car taxi police van bus tractor boat ufo sleigh dino elephant fish jelly octopus turtle shark digger mixer skateboard luckycat raptor stego longneck mammoth owl unicorn dragon parrot wagon locomotive wheelchair ambulance snail caterpillar butterfly monkey zebra lion hippo giraffe pirateship'.split(' '));
+const MOVERS=new Set('hamster rabbit seal walrus polarbear narwhal gingerman camper foodtruck snowmobile carriage ant ladybird duck crab chicken cat dog sheep pig cow penguin frog bee ghost robot astronaut car taxi police van bus tractor boat ufo sleigh dino elephant fish jelly octopus turtle shark digger mixer skateboard luckycat raptor stego longneck mammoth owl unicorn dragon parrot wagon locomotive wheelchair ambulance snail caterpillar butterfly monkey zebra lion hippo giraffe pirateship'.split(' '));
 
 // a place in the unit disc and the group it belongs to; things of one group look alike
+// a spot inside a shape: tries until inside(x, z) says which part of the shape it is (0 is outside)
+const fill=(r,inside)=>{for(let i=0;i<60;i++){const x=r()*2-1,z=r()*2-1,k=inside(x,z);if(k)return[x,z,k-1]}return[0,0,0]};
 const spot={
+  patches:(r,p)=>fill(r,(x,z)=>{let a=9,b=9,k=0;p.c.forEach(([u,v],i)=>{const d=Math.hypot(x-u*1.1,z-v*1.1);if(d<a){b=a;a=d;k=i+1}else if(d<b)b=d});return b-a>.09&&Math.hypot(x,z)<1.05?k:0}), // every kind has its own field
+  moon:(r,p)=>fill(r,(x,z)=>Math.hypot(x,z)<1&&Math.hypot(x-.42*Math.cos(p.a),z-.42*Math.sin(p.a))>.72?1+(Math.hypot(x,z)*3|0):Math.hypot(x-.5*Math.cos(p.a),z-.5*Math.sin(p.a))<.2?2:0),
+  fish:r=>fill(r,(x,z)=>(x+.62)**2+(z+.3)**2<.007?0:(x+.2)**2/.6+z*z/.3<1?1+((x+1)*4|0)%3:x>.45&&Math.abs(z)<(x-.4)*1.15?3:0),
+  butterfly:r=>fill(r,(x,z)=>{const u=Math.abs(x);return u<.07&&Math.abs(z)<.7?1:((u-.52)/.42)**2+((z+.36)/.46)**2<1?((u-.55)/.18)**2+((z+.4)/.2)**2<1?3:2:((u-.42)/.32)**2+((z-.48)/.38)**2<1?4:0}),
+  fir:r=>fill(r,(x,z)=>{const u=Math.abs(x);if(z>.72)return u<.13?1:0;const k=(z+1)/.58|0,t=(z+1)/.58-k;return u<.12+k*.12+t*(.32+k*.1)?2+k:0}),
+  cat:r=>fill(r,(x,z)=>{const u=Math.abs(x);if(((u-.32)/.13)**2+((z-.05)/.16)**2<1)return 1;if(((u-.32)/.2)**2+((z-.05)/.24)**2<1)return 0;if((x/.8)**2+((z-.2)/.72)**2<1)return u<.12&&Math.abs(z-.4)<.08?3:2;return z<-.1&&z>-1&&Math.abs(u-.55)<(z+1)*.36?3:0}),
+  hourglass:r=>fill(r,(x,z)=>Math.abs(z)>.88?1:Math.abs(x)<.06+Math.abs(z)*.8?z<0?2:3:0),
+  maze:(r,p)=>fill(r,(x,z)=>{const d=Math.hypot(x,z)*(p.n+1),k=d|0,a=Math.atan2(z,x)+k*2.4+p.a;return d<p.n+1&&k&&d-k<.5&&Math.cos(a)<.9?k:0}), // round walls with gaps
   scatter:r=>{const a=r()*6.283,d=Math.sqrt(r());return[Math.cos(a)*d,Math.sin(a)*d,r()*9|0]},
   rings:(r,p)=>{const k=1+(r()*r()**.0*p.n|0),d=k/p.n,a=(r()*k*9|0)/(k*9)*6.283+p.a;return[Math.cos(a)*d,Math.sin(a)*d,k]},
   spiral:(r,p)=>{const u=Math.sqrt(r()),k=r()*p.arms|0,a=u*p.turn+k*6.283/p.arms+p.a;return[Math.cos(a)*u,Math.sin(a)*u,k+(u*3|0)]},
@@ -84,7 +105,8 @@ let plan=null;
 const FIRST=26; // the worlds of the first version; the dealing must stay as it was
 // Later additions replace the plan of single levels from 61 on, so all other levels stay as they are.
 const later=(n,p)=>{
-  if(n>=60&&n%4===1)p.world=FIRST+((n-61)/4|0)%(WORLDS.length-FIRST);
+  if(n>=60&&n%4===1)p.world=FIRST+((n-61)/4|0)%9;
+  if(n>=60&&n%4===3){const k=(n-63)/4|0;p.world=FIRST+9+k%9;p.layout=MORE[k%MORE.length]}
 };
 function planAll(){
   plan=[];const seen=new Set(),deal=(len,salt)=>{ // cards dealt from shuffled decks, no card twice in short order
