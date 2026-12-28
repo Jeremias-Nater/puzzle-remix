@@ -1,15 +1,15 @@
 // A simulated player for measuring how hard a level is: looks one tap ahead, sees the buses on the road, and makes mistakes.
-import {parse, clone, free, frozen, go, atStop, waiting, won, lost, DIRS} from './rules.js';
+import {parse, clone, free, go, atStop, waiting, won, lost, DIRS} from './rules.js';
 const SLIP = .04, BLUR = .55, STEPS = Object.values(DIRS);
 export const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
 
-// how many others have to go first until somebody for a bus at the stop can get out. `hidden`: what the player doesn't know
-function need(s, colors, hidden) {
+// how many others have to go first until somebody for the bus at the stop can get out. `hidden`: what the player doesn't know
+function need(s, color, hidden) {
   const {c, r, cell} = s, cost = new Uint8Array(c * r).fill(99); let layer = [], next = [], guess = 9; for (let x = 0; x < c; x++) layer.push(x);
   for (let d = 0; layer.length && d < 9; d++) {
     for (let q = 0; q < layer.length; q++) {
       const at = layer[q], w = cell[at]; if (cost[at] <= d || w < 0) continue; cost[at] = d;
-      if (w) { const i = w - 1; if (frozen(s, i)) continue; if (hidden[i]) guess = Math.min(guess, d + 1); else if (colors.includes(s.color[i])) return Math.min(d, guess) }
+      if (w) { const i = w - 1; if (hidden[i]) guess = Math.min(guess, d + 1); else if (s.color[i] === color) return Math.min(d, guess) }
       const x = at % c, y = at / c | 0; for (const [dx, dy] of STEPS) { const u = x + dx, v = y + dy; if (u >= 0 && v >= 0 && u < c && v < r) (w ? next : layer).push(v * c + u) }
     }
     layer = next; next = [];
@@ -18,7 +18,7 @@ function need(s, colors, hidden) {
 }
 function value(s, hidden) {
   if (won(s)) return 99; if (lost(s)) return -99;
-  const stop = atStop(s), colors = stop.map(b => s.buses[b].color), last = stop[stop.length - 1], soon = s.buses.slice(last + 1, last + 3).map(b => b.color), n = need(s, colors, hidden), w = waiting(s);
+  const stop = atStop(s), soon = s.buses.slice(stop + 1, stop + 3).map(b => b.color), n = need(s, s.buses[stop].color, hidden), w = waiting(s);
   let v = -n * .9 - w; for (const i of s.slots) if (i >= 0) { const k = soon.indexOf(s.color[i]); if (k >= 0) v += k ? .35 : .6 }
   if (w + n > s.slots.length) v -= 6; else if (w + n === s.slots.length) v -= .8; return v;
 }

@@ -48,8 +48,8 @@ export function createScene(canvas) {
   function sparks(dt) { bits.count = 0; for (let i = live.length; i--;) { const b = live[i]; b.t += dt; if (b.t > b.life) { live.splice(i, 1); continue } b.vy -= b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; const f = b.t / b.life; size.setScalar(b.r * (1 + b.grow * f) * Math.min(1, (1 - f) * 2.5)); out.compose(pos.set(b.x, b.y, b.z), quat.identity(), size); bits.setMatrixAt(bits.count, out); bits.setColorAt(bits.count++, b.c) } bits.visible = bits.count > 0; bits.instanceMatrix.needsUpdate = true; if (bits.instanceColor) bits.instanceColor.needsUpdate = true; return live.length > 0 }
 
   /* the level: square, road, town, buses */
-  let set = null, buses = [], pads = [], ice = [], doors = [], W = null; const busShapes = {}, clip = {normal: new T.Vector3(1, 0, 0), constant: 99, isPlane: true};
-  const iceMat = new T.MeshStandardMaterial({color: '#a8e6ff', roughness: .08, transparent: true, opacity: .5, emissive: '#5fc4ff', emissiveIntensity: .25, depthWrite: false}), tileMat = flat('#ffffff', {roughness: .5}), padMat = {free: flat('#ffffff', {roughness: .45}), extra: flat('#ffe27a', {roughness: .45}), full: flat('#ffb3a8', {roughness: .45})};
+  let set = null, buses = [], pads = [], W = null; const busShapes = {}, clip = {normal: new T.Vector3(1, 0, 0), constant: 99, isPlane: true};
+  const tileMat = flat('#ffffff', {roughness: .5}), padMat = {free: flat('#ffffff', {roughness: .45}), extra: flat('#ffe27a', {roughness: .45}), full: flat('#ffb3a8', {roughness: .45})};
   const drop = o => { o.traverse(m => m.isMesh && m.userData.own && m.geometry.dispose()); scene.remove(o) };
   function build(w) { // w: {c, r, beds [[x, z]], tunnels [{x, z, dir, to}], buses [{color, seats}], slots, level, wide}
     W = w; if (set) drop(set); set = new T.Group(); scene.add(set); const th = M.THEMES[(w.level / 10 | 0) % M.THEMES.length], rnd = rng(w.level + 3), add = (g, m, shadow = false, own = true) => { const q = new T.Mesh(g, m); q.userData.own = own; q.castShadow = shadow; q.receiveShadow = true; set.add(q); return q };
@@ -64,14 +64,13 @@ export function createScene(canvas) {
     const tiles = new T.InstancedMesh(M.TILE, tileMat, free.length); free.forEach(([x, z], i) => { out.makeTranslation(x, 0, z); tiles.setMatrixAt(i, out) }); tiles.receiveShadow = true; set.add(tiles);
     for (const [x, z] of w.beds) { const q = add(M.planter(x + z, th), dull, true); q.position.set(x - (w.c - 1) / 2, 0, z) } for (const t of w.tunnels) { const q = add(M.subway({r: 0, u: Math.PI / 2, l: Math.PI, d: -Math.PI / 2}[t.dir]), paint, true); q.position.set(t.x - (w.c - 1) / 2, 0, t.z) }
     if (!w.wide) add(M.town(th, rnd, {x0: -w.c / 2 - .5, x1: w.c / 2 + .5, z0: -.4, z1: w.r - .3, road, open: 3.0}), dull, true); else { add(M.town(th, rnd, {x0: -w.c / 2 - .5, x1: 30, z0: -.4, z1: w.r + .2, road: -4.2, open: 0}), dull, true); const q = add(M.PORTAL, dull, true, false); q.position.set(left, 0, road) }
-    for (const b of buses) scene.remove(b.g); paint2.clippingPlanes = w.wide ? [clip] : null; buses = w.buses.map(b => { const k = b.color + b.seats, g = new T.Group(), body = new T.Mesh(busShapes[k] ||= M.bus(b.color, b.seats), paint2), wheels = [-.82, .84].map(x => { const q = new T.Mesh(M.AXLE, paint2); q.position.set(x, .235, 0); g.add(q); q.castShadow = true; return q }); body.castShadow = body.receiveShadow = true; g.add(body); g.position.z = road; g.visible = false; scene.add(g); return {g, body, wheels} }); // the parts of a bus
-    for (const p of pads) scene.remove(p); pads = []; for (const q of ice) scene.remove(q); ice = [];
+    for (const b of buses) scene.remove(b.g); paint2.clippingPlanes = w.wide ? [clip] : null; buses = w.buses.map(b => { const k = b.color, g = new T.Group(), body = new T.Mesh(busShapes[k] ||= M.bus(b.color), paint2), wheels = [-.82, .84].map(x => { const q = new T.Mesh(M.AXLE, paint2); q.position.set(x, .235, 0); g.add(q); q.castShadow = true; return q }); body.castShadow = body.receiveShadow = true; g.add(body); g.position.z = road; g.visible = false; scene.add(g); return {g, body, wheels} }); // the parts of a bus
+    for (const p of pads) scene.remove(p); pads = [];
   }
   const paint2 = paint.clone();
   const slotAt = (i, n) => { const p = Math.min(1.08, 6.5 / n); return [W.ox + (i - (n - 1) / 2) * p, WAIT + W.oz, Math.min(1, p * .93)] };
   function slots(n, base, full) { while (pads.length < n) { const q = new T.Mesh(M.PAD, padMat.free); q.receiveShadow = true; scene.add(q); pads.push(q) } pads.forEach((q, i) => { q.visible = i < n; if (i < n) { const [x, z, s] = slotAt(i, n); q.position.set(x, 0, z); q.scale.set(s * .95, 1, s * .95); q.material = full ? padMat.full : i >= base ? padMat.extra : padMat.free } }) }
   function moveBus(i, x, bump, lean) { const b = buses[i]; b.g.visible = Math.abs(x - W.ox) < (W.wide ? 9 : 7.5); if (!b.g.visible) return; const d = x - b.g.position.x; b.g.position.x = x; b.body.scale.set(1 + bump * .03, 1 - bump * .07, 1 + bump * .03); b.body.rotation.z = lean; for (const w of b.wheels) w.rotation.z -= d / .235 }
-  function cubes(list) { while (ice.length < list.length) { const q = new T.Mesh(M.ICE, iceMat); q.renderOrder = 2; scene.add(q); ice.push(q) } ice.forEach((q, i) => { q.visible = i < list.length; if (q.visible) q.position.set(list[i][0], .62, list[i][1]) }) }
 
   /* camera: everything that matters fits into the given part of the screen */
   let light = false, vw = 1, vh = 1; const v = new T.Vector3(), look = new T.Vector3();
@@ -87,5 +86,5 @@ export function createScene(canvas) {
   const cell = () => { const a = screen(0, 0, 1), b = screen(1, 0, 1); return b[0] - a[0] };
   const render = shadows => { if (shadows && !light) ren.shadowMap.needsUpdate = true; ren.render(scene, cam) };
   const simple = () => { if (light) return false; light = true; ren.shadowMap.enabled = false; sun.castShadow = false; hemi.intensity = 1.4; return true }; // for slow phones
-  return {build, fit, people, labels, label, burst, sparks, slots, slotAt, moveBus, cubes, screen, cell, render, simple, get w() { return W }, get light() { return light }, forget() { for (const k in texts) delete texts[k] }};
+  return {build, fit, people, labels, label, burst, sparks, slots, slotAt, moveBus, screen, cell, render, simple, get w() { return W }, get light() { return light }, forget() { for (const k in texts) delete texts[k] }};
 }

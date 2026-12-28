@@ -1,10 +1,10 @@
 // Makes levels.js, and solutions.txt for the tests. The same code gives the same levels. Usage: node make-levels.mjs [level ...]
 // With level numbers (from 0) it makes only those again; levels that are out keep their places. node make-levels.mjs --check: how hard they are
 import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads'; import {readFileSync, writeFileSync} from 'node:fs'; import {cpus} from 'node:os';
-import {COUNT, DIRS, parse, free, clone, go, won} from './rules.js'; import {rng, rate} from './bot.mjs';
+import {COUNT, SEATS, DIRS, parse, free, clone, go, won} from './rules.js'; import {rng, rate} from './bot.mjs';
 export const hard = l => l < 15 || l % 10 < 9 ? 0 : l % 50 === 49 ? 2 : 1;
 const STEPS = [[1, 3, 3, 9, 3], [4, 4, 3, 12, 3], [9, 4, 4, 15, 4], [18, 5, 5, 21, 4], [35, 5, 6, 27, 5], [60, 6, 6, 33, 6], [90, 6, 7, 36, 6], [COUNT, 7, 7, 42, 7]]; // up to level, columns, rows, passengers, colours
-const NEW = {bed: 6, seats: 14, hidden: 24, tunnel: 36, ice: 54, stops: 74}; // the first level of each new thing
+const NEW = {bed: 6, hidden: 15, tunnel: 30}; // the first level of each new thing
 
 function plan(l) {
   const r = rng(l * 97 + 13), h = hard(l), ease = l > 15 && l % 10 === 0 ? 1 : 0; let [, c, rows, n, k] = STEPS[Math.max(0, STEPS.findIndex(s => l < s[0]) - ease)];
@@ -18,7 +18,7 @@ function plan(l) {
 function build(p, r, noise) {
   const {c, rows, use} = p, buses = []; let left = p.n;
   const colors = [...'abcdefgh'].map(x => [r(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, p.k);
-  while (left > 0) { let size = use.seats ? [3, 3, 4, 5, 2][r() * 5 | 0] : 3; if (left - size === 1) size = left > 4 ? 3 : left; size = Math.min(size, left); buses.push([buses.length < p.k ? colors[buses.length] : colors[r() * p.k | 0], size]); left -= size }
+  while (left > 0) { buses.push(buses.length < p.k ? colors[buses.length] : colors[r() * p.k | 0]); left -= SEATS }
   for (let i = buses.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [buses[i], buses[j]] = [buses[j], buses[i]] }
   const g = Array(c * rows).fill('.'), tunnels = []; let spare = c * rows - p.n;
   if (use.tunnel) for (let t = 0; t < 1 + (r() < .4); t++) { // in a side column or at the bottom, facing inwards
@@ -31,11 +31,10 @@ function build(p, r, noise) {
   const cells = [], inside = tunnels.flatMap((t, ti) => Array.from({length: t.k}, (_, j) => ({t: ti, j, d: depth[t.to] + j + 1}))); g.forEach((v, a) => { if (v === '.') { if (depth[a] < 0) return; cells.push({a, d: depth[a]}) } }); if (g.some((v, a) => v === '.' && depth[a] < 0)) return null;
   const stand = p.n - inside.length; if (stand > cells.length || stand < 6) return null; const must = a => tunnels.some(t => t.to === a.a); cells.sort((a, b) => must(b) - must(a) || r() - .5); const spots = [...cells.slice(0, stand), ...inside];
   for (const s of spots) s.key = s.d + (r() + r() + r() - 1.5) * noise; spots.sort((a, b) => a.key - b.key);
-  let i = 0; const ins = tunnels.map(t => Array(t.k)); for (const [color, size] of buses) for (let k = 0; k < size; k++) { const s = spots[i++]; if (s.t === undefined) g[s.a] = color; else ins[s.t][s.j] = color }
-  const people = cells.slice(0, stand), ice = [];
+  let i = 0; const ins = tunnels.map(t => Array(t.k)); for (const color of buses) for (let k = 0; k < SEATS; k++) { const s = spots[i++]; if (s.t === undefined) g[s.a] = color; else ins[s.t][s.j] = color }
+  const people = cells.slice(0, stand);
   if (use.hidden) for (const s of people) if (s.d > 0 && r() < .3) g[s.a] = g[s.a].toUpperCase();
-  if (use.ice) for (let k = 0; k < 2 + r() * 3; k++) { const s = people[r() * stand | 0]; if (g[s.a] < 'a' || ice.some(x => x.a === s.a)) continue; ice.push({a: s.a, n: 3 + (r() * Math.min(18, p.n * .5) | 0)}) }
-  return [Array.from({length: rows}, (_, y) => g.slice(y * c, y * c + c).join('')).join('/'), buses.map(b => b.join('')).join(''), use.stops ? 2 : 1, ice.map(x => [x.a % c, x.a / c | 0, x.n].join()).join(' '), tunnels.map((t, k) => [t.x, t.y, t.dir, ins[k].join('')].join()).join(' ')].join(';');
+  return [Array.from({length: rows}, (_, y) => g.slice(y * c, y * c + c).join('')).join('/'), buses.join(''), tunnels.map((t, k) => [t.x, t.y, t.dir, ins[k].join('')].join()).join(' ')].join(';');
 }
 // with endless waiting places everybody can get out, whatever the order: nobody is shut in for good
 export function open(line) { const s = clone(parse(line)); s.slots = Array(99).fill(-1); return openRest(s) }

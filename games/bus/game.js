@@ -2,7 +2,7 @@
 // This file ties them together. A tap counts at once; what is seen follows by a timetable: every passenger and bus has a list of trips with a start and an end.
 import {play, tone, buzz, el, now, calm} from './kit.js';
 import LEVELS from './levels.js';
-import {SLOTS, DIRS, parse, clone, go, path, free, frozen, waiting, won, lost} from './rules.js';
+import {SLOTS, DIRS, parse, clone, go, path, free, waiting, won, lost} from './rules.js';
 import {createScene, ROAD, WAIT, CURB} from './scene.js'; import {CABIN, COLOR, seat} from './models.js';
 
 const MORE = 2, STEP = .07, RIDE = .45, GAP = CABIN + .24, STOP = 1.82; // places the second time; seconds per cell; seconds for the buses to move up; from bus to bus; where the first one stops
@@ -10,11 +10,8 @@ const TIPS = {
   0: {en: 'Tap the passengers who match the bus.', de: 'Tippe auf die Passagiere, die zum Bus passen.'},
   1: {en: 'Everyone else waits below the bus. Don’t let all places fill up.', de: 'Alle anderen warten unter dem Bus. Es dürfen nicht alle Plätze voll werden.'},
   2: {en: 'You can see which buses come next.', de: 'Du siehst, welche Busse als Nächstes kommen.'},
-  14: {en: 'Buses now have different numbers of seats.', de: 'Die Busse haben jetzt verschieden viele Sitze.'},
-  24: {en: 'The colour under a grey coat shows once the way out is free.', de: 'Die Farbe unter dem grauen Mantel zeigt sich, sobald der Weg frei ist.'},
-  36: {en: 'More passengers come out of the subway when there is room.', de: 'Aus der Unterführung kommen weitere Passagiere, sobald Platz ist.'},
-  54: {en: 'Frozen: thaws after that many passengers have left.', de: 'Eingefroren: taut auf, wenn so viele Passagiere gegangen sind.'},
-  74: {en: 'Two buses can be boarded at once.', de: 'Es kann in zwei Busse gleichzeitig eingestiegen werden.'},
+  15: {en: 'The colour under a grey coat shows once the way out is free.', de: 'Die Farbe unter dem grauen Mantel zeigt sich, sobald der Weg frei ist.'},
+  30: {en: 'More passengers come out of the subway when there is room.', de: 'Aus der Unterführung kommen weitere Passagiere, sobald Platz ist.'},
 };
 const svg = p => `<svg viewBox="0 0 38 38" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const POWERS = [
@@ -72,7 +69,7 @@ function spot(h, t) {
   if (h.cell !== undefined) return cellAt(h.cell); if (h.exit !== undefined) return [cellAt(h.exit)[0], 0, -.8];
   if (h.slot !== undefined) { const [x, z] = view.slotAt(h.slot, s.slots.length); return [x, .05, z] }
   if (h.kerb !== undefined) return [busX(h.kerb, Math.max(t, buses[h.kerb].ready)) + .9 - h.seat * .42 - h.kerb % 2 * .2, 0, CURB + .16 + h.kerb % 3 * .3 + view.w.oz];
-  const [x, y, z] = seat(h.seat, s.buses[h.bus].seats); return [busX(h.bus, t) + x, y - .16, ROAD + view.w.oz + z];
+  const [x, y, z] = seat(h.seat); return [busX(h.bus, t) + x, y - .16, ROAD + view.w.oz + z];
 }
 function busX(b, t) {
   const B = buses[b]; let x = stopX(B.rank); for (const m of B.moves) { if (t < m.t0) return stopX(m.from); if (t < m.t1) { const f = (t - m.t0) / (m.t1 - m.t0); return m.to < 0 ? stopX(m.from) - .16 * Math.sin(Math.min(1, f * 4) * Math.PI) + AWAY * f ** 2.4 : mix(stopX(m.from), stopX(m.to), ease(f)) } }
@@ -110,11 +107,11 @@ const later = (t, f) => events.push({t, f, own});
 
 function tap(i) {
   if (!kit.playing || ending || !s) return; const lift = !!picking, way = {who: i, path: path(s, i)};
-  if (frozen(s, i) || !lift && !way.path) return no(i);
-  const before = clone(s); before.riders = {...s.riders}; const hid = s.hidden.slice(), ice = s.at.map((n, k) => n >= 0 && frozen(s, k)), log = go(s, i); if (!log) return no(i);
+  if (!lift && !way.path) return no(i);
+  const before = clone(s); before.riders = {...s.riders}; const hid = s.hidden.slice(), log = go(s, i); if (!log) return no(i);
   history.push(before); const was = open, t = sec(); open = new Set(free(s)); if (TIPS[level] && history.length > 2) kit.hint(''); tone(620, 760, 0, .06, .08); buzz(8); count();
   const end = show(log, way, lift); for (const q of open) if (!was.has(q) && !men[q].trips.length) hops[q] = t + .05 + Math.random() * .1;
-  s.at.forEach((n, k) => { if (n < 0) return; const [x, , z] = cellAt(n); if (hid[k] && !s.hidden[k]) view.burst(x, .7, z, 9, ['#8a94ad', '#c3cadb'], {v: 1.3, up: 1.6, g: 3, r: .1, life: .45}); if (ice[k] && !frozen(s, k)) { view.burst(x, .6, z, 14, ['#c8f0ff', '#ffffff', '#8fdcff'], {v: 1.7, up: 2.6, r: .085, life: .6}); tone(1500, 900, 0, .16, .05); hops[k] = t } });
+  s.at.forEach((n, k) => { if (n < 0) return; const [x, , z] = cellAt(n); if (hid[k] && !s.hidden[k]) view.burst(x, .7, z, 9, ['#8a94ad', '#c3cadb'], {v: 1.3, up: 1.6, g: 3, r: .1, life: .45}); });
   if (lift) { const ok = picking; picking = null; kit.hint(''); layout(); ok(true) }
   if (won(s)) { ending = true; const n = used ? 1 : fullest() ? 2 : 3; later(end, () => kit.win(n)) }
   else if (lost(s)) { ending = true; later(end + .25, () => kit.lose({en: 'All places are taken', de: 'Alle Plätze sind besetzt'}, {en: 'Nobody who can get out fits the bus.', de: 'Niemand mit freiem Weg passt zum Bus.'})) }
@@ -150,17 +147,17 @@ function pose(i, t) {
 }
 
 function draw(t, dt, busy) {
-  const list = [], cubes = [], tags = [], n = s.slots.length, {w} = view;
+  const list = [], tags = [], n = s.slots.length, {w} = view;
   for (let i = 0; i < men.length; i++) {
-    const h = men[i].home; if (!h || h.bus !== undefined && (buses[h.bus].gone || busX(h.bus, t) > w.ox + 9)) continue; const p = pose(i, t); if (!p) continue; const inside = s.at[i] >= 0, ice = inside && frozen(s, i), can = inside && (open.has(i) || picking && !ice);
+    const h = men[i].home; if (!h || h.bus !== undefined && (buses[h.bus].gone || busX(h.bus, t) > w.ox + 9)) continue; const p = pose(i, t); if (!p) continue; const inside = s.at[i] >= 0, can = inside && (open.has(i) || picking);
     p.color = s.color[i]; p.hidden = s.hidden[i]; p.floor = h.slot !== undefined ? .05 : 0; if (inside) { p.y += .035; p.dim = !can; p.out = can }
-    if (inside && !ice && !calm && !men[i].trips.some(q => t < q.t1)) { p.sq = Math.sin(t * (can ? 4.2 : 2.1) + i * 1.7) * (can ? .028 : .012); p.fly = can ? .06 + .05 * Math.sin(t * 4.2 + i * 1.7) : 0 }
+    if (inside && !calm && !men[i].trips.some(q => t < q.t1)) { p.sq = Math.sin(t * (can ? 4.2 : 2.1) + i * 1.7) * (can ? .028 : .012); p.fly = can ? .06 + .05 * Math.sin(t * 4.2 + i * 1.7) : 0 }
     if (hops[i] !== undefined) { const f = (t - hops[i]) / .34; if (f > 1) delete hops[i]; else if (f > 0) { p.y += Math.sin(f * Math.PI) * .32; p.fly = Math.sin(f * Math.PI) } } if (shake[i] !== undefined) { const f = t - shake[i]; if (f > .35) delete shake[i]; else { p.yaw += Math.sin(f * 34) * .5 * (1 - f / .35); p.x += Math.sin(f * 40) * .05 } }
-    list.push(p); if (ice) { cubes.push([p.x, p.z]); tags.push([p.x, 1.0, p.z + .62, .46, view.label(s.ice[i] - s.out, '#1673d8')]) } else if (p.hidden) tags.push([p.x, 1.08, p.z + .3, .5, view.label('?', '')]);
+    list.push(p); if (p.hidden) tags.push([p.x, 1.08, p.z + .3, .5, view.label('?', '')]);
   }
   for (const u of s.tunnels) { const [x, , z] = cellAt(u.y * s.c + u.x), [dx, dy] = DIRS[u.dir]; if (u.who.length) { tags.push([x - dx * .22, .95, z - dy * .22 + .1, .5, view.label(u.who.length, '#24304f')], [x + dx * .22, .5, z + dy * .22 + .1, .36, view.label(' ', COLOR[s.color[u.who[0]]])]) } }
   buses.forEach((B, b) => { let bump = 0; for (const e of B.got) if (t > e && t < e + .4) bump = Math.max(bump, Math.sin((t - e) / .4 * Math.PI * 2) * (1 - (t - e) / .4)); const m = B.moves.find(m => t > m.t0 && t < m.t1), f = m ? (t - m.t0) / (m.t1 - m.t0) : 0; view.moveBus(b, B.gone ? 99 : busX(b, t), bump, m ? m.to < 0 ? .045 * Math.sin(Math.min(1, f * 2) * Math.PI) : -.025 * Math.sin(f * Math.PI * 2) : 0) });
-  view.people(list); view.cubes(cubes); view.labels(tags); view.slots(n, SLOTS, waiting(s) >= n - 1); if (view.sparks(dt)) until = Math.max(until, t + .1); view.render(busy);
+  view.people(list); view.labels(tags); view.slots(n, SLOTS, waiting(s) >= n - 1); if (view.sparks(dt)) until = Math.max(until, t + .1); view.render(busy);
 }
 
 kit.canvas.addEventListener('pointerdown', e => { // whoever is drawn closest to the finger

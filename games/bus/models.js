@@ -1,6 +1,6 @@
 // Every shape of All Aboard. A cell is 1 wide; people look to +z, buses drive to +x. White parts of people take the passenger's colour.
 import * as T from './three.js';
-import {mergeGeometries, RoundedBoxGeometry} from './three.js';
+import {mergeGeometries, RoundedBoxGeometry} from './three.js'; import {SEATS} from './rules.js';
 export const COLOR = {a: '#f5273d', b: '#1c7dff', c: '#ffdd00', d: '#1fb53c', e: '#8b3dff', f: '#ff7600', g: '#ff62bd', h: '#7d4426'};
 export const CABIN = 2.72, DECK = .98; // length of a bus, height of its upper deck
 
@@ -43,8 +43,8 @@ export const SIGN = Object.fromEntries(Object.keys(COLOR).map(k => { // bent to 
   const g = sign(k, .1, k === 'c' ? '#6b4300' : '#ffffff').translate(0, 0, .264), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, p.getZ(i) - (x * x + y * y) * 1.9) } g.rotateX(-1.2); g.computeVertexNormals(); return [k, g.translate(0, .945, 0)] }));
 
 /* ---------- buses ---------- */
-export const seat = (k, n) => { const two = n > 3, cols = two ? Math.ceil(n / 2) : n, col = two ? k >> 1 : k; return [.42 - (cols === 2 ? .2 : 0) - col * (cols === 2 ? .82 : .66), DECK - .1, two ? (k % 2 ? -.26 : .3) : .04] };
-export function bus(color, seats) {
+export const seat = k => [.42 - k * .66, DECK - .1, .04]; // where passenger k sits
+export function bus(color) {
   const C = COLOR[color], dark = shade(C, -.32), light = shade(C, .28), L = CABIN, glass = '#123a57', steel = '#eef4fa', list = [], add = (g, c, ...p) => list.push(paint(p.length ? at(g, ...p) : g, c));
   add(rbox(L, .84, 1.3, .17, 4), C, 0, .6, 0); add(rbox(L - .06, .2, 1.34, .09, 2), dark, 0, .27, 0); add(rbox(L - .5, .07, 1.33, .03), '#ffffff', -.05, .5, 0); // body, skirt, stripe
   add(rbox(L - .22, .12, 1.12, .05), dark, -.05, DECK - .02, 0); add(rbox(L - .32, .05, 1.0, .02), shade(C, -.45), -.05, DECK + .035, 0); // upper deck
@@ -55,7 +55,7 @@ export function bus(color, seats) {
   add(rbox(.52, .3, 1.16, .12, 4), C, L / 2 - .34, DECK + .12, 0); add(rbox(.06, .3, 1.0, .03), '#8fd3ee', L / 2 - .15, DECK + .32, 0, 0, 0, -.3); // the roof of the driver, with the sign on it, and a windscreen
   add(cyl(.225, .225, .03, 28), '#ffffff', L / 2 - .4, DECK + .275, 0); const s = sign(color, .135, C); s.rotateX(-Math.PI / 2); list.push(s.translate(L / 2 - .4, DECK + .28, 0));
   const y = DECK + .36, x0 = -L / 2 + .1, x1 = L / 2 - .6; for (const z of [-.58, .58]) { list.push(bar(x0 + .08, y, z, x1, y, z, .032, steel)); for (const x of [x0 + .1, (x0 + x1) / 2, x1]) list.push(bar(x, DECK, z, x, y, z, .024, steel)) } list.push(bar(x0 + .02, y, -.54, x0 + .02, y, .54, .032, steel)); for (const z of [-.58, .58]) add(sph(.034, 8, 6), steel, x0 + .06, y, z);
-  for (let k = 0; k < seats; k++) { const [x, , z] = seat(k, seats), w = seats > 3 ? .42 : .6; add(rbox(.36, .13, w, .05), '#8fa0c4', x + .02, DECK + .11, z); add(rbox(.12, .38, w, .055), '#a9b8d8', x - .2, DECK + .25, z, 0, 0, .16) }
+  for (let k = 0; k < SEATS; k++) { const [x, , z] = seat(k), w = .6; add(rbox(.36, .13, w, .05), '#8fa0c4', x + .02, DECK + .11, z); add(rbox(.12, .38, w, .055), '#a9b8d8', x - .2, DECK + .25, z, 0, 0, .16) }
   return mergeGeometries(list);
 }
 export const AXLE = mergeGeometries([-.56, .56].flatMap(z => [paint(at(cyl(.235, .235, .2, 22), 0, 0, z, Math.PI / 2), '#232a3b'), paint(at(cyl(.135, .135, .22, 14), 0, 0, z, Math.PI / 2), '#d9e2ee'), ...[0, 1, 2, 3, 4].map(i => paint(at(cyl(.025, .025, .235, 6), Math.sin(i * 1.257) * .085, Math.cos(i * 1.257) * .085, z, Math.PI / 2), '#8494ad'))]));
@@ -71,7 +71,6 @@ export function subway(dir) { // stairs going down; the way out is towards dir
   const l = [paint(at(rbox(1, .1, 1, .04), 0, .03, 0), '#7c8bab')]; for (let i = 0; i < 4; i++) l.push(paint(new T.BoxGeometry(.21, .02 + i * .012, .7).translate(-.32 + i * .21, .09, 0), ['#1b2338', '#33405f', '#536389', '#7f90b6'][i]));
   for (const z of [-.43, .43]) l.push(paint(at(rbox(.98, .34, .13, .05), 0, .2, z), '#2f6bd8')); l.push(paint(at(rbox(.15, .62, .98, .06), -.43, .33, 0), '#2f6bd8'), paint(at(rbox(.17, .1, 1, .04), -.43, .66, 0), '#ffffff')); return mergeGeometries(l).rotateY(dir);
 }
-export const ICE = rbox(.86, 1.16, .8, .12, 3);
 const tree = (x, z, s, th) => [paint(at(cyl(.07, .1, .6, 8), x, .2 * s, z, 0, 0, 0, s), '#a8714a'), ...[[0, .95, 0, .5, th.leaf], [-.3, .72, .12, .36, th.leaf2], [.32, .75, .05, .36, th.leaf], [.05, 1.25, -.05, .34, th.leaf2]].map(([a, y, b, r, c]) => blob(x + a * s, y * s, z + b * s, r * s, c, [1, .92, 1]))];
 const fir = (x, z, s, th) => [paint(at(cyl(.08, .1, .4, 8), x, .1 * s, z, 0, 0, 0, s), '#8f6045'), ...[[.55, .62, .45], [.44, .55, .85], [.3, .48, 1.2]].map(([r, h, y], i) => paint(at(cyl(.03, r, h, 14), x, y * s, z, 0, 0, 0, s), i % 2 ? th.leaf2 : th.leaf))];
 const house = (x, z, w, h, c, roof, th) => { const l = [paint(at(rbox(w, h, 1.5, .08), x, h / 2 - .15, z), c), paint(at(rbox(w + .16, .2, 1.7, .08), x, h - .12, z), roof), paint(at(rbox(w - .3, .7, .06, .05), x, .5, z + .75), '#2d5673'), paint(at(rbox(w - .2, .08, .1, .03), x, .1, z + .76), '#ffffff')], n = Math.round(w / .3); for (let i = 0; i < n; i++) l.push(paint(at(rbox(w / n, .06, .6, .02), x - w / 2 + (i + .5) * w / n, 1.02, z + 1, .5), i % 2 ? '#ffffff' : roof)); return l };
