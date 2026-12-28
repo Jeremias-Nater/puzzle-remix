@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Gummy Munch</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--bg:#14284f;--muted:#b3c6ea;--panel:#1f3a6e;--btn:#2d5194;--line:#456cb3}
+#clock{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:190px;height:36px;border-radius:12px;background:var(--panel);overflow:hidden;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+#clock i{position:absolute;inset:0;background:#3573d6;transform-origin:left}
+#clock u{position:absolute;bottom:0;height:9px;width:2px;background:#ffffff59}
+#clock b,#clock svg{position:relative;font-weight:600}
+#clock svg{width:20px;height:20px}
+#clock.low i{background:#d63a4c}
+#clock.ice i{background:#8fdcff}#clock.ice{color:#0f2a55}
+</style>
+</head><body><script type="module" src="game.js"></script></body></html>
