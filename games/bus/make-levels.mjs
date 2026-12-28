@@ -1,14 +1,18 @@
-// Makes levels.js, and solutions.txt for the tests. Usage: node make-levels.mjs [level ...]
+// Makes levels.js, and solutions.txt for the tests. Usage: node make-levels.mjs [--challenge] [level ...]
+// --challenge: the second set, all hard: challenge.js and challenge.txt. Inside this file its levels count from BASE on
 // With level numbers (from 0) it makes only those again; levels that are out keep their places. node make-levels.mjs --check: how hard they are
-import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads'; import {readFileSync, writeFileSync} from 'node:fs'; import {cpus} from 'node:os';
-import {COUNT, SEATS, DIRS, parse, free, clone, go, won} from './rules.js'; import {rng, rate} from './bot.mjs';
-export const hard = l => l < 15 || l % 10 < 9 ? 0 : l % 50 === 49 ? 2 : 1;
-const STEPS = [[1, 3, 3, 9, 3], [4, 4, 3, 12, 3], [9, 4, 4, 15, 4], [18, 5, 5, 21, 4], [35, 5, 6, 27, 5], [60, 6, 6, 33, 6], [90, 6, 7, 36, 6], [COUNT, 7, 7, 42, 7]]; // up to level, columns, rows, passengers, colours
+import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads'; import {existsSync, readFileSync, writeFileSync} from 'node:fs'; import {cpus} from 'node:os';
+import {COUNT, CHALLENGE, SEATS, DIRS, parse, free, clone, go, won} from './rules.js'; import {rng, rate} from './bot.mjs';
+export const BASE = 1e5;
+export const hard = l => l >= BASE ? l % 10 === 9 ? 2 : 1 : l < 15 || l % 10 < 9 ? 0 : l % 50 === 49 ? 2 : 1;
+const STEPS = [[1, 3, 3, 9, 3], [4, 4, 3, 12, 3], [9, 4, 4, 15, 4], [18, 5, 5, 21, 4], [35, 5, 6, 27, 5], [60, 6, 6, 33, 6], [90, 6, 7, 36, 6], [Infinity, 7, 7, 42, 7]]; // up to level, columns, rows, passengers, colours
 const NEW = {bed: 6, hidden: 15, tunnel: 30}; // the first level of each new thing
 
 function plan(l) {
-  const r = rng(l * 97 + 13), h = hard(l), ease = l > 15 && l % 10 === 0 ? 1 : 0; let [, c, rows, n, k] = STEPS[Math.max(0, STEPS.findIndex(s => l < s[0]) - ease)];
+  const r = rng(l * 97 + 13), h = hard(l), ease = l > 15 && l < BASE && l % 10 === 0 ? 1 : 0; let [, c, rows, n, k] = STEPS[Math.max(0, STEPS.findIndex(s => l < s[0]) - ease)];
   if (l >= 90 && !ease) { [c, rows] = [[6, 7], [6, 8], [7, 7], [7, 8], [5, 8]][r() * 5 | 0]; n = Math.min(c * rows - 4, 36 + 3 * (r() * 4 | 0)); n -= n % 3; k = 6 + (r() * 3 | 0) }
+  const c0 = l - BASE; if (c0 >= 0 && c0 < 30) { [c, rows] = [[5, 6], [6, 6], [5, 7]][r() * 3 | 0]; n = 24 + 3 * (r() * 2 | 0); k = 5 } // the first ones: no more than the normal levels up to 20 have shown
+  if (c0 >= 0) l = c0 < 30 ? 20 : c0 < 33 ? NEW.tunnel : Math.max(c0, 101);
   const known = Object.keys(NEW).filter(x => l >= NEW[x] + 3), fresh = Object.keys(NEW).find(x => l >= NEW[x] && l < NEW[x] + 3), use = {}; if (fresh) use[fresh] = true;
   if (known.length) for (let i = 0; i < 1 + (r() < .6) + (l > 100 && r() < .5); i++) use[known[r() * known.length | 0]] = true;
   if (h && !Object.keys(use).length) use.bed = true;
@@ -52,15 +56,16 @@ function make(l) {
   return best;
 }
 export const ABC = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-if (!isMainThread) { if (workerData?.bus) parentPort.on('message', l => parentPort.postMessage([l, workerData.lines ? rate(workerData.lines[l], 400, 11) : make(l)])) }
+if (!isMainThread) { if (workerData?.bus) parentPort.on('message', l => parentPort.postMessage([l, workerData.lines ? rate(workerData.lines[l % BASE], 400, 11) : make(l)])) }
 else if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const read = () => [readFileSync(new URL('levels.js', import.meta.url), 'utf8').split('`')[1].trim().split('\n'), readFileSync(new URL('solutions.txt', import.meta.url), 'utf8').trim().split('\n')];
-  const check = process.argv[2] === '--check', some = check ? [] : process.argv.slice(2).map(Number), todo = some.length ? some : [...Array(COUNT).keys()], [lines, ways] = check || some.length ? read() : [[], []], share = []; let left = todo.length, at = 0;
+  const args = process.argv.slice(2), second = args.includes('--challenge'), base = second ? BASE : 0, [js, txt] = (second ? ['challenge.js', 'challenge.txt'] : ['levels.js', 'solutions.txt']).map(f => new URL(f, import.meta.url));
+  const read = () => [readFileSync(js, 'utf8').split('`')[1].trim().split('\n'), readFileSync(txt, 'utf8').trim().split('\n')];
+  const check = args.includes('--check'), some = args.filter(a => a[0] !== '-').map(Number), todo = (some.length ? some : [...Array(second ? CHALLENGE : COUNT).keys()]).map(l => l + base), [lines, ways] = check || some.length && existsSync(js) ? read() : [[], []], share = []; let left = todo.length, at = 0;
   const done = () => {
     for (const [name, h] of [['normal', 0], ['hard', 1], ['super hard', 2]]) { const l = todo.filter(l => hard(l) === h).map(l => share[l]); if (l.length) console.log(name, l.length, 'min', Math.min(...l).toFixed(2), 'mean', (l.reduce((a, b) => a + b) / l.length).toFixed(2), 'max', Math.max(...l).toFixed(2)) }
-    if (check) console.log('look at', todo.filter(l => share[l] < LEAST[hard(l)] - .02 || share[l] > MOST[hard(l)] + .02).join(' '));
-    if (!check) { writeFileSync(new URL('levels.js', import.meta.url), '// made by make-levels.mjs, one level per line; how to read them: rules.js\nexport default `\n' + lines.join('\n') + '\n`.trim().split(\'\\n\');\n'); writeFileSync(new URL('solutions.txt', import.meta.url), ways.join('\n') + '\n') } process.exit();
+    if (check) console.log('look at', todo.filter(l => share[l] < LEAST[hard(l)] - .02 || share[l] > MOST[hard(l)] + .02).map(l => l - base).join(' '));
+    if (!check) { writeFileSync(js, '// made by make-levels.mjs, one level per line; how to read them: rules.js\nexport default `\n' + lines.join('\n') + '\n`.trim().split(\'\\n\');\n'); writeFileSync(txt, ways.join('\n') + '\n') } process.exit();
   };
-  for (let k = 0; k < cpus().length; k++) { const w = new Worker(new URL(import.meta.url), {workerData: {bus: true, lines: check ? lines : null}}), next = () => { if (todo.length > at) w.postMessage(todo[at++]) }; w.on('error', e => { throw e }); w.on('message', ([l, m]) => { if (!m) throw Error('no level ' + l); share[l] = m.share; if (!check) { lines[l] = m.line; ways[l] = m.way.map(i => ABC[i]).join('') } if (!--left) done(); next() }); next() }
+  for (let k = 0; k < cpus().length; k++) { const w = new Worker(new URL(import.meta.url), {workerData: {bus: true, lines: check ? lines : null}}), next = () => { if (todo.length > at) w.postMessage(todo[at++]) }; w.on('error', e => { throw e }); w.on('message', ([l, m]) => { if (!m) throw Error('no level ' + l); share[l] = m.share; if (!check) { lines[l - base] = m.line; ways[l - base] = m.way.map(i => ABC[i]).join('') } if (!--left) done(); next() }); next() }
 }
 

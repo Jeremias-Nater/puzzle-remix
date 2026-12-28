@@ -1,7 +1,7 @@
 // All Aboard: send the crowd to the buses of their colours. The rules are in rules.js, scene.js draws, models.js holds the shapes.
 // This file ties them together. A tap counts at once; what is seen follows by a timetable: every passenger and bus has a list of trips with a start and an end.
 import {play, tone, buzz, el, now, calm} from './kit.js';
-import LEVELS from './levels.js';
+import LEVELS from './levels.js'; import CHALLENGE from './challenge.js'; // the second set: only hard levels
 import {SLOTS, DIRS, parse, go, path, free, waiting, won, lost} from './rules.js';
 import {createScene, ROAD, WAIT, CURB} from './scene.js'; import {CABIN, COLOR, seat} from './models.js';
 
@@ -13,20 +13,21 @@ const TIPS = {
   15: {en: 'The colour under a grey coat shows once the way out is free.', de: 'Die Farbe unter dem grauen Mantel zeigt sich, sobald der Weg frei ist.'},
   30: {en: 'More passengers come out of the subway when there is room.', de: 'Aus der Unterführung kommen weitere Passagiere, sobald Platz ist.'},
 };
+const tip = () => !hardSet || level === 30 ? TIPS[level] : null; // in both sets the first subway exit is in number 30
 const svg = p => `<svg viewBox="0 0 38 38" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const POWERS = [
   {id: 'lift', name: {en: 'Pick anyone', de: 'Beliebige Person holen'}, price: 25, icon: svg('<path d="M4 16a15 13 0 0 1 30 0z" fill="#ff7ac6" stroke="#fff"/><path d="M19 16v14M5 17l14 13 14-13"/>')},
   {id: 'place', name: {en: 'Two more places', de: 'Zwei Plätze mehr'}, price: 40, icon: svg('<rect x="3" y="11" width="15" height="16" rx="4" stroke-dasharray="5 4"/><rect x="21" y="11" width="15" height="16" rx="4" stroke-dasharray="5 4"/>')},
 ];
 
-let s = null, own = 0, level = 0, taps = 0, tight = false, used = false, placed = false, picking = null, ending = false, paused = false;
+let s = null, own = 0, level = 0, hardSet = false, taps = 0, tight = false, used = false, placed = false, picking = null, ending = false, paused = false;
 let men = [], buses = [], freeAt = [], shiftEnd = 0, until = 0, frame = 0, last = 0, skip = 0, slow = 0, shake = {}, hops = {}, open = new Set(), events = [], built = '';
 const sec = () => now() / 1000;
 
 const left = el('div', {id: 'left'}, '<svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="6" r="4.300"/><path d="M4 22v-4a8 7 0 0 1 16 0v4z"/></svg><b></b>');
 const kit = play({
-  id: 'bus', name: {en: 'All Aboard', de: 'Alle einsteigen'}, levels: LEVELS.length, hard: level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1,
-  start(l) { level = l; own++; s = parse(LEVELS[l]); taps = 0; tight = used = placed = ending = false; built = ''; settle(); if (TIPS[l]) kit.hint(TIPS[l]); layout(); wake(.1) },
+  id: 'bus', name: {en: 'All Aboard', de: 'Alle einsteigen'}, levels: LEVELS.length, challenge: CHALLENGE.length, hard: level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1,
+  start(l, challenge) { level = l; hardSet = !!challenge; own++; s = parse((hardSet ? CHALLENGE : LEVELS)[l]); taps = 0; tight = used = placed = ending = false; built = ''; settle(); if (tip()) kit.hint(tip()); layout(); wake(.1) },
   resize() { if (s) { layout(); wake(.1) } },
   pause(on) { paused = on; if (!on) wake(.1) },
   powers: POWERS, power, cancel() { if (picking) { const p = picking; picking = null; kit.hint(''); p(false); layout(); wake(.1) } },
@@ -106,7 +107,7 @@ function tap(i) {
   if (!kit.playing || ending || !s) return; const lift = !!picking, way = {who: i, path: path(s, i)};
   if (!lift && !way.path) return no(i);
   const hid = s.hidden.slice(), log = go(s, i); if (!log) return no(i);
-  taps++; tight ||= !s.slots.includes(-1); const was = open, t = sec(); open = new Set(free(s)); if (TIPS[level] && taps > 2) kit.hint(''); tone(620, 760, 0, .06, .08); buzz(8); count();
+  taps++; tight ||= !s.slots.includes(-1); const was = open, t = sec(); open = new Set(free(s)); if (tip() && taps > 2) kit.hint(''); tone(620, 760, 0, .06, .08); buzz(8); count();
   const end = show(log, way, lift); for (const q of open) if (!was.has(q) && !men[q].trips.length) hops[q] = t + .05 + Math.random() * .1;
   s.at.forEach((n, k) => { if (n < 0) return; const [x, , z] = cellAt(n); if (hid[k] && !s.hidden[k]) view.burst(x, .7, z, 9, ['#8a94ad', '#c3cadb'], {v: 1.3, up: 1.6, g: 3, r: .1, life: .45}); });
   if (lift) { const ok = picking; picking = null; kit.hint(''); layout(); ok(true) }
@@ -162,4 +163,4 @@ kit.canvas.addEventListener('pointerdown', e => { // whoever is drawn closest to
 });
 kit.canvas.addEventListener('webglcontextrestored', () => { view.restore(); wake(.1) });
 document.fonts?.load('700 60px Fredoka').then(() => { view.forget(); wake(.1) });
-self.test = {ready: l => !!s && level === l && kit.playing, spot: i => { const [x, , z] = cellAt(s.at[i]); return view.screen(x, .5, z).slice(0, 2) }, out: () => s.out, waiting: () => waiting(s)}; // for test.mjs
+self.test = {ready: (l, challenge = false) => !!s && level === l && hardSet === challenge && kit.playing, spot: i => { const [x, , z] = cellAt(s.at[i]); return view.screen(x, .5, z).slice(0, 2) }, out: () => s.out, waiting: () => waiting(s)}; // for test.mjs
