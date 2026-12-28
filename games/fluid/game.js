@@ -14,7 +14,7 @@ const kit=play({
   id:'fluid',name:{en:'Fluid Sort',de:'Fluid Sort'},levels:COUNT,start,resize,hard,
   powers:[
     {id:'undo',name:{en:'Undo',de:'Zurück'},icon:ICON.undo,price:5},
-    {id:'hint',name:{en:'Show a move',de:'Zug zeigen'},icon:ICON.hint,price:15},
+    {id:'hint',name:{en:'Show the next moves',de:'Nächste Züge zeigen'},icon:ICON.hint,price:15},
     {id:'tube',name:{en:'Extra tube',de:'Extra Glas'},icon:ICON.tube,price:40},
   ],
   power(id){ // false: nothing happened, so it costs nothing
@@ -22,10 +22,13 @@ const kit=play({
     if(id==='undo')return undo();
     if(id==='tube')return addTube();
     if(tip)return false; // it still shows
-    const way=solve(tubes,20000);if(!way){kit.hint(STUCK);return false}
-    settleAll();if(sel>=0)select(-1);tip=way[0];dirty();return true;
+    guided=GUIDED;guide();if(!tip){guided=0;kit.hint(STUCK);return false}
+    settleAll();if(sel>=0)select(-1);keep();dirty();return true;
   },
 });
+// one shown move hardly helps (measured with player.mjs: hard levels are won 3 points more often), five do (14 points)
+const GUIDED=5;let guided=0; // how many moves are still to be shown
+function guide(){tip=null;if(guided&&!solved(tubes))tip=solve(tubes,20000)?.[0]||null}
 const STUCK={en:'No way on from here. Undo, take an extra tube or start again.',de:'Hier geht es nicht weiter. Geh zurück, nimm ein Extra-Glas oder fang neu an.'};
 
 /* ---------- the level ---------- */
@@ -47,19 +50,20 @@ async function start(l){
   }
   if(own!==round)return;
   lv=l;const d=parse(text);tubes=d.tubes;par=d.par;first=tubes.length;shift=l;palette=Math.max(8,tubes.filter(t=>t).length);
-  log=[];sel=-1;tip=null;stuck=false;pours=[];sparks=[];looks=tubes.map(look);
+  log=[];sel=-1;tip=null;guided=0;stuck=false;pours=[];sparks=[];looks=tubes.map(look);
   if(fresh)resume(l);else keep();
   fresh=false;help();layout();dirty();
 }
 // the open level survives closing the app: phones often close it while it is in the background
 let fresh=true; // only the first level after opening goes on; every later start is a new try
 const KEY='game-fluid-open';
-function keep(){try{localStorage.setItem(KEY,JSON.stringify({l:lv,extra:tubes.length-first,log:wonAt?[]:log}))}catch(e){}}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify({l:lv,extra:tubes.length-first,guided,log:wonAt?[]:log}))}catch(e){}}
 function resume(l){
   let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(!s||s.l!==l||!Array.isArray(s.log))return;
   for(let i=0;i<Math.min(2,s.extra|0);i++){tubes=[...tubes,''];looks.push(look())}
   for(const [a,b,n] of s.log){if(!(tubes[a]&&tubes[b]!==undefined&&a!==b&&amount(tubes[a],tubes[b])===n))break;const next=move(tubes,a,b,n);if(solved(next))break;tubes=next;log.push([a,b,n])}
+  guided=Math.max(0,Math.min(GUIDED,s.guided|0));guide();
 }
 function help(){
   const was=stuck;stuck=!wonAt&&deadEnd(tubes);
@@ -86,7 +90,9 @@ function tap(i){
     settle(from);settle(i);
     const p={a:from,b:i,n,col:tubes[from].slice(-1),t0:q,before:tubes[from],target:a,y:liftNow(from)};
     sel=-1;looks[from].y=0;looks[from].from=0;
-    tubes=move(tubes,from,i,n);log.push([from,i,n]);tip=null;keep();
+    tubes=move(tubes,from,i,n);log.push([from,i,n]);
+    if(tip&&tip[0]===from&&tip[1]===i)guided--; // another move uses none up
+    guide();keep();
     looks[i].happy=q;
     if(!calm)pours.push(p);
     if(isDone(tubes[i])){
@@ -100,13 +106,13 @@ function tap(i){
 function settleAll(){for(let i=0;i<tubes.length;i++)settle(i)}
 function undo(){
   if(!log.length)return false;
-  settleAll();if(sel>=0)select(-1);tip=null;
-  const [a,b,n]=log.pop();tubes=move(tubes,b,a,n);looks[a].wave=looks[b].wave=now();looks[b].cork=-1e9;
+  settleAll();if(sel>=0)select(-1);
+  const [a,b,n]=log.pop();tubes=move(tubes,b,a,n);guide();looks[a].wave=looks[b].wave=now();looks[b].cork=-1e9;
   keep();sfx('down');help();dirty();return true;
 }
 function addTube(){
   if(tubes.length>=first+2){kit.hint({en:'There are only two extra tubes per level.',de:'Mehr als zwei Extra-Gläser gibt es nicht.'},2600);return false}
-  settleAll();tubes=[...tubes,''];looks.push(look());tip=null;keep();help();layout();dirty();return true;
+  settleAll();tubes=[...tubes,''];looks.push(look());guide();keep();help();layout();dirty();return true;
 }
 function finish(){
   const own=round,steps=log.length,stars=steps<=par+2?3:steps<=par*1.35+3?2:1;

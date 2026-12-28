@@ -105,18 +105,18 @@ export function createShow(view, on) { // on: {clink(strength), land(n), full(tr
     for (const m of marbles) { const x = m.x - m.px, z = m.z - m.pz, d = Math.hypot(x, z); if (d > .001 && m.st !== 'box' && m.st !== 'in') { axis.set(z / d, 0, -x / d); turn.setFromAxisAngle(axis, Math.min(2.5, d / R) * (m.st === 'belt' ? .55 : 1)); m.q.premultiply(turn) } m.px = m.x; m.pz = m.z }
   }
 
-  function draw(open, picking, shown) { // open: the boxes that can be tapped
+  function draw(open, picking, shown) { // open: the boxes that can be tapped; picking: while any box may be picked, those that help now hop
     const {put, label} = view; view.begin();
     for (let j = 0; j < N; j++) { const [x, z] = place(j); put('cup', x, .23, z, 1, view.dark); put('dent', x, .28, z, 1, view.hole) }
     const box = b => {
-      const i = b.i, tall = s.size[i] > 3, can = b.gone || open.has(i) || picking && !b.lid, shade = can ? 1 : .72; let y = 0, k = 1, x = b.x, q; const a = time - b.t;
-      if (b.gone) { y = a < .12 ? -.12 * Math.sin(a / .12 * Math.PI) : 0; if (b.end !== undefined) { const f = clamp((time - b.end) / .24); k = 1 - f * f; y = f * 1.6; q = view.turned(0, f * 1.2, 0) } else x += Math.sin(a * 60) * .05 } if (picking && !b.gone) y = .12 + .1 * Math.sin(time * 6 + i);
+      const i = b.i, tall = s.size[i] > 3, can = b.gone || (picking || open).has(i), shade = can ? 1 : .72; let y = 0, k = 1, x = b.x, q; const a = time - b.t;
+      if (b.gone) { y = a < .12 ? -.12 * Math.sin(a / .12 * Math.PI) : 0; if (b.end !== undefined) { const f = clamp((time - b.end) / .24); k = 1 - f * f; y = f * 1.6; q = view.turned(0, f * 1.2, 0) } else x += Math.sin(a * 60) * .05 } if (picking?.has(i) && !b.gone) y = .3 + .25 * Math.sin(time * 8 + i);
       if (b.shake) { const f = (time - b.shake) / .32; if (f > 1) b.shake = 0; else x += Math.sin(f * 26) * .16 * (1 - f) }
       if (k > .02) put(tall ? 'tall' : 'box', x, y + .06, b.z, k, b.lid === 1 && !b.lidT ? '#7d8aa8' : b.c, q, shade);
       const top = tall ? 1.56 : .8, seen = !(b.lid && !b.lidT);
       if (seen) for (const m of b.list) { m.x = m.px = x + m.ox; m.y = y + .02 + m.oy; m.z = m.pz = b.z + m.oz; put('marble', m.x, m.y, m.z, R, m.c, m.q, shade) }
       if (b.lid) { let ly = top - .1, f = 0; if (b.lidT) { f = clamp((time - b.lidT) / .4); ly += f * 4 * (1.6 - f); if (f === 1) b.lid = 0 } const g = 1 - f * f; if (g > .02) { put('lid', x + f * 1.2, ly + y, b.z, g, '#5a6a94', f ? view.turned(f * 1.5, f, f) : null, can ? 1 : .8); if (!f) label('?', x, ly + y + .6, b.z, 2.5) } }
-      if (b.ice) { put('ice', x, .82 + (tall ? .4 : 0), b.z, tall ? [1, 1.45, 1] : 1, '#d5f3ff'); label(b.ice, x, tall ? 2.1 : 1.65, b.z, 2.3) }
+      if (b.ice) { put('ice', x, .82 + (tall ? .4 : 0), b.z, tall ? [1, 1.45, 1] : 1, '#d5f3ff'); label(b.ice, x, tall ? 2.4 : 1.65, b.z, 2.3) }
     };
     for (const b of boxes) if (b) box(b);
     for (const t of chutes) { const [x, z] = view.cellAt(t.x, t.y), a = view.turnOf(t.dir); if (t.list.length) label(t.list.length, x - Math.cos(a) * .35, 1.75, z + Math.sin(a) * .35, 2.1); label('>', x + Math.cos(a) * 1.1, 1.74, z - Math.sin(a) * 1.1, 1.1, a) }

@@ -1,7 +1,8 @@
 import assert from 'node:assert'; import {readFileSync} from 'node:fs';
-import {NEED, parse, begin, place, isFree, won, full, face, bees} from './rules.js'; import {LEVELS} from './levels.js';
+import {NEED, parse, begin, place, isFree, won, full, face, bees, stackAt, dealFitting} from './rules.js'; import {LEVELS} from './levels.js';
 // plays the known solution of every level by the rules, without power-ups
 export function rules() {
+  fitting();
   assert(LEVELS.length >= 100); assert.equal(new Set(LEVELS.map(l => l.split('|').slice(0, 5).join('|'))).size, LEVELS.length);
   LEVELS.forEach((line, l) => {
     assert(/^\d+\|[2-8]\|\d\|([a-z]\d+)*\|[ .s12LMNfw/]+\|([0-2][0-9a-z])+$/.test(line), 'format ' + l); const L = parse(line), s = begin(L); assert(Object.keys(L.goals).length + (bees(s) ? 1 : 0) <= 3, 'more than three goals ' + l);
@@ -13,6 +14,14 @@ export function rules() {
       for (const x of steps) if (x.k === 'clear') { assert(x.n >= NEED); tiles -= x.n } assert.equal(s.st.join('').length, tiles, 'tiles lost ' + l); assert(won(L, s) || !full(L, s), 'full ' + l);
     }
     assert(won(L, s), 'no solution ' + l);
+  });
+}
+// the three stacks of the power-up meet their colour on the comb wherever the next twelve stacks allow it
+export function fitting() {
+  LEVELS.slice(0, 200).forEach((line, l) => {
+    const L = parse(line), s = begin(L); for (const [k, i] of L.way.slice(0, L.way.length >> 1)) place(L, s, k, i);
+    const meets = t => s.st.some((_, i) => isFree(L, s, i) && L.near[i].some(j => face(s, j) === t[t.length - 1])), could = Array.from({length: 12}, (_, n) => stackAt(L, s.drawn + n)).some(meets);
+    dealFitting(L, s); assert(s.tray.length === 3 && s.tray.every(t => t)); assert.equal(meets(s.tray[0]), could, 'stacks do not fit ' + l);
   });
 }
 export async function solve(page, frame, level) {
