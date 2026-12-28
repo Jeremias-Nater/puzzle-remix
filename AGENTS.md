@@ -61,7 +61,7 @@ A game has power-ups if well-known games of its kind have them: at most three, p
 | 25 | Help for a moment, or another order | stop the clock, magnet, mix the colours, move a stack, send any pig |
 | 40 | One piece less or one place more | magic wand, eat a gummy, extra tube, extra hole |
 | 40 | Go on after a lost level, once per level: enough time, lives or room for a real chance | 30 more seconds, 2 more lives |
-| 50 | Clears a lot at once | fetch three cars, a whole colour |
+| 50 | Clears a lot at once | fetch three cars, a pig fires everything at once |
 
 - Everything stays below the 60 coins for skipping a level. A normal win pays 20 to 40 coins and more with shops, so one win pays for a small help and two at the most for a big one.
 - A power-up that changes nothing costs nothing (`power()` returns false). One that needs a target can be called off for free.
