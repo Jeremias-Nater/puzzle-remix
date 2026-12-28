@@ -9,7 +9,7 @@ import {writeFileSync} from 'node:fs';
 import {runAll} from './run.mjs';
 import {COUNT,WORLDS,info,rank} from '../js/levels.js';
 import * as old from '../js/par.js';
-export const range=(n,type)=>type==='bonus'?[0,99]:n<4?[17,32]:n<10?[23,48]:[30,72];
+export const range=n=>n<4?[17,32]:n<10?[23,48]:[30,72];
 export const FASTEST=n=>n<4?13:n<10?16:20; // not even a quick player should be done sooner
 if(process.argv[1]===new URL(import.meta.url).pathname){
   const fix=process.argv.includes('--fix'),only=process.argv.slice(2).filter(a=>a!=='--fix'),list0=Array.from({length:COUNT},(_,i)=>i).filter(n=>!only.length||only.includes(String(n+1))||only.includes(WORLDS[info(n).world].id));
@@ -18,8 +18,8 @@ if(process.argv[1]===new URL(import.meta.url).pathname){
   for(let round=0;round<12&&list.length;round++){
     const again=[],quick=Object.fromEntries((await runAll(false,'fast',list)).map(x=>[x.n,x.t]));
     for(const x of await runAll(false,'normal',list)){
-      if(!x.won)throw Error('not winnable: level '+(x.n+1));PAR[x.n]=Math.ceil(x.t);const [lo,hi]=range(x.n,x.type);
-      if(x.t<lo||x.type!=='bonus'&&quick[x.n]<FASTEST(x.n)){SIZE[x.n]+=x.t<lo*.7?4:2;again.push(x.n)}else if(x.t>hi){SIZE[x.n]-=x.t>hi*1.4?3:1;again.push(x.n)}
+      if(!x.won)throw Error('not winnable: level '+(x.n+1));PAR[x.n]=Math.ceil(x.t);const [lo,hi]=range(x.n);
+      if(x.t<lo||quick[x.n]<FASTEST(x.n)){SIZE[x.n]+=x.t<lo*.7?4:2;again.push(x.n)}else if(x.t>hi){SIZE[x.n]-=x.t>hi*1.4?3:1;again.push(x.n)}
     }
     out();console.log(`round ${round+1}: ${again.length} too short or too long`);list=again;
   }

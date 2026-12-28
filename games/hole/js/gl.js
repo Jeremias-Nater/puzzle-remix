@@ -15,7 +15,7 @@ void main(){
   vec3 c=C*C;c=mix(c,vec3(1.,.62,.06)*(.55+.6*dot(c,vec3(.4))),X.x);
   c*=mix(vec3(.36,.33,.52),vec3(1.12,1.06,.96),d*d)+vec3(.1,.13,.16)*max(n.y,0.);
   c+=pow(max(dot(reflect(-l,n),v),0.),24.)*(.12+.5*X.x)+pow(1.-max(dot(n,v),0.),3.)*.1;
-  c=sqrt(c);if(night>0.)c*=mix(vec3(1),mix(vec3(1.08,1.,.9),vec3(.13,.13,.3),smoothstep(2.2,5.6,distance(P.xz,H[0].xy)/V)),night);c+=X.y*vec3(.3,.26,.12);
+  c=sqrt(c);if(night>0.)c*=mix(vec3(1),mix(vec3(1.08,1.,.9),vec3(.13,.13,.3),smoothstep(2.2,5.6,distance(P.xz,H[0].xy)/V)),night*(1.-min(1.,X.y*1.5)));c+=X.y*vec3(.3,.26,.12);
   if(P.y<0.)c*=mix(1.,.1,clamp(-P.y/depth,0.,1.));o=vec4(c,1);}`;
 const GV=`#version 300 es
 layout(location=0) in vec3 p;uniform mat4 M;uniform vec4 at;out vec2 P;void main(){P=at.xy+p.xz*at.z;gl_Position=M*vec4(P.x,0,P.y,1);}`;
