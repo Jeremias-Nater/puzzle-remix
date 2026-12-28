@@ -1,0 +1,19 @@
+# Piggy Pixels
+
+Tap a pig: it rides once around the picture and shoots the outermost cubes of its colour. Shots left? Then it needs one of 5 places to wait, and can go again. No place left: lost. 400 levels.
+
+| Path | What it is |
+|---|---|
+| `game.js` | The game inside the kit: camera, taps, animation, power-ups. |
+| `js/rules.js` | Rules and level format, without drawing, so node can run them. |
+| `js/gl.js`, `js/meshes.js`, `js/colors.js` | WebGL 2 renderer with shadows, the shapes (all built in code), the colours. |
+| `levels.txt` | One level per line, each with a known solution. Once levels are out: a level may be replaced, but never inserted, removed or moved. |
+| `room.js` | The room in the skyline. |
+| `tools/make-levels.mjs` | Made the levels. Needs playwright and the font Noto Color Emoji. About half a minute on 4 cores. |
+| `tools/pictures.mjs` | The pictures: a subject with an outline in front of a drawn scene. |
+
+- As many shots as cubes, per colour. Which levels are hard: `grade()` in `js/rules.js`. How hard: `WANT` in `tools/make-levels.mjs`, measured with a simple test player who doesn't look ahead. The kit marks them on the screen, the game doesn't.
+- Stars: 3 when at most 3 places were taken at once, 2 for 4, else 1.
+- From level 40 on, some pigs hide their colour until they are in front.
+- Owner: look and feel and picture quality like Pixel Flow, with a name, pigs and pictures of our own. No frogs.
+- The subjects come from [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google (font: SIL Open Font License 1.1).
