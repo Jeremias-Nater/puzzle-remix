@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Shelf Help</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--bg:#f7c98a;--muted:#f3dcc6;--panel:#7a4326;--btn:#a0623c;--line:#c08457}
+#powers{max-width:100%}#powers #k-again,#powers #k-skip{flex:none}
+/* a phone held sideways: the board has the whole height on the left (see layout() in game.js) */
+@media (max-height:520px) and (min-width:600px){#top{grid-template-columns:1fr auto auto}#slot{justify-items:end}#k-hint{max-width:346px}}
+#clock{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:190px;height:36px;border-radius:12px;background:var(--panel);overflow:hidden;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+#clock i{position:absolute;inset:0;background:var(--line);transform-origin:left}
+#clock u{position:absolute;bottom:0;height:9px;width:2px;background:#ffffff59}
+#clock b,#clock svg{position:relative;font-weight:600}
+#clock svg{width:20px;height:20px}
+#clock.low i{background:#d63a4c}
+#clock.ice i{background:#8fdcff}#clock.ice{color:#0f2a55}
+</style>
+</head><body><script type="module" src="game.js"></script></body></html>
