@@ -3,19 +3,17 @@
 // screw; with none left it falls off. Planks lie in layers and slide over each other, but never over a screw: so every screw can
 // always be reached. All planks off: won.
 // Everything is counted in whole numbers (a cell is 1000, a turn is 720), so every phone gets exactly the same swing.
-export const CELL = 1000, TURN = 720, HALF = 340, TOUCH = 540, ROOM = 520, FIT = 120; // half a plank's width; how near a screw comes to a plank; the same for putting one in; how exactly holes must lie over each other
+export const CELL = 1000, TURN = 720, HALF = 340, TOUCH = 540, ROOM = 420, FIT = 120; // half a plank's width; how near a screw comes to a plank; the same for putting one in, less, because a hole that is mostly in sight must take a screw; how exactly holes must lie over each other
 const SIN = Array.from({length: TURN}, (_, i) => Math.round(Math.sin(i * Math.PI * 2 / TURN) * 16384)), sin = a => SIN[a], cos = a => SIN[(a + TURN / 4) % TURN];
 export const turn = (x, y, a) => [Math.round((x * cos(a) - y * sin(a)) / 16384), Math.round((x * sin(a) + y * cos(a)) / 16384)];
 
-/* A level in one line:  par|WH|holes|screws|planks[|locks]
+/* A level in one line:  par|WH|holes|screws|planks
    Cells are single characters, row by row. holes: all holes of the board. screws: the holes with a screw.
-   planks, lowest first, split by a dot: path[,path]:holes. A path that ends where it starts is a solid plate.
-   locks: pairs of screw (its cell) and plank (its number as a character): the screw is locked until that plank has fallen. */
+   planks, lowest first, split by a dot: path[,path]:holes. A path that ends where it starts is a solid plate. */
 export const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_';
 export function parse(line) {
-  const [par, size, holes, screws, planks, locks = ''] = line.split('|'), W = +size[0], H = +size[1], at = c => { const i = ABC.indexOf(c); return [i % W * CELL, Math.floor(i / W) * CELL] };
-  const L = {par: +par, W, H, holes: [...holes].map(at), screws: [...screws].map(c => holes.indexOf(c)), planks: planks.split('.').map(t => plank(t, at)), locks: []};
-  for (let i = 0; i < locks.length; i += 2) L.locks.push([L.screws.indexOf(holes.indexOf(locks[i])), ABC.indexOf(locks[i + 1])]);
+  const [par, size, holes, screws, planks] = line.split('|'), W = +size[0], H = +size[1], at = c => { const i = ABC.indexOf(c); return [i % W * CELL, Math.floor(i / W) * CELL] };
+  const L = {par: +par, W, H, holes: [...holes].map(at), screws: [...screws].map(c => holes.indexOf(c)), planks: planks.split('.').map(t => plank(t, at))};
   return L;
 }
 function plank(text, at) {
@@ -50,7 +48,6 @@ const bits = m => { let n = 0; for (; m; m &= m - 1) n++; return n };
 // a position: at: the hole of every screw; occ: these holes as bits; p: the place of every plank, null when it has fallen
 const position = (at, p) => ({at, occ: at.reduce((m, h) => m | 1 << h, 0), p});
 export const begin = L => { L.poses = []; return position(L.screws.slice(), L.planks.map((p, i) => pose(L, i, p.o[0], p.o[1], 0))) };
-export const isLocked = (L, s, i) => L.locks.some(([a, p]) => a === i && s.p[p]);
 const taken = s => s.p.reduce((m, q) => q ? m | q.cover : m, s.occ);
 export const isFree = (L, s, h) => !(taken(s) >> h & 1);
 // one plank follows gravity. Returns its new place, the same one if it stays, or null when it falls
@@ -72,23 +69,25 @@ function swing(L, s, i, q, h) {
   }
   return a === q.a ? q : pose(L, i, now.x, now.y, a);
 }
-export function move(L, s, screw, hole) { // the caller has checked isFree and isLocked
+export function move(L, s, screw, hole) { // the caller has checked isFree
   const at = s.at.slice(), was = 1 << at[screw]; at[screw] = hole; const t = {at, occ: s.occ & ~was | 1 << hole, p: s.p.slice()};
   for (let i = 0; i < t.p.length; i++) if (t.p[i] && t.p[i].near & was) t.p[i] = settle(L, t, i); return t;
 }
 export const smash = (s, i) => ({...s, p: s.p.map((q, j) => j === i ? null : q)}); // the hammer
 export const drill = (L, list, x, y) => { L.holes.push([x, y]); L.poses = []; return list.map(s => position(s.at, s.p.map((q, i) => q && pose(L, i, q.x, q.y, q.a)))) }; // one more hole, in every position of the list
 export const won = s => s.p.every(p => !p);
-export function moves(L, s) { const no = taken(s), out = []; for (let i = 0; i < s.at.length; i++) if (!isLocked(L, s, i)) for (let h = 0; h < L.holes.length; h++) if (!(no >> h & 1)) out.push([i, h]); return out }
+export function moves(L, s) { const no = taken(s), out = []; for (let i = 0; i < s.at.length; i++) for (let h = 0; h < L.holes.length; h++) if (!(no >> h & 1)) out.push([i, h]); return out }
 export const freeHoles = (L, s) => L.holes.length - bits(taken(s));
 const holding = s => bits(s.p.reduce((m, q) => q ? m | q.fit & s.occ : m, 0)); // each of these screws has to move at least once
-const key = s => s.occ + '|' + s.p.map(p => p ? p.k : '').join(';'); // a locked screw can't move, so which screw is where makes no difference
+const key = s => s.occ + '|' + s.p.map(p => p ? p.k : '').join(';'); // which screw is where makes no difference
 // the shortest way to win: a list of [screw, hole]. null: there is none. undefined: not found within `limit` positions
-export function solve(L, s, limit = 5000) {
+export function solve(L, s, limit) { const it = search(L, s, limit); for (;;) { const r = it.next(); if (r.done) return r.value } }
+// the same in small steps, so that the game can go on meanwhile
+export function* search(L, s, limit = 5000) {
   const seen = new Set([key(s)]), rows = [], add = n => { const f = (n.g + n.h) * 64 - n.g; (rows[f] ||= []).push(n); return f }; add({s, g: 0, h: holding(s)}); let count = 0;
   for (let f = 0; f < rows.length; f++) while (rows[f]?.length) {
     const n = rows[f].pop(); if (won(n.s)) { const way = []; for (let m = n; m.up; m = m.up) way.unshift(m.by); return way }
-    if (++count > limit) return undefined; let low = f;
+    if (++count > limit) return undefined; if (count % 40 === 0) yield; let low = f;
     for (const by of moves(L, n.s)) { const t = move(L, n.s, ...by), k = key(t); if (seen.has(k)) continue; seen.add(k); low = Math.min(low, add({s: t, g: n.g + 1, h: holding(t), up: n, by})) }
     f = low;
   }

@@ -8,9 +8,9 @@ const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15,
 /* ---------- what a level should be like ---------- */
 export function wish(l) {
   const g = grade(l), after = l > 0 && grade(l - 1) > 0, up = Math.min(1, l / 100), wave = after ? 0 : [0, .3, .6, .2, .8, .4, 1, .1, .7, 0][l % 10];
-  if (l < 10) return {planks: [1, 2, 2, 3, 3, 3, 4, 4, 5, 5][l], W: 5, H: l < 3 ? 6 : 7, empty: 2, shapes: l < 3 ? 1 : l < 6 ? 2 : 3, wins: [l < 6 ? 90 : 80, 100], extra: 1, locks: 0};
+  if (l < 10) return {planks: [1, 2, 2, 3, 3, 3, 4, 4, 5, 5][l], W: 5, H: l < 3 ? 6 : 7, empty: 2, shapes: l < 3 ? 1 : l < 6 ? 2 : 3, wins: [l < 6 ? 90 : 80, 100], extra: 1};
   const n = 5 + up * 2 + wave * 3 * (.4 + .6 * up) + g, W = n < 6.5 ? 5 : n < 8.5 ? 6 : 7;
-  return {planks: Math.round(n), W, H: W + 2, empty: g ? 2 : l % 3 ? 2 : 3, shapes: l < 20 ? 3 : 4, locks: l >= 40 && l % 4 === 3 ? 1 + (l > 200 && l % 8 === 7) : 0, extra: 9,
+  return {planks: Math.round(n), W, H: W + 2, empty: g ? 2 : l % 3 ? 2 : 3, shapes: l < 20 ? 3 : 4, extra: 9,
     wins: after ? [92, 100] : g ? WINS[g] : [WINS[0][0], 100 - Math.round(wave * up * 8)]};
 }
 
@@ -38,9 +38,8 @@ function make(w, r) {
   }
   const free = [], under = []; for (let q = 0; q < W * H; q++) if (!screws.has(q)) (planks.some(o => over(o, q)) ? under : free).push(q); if (free.length < w.empty) return null;
   const empty = []; for (let i = 0; i < w.empty; i++) { const from = i && under.length && r() < .55 ? under : free; empty.push(...from.splice(r() * from.length | 0, 1)) }
-  const cs = [...screws].map(q => c(...xy(q))), holes = cs.concat(empty.map(q => c(...xy(q)))).sort((a, b) => ABC.indexOf(a) - ABC.indexOf(b)); let locks = '';
-  for (let i = 0; i < w.locks; i++) { const s = pick(cs), k = r() * planks.length | 0; if (locks.includes(s) || planks[k].holes.includes(s) || [...locks].some((x, j) => j % 2 && x === ABC[k])) return null; locks += s + ABC[k] }
-  return `${W}${H}|${holes.join('')}|${cs.join('')}|${planks.map(p => p.path + ':' + p.holes.join('')).join('.')}${locks && '|' + locks}`;
+  const cs = [...screws].map(q => c(...xy(q))), holes = cs.concat(empty.map(q => c(...xy(q)))).sort((a, b) => ABC.indexOf(a) - ABC.indexOf(b));
+  return `${W}${H}|${holes.join('')}|${cs.join('')}|${planks.map(p => p.path + ':' + p.holes.join('')).join('.')}`;
 }
 // An attentive player, imitated: looks one move ahead, likes planks to fall and holes to come free, sometimes overlooks something,
 // doesn't take the same screw twice in a row. Wins if all planks are off before nothing goes any more or it gets far too long.
@@ -63,8 +62,9 @@ function wins(L, par, r, n, more) {
 }
 // counted again with new games, because the one that just fits was often only lucky
 const holds = (l, L, r) => { const [a, b] = WINS[grade(l)], e = wins(L, L.screws.length, r, 500); return e >= a && e <= b ? e : null };
+const write = way => way.map(([a, h]) => ABC[a] + ABC[h]).join('');
 function level({l, old}) {
-  if (old) { const e = holds(l, parse(old.line), rng(l * 104729 + 5)); if (e !== null) return {l, miss: 0, ...old, wins: e, extra: 0} }
+  if (old) { const L = parse(old.line), e = holds(l, L, rng(l * 104729 + 5)), way = e !== null && solve(L, begin(L), 4000); if (way) return {l, miss: 0, line: old.line.replace(/^\d+/, way.length), way: write(way), wins: e, extra: way.length - L.screws.length} }
   const w = wish(l), r = rng(l * 7919 + (old ? 31 : 17)); let best = null, miss = 1e9, seen = 0;
   for (let t = 0; t < 400000; t++) {
     if (best && seen > 400) break;
@@ -72,7 +72,7 @@ function level({l, old}) {
     if (L.holes.length > 26 || s.p.some((q, i) => settle(L, s, i) !== q) || !drillSpot(L, s) || !freeHoles(L, s)) continue; seen++;
     let easy = wins(L, L.screws.length, r, 100, w.wins); const off = Math.max(0, w.wins[0] - easy, easy - w.wins[1]); if (off >= miss) continue; if (!off && (easy = holds(l, L, r)) === null) continue;
     const way = solve(L, s, 4000); if (!way || way.length - L.screws.length > w.extra) continue;
-    miss = off; best = {line: way.length + '|' + text, way: way.map(([a, h]) => ABC[a] + ABC[h]).join(''), wins: easy, extra: way.length - L.screws.length, seen}; if (!off) break;
+    miss = off; best = {line: way.length + '|' + text, way: write(way), wins: easy, extra: way.length - L.screws.length, seen}; if (!off) break;
   }
   return {l, miss, ...best};
 }
