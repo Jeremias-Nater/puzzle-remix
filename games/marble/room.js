@@ -6,5 +6,5 @@ export default ({THREE, mergeGeometries, paint, at, sph, cyl, rbox, sec, R, FLOO
       ...[-1, 0, 1].map(x => paint(at(sph(.082, 8, 6), x * .145, .22, .04), c(2 + x))), ...[-1, 1].map(x => paint(at(sph(.082, 8, 6), x * .076, .355, 0), c(x < 0 ? 4 : 2)))]),
     low: mergeGeometries([box(0, .06, 0, .56, .12, .34, '#e0b274'), box(0, .2, 0, .52, .2, .28, c(0)), box(0, .34, 0, .3, .12, .16, c(1))])} };
   const {figure, low} = make(0);
-  return {wall: '#9edcd2', figure, low, row: [make(1), make(2), make(3)], decor: mergeGeometries([sec(1.45, R + .07, FULL, .08, FLOOR - .02, '#c98f5a', 0, 6)]), roof: at(figure.clone(), 0, 0, 0, 0, 0, 0, 7.4)};
+  return {wall: '#9edcd2', figure, low, row: [make(1), make(2), make(3)], decor: mergeGeometries([sec(1.45, R - .02, FULL, .03, .125, '#c98f5a', 0, 6)]), roof: at(figure.clone(), 0, 0, 0, 0, 0, 0, 7.4)};
 };

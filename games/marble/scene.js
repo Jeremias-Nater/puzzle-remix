@@ -6,7 +6,8 @@ export const COLORS = ['#ee2b3b', '#ff8a12', '#ffd21c', '#2fae3e', '#19c7d6', '#
 export const CELL = 3.72, GAP = 1.02, R = .48; // from box to box, from marble to marble in a box, radius of a marble
 export const TRAY = {x: [-6.15, -2.05, 2.05, 6.15], z: 11.55, step: 1.86}; // the queues of trays
 export const BELT = {l: 6.2, r: 2.3, z: 7.45, y: .3}; // half the length of the straight parts, radius of the bends
-export const FUNNEL = {top: .5, end: 3.7, mouth: 2.25, gate: 4.25, pin: .2, pins: half => [[-half * .43, 1.25], [half * .43, 1.25], [0, 2.1]], half: c => Math.max(5.6, c * CELL / 2 - .1)};
+// The pins stand far enough from the rails and from each other that two marbles side by side pass
+export const FUNNEL = {top: .5, end: 3.7, mouth: 2.25, gate: 4.25, pin: .2, pins: half => [[-half * .36, 1.1], [half * .36, 1.1], [0, 2.1]], half: c => Math.max(5.6, c * CELL / 2 - .1)};
 const LEN = 4 * BELT.l + 2 * Math.PI * BELT.r;
 // the place on the belt after f (0 to 1) of a lap, from the middle of the upper part to the left
 export function track(f) {
