@@ -1,6 +1,6 @@
 // Marble Run: empty the boxes so that every marble finds a tray of its colour. The rules are in rules.js, show.js moves the marbles, scene.js draws.
 import {play, tone, buzz, now} from './kit.js';
-import LEVELS from './levels.js';
+import LEVELS from './levels.js'; import CHALLENGE from './challenge.js';
 import {parse, clone, go, sweep, pull, useful, free, won, lost} from './rules.js';
 import {createScene, CELL} from './scene.js'; import {createShow} from './show.js';
 
@@ -13,16 +13,17 @@ const TIPS = {
   45: {en: 'Tall boxes hold twice as many marbles.', de: 'Hohe Kisten enthalten doppelt so viele Murmeln.'},
   65: {en: 'The ice melts a little with every box you empty.', de: 'Das Eis schmilzt mit jeder Kiste, die du leerst.'},
 };
+const LATER = {30: TIPS[30], 40: TIPS[45], 50: TIPS[65]}; // the same things in the challenge levels, where they come sooner
 const svg = p => `<svg viewBox="0 0 38 38" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const POWERS = [
   {id: 'any', name: {en: 'Open any box', de: 'Beliebige Kiste öffnen'}, price: 25, icon: svg('<rect x="5" y="17" width="28" height="16" rx="4" fill="#ff8a12"/><path d="M19 3v9M8 6l4 6M30 6l-4 6"/>')},
   {id: 'pull', name: {en: 'Bring matching trays to the front', de: 'Passende Schalen nach vorn holen'}, price: 25, icon: svg('<rect x="3" y="5" width="14" height="9" rx="3" fill="#ffd21c"/><rect x="21" y="24" width="14" height="9" rx="3" fill="#2fae3e"/><path d="M23 9h7v9M27 15l3 3 3-3M15 29H8v-9M5 23l3-3 3 3"/>')},
   {id: 'sweep', name: {en: 'Clear the belt', de: 'Band leeren'}, price: 50, icon: svg('<rect x="3" y="21" width="32" height="13" rx="6.5"/><circle cx="12" cy="9" r="4.500" fill="#ee2b3b"/><circle cx="26" cy="9" r="4.500" fill="#2a5cf0"/>')},
 ];
-let s = null, level = 0, taps = 0, used = false, most = 0, picking = null, helpful = new Set(), waiting = null, ending = 0, paused = false, open = new Set(), frame = 0, last = 0, slow = 0, built = '', run = 0, note = 0, noteAt = 0, clinkAt = 0;
+let s = null, level = 0, tough = false, tip = null, taps = 0, used = false, most = 0, picking = null, helpful = new Set(), waiting = null, ending = 0, paused = false, open = new Set(), frame = 0, last = 0, slow = 0, built = '', run = 0, note = 0, noteAt = 0, clinkAt = 0;
 const kit = play({
-  id: 'marble', name: {en: 'Marble Run', de: 'Murmelbahn'}, levels: LEVELS.length, hard: level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1,
-  start(l) { level = l; run++; s = parse(LEVELS[l]); taps = 0; used = false; most = ending = 0; if (TIPS[l]) kit.hint(TIPS[l]); layout(); show.reset(s); look(); wake() },
+  id: 'marble', name: {en: 'Marble Run', de: 'Murmelbahn'}, levels: LEVELS.length, hard: level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1, challenge: CHALLENGE.length,
+  start(l, challenge) { level = l; tough = !!challenge; tip = (tough ? LATER : TIPS)[l]; run++; s = parse((tough ? CHALLENGE : LEVELS)[l]); taps = 0; used = false; most = ending = 0; if (tip) kit.hint(tip); layout(); show.reset(s); look(); wake() },
   resize() { if (s) { layout(); wake() } },
   pause(on) { paused = on; if (!on) wake() },
   powers: POWERS, power, cancel() { if (waiting) { const w = waiting; waiting = null; w(false) } if (picking) { const p = picking; picking = null; kit.hint(''); layout(); p(false) } },
@@ -53,7 +54,7 @@ function layout() {
 function no(i) { show.shake(i); tone(210, 160, 0, .1, .12, 'triangle'); buzz([8, 30, 8]) }
 function tap(i) {
   if (!kit.playing || ending || waiting) return; const any = !!picking, log = go(s, i, any); if (!log) return no(i);
-  taps++; if (any) used = true; show.pour(i, log); look(); tone(330, 520, 0, .09, .12, 'triangle'); tone(150, 110, 0, .08, .16); buzz(10); if (TIPS[level] && taps > 1) kit.hint('');
+  taps++; if (any) used = true; show.pour(i, log); look(); tone(330, 520, 0, .09, .12, 'triangle'); tone(150, 110, 0, .08, .16); buzz(10); if (tip && taps > 1) kit.hint('');
   if (picking) { const ok = picking; picking = null; kit.hint(''); layout(); ok(true) } after();
 }
 function after() { if (won(s)) ending = 1; else if (lost(s)) ending = 2 } // how it ends is clear; the marbles still have to get there
@@ -75,4 +76,4 @@ kit.canvas.addEventListener('pointerdown', e => { // the box under the finger, o
 });
 kit.canvas.addEventListener('webglcontextrestored', () => { view.restore(); wake() });
 document.fonts?.load('700 60px Fredoka').then(() => view.forget());
-self.test = {speed: 1, ready: l => !!s && level === l && kit.playing, spot: i => { const [x, z] = view.cellAt(s.at[i] % s.c, s.at[i] / s.c | 0); return view.screen(x, .6, z) }, out: () => s.out, idle: () => show.idle(), get s() { return s }}; // for test.mjs
+self.test = {speed: 1, ready: (l, challenge) => !!s && level === l && tough === !!challenge && kit.playing, spot: i => { const [x, z] = view.cellAt(s.at[i] % s.c, s.at[i] / s.c | 0); return view.screen(x, .6, z) }, out: () => s.out, idle: () => show.idle(), get s() { return s }}; // for test.mjs

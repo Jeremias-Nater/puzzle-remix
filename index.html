@@ -37,16 +37,18 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 #hands{position:absolute;inset:0;width:auto!important;touch-action:none}#home>:where(:not(#hands)){position:relative;pointer-events:none}#home button{pointer-events:auto}
 #next{margin-top:auto!important;display:grid;gap:10px;transition:.3s cubic-bezier(.2,1.4,.4,1)}#next.off{opacity:0;transform:translateY(40px)}#next.off button{pointer-events:none}
 #swap{width:56px;flex:none;display:grid;place-items:center}#choice{justify-self:end;display:grid;gap:6px;padding:8px;border-radius:20px;background:var(--sheet);color:var(--ink);box-shadow:0 6px 24px #0004}#choice button{min-height:48px;padding:0 18px;border-radius:14px;background:var(--fill);font-size:18px;font-weight:600}
-#alt{display:flex;gap:8px}#alt button{min-height:56px;border-radius:20px;background:var(--glass);color:var(--on);font-size:18px;font-weight:600;line-height:1.2}#other{flex:1;display:flex;align-items:center;gap:12px;padding:6px 14px 6px 8px;text-align:left}#other img{width:33px;height:44px;border-radius:9px;object-fit:cover;flex:none}#other small{display:block;font-size:14px;font-weight:500;line-height:1.1}
+#alt{display:flex;gap:8px}#alt button{min-height:56px;border-radius:20px;background:var(--glass);color:var(--on);font-size:18px;font-weight:600;line-height:1.2}#other{flex:1;display:flex;align-items:center;gap:12px;padding:6px 14px 6px 8px;text-align:left}#other img{width:33px;height:44px;border-radius:9px;object-fit:cover;flex:none}.fire{position:relative}.fire:after{content:'';position:absolute;left:30px;top:2px;width:30px;height:30px;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff)}#other.fire:after{left:23px;top:0;width:25px;height:25px}#other small{display:block;font-size:14px;font-weight:500;line-height:1.1}
 .big{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:8px 14px 8px 8px;text-align:left;border-radius:22px;background:var(--hot);color:#fff;font-size:clamp(18px,5.4vw,23px);font-weight:700;line-height:1.15}.big b,.big small{display:block;font-weight:inherit}.big small{font-size:15px;font-weight:500}.big img{width:42px;height:56px;border-radius:12px;object-fit:cover;flex:none}.big:active,#alt button:active{transform:scale(.98)}
 #say{position:fixed;left:16px;right:16px;bottom:calc(var(--b) + 178px);margin:auto;width:fit-content;max-width:360px;padding:9px 16px;border-radius:16px;background:var(--glass);color:var(--on);font-weight:600;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:4}#say.on{opacity:1}
 #home[hidden]~#rank{display:none}#rank{position:fixed;inset:25% 0 auto;text-align:center;pointer-events:none;color:#fff;font-weight:600;opacity:0;z-index:4}#rank b{display:block;font-size:clamp(34px,15vw,64px);line-height:1.05;-webkit-text-stroke:10px #f0386b;paint-order:stroke fill}#rank span{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:14px;background:var(--glass);color:var(--on)}
 #home>h1.off{position:absolute;opacity:0;pointer-events:none}h1{flex:none;color:var(--on);margin:14px auto 0;text-align:center;white-space:nowrap;font-size:clamp(38px,13.2vw,72px);font-weight:700;line-height:.86;letter-spacing:-.01em}
 h2{margin-block:0;font-size:24px;line-height:1.2;font-weight:700}
-#install button{min-height:50px;border-radius:16px;background:var(--fill);font-weight:600}
-#install{position:fixed;inset:0;z-index:9;display:grid;overflow:auto;padding:calc(var(--t) + 16px) 16px calc(var(--b) + 16px);background:rgba(40,10,55,.6)}
+#install button,#dare button{min-height:50px;border-radius:16px;background:var(--fill);font-weight:600}
+#install,#dare{position:fixed;inset:0;z-index:9;display:grid;overflow:auto;padding:calc(var(--t) + 16px) 16px calc(var(--b) + 16px);background:rgba(40,10,55,.6)}
 .card{margin:auto;width:min(420px,100%);display:grid;gap:10px;background:var(--sheet);border-radius:26px;padding:22px}
-.card p{margin:0;color:var(--sub)}#install button.go{background:var(--hot);color:#fff;font-size:18px}
+.card p{margin:0;color:var(--sub)}#install button.go,#dare button.go{background:var(--hot);color:#fff;font-size:18px}
+#dare{background:rgba(40,10,55,.35)}#dare .card{text-align:center;color:#3b1650}#dare h2{font-size:28px}#dare ul{margin:4px 0;padding:0;list-style:none;display:grid;gap:8px;text-align:left}#dare li{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:var(--fill);font-weight:600;line-height:1.25}#dare li i{flex:none;width:30px;height:30px;display:grid;place-items:center;color:#7a3fd0}#dare li svg{width:28px;height:28px}.flame{width:28px;height:28px}
+.flame,.fire:after{background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 1.500c.6 4.200 6.500 6.500 6.500 13a7.500 7.500 0 0 1-15 0c0-3 1.500-5 3-6.500.2 1.700.9 2.700 2 3.200C9.300 7.500 10.500 4 13 1.500z" fill="%23ff8a00"/><path d="M12.300 11.500c.3 2 3 3 3 5.600a3.300 3.300 0 0 1-6.600 0c0-2.300 2.300-3.200 3.600-5.600z" fill="%23fff3c4"/></svg>') center/contain no-repeat}
 .app{display:flex;align-items:center;gap:14px;margin-bottom:4px}.app img{width:60px;height:60px;border-radius:14px;flex:none}
 #install ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 #install li{display:flex;align-items:center;gap:14px;padding:8px 12px;border-radius:14px;background:var(--fill);font-weight:600;line-height:1.3}
@@ -73,6 +75,7 @@ body:has(#stage iframe.moving) #stage iframe{pointer-events:none}#wipe{position:
 <div id="rank" role="status"><b></b><span></span></div>
 <div id="wipe"><img alt=""></div>
 <div id="install" hidden></div>
+<div id="dare" role="dialog" hidden></div>
 <div id="probe"></div>
 <div id="note" role="status" hidden></div>
 <script type="module" src="remix.js"></script>
