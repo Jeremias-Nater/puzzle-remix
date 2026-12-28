@@ -1,6 +1,6 @@
 # Notes for coding agents
 
-No build step, no dependencies. German or English, by the phone's language.
+No build step, no dependencies. German and English, by the phone's language.
 
 | Path | What it is |
 |---|---|
@@ -34,6 +34,16 @@ No build step, no dependencies. German or English, by the phone's language.
 - Power-ups cost coins, winning pays coins (20 to 40, hard levels 20 more, super hard ones 50). A level can be skipped for coins, and for free after 3 failed tries. Prices grow slowly in even steps (`prices.js`).
 - Nobody gets stuck in a game: see "How hard levels are".
 - More games will follow.
+
+## German and English
+
+Everything a player reads comes in both, as in Swellrider.
+
+- The language follows the phone: the first of the browser's languages that is German or English. Every German (de-CH, de-AT, gsw) is the same German, anything else falls back to English. No switch in the menu. `?lang=de` or `?lang=en` forces one for testing, also for the games in the mix.
+- Every text is `{en: '…', de: '…'}` and goes through `say()`; `kit.hint`, `kit.lose` and the names in `play()` do that themselves. `isDE` (`base.js`, `kit.js`) is the only place that decides: never look at `navigator.language`.
+- That includes texts drawn on a canvas, `aria-label`s and the `name` in `game.json`. No words in pictures.
+- German says "du" and has no "ß" (one text for Switzerland too).
+- Look at both before pushing: `/games/<id>/?lang=de` and `?lang=en`. `tools/test.mjs` finds missing German, "ß" and own language checks.
 
 ## Add a game
 
