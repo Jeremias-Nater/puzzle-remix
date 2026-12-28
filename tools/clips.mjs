@@ -19,7 +19,7 @@ export async function clips(ids, most = .03) {
           if (h > TOP && h < FH) hit('lintel', Math.min(h - TOP, (R + .05) * w - r));
           if (h < FLOOR) hit('floor', Math.min(FLOOR - h, R * w - r)); else if (h < FLOOR + .05) hit('balcony', Math.min(FLOOR + .05 - h, balcony * w - r));
           hit('back wall', 1.5 * w - r); if (h > FH + .07) hit('floor above', Math.min(h - FH - .07, (R + .33) * w - r));
-          if ((q === l && side < -edge || q === e && side > edge) && h < TOP) hit('post', Math.min((Math.abs(side) - edge) * r, (R + .025) * w - r));
+          if ((q === l && !(S.LONG.test(k) && r < (R + .025) * w) && side < -edge || q === e && side > edge) && h < TOP) hit('post', Math.min((Math.abs(side) - edge) * r, (R + .025) * w - r));
           if (q < l || q > e) hit('next room', Math.min((R + .05) * w - r, (STEP / 2 - Math.abs(side)) * r));
           if (shop && r > (R + .03) * w && h < FH) hit('awning', Math.min(h - .675, (R + .22) * w - r));
         }

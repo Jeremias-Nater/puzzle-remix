@@ -38,14 +38,29 @@ const DEC=[
 DEC[0]=mergeGeometries([DEC[0],sec(1.45,1.52,FULL,.02,.3,'#4c9a63',0)]);
 // something long that runs along the rooms, e.g. a snake: f(u) gives [distance from the middle of the tower, height, half depth, half height,
 // corners: 1 round, .4 a soft box] for u from -.5 to .5, the left and right border of a room. Where f fits at the borders, room follows room without a seam.
-// tint(u, a): how bright, a: the angle around it, 0 is the front, PI/2 the top
-export const loft=(f,{from=-.5,to=.5,n=14,m=10,c='#fff',tint}={})=>{const P=[],I=[],K=[],k=new THREE.Color(c);for(let i=-1;i<=n+1;i++){const u=from+(to-from)*i/n,[r,y,a,b,e=1]=f(Math.min(to>.49?1:to,Math.max(from<-.49?-1:from,u)));for(let j=0;j<=m;j++){const v=j/m*Math.PI*2,q=Math.cos(v),h=Math.sin(v),R1=r+a*Math.sign(q)*Math.abs(q)**e,t=tint?tint(u,v):1;P.push(Math.sin(u*STEP)*R1,y+u*RISE+b*Math.sign(h)*Math.abs(h)**e,Math.cos(u*STEP)*R1);K.push(k.r*t,k.g*t,k.b*t)}}
+// tint(u, a): how bright, or a colour; a: the angle around it, 0 is the front, PI/2 the top
+export const loft=(f,{from=-.5,to=.5,n=14,m=10,c='#fff',tint}={})=>{const P=[],I=[],K=[],k=new THREE.Color(c);for(let i=-1;i<=n+1;i++){const u=from+(to-from)*i/n,[r,y,a,b,e=1]=f(Math.min(to>.49?1:to,Math.max(from<-.49?-1:from,u)));for(let j=0;j<=m;j++){const v=j/m*Math.PI*2,q=Math.cos(v),h=Math.sin(v),R1=r+a*Math.sign(q)*Math.abs(q)**e,t=tint?tint(u,v):1,[x,z,q2]=t.isColor?[t.r,t.g,t.b]:[k.r*t,k.g*t,k.b*t];P.push(Math.sin(u*STEP)*R1,y+u*RISE+b*Math.sign(h)*Math.abs(h)**e,Math.cos(u*STEP)*R1);K.push(x,z,q2)}}
  const w=m+1;for(let i=0;i<n+2;i++)for(let j=0;j<m;j++){const o=i*w+j;I.push(o,o+w,o+1,o+1,o+w,o+w+1)}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));g.setIndex(I);g.computeVertexNormals();const N=g.attributes.normal;for(let i=0;i<n+3;i++){const x=i*w,y=x+m,v=new THREE.Vector3(N.getX(x)+N.getX(y),N.getY(x)+N.getY(y),N.getZ(x)+N.getZ(y)).normalize();N.setXYZ(x,v.x,v.y,v.z);N.setXYZ(y,v.x,v.y,v.z)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(K),3));g.setIndex(I);g.computeVertexNormals();const N=g.attributes.normal;for(let i=0;i<n+3;i++){const x=i*w,y=x+m,v=new THREE.Vector3(N.getX(x)+N.getX(y),N.getY(x)+N.getY(y),N.getZ(x)+N.getZ(y)).normalize();N.setXYZ(x,v.x,v.y,v.z);N.setXYZ(y,v.x,v.y,v.z)}
  g.setIndex(I.slice(m*6,-m*6));return g.toNonIndexed()};
+// moves something that stands in the middle of the room, at its distance, along the floor to u (-.5 to .5)
+const along=(g,u)=>g.rotateY(u*STEP).translate(0,u*RISE,0);
 // flat things on the back wall
 const hang=(g,x,y,out=0)=>{const a=x/1.53;return at(g,Math.sin(a)*(1.525+out),y+x/(R*STEP)*RISE,Math.cos(a)*(1.525+out),0,a,0)};
-const wall=shade(sec(1.4,1.5+.02,FULL,FH-.19,.1,'#fff',0,5));
+// the furniture along the back walls
+{const bar=(x,y,w,h,c,o=0,rz=0)=>{const g=new THREE.BoxGeometry(w,h,.025);if(rz)g.rotateZ(rz);return paint(hang(g,x,y,o),c)},disc=(x,y,q,c,o=0,h=.02,n=14)=>paint(hang(cyl(q,q,h,n).rotateX(Math.PI/2),x,y,o),c),add=(i,...l)=>{DEC[i]=mergeGeometries([DEC[i],...l.flat()])},
+ flask=(x,y,z,c,q=1)=>[paint(at(cyl(.02*q,.055*q,.09*q,10),x,y+.045*q,z),c),paint(at(cyl(.017*q,.017*q,.05*q,8),x,y+.11*q,z),'#f4fbff')];
+ // garden: a picket fence and the sun
+ add(0,[-.42,-.3,-.18,-.06,.06,.18,.3,.42].map(x=>bar(x,.3,.06,.3,'#f6efe0',.02)),disc(-.2,.6,.075,'#ffe066'));
+ // village: hills and far little houses behind the street
+ add(1,[[-.36,.2,'#7ccf86'],[-.05,.26,'#69c077'],[.32,.22,'#7ccf86']].map(([x,q,c])=>paint(hang(new THREE.SphereGeometry(q,12,6,0,Math.PI*2,0,Math.PI/2).scale(1.1,.95,.3),x,.17),c)),[[-.3,.4,'#ffe3b0'],[.27,.4,'#ffd0c0']].map(([x,y,c])=>bar(x,y,.1,.09,c,.05)),[[-.3,.47],[.27,.47]].map(([x,y])=>paint(hang(new THREE.ConeGeometry(.085,.07,4).rotateY(Math.PI/4),x,y,.05),'#e8604c')));
+ // laboratory: a shelf full of flasks
+ add(2,sec(1.5,1.63,FULL,.025,.47,'#fff',0,5),[[-.42,'#ff7fc0'],[-.31,'#6fe08a'],[-.2,'#ffd23f'],[.2,'#ff9a3d'],[.31,'#58c8ff'],[.42,'#b48cff']].flatMap(([x,c],i)=>flask(Math.sin(x/1.57)*1.57,.495+x/(R*STEP)*RISE,Math.cos(x/1.57)*1.57,c,i%2?1.15:.95)));
+ // garage: tyres, a tool chest, a round road sign and a checked stripe
+ add(3,[0,1,2].map(i=>paint(at(tor(.075,.034,7,14),-.36,.235+i*.065,1.66,Math.PI/2),'#2b2638')),paint(at(rbox(.2,.2,.13,.02),.33,.28,1.67),'#e9455a'),[.23,.29,.35].map(y=>paint(at(new THREE.BoxGeometry(.12,.014,.01),.33,y,1.74),'#ffe9ec')),disc(.02,.56,.085,'#ff5a5a',.01),disc(.02,.56,.055,'#fff',.02),Array.from({length:12},(_,i)=>bar(-.44+i*.08,.44+(i%2)*.03-.015,.08,.03,i%2?'#fff':'#2b2638')));
+ // workshop: tools on the wall, a crate and a tin of screws
+ add(4,bar(-.33,.64,.035,.17,'#d98b4a',.02,.25),bar(-.355,.7,.13,.05,'#8f9bb0',.03,.25),bar(-.08,.65,.03,.15,'#8f9bb0',.02,-.3),paint(hang(tor(.035,.014,5,10,4.6).rotateZ(.4),-.105,.72,.02),'#8f9bb0'),bar(.22,.65,.24,.07,'#c9d2e0',.02,.12),bar(.36,.67,.07,.1,'#e9455a',.03,.12),paint(at(rbox(.2,.15,.14,.012),-.33,.24,1.64),'#e8b06a'),paint(at(cyl(.06,.055,.11,12),.34,.22,1.68),'#7fd0e8'));}
+const wall=mergeGeometries([shade(sec(1.4,1.5+.02,FULL,FH-.19,.1,'#fff',0,5)),sec(1.5,1.535,FULL,.028,.33,'#fff',0,5),sec(1.5,1.525,FULL,.17,.155,'#d6cfdc',0,5)]);
 const wheel=(x,z)=>[paint(at(cyl(.105,.105,.09,16),x,.1,z,Math.PI/2),'#2a2235'),paint(at(cyl(.05,.05,.1,10),x,.1,z,Math.PI/2),'#dfe5f0')];
 const carG=mergeGeometries([paint(at(rbox(.74,.19,.36,.08),0,.2,0),'#fff'),paint(at(rbox(.42,.18,.31,.07),-.04,.35,0),'#3d4f72'),paint(at(rbox(.36,.05,.29,.025),-.04,.445,0),'#fff'),paint(at(rbox(.03,.17,.32,.01),-.03,.355,0),'#fff'),paint(at(rbox(.05,.05,.3,.02),.36,.14,0),'#e8ecf5'),paint(at(rbox(.05,.05,.3,.02),-.36,.14,0),'#e8ecf5'),...[-.23,.23].flatMap(x=>[...wheel(x,-.15),...wheel(x,.15)]),dome(.35,.235,.12,.04,'#fff2a8'),dome(.35,.235,-.12,.04,'#fff2a8'),dome(-.355,.235,.12,.034,'#ff5a5a')]);
 // one stripe of an awning: a short roof in front of the lintel, so that it hides nothing of the room, with a round flap
@@ -128,6 +143,7 @@ export const RUN=[n=>({en:`Your snake is ${n} levels long`,de:`Deine Schlange is
 const WHOLE={}; // figures that are as wide as the room and reach its borders
 const ROWS={}; // kinds with other figures in the rooms before the last one of a run, and how many
 // A game can bring its own room: {wall, decor, figure, low, roof, row, last}, see AGENTS.md. Only figure is needed. It returns the room's number
+export const LONG=/^fig\d+(r\d+|end)$/; // figures of a run; the first one comes out of the wall
 export const PICS={}; // kinds with a picture for every level: how to load them
 export const addRoom=({wall:c='#b9a7d6',decor,figure,low,roof,row,last,pictures})=>{const a=ROOM.length;if(pictures)PICS[a]=pictures;ROOM.push(c);G['dec'+a]=decor||sl(1.45,R+.07,.08,FLOOR-.02,'#f3ecff');LOW['dec'+a]=sl(1.45,R+.07,.08,FLOOR-.02,'#f3ecff');const add=(k,x)=>{const n='fig'+a+k;G[n]=x.figure;LOW[n]=x.low||x.figure;CAP[n]=PER;if(x.whole)WHOLE[n]=1};G['fig'+a]=figure;LOW['fig'+a]=low||figure;CAP['dec'+a]=CAP['fig'+a]=PER+1;
  if(row?.length){ROWS[a]=row.length;row.forEach((x,i)=>add('r'+i,x))}
@@ -140,7 +156,7 @@ export const arcade=color=>{const m=(w,h,d,x,y,z,c,b=.03,rx=0)=>paint(at(rbox(w,
  figure:mergeGeometries([m(.4,.58,.26,0,.29,0,color),m(.44,.1,.3,0,.56,.01,'#ffd23f'),m(.3,.2,.03,0,.41,.13,'#1b1238',.01,-.12),m(.09,.09,.03,0,.41,.15,'#7ef0c0',.01,-.12),m(.4,.05,.14,0,.25,.17,'#fff',.02,.2),paint(at(sph(.03,8,6),-.1,.31,.18),'#ff4d6d'),paint(at(sph(.022,8,6),.06,.285,.19),'#5cc4ff'),paint(at(sph(.022,8,6),.13,.285,.19),'#ffd23f')]),
  low:mergeGeometries([bx(0,.29,0,.4,.58,.26,color),bx(0,.41,.14,.3,.2,.02,'#1b1238'),bx(0,.56,.01,.44,.1,.3,'#ffd23f')])}};
 // what a game's own room.js gets to build with
-export const TOOLS={THREE,mergeGeometries,paint,at,sph,cyl,tor,rbox,dome,stick,sec,loft,hang,rnd,R,FLOOR,FULL};
+export const TOOLS={THREE,mergeGeometries,paint,at,sph,cyl,tor,rbox,dome,stick,sec,loft,hang,along,rnd,R,FLOOR,FULL};
 
 // a game's figure is made as large as fits between floor, lintel and posts, and stands at the front edge: its size and its distance from the middle
 export const SPACE={high:FH-LINTEL-.01-.23,half:.33,front:.05}; // half: of the width between the posts, on a floor of normal width
@@ -157,7 +173,7 @@ export const figures=({put,T,C,a,l,e,n,o,t,pop,white,steel,pic})=>{const id=o+l;
    const[g,r,y]=pt(end);put(T,'head',g,r,y-(shop?.07:0),(e===l?Math.max(.01,Math.min(1,pop*1.2)):1)*(shop?.8:1),col)}
   else for(let q=Math.max(l,T.lo);q<=Math.min(e,T.hi);q++){const z=BASE+q*RISE,w=wide(t,z+.3),r=R*w,g=q*STEP,last=q===n-1,p=last?Math.max(.001,pop):1,k=o+q,shop=opens(k+1);
    if(a===1){const s=shop?.57*Math.min(1,w*1.15):.77*Math.min(1,.8+.07*(q-l));if(q===e)put(T,'hole',g,shop?r-.1:r+.07+.24*s,z+.2+.46*s,p*s,'#fff');else put(T,['house','tree','berry'][k%3],g,shop?r-.17:r+.02,z+.2,p*.93,'#fff')}
-   if(a===2){const c=FIG[2][Math.floor(rnd(id)*5)],s=.88,y=z+.205+.245*s,d=shop?r-.13:r-.03;if(q>l||e>l)put(T,'pipe',g,0,z+.37,w,C.clone().set(c).lerp(white,.45),1);put(T,'vial',g,d,y,p*s,c);if(q===e)put(T,'cork',g,d,y,p*s,'#fff')}
+   if(a===2){const c=FIG[2][Math.floor(rnd(id)*5)],s=.88,y=z+.205+.245*s,d=shop?r-.13:r-.03;if(q>l||e>l)put(T,'pipe',g,0,z+.37,w,C.clone().set(c).lerp(white,.15),1);put(T,'vial',g,d,y,p*s,c);if(q===e)put(T,'cork',g,d,y,p*s,'#fff')}
    if(a===3){const s=.9*Math.min(1,w*1.04);put(T,'car',shop?g+.03:g,r+.05+.2*s,z+.195,p*s,FIG[3][k%6]);if(q===e)put(T,'gate',g,0,z+(shop?.03:0),w,'#fff',p*(shop?.84:1))}
    if(a===4){put(T,'plank',g,0,z,w,BOARD[id%5],p);put(T,'screw',g,r+.15,z+.425,p*.7,steel)}
    if(a>4){const f='fig'+a+(q<e&&ROWS[a]?'r'+k%ROWS[a]:q>l&&G['fig'+a+'end']?'end':''),c=pic(k,last);
