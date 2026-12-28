@@ -1,6 +1,6 @@
 // 1000 levels, each worked out from its number alone. The same number always gives the same level.
 import {KIND,KINDS,height} from './things.js';
-import {PAR,SIZE} from './par.js';
+import {PAR,SIZE,SLOW} from './par.js';
 export const COUNT=1000;
 
 export const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -36,12 +36,22 @@ export const WORLDS=[
   {id:'Coral reef',g:[5,'#4fc3d9','#3fb2cb','#1f6f9e'],t:['seed bean flake','shell pebble marble coin','starfish fish gem','crab jelly bucket','octopus turtle anchor chest','coral barrel rocks','sub boat rocket','lighthouse temple','shark whale ship']},
   {id:'Sports day',g:[9,'#7ccf5b','#6cc04c','#e0885a'],t:['ant pea button','tennisball coin candy','apple banana lemon cookie','basketball football pin','trophy dumbbell gift','skateboard bench table','goalnet bus car','tent house stall','stadium wheel']},
   {id:'Airport',g:[7,'#b9c3d1','#5c6679','#84b56c'],t:['bolt nail ant','coin key candy','donut apple duck book','suitcase teddy mug gift','cone barrel dog hydrant','bench lamp fridge','taxi bus van tractor','heli lighthouse hut','plane controltower tower3']},
+  // from here on: worlds that came later. They only turn up from level 61 on, see LATER
+  {id:'Bakery',g:[2,'#fff1dc','#f2c48d','#b97a4a'],t:['crumb seed rice','berry cherry hazelnut','croissant pretzel cookie egg','toast cupcake donut mug','baguette milk cake bucket','rollingpin stool cat','oven table fridge','stall van hut','giantcake windmill']},
+  {id:'Dino valley',g:[4,'#a9c65a','#97b44c','#7a5a3c'],t:['ant seed bean','pebble bone acorn','dinoegg mushroom banana','fern skull frog','raptor bush barrel','stego palm rocks','longneck mammoth pine','hut pyramid','volcano dino mountain']},
+  {id:'Magic school',g:[1,'#6d62a8','#5c5196','#2e2757'],t:['bean button seed','coin key gem','potion wand mushroom','wizardhat crystalball book lantern','owl cat cauldron','unicorn tomb deadtree','dragon sleigh stall','wizardtower house haunted','castle mountain']},
+  {id:'Pirate bay',g:[5,'#f0d08c','#e3bd72','#2a9fc4'],t:['seed bean pea','coin shell pebble gem','cannonball compass starfish','parrot piratehat skull bucket','chest barrel anchor','cannon palm rocks','boat stall','lighthouse hut','pirateship island whale']},
+  {id:'Railway',g:[7,'#c9b793','#7a6a58','#7fae6a'],t:['bolt crumb pebble','coin key candy','ticket apple donut','suitcase football mug teddy','cone dog mailbox','signal bench lamp','wagon car taxi','locomotive house','clocktower tower tower2']},
+  {id:'Hospital',g:[1,'#eefaf5','#c5ebdd','#6fb8a4'],t:['pill button bean','candy marble coin','plaster thermometer syringe apple','medkit teddy mug','plant stool dog','wheelchair bed lamp','ambulance car taxi','heli house','hospital tower']},
+  {id:'Garden',g:[9,'#8ed45f','#7fc653','#4f9a4a'],t:['ant ladybird seed','snail caterpillar butterfly berry','tomato carrot apple lemon','tulip pumpkin watermelon plant','wateringcan gnome chicken','sunflower beehive appletree','greenhouse stall hay','hut bluehouse','windmill mountain']},
+  {id:'Arcade',g:[8,'#3f3570','#352b63','#1d1740'],t:['button sprinkle bean','coin candy dice','ticket cookie lollipop','popcorn gamepad camera filmreel','tv speaker robot','arcade jukebox sofa','car bus van','cinema bluehouse','tower wheel stadium']},
+  {id:'Savanna',g:[0,'#f2cf7e','#e2b862','#c79a4c'],t:['ant seed bean','peanut pebble bone','banana egg pear','pineapple frog plant','monkey parrot bush','zebra lion rocks','giraffe hippo acacia','hut tent','elephant mountain']},
 ].map(w=>({...w,t:w.t.map(s=>s.split(' '))}));
 
 export const LAYOUTS=['scatter','rings','spiral','rows','grid','clusters','star','heart','waves','spokes','checker','streets','flower','smiley','squares','zigzag'];
-export const GOALS=['grow','collect','boss','feast','gold','rivals','bonus'];
-export const TWISTS=['','lively','bombs','ice','shy','party','stacks','night'];
-const MOVERS=new Set('ant ladybird duck crab chicken cat dog sheep pig cow penguin frog bee ghost robot astronaut car taxi police van bus tractor boat ufo sleigh dino elephant fish jelly octopus turtle shark digger mixer skateboard luckycat'.split(' '));
+export const GOALS=['grow','collect','boss','feast','gold','rivals','bonus','order','streak'];
+export const TWISTS=['','lively','bombs','ice','shy','party','stacks','night','wind','portals','shower'];
+const MOVERS=new Set('ant ladybird duck crab chicken cat dog sheep pig cow penguin frog bee ghost robot astronaut car taxi police van bus tractor boat ufo sleigh dino elephant fish jelly octopus turtle shark digger mixer skateboard luckycat raptor stego longneck mammoth owl unicorn dragon parrot wagon locomotive wheelchair ambulance snail caterpillar butterfly monkey zebra lion hippo giraffe pirateship'.split(' '));
 
 // a place in the unit disc and the group it belongs to; things of one group look alike
 const spot={
@@ -65,10 +75,18 @@ const spot={
 
 // which world, layout, goal, twist and numbers a level gets: planned once for all levels, so that neighbours never look alike
 let plan=null;
+const FIRST=26; // the worlds of the first version; the dealing must stay as it was
+// Later additions replace the plan of single levels from 61 on, so all other levels stay as they are.
+const later=(n,p)=>{
+  if(n<60||p.goal==='bonus')return;
+  if(n%4===1)p.world=FIRST+((n-61)/4|0)%(WORLDS.length-FIRST);
+  if(n%9===5)p.twist=['wind','portals','shower'][(n/9|0)%3];
+  if(n%11===3)p.goal=n%2?'order':'streak';
+};
 function planAll(){
   plan=[];const seen=new Set(),deal=(len,salt)=>{ // cards dealt from shuffled decks, no card twice in short order
     const out=[];for(let d=0;out.length<COUNT;d++){let a=shuffle(Array.from({length:len},(_,i)=>i),mix(d,salt));const tail=out.slice(-(len>>1));a=[...a.filter(c=>!tail.includes(c)),...a.filter(c=>tail.includes(c))];out.push(...a)}return out};
-  const worlds=deal(WORLDS.length,1),lays=deal(LAYOUTS.length,2);
+  const worlds=deal(FIRST,1),lays=deal(LAYOUTS.length,2);
   const G=['collect','boss','grow','feast','collect','gold','boss','rivals','collect','feast'],T=['','stacks','lively','night','bombs','','party','stacks','shy','ice','lively','night','stacks'];
   for(let n=0;n<COUNT;n++)for(let k=0;;k++){
     const r=mix(n,100+k),p={world:worlds[n],layout:LAYOUTS[lays[n]],goal:G[(n+(n/10|0)*3)%10],twist:T[(n*3+(n/13|0))%13]};
@@ -77,6 +95,7 @@ function planAll(){
     if(first){p.world=WORLDS.findIndex(w=>w.id===first[0]);p.layout=first[1];p.goal=first[2];p.twist=''}
     if(p.goal==='rivals'&&p.twist==='bombs')p.twist='';
     if(n%20===14){p.goal='bonus';p.twist=''} // now and then a round where everything fits right away
+    later(n,p);
     const total=9;
     p.n=n<3?4:n<8?5:4+(r()*4|0);p.s=n<8||r()<.6?0:r()*(total-p.n+1)|0;
     // some levels grow in small steps, others in giant leaps; the whole journey stays below 45x
@@ -124,7 +143,11 @@ export function build(n){
     const late=shuffle([...by].filter(([k,c])=>(k/1000|0)>=N-3&&c>=3),r),c=Math.min(late.length,2+(r()*3|0));
     late.sort((a,b)=>(b[0]/1000|0)-(a[0]/1000|0));const pick=[late[0],...shuffle(late.slice(1),r).slice(0,c-1)].sort((a,b)=>a[0]-b[0]);
     for(const [k,m] of pick)goal.list.push({kind:k%1000,tier:k/1000|0,need:Math.max(2,Math.min(30,Math.round(m*(.35+.3*r())))),got:0});
-  }else if(p.goal==='boss')goal.list.push({kind:boss.kind,need:1,got:0});
+  }else if(p.goal==='order'){ // one kind after the other, small ones first
+    const pool=shuffle([...by].filter(([k,c])=>(k/1000|0)>=N-4&&c>=3),r),pick=[];for(const e of pool)if(pick.length<4&&pick.filter(q=>(q[0]/1000|0)===(e[0]/1000|0)).length<2)pick.push(e);pick.sort((a,b)=>a[0]-b[0]);
+    for(const [k,m] of pick)goal.list.push({kind:k%1000,tier:k/1000|0,need:Math.max(2,Math.min(8,Math.round(m*.4))),got:0});
+  }else if(p.goal==='streak')goal.list.push({grow:true,need:N,got:0},{streak:true,need:20+5*(r()*5|0),got:0});
+  else if(p.goal==='boss')goal.list.push({kind:boss.kind,need:1,got:0});
   else if(p.goal==='feast')goal.list.push({any:true,need:Math.round(items.length*(.5+.12*r())/5)*5,got:0});
   else if(p.goal==='gold'){const c=4+(r()*5|0),pool=shuffle(items.filter(o=>o.tier>=N-3&&!o.on),r);pool.sort((a,b)=>(b.tier===N-1)-(a.tier===N-1));const big=pool.filter(o=>o.tier===N-1).length;[...pool.slice(0,Math.min(big,3)),...pool.slice(big)].slice(0,c).forEach(o=>o.gold=true);goal.list.push({gold:true,need:c,got:0})}
   else if(p.goal==='bonus')goal.list.push({any:true,need:items.length,got:0});
@@ -134,8 +157,11 @@ export function build(n){
   const share=p.twist==='lively'||p.twist==='shy'?.9:.3,names=p.kinds.flat().filter(k=>MOVERS.has(k)).map(k=>KIND[k]);
   for(const o of items)if(!o.boss&&!o.on&&p.twist!=='stacks'&&names.includes(o.kind)&&r()<share)o.walk=(.5+r()*.7)*(p.twist==='shy'?1.4:1);
   if(p.twist==='bombs')for(let k=1;k<N;k++)for(let i=0,c=0;i<60&&c<4+(n/250|0);i++){const [u,v]=spot.scatter(r),q=rad(k)*.85,x=C[k][0]+u*D[k],z=C[k][1]+v*D[k];if(inside(x,z,q)&&Math.hypot(x-start.x,z-start.z)>q*3+3&&free(x,z,q,1.05)){put({x,z,r:q,tier:k,kind:KIND.bomb,yaw:0,bomb:true});c++}}
+  // two gates that lead to each other
+  const portals=[];if(p.twist==='portals'){const a=r()*6.283;for(const s of [-1,1])portals.push({x:Math.cos(a)*hw*.58*s,z:Math.sin(a)*hh*.58*s})}
   const par=PAR[n]||60,slack=n<10?2.6:n%10===9?1.45:2.2-.3*n/COUNT;
-  return{n,...p,arena,start,items,need,goal,r0:.5,time:p.goal==='bonus'?20:Math.max(n<10?60:40,Math.ceil(par*slack/5)*5+5),hard:n>=10&&n%10===9,seed:n};
+  const hard=n>=10&&n%10===9;
+  return{n,...p,arena,start,items,need,goal,portals,r0:.5,time:p.goal==='bonus'?20:Math.max(n<10?60:40,Math.ceil(par*slack/5)*5+5,hard?0:SLOW[n]||0),hard,seed:n};
 }
 // distance to the edge of the ground (a rectangle with round corners), negative inside
 export function edge({hw,hh,c},x,z){const a=Math.abs(x)-hw+c,b=Math.abs(z)-hh+c;return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-c}
