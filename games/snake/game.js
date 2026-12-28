@@ -1,7 +1,7 @@
 // Snake Escape: tap a snake and it crawls out the way it looks. Rules, levels and drawing come from the Snake Escape project.
 import {play, now, tone, buzz} from './kit.js';
 
-const COUNT = 2000, PER_FILE = 250, files = new Map();
+const COUNT = 2000, CHALLENGE = 1000, PER_FILE = 250, files = new Map();
 function levelText(l) {
   const f = l / PER_FILE | 0; if (!files.has(f)) { const p = fetch('levels/' + f + '.json').then(r => { if (!r.ok) throw Error(r.status); return r.json() }); files.set(f, p); p.catch(() => files.delete(f)) }
   return files.get(f).then(a => a[l % PER_FILE]);
@@ -21,7 +21,7 @@ function decode(s) {
 }
 const HEART = '<path d="M12 21C5 15.500 2.500 12 2.500 8.500A5 5 0 0 1 12 6.300a5 5 0 0 1 9.500 2.200C21.500 12 19 15.500 12 21z"/>';
 const kit = play({
-  id: 'snake', name: {en: 'Snake Escape', de: 'Snake Escape'}, levels: COUNT, start, resize,
+  id: 'snake', name: {en: 'Snake Escape', de: 'Snake Escape'}, levels: COUNT, challenge: CHALLENGE, start, resize,
   hard: l => l < 15 || l % 10 < 9 ? 0 : l % 50 === 49 ? 2 : 1,
   powers: [
     {id: 'hint', name: {en: 'Show free snakes', de: 'Freie Schlangen zeigen'}, price: 15, icon: '<svg viewBox="0 0 40 40"><path d="M3 20s6.500-11 17-11 17 11 17 11-6.500 11-17 11S3 20 3 20z" fill="#fff"/><circle cx="20" cy="20" r="7" fill="#2fd0b5"/><circle cx="20" cy="20" r="3.200" fill="#12211f"/></svg>'},
@@ -36,7 +36,8 @@ const kit = play({
 let C = 1, R = 1, lv = 0, grid = [], snakes = [], left = 0, hearts = 3, dots = null, wonAt = 0, glow = -1e9, ready = false;
 
 let asked = 0;
-async function start(l) {
+async function start(l, challenge) {
+  if (challenge) l += COUNT; // the challenge levels are in the files after the normal ones
   const n = ++asked; ready = false; let text; for (;;) { try { text = await levelText(l); break } catch (e) { kit.hint({en: 'Waiting for the internet …', de: 'Warte auf Internet …'}); await new Promise(r => setTimeout(r, 2000)) } if (n !== asked) return } if (n !== asked) return;
   lv = l; const d = decode(text); C = d.c; R = d.r; grid = new Int16Array(C * R).fill(-1); dots = new Path2D();
   snakes = d.snakes.map((cells, id) => {

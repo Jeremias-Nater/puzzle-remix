@@ -9,6 +9,10 @@ noto                                            Noto Emoji, Copyright Google LLC
                                                 https://github.com/googlefonts/noto-emoji
 mdi                                             Material Design Icons, Pictogrammers, Apache License 2.0
                                                 https://github.com/Templarian/MaterialDesign
+tabler                                          Tabler Icons, Copyright (c) 2020-2026 Paweł Kuna, MIT
+                                                https://github.com/tabler/tabler-icons
+material-symbols                                Material Symbols, Copyright Google LLC, Apache License 2.0
+                                                https://github.com/google/material-design-icons
 
 ======== MIT License ========
 
