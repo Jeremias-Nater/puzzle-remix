@@ -1,4 +1,4 @@
-// node games/parking/make.mjs [--fix]   writes levels/*.json. A level that is out may be replaced in its number, never moved.
+// node games/parking/make.mjs [--challenge] [--fix]   writes levels/*.json, the normal levels or the challenge levels. A level that is out may be replaced in its number, never moved.
 // A lot is drawn first, then the cars are sent out in some order, and the colours are dealt along that order so that never more
 // than 5 spaces are needed. So every level can be won with two spaces to spare. A lot is kept when simulated
 // players (players.mjs), who don't know what is in the boxes and tunnels, win it about as often as wanted. Takes about half an hour.
@@ -11,10 +11,11 @@ const PEAK = 5;
 export function plan(n) {
   const k = kind(n), r = R.rng(n * 613 + 5), grow = Math.min(1, n / 99), hard = k === 'hard' || k === 'super', late = n > 99, size = late ? .72 + r() * .28 : Math.sqrt(grow) * (.85 + r() * .15);
   const mid = k === 'super' ? .32 : k === 'hard' ? .5 : k === 'easy' ? .97 : n < 6 ? 1 : late ? .86 + r() * .07 : .97 - .08 * grow, room = k === 'super' ? .035 : k === 'hard' ? .05 : .04;
+  const own = n >= R.COUNT ? {boxes: r() < .75, tunnels: r() < .6, walls: r() < .3} : {}; // challenge levels: any mix of what the normal levels have shown by level 20
   return {
     kind: k, hard, want: [mid - room, mid + room], w: n < 1 ? 3 : n < 3 ? 4 : n < 8 ? 5 : n < 25 ? 6 : late && r() < .2 ? 6 : 7, h: n < 3 ? 3 : Math.round(4 + (k === 'super' ? Math.max(.75, size) : size) * 5) - (k === 'easy' ? 1 : 0),
     colours: n < 1 ? [3, 3] : n < 4 ? [4, 4] : k === 'super' ? [7, 9] : hard ? [6, 9] : k === 'easy' ? [4, 6] : [Math.round(4 + grow * 1.5), Math.round(5 + grow * 3)],
-    trees: n >= 3, boxes: n === 5 || n > 5 && n % 3 !== 1, tunnels: n === 10 || n > 11 && n % 4 !== 1, walls: n === 18 || n > 19 && n % 5 === 3,
+    trees: n >= 3, boxes: n === 5 || n > 5 && n % 3 !== 1, tunnels: n === 10 || n > 11 && n % 4 !== 1, walls: n === 18 || n > 19 && n % 5 === 3, ...own,
   };
 }
 function lot(p, n, r) {
@@ -79,11 +80,11 @@ function fix(n, text) {
   for (let again = 1; again < 40; again++) { const b = build(n, again); if (good(R.read(b.text))) return {...b, off: false, changed: true} }
   throw Error('cannot fix ' + n);
 }
-const JOB = 50, FIX = process.argv.includes('--fix');
+const JOB = 50, FIX = process.argv.includes('--fix'), MORE = process.argv.includes('--challenge'), FROM = MORE ? R.COUNT : 0, MANY = MORE ? R.CHALLENGE : R.COUNT;
 if (isMainThread) {
-  const dir = new URL('levels/', import.meta.url).pathname, jobs = R.COUNT / JOB, stats = []; mkdirSync(dir, {recursive: true}); let next = 0, done = 0;
-  await Promise.all(cpus().map(async () => { while (next < jobs) { const k = next++; await new Promise((ok, no) => new Worker(new URL(import.meta.url), {workerData: k, argv: process.argv.slice(2)}).on('message', l => { stats[k] = l; if (++done % 4 === 0) console.log(done * JOB, 'levels'); ok() }).on('error', no)) } }));
-  const all = stats.flat(); for (let k = 0; k * R.CHUNK < R.COUNT; k++) writeFileSync(dir + k + '.json', JSON.stringify(all.slice(k * R.CHUNK, (k + 1) * R.CHUNK).map(x => x.text)).replaceAll('","', '",\n"') + '\n');
-  if (FIX) console.log('replaced:', all.flatMap((x, n) => x.changed ? [n + 1] : []).join(', '));
-  console.log('outside the wanted range:', all.flatMap((x, n) => x.off ? [n + 1 + ' ' + x.kind + ' ' + x.got.toFixed(2)] : []).join(', ') || 'none', '| different levels:', new Set(all.map(x => x.text)).size, '| now run measure.mjs');
+  const dir = new URL('levels/', import.meta.url).pathname, jobs = MANY / JOB, stats = []; mkdirSync(dir, {recursive: true}); let next = 0, done = 0;
+  await Promise.all(cpus().map(async () => { while (next < jobs) { const k = next++; await new Promise((ok, no) => new Worker(new URL(import.meta.url), {workerData: FROM / JOB + k, argv: process.argv.slice(2)}).on('message', l => { stats[k] = l; if (++done % 4 === 0) console.log(done * JOB, 'levels'); ok() }).on('error', no)) } }));
+  const all = stats.flat(); for (let k = 0; k * R.CHUNK < MANY; k++) writeFileSync(dir + (FROM / R.CHUNK + k) + '.json', JSON.stringify(all.slice(k * R.CHUNK, (k + 1) * R.CHUNK).map(x => x.text)).replaceAll('","', '",\n"') + '\n');
+  if (FIX) console.log('replaced:', all.flatMap((x, n) => x.changed ? [FROM + n + 1] : []).join(', '));
+  console.log('outside the wanted range:', all.flatMap((x, n) => x.off ? [FROM + n + 1 + ' ' + x.kind + ' ' + x.got.toFixed(2)] : []).join(', ') || 'none', '| different levels:', new Set(all.map(x => x.text)).size, '| now run measure.mjs');
 } else { const out = [], old = FIX && JSON.parse(readFileSync(new URL(`levels/${workerData * JOB / R.CHUNK | 0}.json`, import.meta.url))); for (let n = workerData * JOB; n < (workerData + 1) * JOB; n++) out.push(FIX ? fix(n, old[n % R.CHUNK]) : build(n)); parentPort.postMessage(out) }
