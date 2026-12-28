@@ -27,7 +27,7 @@ export function write(s) {
   const cells = s.grid.map(v => v === FREE ? '.' : v === TREE ? '#' : v === WALL ? '=' : isTunnel(v) ? DIRS[s.tunnels[v - TUNNEL].d] : isBox(v) ? String.fromCharCode(65 + v - BOX) : String.fromCharCode(97 + v - CAR)).join('');
   return [s.w, cells, s.tunnels.map(t => t.q.map(c => String.fromCharCode(97 + c)).join('')).join(',') || '-', ...(s.hard ? ['h'] : [])].join(' ');
 }
-export const copy = s => ({...s, grid: [...s.grid], id: [...s.id], next: [...s.next], hold: s.hold.map(x => ({...x}))}); // tunnels never change
+export const copy = s => ({...s, grid: [...s.grid], id: [...s.id], next: [...s.next], hold: s.hold.map(x => ({...x}))}); // tunnels are replaced as a whole, never changed
 
 /* ---------- playing ---------- */
 const NEXT = {}; // the neighbours of every cell, kept per size of the lot
@@ -80,17 +80,29 @@ export const chance = (s, r, n) => { let k = 0; for (let i = 0; i < n; i++) k +=
 export function solve(s, tries = 3000) { const r = rng(7); for (let i = 0; i < tries; i++) { const way = []; if (playout(s, r, way)) return way } return null }
 
 /* ---------- power-ups ---------- */
-// mixes the colours of the cars that can be seen, and keeps the mix that is best to play on with
+// mixes the colours of all cars that haven't left, also in boxes and tunnels, and keeps the mix that is best to play on with. What the
+// parked cars wait for is dealt to the cars that can leave first. false: no mix helps, as when all parked cars are different and one space is left
 export function shuffle(s, r) {
-  const at = s.grid.flatMap((v, i) => isCar(v) ? [i] : []); if (new Set(at.map(i => s.grid[i])).size < 2) return false;
-  let best = null, top = -1; for (let k = 0; k < 16; k++) { const t = copy(s), cs = mix(at.map(i => s.grid[i]), r); at.forEach((i, q) => t.grid[i] = cs[q]); const v = chance(t, r, 8); if (v > top) { top = v; best = t } if (v === 1) break }
-  s.grid = best.grid; return true;
+  const at = s.grid.flatMap((v, i) => isCar(v) || isBox(v) ? [i] : []), base = i => isBox(s.grid[i]) ? BOX : CAR, free = new Set(open(s)), queued = s.tunnels.flatMap((t, k) => t.q.slice(s.next[k]));
+  const all = [...at.map(i => s.grid[i] - base(i)), ...queued], held = {}; for (const x of s.hold) held[x.c] = (held[x.c] || 0) + 1; const pairs = Object.keys(held).filter(c => held[c] === 2).map(Number);
+  if (new Set(all).size < 2) return false;
+  let best = null, top = 0; for (let k = 0; k < 24; k++) {
+    const t = copy(s), cs = mix([...all], r), places = [...mix(at.filter(i => free.has(i)), r), ...at.filter(i => !free.has(i))];
+    mix([...pairs], r).slice(0, k % 4).forEach((c, q) => { const j = cs.indexOf(c, q); if (j >= 0) [cs[q], cs[j]] = [cs[j], cs[q]] });
+    places.forEach((i, q) => t.grid[i] = base(i) + cs[q]); let q = at.length; t.tunnels = s.tunnels.map((x, k) => ({...x, q: x.q.map((c, i) => i < s.next[k] ? c : cs[q++])}));
+    const v = chance(t, r, 12) + (open(t).some(i => pairs.includes(t.grid[i] - CAR)) ? .01 : 0); if (v > top) { top = v; best = t } if (v >= 1) break;
+  }
+  if (!best) return false; s.grid = best.grid; s.tunnels = best.tunnels; return true;
 }
 // a train fetches three cars of one colour, wherever they are. Returns them, the parked ones first
 export function magnet(s) {
-  const n = {}; for (const x of s.hold) n[x.c] = (n[x.c] || 0) + 1; let c = -1;
-  for (const k in n) if (c < 0 || n[k] > n[c]) c = +k;
+  const n = {}; for (const x of s.hold) n[x.c] = (n[x.c] || 0) + 1; const most = Math.max(...Object.values(n)), can = Object.keys(n).filter(c => n[c] === most).map(Number); let c = can[0] ?? -1;
+  // of several colours with as many cars in the spaces, the one after which it is easiest to go on
+  if (can.length > 1) { const r = rng(s.hold.length + left(s)); let top = -1; for (const k of can) { const t = copy(s); fetch3(t, k); const v = chance(t, r, 40); if (v > top) { top = v; c = k } } }
   if (c < 0) { const i = open(s)[0]; if (i === undefined) return null; c = s.grid[i] - CAR }
+  return fetch3(s, c);
+}
+function fetch3(s, c) {
   const out = s.hold.filter(x => x.c === c); s.hold = s.hold.filter(x => x.c !== c);
   while (out.length < 3) {
     let i = open(s).find(i => s.grid[i] === CAR + c) ?? -1; if (i < 0) i = s.grid.indexOf(CAR + c);

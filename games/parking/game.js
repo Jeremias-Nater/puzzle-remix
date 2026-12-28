@@ -24,7 +24,7 @@ const kit = play({
   power(id) {
     if (over || !s) return false;
     if (id === 'undo') { if (!past.length) return false; s = past.pop(); jobs = []; sync(true); draw(); return true }
-    if (id === 'mix') { const old = R.copy(s); if (!R.shuffle(s, Math.random)) return false; past.push(old); const t = now(); s.grid.forEach((v, i) => { const k = R.isCar(v) && cars.get(s.id[i]); if (k && k.c !== v - R.CAR) { k.old = k.c; k.c = v - R.CAR; k.flip = t + Math.random() * 180 } }); draw(); return true }
+    if (id === 'mix') { const old = R.copy(s); if (!R.shuffle(s, Math.random)) { kit.hint({en: 'Mixing doesn\'t help here.', de: 'Mischen hilft hier nicht.'}, 3000); return false } past.push(old); const t = now(); s.grid.forEach((v, i) => { const k = R.isCar(v) && cars.get(s.id[i]); if (k && k.c !== v - R.CAR) { k.old = k.c; k.c = v - R.CAR; k.flip = t + Math.random() * 180 } }); draw(); return true }
     const old = R.copy(s), before = new Set(old.id), out = R.magnet(s); if (!out) return false; past.push(old);
     for (const x of out) if (!cars.has(x.id)) { const p = spotOf(x.from ?? s.tunnels[(x.id / 1000 | 0) - 1].at); cars.set(x.id, sprite(x, p.x, p.y)) }
     for (const x of out) { const k = cars.get(x.id); k.box = false; k.way = []; k.mode = 'lift' }
