@@ -1,7 +1,7 @@
 // Marble Run: empty the boxes so that every marble finds a tray of its colour. The rules are in rules.js, show.js moves the marbles, scene.js draws.
 import {play, tone, buzz, now} from './kit.js';
 import LEVELS from './levels.js';
-import {parse, clone, go, sweep, mix, free, won, lost} from './rules.js';
+import {parse, clone, go, sweep, pull, useful, free, won, lost} from './rules.js';
 import {createScene, CELL} from './scene.js'; import {createShow} from './show.js';
 
 const TIPS = {
@@ -16,10 +16,10 @@ const TIPS = {
 const svg = p => `<svg viewBox="0 0 38 38" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const POWERS = [
   {id: 'any', name: {en: 'Open any box', de: 'Beliebige Kiste öffnen'}, price: 25, icon: svg('<rect x="5" y="17" width="28" height="16" rx="4" fill="#ff8a12"/><path d="M19 3v9M8 6l4 6M30 6l-4 6"/>')},
-  {id: 'mix', name: {en: 'Bring matching trays to the front', de: 'Passende Schalen nach vorn holen'}, price: 25, icon: svg('<rect x="3" y="5" width="14" height="9" rx="3" fill="#ffd21c"/><rect x="21" y="24" width="14" height="9" rx="3" fill="#2fae3e"/><path d="M23 9h7v9M27 15l3 3 3-3M15 29H8v-9M5 23l3-3 3 3"/>')},
+  {id: 'pull', name: {en: 'Bring matching trays to the front', de: 'Passende Schalen nach vorn holen'}, price: 25, icon: svg('<rect x="3" y="5" width="14" height="9" rx="3" fill="#ffd21c"/><rect x="21" y="24" width="14" height="9" rx="3" fill="#2fae3e"/><path d="M23 9h7v9M27 15l3 3 3-3M15 29H8v-9M5 23l3-3 3 3"/>')},
   {id: 'sweep', name: {en: 'Clear the belt', de: 'Band leeren'}, price: 50, icon: svg('<rect x="3" y="21" width="32" height="13" rx="6.5"/><circle cx="12" cy="9" r="4.500" fill="#ee2b3b"/><circle cx="26" cy="9" r="4.500" fill="#2a5cf0"/>')},
 ];
-let s = null, level = 0, taps = 0, used = false, most = 0, picking = null, waiting = null, ending = 0, paused = false, open = new Set(), frame = 0, last = 0, slow = 0, built = '', run = 0, note = 0, noteAt = 0, clinkAt = 0;
+let s = null, level = 0, taps = 0, used = false, most = 0, picking = null, helpful = new Set(), waiting = null, ending = 0, paused = false, open = new Set(), frame = 0, last = 0, slow = 0, built = '', run = 0, note = 0, noteAt = 0, clinkAt = 0;
 const kit = play({
   id: 'marble', name: {en: 'Marble Run', de: 'Murmelbahn'}, levels: LEVELS.length, hard: level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1,
   start(l) { level = l; run++; s = parse(LEVELS[l]); taps = 0; used = false; most = ending = 0; if (TIPS[l]) kit.hint(TIPS[l]); layout(); show.reset(s); look(); wake() },
@@ -38,10 +38,11 @@ const look = () => { open = new Set(free(s)); most = Math.max(most, s.n) };
 
 function power(id) {
   if (ending) return false;
-  if (id === 'sweep' && !s.n || id === 'mix' && !mix(clone(s))) return false;
+  if (id === 'sweep' && !s.n || id === 'pull' && !pull(clone(s))) return false;
   if (id !== 'any') return settled().then(ok => { // the marbles that are still rolling arrive first
-    if (!ok) return false; if (id === 'mix') show.mixed(mix(s)); else show.swept(sweep(s, 0)); used = true; look(); after(); return true });
-  kit.hint({en: 'Tap any box, even one that is shut in.', de: 'Tippe auf eine beliebige Kiste, auch eine eingeschlossene.'}); layout(); return new Promise(ok => { picking = ok });
+    if (!ok) return false; if (id === 'pull') show.mixed(pull(s)); else show.swept(sweep(s, 0)); used = true; look(); after(); return true });
+  helpful = new Set(useful(s)); if (!helpful.size) { kit.hint({en: 'No shut-in box fits a front tray right now.', de: 'Gerade passt keine eingeschlossene Kiste zu einer vorderen Schale.'}, 2600); return false }
+  kit.hint({en: 'Tap any box, even one that is shut in. The hopping ones fit a front tray.', de: 'Tippe auf eine beliebige Kiste. Die hüpfenden passen zu einer vorderen Schale.'}); layout(); return new Promise(ok => { picking = ok });
 }
 const settled = () => show.idle() ? Promise.resolve(true) : new Promise(ok => { waiting = ok });
 function layout() {
@@ -65,7 +66,7 @@ function wake() { if (!frame) { last = now(); frame = requestAnimationFrame(tick
 function tick() { // the belt never stops, so every frame is drawn, except while the player is somewhere else
   frame = 0; if (!s || paused) return; const t = now(), real = (t - last) / 1000, dt = Math.min(.05, real); last = t;
   if (real > .042 && real < 1) { if ((slow += real > .12 ? 5 : 1) > 40 && view.simple()) layout() } else if (slow) slow -= .5;
-  show.advance(dt * self.test.speed * (waiting ? 3 : 1)); show.draw(open, !!picking, s.n); view.sparks(dt); view.end(); view.render(); finish(); if (waiting && show.idle()) { const w = waiting; waiting = null; w(true) } frame = requestAnimationFrame(tick);
+  show.advance(dt * self.test.speed * (waiting ? 3 : 1)); show.draw(open, picking && helpful, s.n); view.sparks(dt); view.end(); view.render(); finish(); if (waiting && show.idle()) { const w = waiting; waiting = null; w(true) } frame = requestAnimationFrame(tick);
 }
 
 kit.canvas.addEventListener('pointerdown', e => { // the box under the finger, or the next one if it is close
