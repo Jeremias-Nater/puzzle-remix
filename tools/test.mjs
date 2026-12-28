@@ -8,7 +8,7 @@ for (const path of JSON.parse(readFileSync(root + 'games.json'))) { const {id} =
 assert(ids.length, 'no such game: ' + only);
 { const ids = ['a', 'b', 'c'], s = M.fresh(); M.goTo(s, 'a'); const seen = []; for (let i = 0; i < 30; i++) { seen.push(s.current); M.advance(s, ids, true) }
   for (let i = 1; i < 30; i++) assert(seen[i] !== seen[i - 1]); assert(ids.every(i => seen.filter(x => x === i).length === 10));
-  for (const n of [1, 3, 5]) { M.pick(s, 'a', n); let k = 0; while (s.current === 'a') { k++; M.advance(s, ids, true) } assert.equal(k, n) } // asked for by hand
+  for (let i = 0; i < 4; i++) { M.pick(s, 'a'); assert.equal(s.current, 'a'); M.advance(s, ids, true); assert(s.current !== 'a') } // the same game again, by hand
   M.pick(s, 'c'); assert.deepEqual(M.order(s, ids), ['c', 'a', 'b']); M.advance(s, ids, true);
   assert(M.canPause(s, ids, 'a')); s.paused.a = s.number + M.PAUSE_FOR; if (s.current === 'a') M.goTo(s, M.other(s, ids)); assert.equal(M.order(s, ids)[2], 'a'); for (let i = 0; i < M.PAUSE_FOR - 1; i++) { assert(s.current !== 'a'); M.advance(s, ids, true) } M.advance(s, ids, true); assert(!M.isPaused(s, 'a'));
   s.paused.a = s.paused.b = 1e9; assert(!M.canPause(s, ids, 'c')) }
@@ -48,8 +48,8 @@ async function menu() {
   const visible = () => p.isVisible('#home'), menuTap = async s => { await wait(400); await p.tap(s) };
   await p.goto(url); await p.waitForSelector('.g'); await shot('first'); await p.tap('.g[data-id="two"]'); f = await frame(); assert.equal((await st()).current, 'two'); assert.equal((await st()).picked[0], 'two');
   // a power-up, the win, and more of the same
-  await f.tap('#powers [data-p]'); await wait(100); assert.equal(await coins(), 80); await win(); assert.equal(await coins(), 120); await shot('won'); await f.tap('#k-more [data-n="3"]'); await wait(300); f = await frame(); assert.equal((await st()).more, 2);
-  await win(); assert(!await f.isVisible('#k-more') && await f.isVisible('#k-other')); await shot('more'); await f.tap('#k-next'); await wait(300); f = await frame(); await win(); await f.tap('#k-next'); await wait(300); f = await frame(); await win(); const asked = await st(); assert(asked.current !== 'two' && asked.number === 4); await f.tap('#k-next'); await wait(300); f = await frame();
+  await f.tap('#powers [data-p]'); await wait(100); assert.equal(await coins(), 80); await win(); assert.equal(await coins(), 120); await shot('won'); 
+  for (let i = 0; i < 3; i++) { await f.tap('#k-same'); await wait(300); f = await frame(); assert.equal((await st()).current, 'two'); await win() } const asked = await st(); assert(asked.current !== 'two' && asked.number === 4); await f.tap('#k-next'); await wait(300); f = await frame();
   // skip: asked first, paid once, even when tapped twice; and not at all after a win
   let c = await coins(), n = (await st()).number; await f.tap('#k-skip'); await shot('skip'); await f.evaluate(() => { const b = document.getElementById('k-doskip'); b.click(); b.click() }); await wait(700); f = await frame(); assert.equal(await coins(), c - 60); assert.equal((await st()).number, n + 1);
   c = await coins(); await pop(); await f.evaluate(() => { document.getElementById('k-skip')?.click(); document.getElementById('k-doskip')?.click() }); await f.waitForSelector('#k-next'); await wait(300); assert.equal(await coins(), c + 40); assert.equal((await st()).number, n + 2);
@@ -63,7 +63,7 @@ async function menu() {
   await menuTap('#play'); f = await frame(); const s = await f.evaluate(() => self.test.next()); await p.touchscreen.tap(...s); const left = () => f.evaluate(() => self.test.left()), rest = await left(); await f.tap('#k-again'); assert.equal(await left(), rest); await f.tap('#k-again'); assert.equal(await left(), rest + 1); await p.goBack(); await wait(400);
   // pausing games until one is left
   await p.evaluate(names => { const s = JSON.parse(localStorage['remix-state']); for (const i of names) s.wins[i] = 3; localStorage['remix-state'] = JSON.stringify(s) }, names); await p.reload(); await p.waitForSelector('.g'); await p.tap('#b-manage'); await p.tap('.g[data-id="one"]'); await p.tap('.g[data-id="two"]'); assert(await p.isDisabled('.g[data-id="three"]')); await p.evaluate(() => document.getElementById('home').scrollTo(0, 9999)); await shot('manage');
-  await p.tap('#b-manage'); await p.tap('#play'); f = await frame(); assert.equal((await st()).current, 'three'); await win(); assert(!await f.isVisible('#k-more') && !await f.isVisible('#k-other')); await f.tap('#k-home'); await wait(400);
+  await p.tap('#b-manage'); await p.tap('#play'); f = await frame(); assert.equal((await st()).current, 'three'); await win(); assert(!await f.isVisible('#k-same')); await f.tap('#k-home'); await wait(400);
   // saved by the first version
   await p.evaluate(() => localStorage['remix-state'] = '{"number":7,"current":"two","run":2,"want":{"two":3},"wins":{"two":4},"paused":{},"last":{}}'); await p.reload(); await p.waitForSelector('.g'); assert.match(await p.textContent('#play'), /Level 8/); await p.tap('#play'); f = await frame(); await win(); await p.goBack();
   assert.deepEqual(errors, []);
