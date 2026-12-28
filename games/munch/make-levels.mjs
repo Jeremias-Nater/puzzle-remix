@@ -6,8 +6,8 @@ const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15,
 
 // drawn by hand: one gummy, one monster; then two; then one in the way of the other
 const FIRST = ['3x4;;b5@1,2;t02b;0', '4x5;;a1@1,3 b2@0,1;t12a r12b;60', '4x5;;c5@1,3 a1@1,1 a0@3,4;t12c l02a;60'];
-const STEPS = [[8, 4, 5, 3], [18, 5, 5, 3], [35, 5, 6, 4], [70, 5, 7, 4], [130, 6, 7, 5], [220, 6, 8, 6], [320, 7, 8, 7], [COUNT, 7, 9, 8]]; // up to level, columns, rows, colours
-const NEW = {way: 10, ice: 22, wall: 34, inner: 46, sleep: 64}; // the first level of each new thing
+const STEPS = [[8, 4, 5, 3], [18, 5, 5, 3], [35, 5, 6, 4], [70, 5, 7, 4], [150, 6, 7, 5], [300, 6, 8, 6], [550, 7, 8, 7], [COUNT, 7, 9, 8]]; // up to level, columns, rows, colours
+const NEW = {way: 10, ice: 22, wall: 34, inner: 46, sleep: 64, cookie: 84, rainbow: 109, crumb: 139}; // the first level of each new thing
 const WEIGHT = [3, 6, 6, 4, 4, 4, 5, 5, 5, 5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, .5, .7, .7];
 
 function plan(l) {
@@ -19,17 +19,23 @@ function plan(l) {
 }
 function random(o, r) {
   const s = {c: o.c, r: o.r, secs: 0, walls: [], gums: [], mons: [], eaten: 0}, int = n => r() * n | 0, colors = [...'abcdefgh'].sort(() => r() - .5).slice(0, o.n);
-  if (o.use.wall) for (let k = 1 + int(3); k; k--) { const w = [int(o.c), int(o.r)]; if (!s.walls.some(v => v[0] === w[0] && v[1] === w[1])) s.walls.push(w) }
+  const wall = w => { if (!s.walls.some(v => v[0] === w[0] && v[1] === w[1])) s.walls.push(w) };
+  if (o.use.wall) { const even = r() < .7; for (let k = 1 + int(3); k; k--) { const x = int(o.c), y = int(o.r); wall([x, y]); if (even) wall([o.c - 1 - x, y]) } } // mostly the same left and right
+  if (o.use.crumb) for (let k = 1 + int(3); k; k--) wall([int(o.c), int(o.r), 1 + int(6)]);
   const total = WEIGHT.reduce((a, b) => a + b); let free = o.c * o.r - s.walls.length; const goal = free * o.free;
   for (let t = 0; t < 400 && free > goal; t++) {
     let k = r() * total, shape = 0; while ((k -= WEIGHT[shape]) > 0) shape++; if (SHAPES[shape].length > free - goal + 2) continue; const [w, h] = size(shape); if (w > o.c || h > o.r) continue;
     const g = {color: colors[s.gums.length < o.n ? s.gums.length : int(o.n)], shape, x: int(o.c - w + 1), y: int(o.r - h + 1), way: '', ice: 0, inner: '', gone: false}; s.gums.push(g);
     if (!fits(s, grid({...s, gums: s.gums.slice(0, -1)}), s.gums.length - 1, g.x, g.y)) { s.gums.pop(); continue } free -= SHAPES[shape].length;
   }
-  const N = s.gums.length; if (N < Math.max(3, o.n)) return null;
-  const some = n => s.gums.map((g, i) => i).sort(() => r() - .5).slice(0, n);
+  const all = s.gums.length; if (all < Math.max(3, o.n)) return null;
+  if (o.use.cookie) for (let k = 1 + int(2); k; k--) s.gums[int(all)].color = 'x';
+  if (o.use.rainbow) for (let k = 1 + int(2); k; k--) { const g = s.gums[int(all)]; if (g.color !== 'x') g.color = 'w' }
+  const food = s.gums.map((g, i) => i).filter(i => s.gums[i].color !== 'x'), N = food.length; if (N < 3) return null;
+  const some = n => food.slice().sort(() => r() - .5).slice(0, n);
   if (o.use.way) for (const i of some(1 + int(N * .4))) { const [w, h] = size(s.gums[i].shape); s.gums[i].way = w > h ? '-' : h > w ? '|' : r() < .5 ? '-' : '|' }
-  if (o.use.inner) for (const i of some(1 + int(N * .3))) { const d = colors.filter(x => x !== s.gums[i].color); if (SHAPES[s.gums[i].shape].length > 1) s.gums[i].inner = d[int(d.length)] }
+  if (o.use.inner) for (const i of some(1 + int(N * .3))) { const d = colors.filter(x => x !== s.gums[i].color); if (SHAPES[s.gums[i].shape].length > 1 && s.gums[i].color !== 'w') s.gums[i].inner = d[int(d.length)] }
+  for (const w of s.walls) if (w[2] > N - 2) return null;
   const meals = N + s.gums.filter(g => g.inner).length;
   if (o.use.ice) for (const i of some(1 + int(N * .3))) s.gums[i].ice = 1 + int(Math.min(9, meals - 2));
   // a monster for every colour, wide enough for all its gummies
@@ -41,20 +47,22 @@ function random(o, r) {
       const len = Math.max(1, need(flat)) + (r() < .2), whole = flat ? o.c : o.r; let ok = false;
       for (let t = 0; t < 12 && !ok; t++) {
         const m = {side: flat ? r() < .5 ? 't' : 'b' : r() < .5 ? 'l' : 'r', at: int(whole - len + 1), len, color: c, sleep: 0};
-        if (len <= whole && !s.mons.some(q => q.side === m.side && m.at < q.at + q.len && q.at < m.at + len)) { s.mons.push(m); ok = true }
+        const beside = [m.side === 'l' ? 0 : o.c - 1, m.side === 't' ? 0 : o.r - 1], shut = s.walls.some(w => !w[2] && (flat ? w[1] === beside[1] && w[0] >= m.at && w[0] < m.at + len : w[0] === beside[0] && w[1] >= m.at && w[1] < m.at + len));
+        if (len <= whole && !shut && !s.mons.some(q => q.side === m.side && m.at < q.at + q.len && q.at < m.at + len)) { s.mons.push(m); ok = true }
       }
       if (!ok) return null;
     }
   }
+  if (!s.mons.length) return null;
   if (o.use.sleep) for (let k = 1 + (r() < .4); k; k--) s.mons[int(s.mons.length)].sleep = 1 + int(Math.min(8, meals - 2));
   return s;
 }
-const used = (s, u) => (!u.way || s.gums.some(g => g.way)) && (!u.ice || s.gums.some(g => g.ice)) && (!u.inner || s.gums.some(g => g.inner)) && (!u.sleep || s.mons.some(m => m.sleep)) && (!u.wall || s.walls.length);
+const used = (s, u) => (!u.way || s.gums.some(g => g.way)) && (!u.ice || s.gums.some(g => g.ice)) && (!u.inner || s.gums.some(g => g.inner)) && (!u.sleep || s.mons.some(m => m.sleep)) && (!u.wall || s.walls.some(w => !w[2])) && (!u.crumb || s.walls.some(w => w[2])) && (!u.cookie || s.gums.some(g => g.color === 'x')) && (!u.rainbow || s.gums.some(g => g.color === 'w'));
 function make(l) {
   if (FIRST[l]) return [FIRST[l], solve(parse(FIRST[l]))];
-  const o = plan(l), r = rng(l * 7919 + 13), found = [], K = 12;
-  for (let t = 0; found.length < K && (t < 1200 || !found.length); t++) {
-    const s = random(o, r); if (!s || !used(s, o.use)) continue; const w = solve(s, 1500); if (!w) continue;
+  const o = plan(l), r = rng(l * 7919 + 13), found = [], K = 10;
+  for (let t = 0; found.length < K && (t < 700 || !found.length); t++) {
+    const s = random(o, r); if (!s || !used(s, o.use)) continue; const w = solve(s, 1000); if (!w) continue;
     const slides = w.filter(m => !m[3]).length; let last = -1, changes = 0; for (const m of w) { if (m[0] !== last) changes++; last = m[0] }
     if (l > 8 && slides < 2 || slides > 5 + l / 20) continue; found.push({s, w, hard: slides * 2 + changes * .5});
   }
