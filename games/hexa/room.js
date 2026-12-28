@@ -4,9 +4,9 @@ export default ({THREE, mergeGeometries, paint, at, sph, cyl, tor, sec, along, R
   const hex = (r, h, y, c) => paint(at(cyl(r, r, h, 6), 0, y + h / 2, 0), c);
   // a bee that looks forward, standing on y = 0, about .24 high
   const bee = (n = 1) => [
-    paint(at(sph(.105, 10 * n, 7 * n), 0, .1, 0, 0, 0, 0, [1.1, .92, 1.15]), YELLOW),
-    ...[-.045, .03].map(z => paint(at(new THREE.CylinderGeometry(.112, .112, .03, 12 * n, 1, true), 0, .1, z - .02, Math.PI / 2, 0, 0, [1.05, 1, .9]), INK)),
-    ...[-1, 1].map(q => paint(at(sph(.02, 6, 5), q * .042, .125, .108), INK)),
+    paint(at(sph(.105, 12 * n, 9 * n), 0, .1, 0, 0, 0, 0, [1.12, .95, 1]), YELLOW),
+    ...[-.058, .058].map(x => paint(at(sph(.1, 14 * n, 9 * n), x, .1, 0, 0, 0, 0, [.13, .93, .98]), INK)), // stripes, as on the cover
+    ...[-1, 1].map(q => paint(at(sph(.0155, 7, 6), q * .024, .118, .101), INK)), paint(at(new THREE.TorusGeometry(.018, .005, 5, 9, Math.PI), 0, .09, .104, 0, 0, Math.PI), INK),
     ...[-1, 1].map(q => paint(at(sph(.07, 7, 5), q * .075, .215, -.02, .2, 0, -q * .55, [.62, 1, .3]), '#ffffff'))];
   const lift = (list, y, s = 1) => list.map(g => at(g, 0, y, 0, 0, 0, 0, s));
   // cells on the back wall: middle of the wall at (0, y, 1.5)
