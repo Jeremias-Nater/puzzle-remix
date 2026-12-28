@@ -1,14 +1,14 @@
-// Makes levels.js. The same code gives the same levels. Usage: node make-levels.mjs (some minutes on 4 cores)
+// Replaces the levels in levels.js that are too hard or too easy for their number; all others stay as they are, and so does every number.
+// Usage: node make-levels.mjs         rates every level and lists the ones that miss their target (about a minute)
+//        node make-levels.mjs write   also replaces them (some minutes on 4 cores)
 import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads';
 import {writeFileSync} from 'node:fs';
 import {cpus} from 'node:os';
-import {parse} from './rules.js';
+import {parse, hard} from './rules.js';
+import {LEVELS} from './levels.js';
 import {best, hasty} from './bot.mjs';
-const COUNT = 300, TRIES = 50;
+const TRIES = 70;
 const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
-// the first levels are made by hand (without the solution): one new thing at a time
-const FIRST = ['3|2|0|n10| . . /. . ./ . . ', '5|2|0|n30| . . /. . ./ . . ', '4|3|4|n30| . . /. . ./ . . /. . .', '8|3|4|| . . . /. . . ./ . 1 . /. . . ./ . . . ',
-  '2|3|5|n50|  . . .  / . . . . /. . . . ./ . . . . /  . . .  ', '6|4|4|a20b20| . . . /. . . ./ . . . /. . . .', '9|4|5|| . . . /1 . . 1/ . . . /. . . ./ . . . ', '7|4|5|n60|. . . ./ s . s /. . . ./ s . s /. . . .'];
 const SHAPES = [
   '  . . .  / . . . . /. . . . ./ . . . . /  . . .  ', ' . . . /. . . ./ . . . /. . . ./ . . . ', '. . . ./ . . . /. . . ./ . . . /. . . .', ' . . . /. . . ./ . . . /. . . .',
   '  . . .  / . . . . /. .   . ./ . . . . /  . . .  ', '   . .   /  . . .  / . . . . /. . . . ./ . . . . ', '. . . . ./ . . . . /  . . .  / . . . . /. . . . .', '. .   . ./ . . . . /. . . . ./ . . . . /. .   . .',
@@ -17,18 +17,17 @@ const SHAPES = [
   ' . . /. . ./ . . /. . ./ . . /. . .', '. . . . ./ .     . /. . . . ./ .     . /. . . . .', '    . .    /   . . .   /. . . . . ./ . . . . . /  .     .  ',
 ];
 // a new thing every now and then: the level it comes in
-const NEW = {locks: 15, thick: 24, flowers: 39, sealed: 64, hidden: 99}, OF = Object.fromEntries(Object.entries(NEW).map(([k, l]) => [l, k]));
+const NEW = {locks: 15, thick: 24, flowers: 40, sealed: 64, hidden: 100}, OF = Object.fromEntries(Object.entries(NEW).map(([k, l]) => [l, k]));
 const KINDS = ['any', 'bees', 'colours', 'starts', 'mixed', 'locks', 'bees', 'flowers', 'colours', 'mixed'];
 const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
-// what a level should be like: how often a hasty player makes it, and how many moves it takes
+// how often an attentive player should make it at the first try (from, to, what to aim at), and in how many moves
 function target(l) {
-  if (OF[l]) return {win: 1, moves: 12};
-  const k = l % 10, hard = l > 15 && k === 9, p = l < 60 ? lerp(1, .8, (l - 8) / 52) : lerp(.8, .55, (l - 60) / 240);
-  return {win: hard ? p - .3 : k === 0 ? Math.min(1, p + .2) : p + (k % 3 - 1) * .07, moves: (l < 40 ? lerp(10, 17, (l - 8) / 32) : lerp(17, 22, (l - 40) / 160)) + (k * 7 % 5 - 2)};
+  const h = hard(l), [from, to, win] = h === 2 ? [.25, .38, .31] : h ? [.41, .6, .5] : l > 15 && l % 10 === 0 || l < 10 || OF[l] ? [.9, 1, .97] : [.8, 1, lerp(.96, .87, l / 100)];
+  return {from, to, win, moves: Math.min(21, lerp(10, 19, l / 100) + (l * 7 % 5 - 2))};
 }
 function candidate(l, r) {
-  const t = target(l), fresh = OF[l], kind = fresh || (l < NEW[KINDS[l % 10]] ? 'any' : KINDS[l % 10]), has = (k, p) => l > NEW[k] && r() < p, int = (a, b) => a + (r() * (b - a + 1) | 0), usable = SHAPES.filter((_, i) => (i + l * 5) % 3 !== 0 || l < 3);
-  const colours = Math.max(3, Math.min(8, Math.round(lerp(4, 7, l / 120) + r() * 2.6 - 1))), mix = Math.min(9, int(4, l < 20 ? 6 : 9)) + (fresh === 'hidden' || !fresh && l % 5 === 4 && has('hidden', 1) ? '?' : ''), map = [...usable[r() * usable.length | 0]];
+  const t = target(l), h = hard(l), fresh = OF[l], kind = fresh || (l < NEW[KINDS[l % 10]] ? 'any' : KINDS[l % 10]), has = (k, p) => l > NEW[k] && r() < p, int = (a, b) => a + (r() * (b - a + 1) | 0), usable = SHAPES.filter((_, i) => (i + l * 5) % 3 !== 0 || l < 3);
+  const colours = Math.max(3, Math.min(8, Math.round(lerp(4, 6, l / 100) + h * .8 + r() * 2.6 - 1))), mix = Math.min(9, int(4, l < 20 ? 6 : 9)) + (fresh === 'hidden' || !fresh && l % 5 === 4 && has('hidden', 1) ? '?' : ''), map = [...usable[r() * usable.length | 0]];
   const free = () => map.flatMap((c, i) => c === '.' ? [i] : []), put = (c, n) => { for (; n-- > 0;) { const f = free(); map[f[r() * f.length | 0]] = c } };
   let goal = ''; const bees = () => { const n = int(1, l < 30 ? 2 : 4); for (let i = 0; i < n; i++) put(fresh === 'thick' || has('thick', .4) ? '2' : '1', 1) };
   const any = () => goal = 'n' + 10 * Math.max(kind === 'locks' ? 4 : 2, Math.round((t.moves * 5 - 34) / 10)), some = () => { const n = int(2, Math.min(3, colours - 1)); goal = [...'abc'.slice(0, n)].map(c => c + 10 * int(1, l < 60 ? 2 : 3)).join('') };
@@ -40,19 +39,29 @@ function candidate(l, r) {
   if (free().length < 8 || last && +(goal.match(/n(\d+)/)?.[1] || 0) < last + 20) return null;
   return [int(1, 99999), colours, mix, goal, map.join('')].join('|');
 }
+// the bot that looks at the next move only, with a small error, stands for an attentive player
+const rate = (L, r, n) => { let w = 0; for (let i = 0; i < n; i++) if (hasty(L, r, 3)) w++; return w / n };
+const fits = (l, w, slack = .03) => { const t = target(l); return w >= t.from && w <= t.to + slack };
+const looks = l => { const p = LEVELS[l].split('|'); return p[2].slice(1) + p[4] }; // mix and map
+const SIGN = {locks: 'L', thick: '2', flowers: 'f', sealed: 'w', hidden: '?'}, brings = l => !OF[l] || looks(l).includes(SIGN[OF[l]]); // is the new thing in the level it should come in?
+const early = l => Object.entries(NEW).some(([k, from]) => l < from && looks(l).includes(SIGN[k]));
 function make(l) {
-  if (FIRST[l]) return FIRST[l] + '|' + best(parse(FIRST[l]), 40);
-  const r = rng(l * 7919 + 13), t = target(l); let pick = null, off = 1e9;
-  for (let n = 0, k = 0; n < TRIES && k < 5000; k++) {
+  const r = rng(l * 7919 + 78), t = target(l); let pick = null, off = 1e9;
+  for (let n = 0, k = 0; (n < TRIES || off > 1 && n < TRIES * 5) && k < 9000; k++) { // longer when nothing fits yet
     const line = candidate(l, r); if (!line) continue; const L = parse(line), way = best(L); n++; if (!way) continue;
-    const moves = way.length / 2, far = Math.abs(moves - t.moves) / 8 + (moves > 28 || moves < 7 ? 9 : 0); if (far >= off) continue;
-    let w = 0; for (let i = 0; i < 24; i++) if (hasty(L, r, 9)) w++;
-    const o = far + Math.abs(w / 24 - t.win) * 4; if (o < off) { off = o; pick = [line + '|' + way, w / 24, moves] }
+    const moves = way.length / 2, far = Math.abs(moves - t.moves) / 25 + (moves > 24 || moves < 7 ? 9 : 0); if (far >= off) continue;
+    const o = far + Math.abs(rate(L, r, 40) - t.win) * 4; if (o >= off) continue; const w = rate(L, r, 800); // sure enough only with more games
+    const p = far + Math.abs(w - t.win) * 4 + (fits(l, w - .02, 0) && fits(l, w + .02, 0) || w > .98 && t.to === 1 ? 0 : 1); if (p < off) { off = p; pick = [line + '|' + way, w] }
   }
-  if (process.env.SHOW && l % 6 === 0) console.log(l, JSON.stringify(t), pick[1], pick[2], pick[0]); return pick[0];
+  return pick;
 }
 if (isMainThread) {
-  const out = [], n = cpus().length;
-  await Promise.all(Array.from({length: n}, (_, w) => new Promise((ok, no) => new Worker(new URL(import.meta.url), {workerData: {w, n}}).on('message', ([l, s]) => out[l] = s).on('error', no).on('exit', ok))));
-  writeFileSync(new URL('levels.js', import.meta.url), '// Made by make-levels.mjs, format in rules.js\nexport const LEVELS = `\n' + out.join('\n') + '\n`.slice(1, -1).split(\'\\n\');\n');
-} else for (let l = workerData.w; l < COUNT; l += workerData.n) parentPort.postMessage([l, make(l)]);
+  const out = LEVELS.slice(), n = cpus().length, write = process.argv[2] === 'write', missed = [];
+  await Promise.all(Array.from({length: n}, (_, w) => new Promise((ok, no) => new Worker(new URL(import.meta.url), {workerData: {w, n, write}}).on('message', ([l, was, made]) => { missed.push([l, was, made?.[1]]); if (made) out[l] = made[0] }).on('error', no).on('exit', ok))));
+  for (const [l, was, is] of missed.sort((a, b) => a[0] - b[0])) console.log(`level ${l + 1} (${['normal', 'hard', 'super hard'][hard(l)]}): ${was}${is === undefined ? '' : ' -> ' + is}${is === undefined || fits(l, is, 0) ? '' : ' STILL OFF'}`);
+  console.log(missed.length + ' levels miss their target');
+  if (write) writeFileSync(new URL('levels.js', import.meta.url), '// Made by make-levels.mjs, format in rules.js\nexport const LEVELS = `\n' + out.join('\n') + '\n`.slice(1, -1).split(\'\\n\');\n');
+} else for (let l = workerData.w; l < LEVELS.length; l += workerData.n) {
+  const w = rate(parse(LEVELS[l]), rng(l + 5), 800); if (fits(l, w, .02) && brings(l) && !early(l)) continue;
+  parentPort.postMessage([l, w, workerData.write ? make(l) : null]);
+}

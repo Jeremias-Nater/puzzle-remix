@@ -22,6 +22,7 @@ function decode(s) {
 const HEART = '<path d="M12 21C5 15.500 2.500 12 2.500 8.500A5 5 0 0 1 12 6.300a5 5 0 0 1 9.500 2.200C21.500 12 19 15.500 12 21z"/>';
 const kit = play({
   id: 'snake', name: {en: 'Snake Escape', de: 'Snake Escape'}, levels: COUNT, start, resize, cancel,
+  hard: l => l < 15 || l % 10 < 9 ? 0 : l % 50 === 49 ? 2 : 1,
   powers: [
     {id: 'hint', name: {en: 'Show free snakes', de: 'Freie Schlangen zeigen'}, price: 15, icon: '<svg viewBox="0 0 40 40"><path d="M3 20s6.500-11 17-11 17 11 17 11-6.500 11-17 11S3 20 3 20z" fill="#fff"/><circle cx="20" cy="20" r="7" fill="#2fd0b5"/><circle cx="20" cy="20" r="3.200" fill="#12211f"/></svg>'},
     {id: 'wand', name: {en: 'Magic wand', de: 'Zauberstab'}, price: 40, icon: '<svg viewBox="0 0 40 40"><path d="M7 34L24 17" stroke="#9d8bff" stroke-width="6" stroke-linecap="round"/><path d="M27 3l2.600 7.400L37 13l-7.400 2.600L27 23l-2.600-7.400L17 13l7.400-2.600z" fill="#ffd23f"/><circle cx="35" cy="27" r="2.500" fill="#fff"/><circle cx="13" cy="8" r="2.500" fill="#fff"/></svg>'},
