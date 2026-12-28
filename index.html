@@ -54,8 +54,6 @@ section>p{margin-block:2px 12px;color:var(--sub);text-wrap:pretty}
 .g:active img{transform:scale(.97)}
 .g b{font-size:17px;font-weight:600;line-height:1.2}.g span{font-size:14px;color:var(--sub)}
 .g.off img{filter:grayscale(1);opacity:.5}
-.manage .g span{margin-top:4px;min-height:36px;padding:7px 12px;border-radius:12px;background:var(--fill);color:var(--ink);font-weight:600}
-.manage .g.off span{background:var(--ink);color:#fff}.manage .g.no{cursor:default}.manage .g.no span{background:none;color:var(--sub);font-weight:500;padding-inline:0}
 #foot{display:grid;gap:10px;margin-top:20px}
 #foot button,#install button{min-height:50px;border-radius:16px;background:var(--fill);font-weight:600}
 #install{position:fixed;inset:0;z-index:9;display:grid;overflow:auto;padding:calc(var(--t) + 16px) 16px calc(var(--b) + 16px);background:rgba(40,10,55,.6)}
@@ -69,7 +67,8 @@ section>p{margin-block:2px 12px;color:var(--sub);text-wrap:pretty}
 #probe{position:fixed;visibility:hidden;padding:var(--t) var(--r) var(--b) var(--l)}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--ink)}
 #stage{position:absolute;inset:0;pointer-events:none}#stage iframe{pointer-events:auto}iframe.wait{visibility:hidden}iframe.park{display:none}
-#note{position:fixed;inset:auto 16px calc(var(--b) + 20px);margin:auto;width:fit-content;max-width:360px;padding:12px 18px;border-radius:16px;background:var(--ink);color:#fff;text-align:center;z-index:9}
+#note{position:fixed;inset:auto 16px calc(var(--b) + 20px);margin:auto;width:fit-content;max-width:360px;padding:12px 18px;border-radius:16px;background:var(--ink);color:#fff;text-align:center;z-index:9;display:flex;align-items:center;gap:12px;line-height:1.25}
+#note.up{bottom:calc(var(--b) + 104px)}#note button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:#ffd23f;color:var(--ink);font-weight:600}#note:has(button){padding:8px 8px 8px 16px;text-align:left}
 body:has(#stage iframe.moving) #stage iframe{pointer-events:none}#wipe{position:fixed;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none;background:var(--bg);opacity:0;transition:opacity .16s}
 #wipe.on{opacity:1;pointer-events:auto}#wipe.on img{animation:wait 1s 1.5s ease-in-out infinite alternate}@keyframes wait{to{transform:rotate(4deg) scale(.94)}}#wipe img{height:min(46vh,340px);border-radius:24px;border:6px solid #fff;transform:rotate(-4deg)}
 @media (max-height:520px) and (min-width:600px){#fan{display:none}#front{min-height:0;height:calc(100% - 60px)}}
@@ -83,7 +82,7 @@ body:has(#stage iframe.moving) #stage iframe{pointer-events:none}#wipe{position:
   <div id="fan" aria-hidden="true"></div>
   <div id="hands"></div>
   <button id="play" class="big"><span></span><small></small></button></div>
-  <section><h2 id="t-games"></h2><p id="t-note"></p><div id="list"></div><div id="foot"><button id="b-manage"></button><button id="b-inst" hidden></button></div></section>
+  <section><h2 id="t-games"></h2><p id="t-note"></p><div id="list"></div><div id="foot"><button id="b-inst" hidden></button></div></section>
 </main>
 <div id="stage" hidden></div>
 <div id="after" hidden><div class="bar"><button id="b-home"></button><div class="coins"></div></div><div class="folk"><b></b><span></span></div><div id="next" class="off"><button id="same"></button><button id="go" class="big"><span></span><small></small></button></div></div>

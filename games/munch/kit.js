@@ -1,12 +1,12 @@
 // The kit: everything around the board, so that a game is only its rules and its drawing.
 // A game folder holds its own copy, needs nothing from outside and runs alone: open its index.html.
 // Inside Puzzle Remix the only things that cross the border are messages (see AGENTS.md):
-//   game -> remix  hello {hard} | spend {n} | skip {hard} | won {stars, coins, hard} | next {same} | other | home
+//   game -> remix  hello {hard} | spend {n} | skip {hard} | rest {n} | won {stars, coins, hard} | next {same} | other | home
 //   remix -> game  start {coins, number, sound, vib, insets, others, city} | after {name, others, coins, bonus}
 //                  hard: how hard the game's next level is (0, 1, 2), so that hard ones don't come one after the other
 //                  city: after `won` show no card with buttons, Puzzle Remix takes the level away and goes on
 //                  pause {on, coins, number, sound, vib} | insets {insets}
-export const KIT = 2, SKIP = 60, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs to leave a level out, free after TRIES failed tries. EXTRA: coins for hard and super hard levels
+export const KIT = 3, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
 
 export const isDE = /^de/i.test(navigator.language || '');
 export const say = x => typeof x === 'string' ? x : isDE ? x.de : x.en; // texts are {en, de}
@@ -15,7 +15,8 @@ const T = {
   level: {en: 'Level', de: 'Level'}, home: {en: 'Menu', de: 'Menü'}, sound: {en: 'Sound', de: 'Ton'}, again: {en: 'Restart level', de: 'Level neu starten'},
   next: {en: 'Next level', de: 'Nächstes Level'}, up: {en: 'Up next', de: 'Jetzt kommt'}, same: {en: 'Another {0}', de: 'Nochmal {0}'},
   retry: {en: 'Try again', de: 'Nochmal'}, other: {en: 'Another game', de: 'Anderes Spiel'}, stars: {en: 'of 3 stars', de: 'von 3 Sternen'},
-  skip: {en: 'Skip level', de: 'Level überspringen'}, skipShort: {en: 'Skip', de: 'Überspringen'}, keep: {en: 'Keep playing', de: 'Weiterspielen'}, skipNote: {en: 'You get no reward, and the next level comes right away.', de: 'Es gibt keine Belohnung, dafür kommt gleich das nächste Level.'},
+  skip: {en: 'Skip this level', de: 'Dieses Level überspringen'}, skipShort: {en: 'Skip', de: 'Überspringen'}, keep: {en: 'Keep playing', de: 'Weiterspielen'}, back: {en: 'Back', de: 'Zurück'},
+  rest: {en: 'Not this game for now', de: 'Dieses Spiel erstmal nicht'},
   hard: {en: ['', 'Hard', 'Super hard'], de: ['', 'Schwer', 'Superschwer']}, free: {en: 'free', de: 'gratis'},
   sure: {en: 'Tap again to restart the level.', de: 'Tippe nochmal, um das Level neu zu starten.'},
   poor: {en: 'Not enough coins. Finish levels to earn more.', de: 'Zu wenig Münzen. Schaffe Level, um mehr zu verdienen.'},
@@ -131,15 +132,13 @@ export function play(game) {
     if (own === run && ok !== false) { chime.power(); buzz(15); spend(p.price) } else drawPowers();
   };
 
-  function askSkip() {
-    if (busy) game.cancel?.(); asking = true; pause();
-    card.innerHTML = `<div class="lost"><div><h2>${say(T.skip)}?</h2><p>${say(T.skipNote)}</p></div>${skipButton()}<button class="btn" id="k-keep">${say(T.keep)}</button></div>`; cover(true);
-    $('k-keep').onclick = () => { cover(false); asking = false; pause() }; bindSkip();
-  }
-  const skipButton = (text = T.skip, go = true) => `<button class="btn${go ? ' go' : ''}" id="k-doskip">${say(text)} ${price() ? COIN + price() : '· ' + say(T.free)}</button>`;
-  function bindSkip() {
-    $('k-doskip').disabled = coins < price();
-    $('k-doskip').onclick = () => { if (!asking && playing || $('k-doskip').disabled) return; $('k-doskip').disabled = true; audio(); run++; playing = false; busy = null; const n = price(); passed(); if (n) spend(n); asking = false; pause(); inside ? tell('skip', {hard: rank()}) : begin() };
+  // skip this level or send the whole game away for a while; back: draws the card that was there before (after a lost level)
+  function askSkip(back) {
+    if (busy) game.cancel?.(); asking = true; pause(); const some = inside && others, close = () => { asking = false; back ? back() : cover(false) }, cost = price(), row = (id, name, n, go) => `<button class="btn${go}" id="${id}"${coins < n ? ' disabled' : ''}><span>${say(name)}</span><i>${n ? COIN + n : say(T.free)}</i></button>`;
+    card.innerHTML = `<div class="lost ask"><h2>${say(game.name)}</h2>${coins < cost ? `<p>${say(T.poor)}</p>` : ''}${row('k-doskip', T.skip, cost, ' go')}${some ? row('k-rest', T.rest, REST, '') : ''}<button class="btn" id="k-keep">${say(back ? T.back : T.keep)}</button></div>`; cover(true);
+    $('k-keep').onclick = () => { close(); pause() };
+    $('k-doskip').onclick = () => { if (!asking) return; audio(); run++; playing = false; busy = null; passed(); if (cost) spend(cost); asking = false; pause(); inside ? tell('skip', {hard: rank()}) : begin() };
+    if (some) $('k-rest').onclick = () => { if (!asking) return; audio(); away = true; close(); pause(); spend(REST); tell('rest', {n: REST}) }; // the level waits as it is, for an undo
   }
 
   async function begin() {
@@ -180,10 +179,12 @@ export function play(game) {
     if (!playing) return; playing = false; failed(); mark.hidden = true; drawPowers(); if (asking) { asking = false; pause() } cover(false); const own = run, r = revived ? null : game.revive; if (busy) { game.cancel?.(); busy = null } hint(''); chime.lost();
     setTimeout(() => {
       if (own !== run) return;
-      card.innerHTML = `<div class="lost"><div><h2></h2><p></p></div>${r ? `<button class="btn go" id="k-revive"><span></span>${COIN}${r.price}</button>` : ''}<button class="btn${r ? '' : ' go'}" id="k-retry">${say(T.retry)}</button><div class="pair">${skipButton(T.skipShort, false)}${inside && others ? `<button class="btn" id="k-other">${say(T.other)}</button>` : ''}</div></div>`;
+      (function draw() {
+      card.innerHTML = `<div class="lost"><div><h2></h2><p></p></div>${r ? `<button class="btn go" id="k-revive"><span></span>${COIN}${r.price}</button>` : ''}<button class="btn${r ? '' : ' go'}" id="k-retry">${say(T.retry)}</button><div class="pair"><button class="btn" id="k-ask">${say(T.skipShort)}${price() ? '' : ' · ' + say(T.free)}</button>${inside && others ? `<button class="btn" id="k-other">${say(T.other)}</button>` : ''}</div></div>`;
       card.querySelector('h2').textContent = say(title); card.querySelector('p').textContent = say(text || ''); cover(true);
       if (r) { $('k-revive').firstChild.textContent = say(r.name); $('k-revive').disabled = coins < r.price; $('k-revive').onclick = () => { audio(); revived = true; playing = true; cover(false); spend(r.price); chime.power(); game.revive.go() } }
-      bindSkip(); $('k-retry').onclick = () => { audio(); begin() }; if (inside && others) $('k-other').onclick = () => tell('other');
+      $('k-ask').onclick = () => askSkip(draw); $('k-retry').onclick = () => { audio(); begin() }; if (inside && others) $('k-other').onclick = () => tell('other');
+      })();
     }, 600);
   }
 

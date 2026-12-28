@@ -1,6 +1,6 @@
 // Fluid Sort: tap a tube, tap another one, until every tube holds one colour. From the Fluid Sort project.
 import {play,now,tone,buzz,calm} from './kit.js';
-import {COUNT,CAP,parse,isDone,amount,move,solved,solve,deadEnd} from './rules.js';
+import {COUNT,CAP,parse,isDone,amount,move,solved,solve,deadEnd,hard} from './rules.js';
 
 // the first eight are the easiest to tell apart; small levels only use those
 const COLORS=['#ff7fbf','#3fa9ff','#ffdf3d','#23a455','#9a55f5','#ff8a1f','#f4efe6','#e5303c','#2be0c8','#2f49d1','#a8632f','#b9e84a'];
@@ -11,7 +11,7 @@ const ICON = {
   tube: '<svg viewBox="0 0 40 40"><path d="M12 5v23a8 8 0 0 0 16 0V5" fill="#ffffff30" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/><path d="M14 20h12v8a6 6 0 0 1-12 0z" fill="#ff7fbf"/><path d="M32 6v10M27 11h10" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/></svg>',
 };
 const kit=play({
-  id:'fluid',name:{en:'Fluid Sort',de:'Fluid Sort'},levels:COUNT,start,resize,
+  id:'fluid',name:{en:'Fluid Sort',de:'Fluid Sort'},levels:COUNT,start,resize,hard,
   powers:[
     {id:'undo',name:{en:'Undo',de:'Zurück'},icon:ICON.undo,price:5},
     {id:'hint',name:{en:'Show a move',de:'Zug zeigen'},icon:ICON.hint,price:15},
@@ -47,7 +47,7 @@ async function start(l){
   if(own!==round)return;
   lv=l;const d=parse(text);tubes=d.tubes;par=d.par;first=tubes.length;shift=l;palette=Math.max(8,tubes.filter(t=>t).length);
   log=[];sel=-1;tip=null;stuck=false;pours=[];sparks=[];looks=tubes.map(look);
-  help();layout();dirty();return{hard:l>=60&&l%10===9};
+  help();layout();dirty();
 }
 function help(){
   const was=stuck;stuck=!wonAt&&deadEnd(tubes);
