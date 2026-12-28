@@ -1,10 +1,10 @@
 // Puzzle Remix: the menu, the coins and the order of the games. Every game runs in a frame of its own and is only spoken to
 // by messages (list in AGENTS.md). A game that breaks can't take the others with it.
-import {fresh, isPaused, active, rest, goTo, pick, following, other, advance} from './mix.js';
+import {fresh, isPaused, active, rest, goTo, pick, offer, less, other, advance, inMode, hardOf, offers, QUIET} from './mix.js';
 import {isDE, say, load, save, $} from './base.js';
 import {prices} from './prices.js';
 import {setupInstall} from './install.js';
-import {shops, pay, TIMES, people, rank, rooms, pack, unpack, isNight} from './skyline/rules.js';
+import {shops, pay, TIMES, TOUGH, ROOMS, noted, people, rank, rooms, pack, unpack, isNight} from './skyline/rules.js';
 document.body.classList.toggle('night', isNight()); // the plain sky until the skyline is there
 const T = {
   play: {en: 'Play', de: 'Spielen'}, resume: {en: 'Continue', de: 'Weiterspielen'}, level: {en: 'Level {0}', de: 'Level {0}'},
@@ -13,6 +13,10 @@ const T = {
   broken: {en: '{0} could not start. Here is another game.', de: '{0} konnte nicht starten. Hier kommt ein anderes Spiel.'},
   next: {en: 'Next level', de: 'Nächstes Level'}, change: {en: 'Switch to', de: 'Wechsle zu'},
   folk: {en: 'residents', de: 'Bewohner'}, wins: {en: '{0} levels won', de: '{0} Level geschafft'}, shops: {en: '{0} shops: +{0} coins on every win', de: '{0} Läden: +{0} Münzen pro Sieg'}, shop: {en: '1 shop: +1 coin on every win', de: '1 Laden: +1 Münze pro Sieg'},
+  mode: {en: 'Challenge', de: 'Challenge'}, beat: {en: ['', 'Hard level beaten!', 'Super hard level beaten!'], de: ['', 'Schweres Level geschafft!', 'Superschweres Level geschafft!']},
+  dare: {en: 'Take on the challenge in {0}?', de: 'Lust auf die Challenge in {0}?'}, dareHard: {en: 'Only hard levels', de: 'Nur schwere Level'}, dareCoins: {en: '2 to 3 times the coins', de: '2- bis 3-mal so viele Münzen'}, dareRooms: {en: 'Two new rooms per win', de: 'Zwei neue Zimmer pro Sieg'},
+  dareEnd: {en: 'Lose a level and it ends, unless you pay coins to stay in.', de: 'Verlierst du ein Level, ist sie vorbei, ausser du zahlst Münzen.'}, dareGo: {en: 'Start the challenge', de: 'Challenge starten'}, dareNo: {en: 'Not now', de: 'Jetzt nicht'},
+  swap: {en: 'Suggest another game', de: 'Anderes Spiel vorschlagen'}, once: {en: 'Skip this time', de: 'Diesmal überspringen'}, less: {en: 'Show less often', de: 'Seltener zeigen'}, rarely: {en: '{0} now shows up less often.', de: '{0} kommt jetzt seltener.'},
   sound: {en: 'Sound', de: 'Ton'}, vib: {en: 'Vibration', de: 'Vibration'},
 };
 const t = (k, a) => say(T[k]).replaceAll('{0}', a), num = n => n.toLocaleString(isDE ? 'de-CH' : 'en');
@@ -33,12 +37,12 @@ if (!ids.includes(state.current) || isPaused(state, state.current)) goTo(state, 
 const I = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 // two ways on: more of the game played last (big), or another one: state.alt, which moves on after every level that is won or skipped
 const again = () => ids.includes(state.played) && !isPaused(state, state.played) ? state.played : state.current;
-const nextAlt = id => following(state, active(state, ids), state.alt, id) || following(state, ids, id, id);
+const nextAlt = id => offer(state, active(state, ids), state.alt, id) || offer(state, ids, id, id);
 function drawNext() {
   const id = again(), name = say(byId(id).name); let {alt} = state; if (alt === id || !ids.includes(alt) || isPaused(state, alt)) alt = state.alt = nextAlt(id);
-  const big = $('play'); big.dataset.id = id; big.querySelector('img').src = byId(id).path + '/' + byId(id).cover; big.querySelector('b').textContent = t(live(id) ? 'resume' : state.played ? 'next' : 'play'); big.querySelector('small').textContent = t('level', state.number + 1) + ' · ' + name;
-  $('alt').hidden = !alt; if (!alt) return; const g = byId(alt), line = isPaused(state, alt) ? t('resting') : live(alt) ? t('open') : '';
-  $('other').dataset.id = alt; $('other').firstChild.src = g.path + '/' + g.cover; $('other').lastChild.innerHTML = '<small></small><b></b>'; $('other').querySelector('small').textContent = t('change') + (line ? ' · ' + line : ''); $('other').querySelector('b').textContent = say(g.name);
+  const big = $('play'); big.dataset.id = id; big.querySelector('img').src = byId(id).path + '/' + byId(id).cover; big.querySelector('b').textContent = t(live(id) ? 'resume' : state.played ? 'next' : 'play'); big.querySelector('small').textContent = (inMode(state, id) ? t('mode') : t('level', state.number + 1)) + ' · ' + name; big.classList.toggle('fire', inMode(state, id));
+  $('alt').hidden = !alt; choice(false); $('swap').hidden = active(state, ids).filter(i => i !== id && i !== alt).length < 1; if (!alt) return; const g = byId(alt), line = isPaused(state, alt) ? t('resting') : live(alt) ? t('open') : inMode(state, alt) ? t('mode') : '';
+  $('other').dataset.id = alt; $('other').firstChild.src = g.path + '/' + g.cover; $('other').classList.toggle('fire', inMode(state, alt)); $('other').lastChild.innerHTML = '<small></small><b></b>'; $('other').querySelector('small').textContent = t('change') + (line ? ' · ' + line : ''); $('other').querySelector('b').textContent = say(g.name);
 }
 function drawShops(n) { const k = shops(n); $('t-shops').textContent = k ? k > 1 ? t('shops', k) : t('shop') : '' }
 function drawHome() {
@@ -48,6 +52,15 @@ function drawHome() {
 }
 $('other').onclick = () => { sky?.wake(); pick(state, state.alt); show(state.alt) };
 $('play').onclick = () => { sky?.wake(); show(again()) };
+// the small button beside the other game: another one is offered, this time or more often from now on
+function choice(on) { $('choice').hidden = !on; $('swap').ariaExpanded = on }
+function swap(rarely) {
+  const was = state.alt, back = rarely && less(state, was); state.alt = nextAlt(again()); store(); drawNext(); sky?.wake();
+  if (rarely) note(t('rarely', say(byId(was).name)), () => { back(); state.alt = was; store(); if (!$('home').hidden) drawNext() }); else noNote();
+}
+$('swap').innerHTML = I('<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>'); $('swap').ariaLabel = t('swap'); $('swap').onclick = () => choice($('choice').hidden);
+$('once').textContent = t('once'); $('once').onclick = () => swap(false); $('less').textContent = t('less'); $('less').onclick = () => swap(true);
+addEventListener('pointerdown', e => { if (!e.target.closest?.('#choice,#swap')) choice(false) });
 $('b-snd').onclick = () => { sound = !sound; save('sound', sound ? 1 : 0); drawHome() };
 $('b-vib').onclick = () => { vib = !vib; save('vib', vib ? 1 : 0); drawHome() };
 let noteTimer = 0; const noNote = () => { $('note').hidden = true; clearTimeout(noteTimer) };
@@ -68,8 +81,8 @@ function promoted(name, n) {
 }
 function folk(n) { each('.folk b', b => b.textContent = num(n)); each('.folk span', b => b.textContent = t('folk') + ' · ' + say(rank(tower.length))) }
 // under the purse: what the shops paid for this win, and how many times as much on a hard level
-function paid({pay, hard}) {
-  if (!pay) return; const e = $('gain'); e.innerHTML = `<b>+${num(pay)}</b>` + (hard ? `<i class="h${hard}">×${TIMES[hard]}</i>` : '');
+function paid({pay, hard, tough}) {
+  if (!pay) return; const e = $('gain'); e.innerHTML = `<b>+${num(pay)}</b>` + (hard ? `<i class="h${hard}">×${(tough ? TOUGH : TIMES)[hard]}</i>` : '');
   e.getAnimations().forEach(a => a.cancel()); e.animate([{opacity: 0, transform: 'scale(.4)'}, {opacity: 1, transform: 'scale(1.1)', offset: .07}, {opacity: 1, transform: 'none', offset: .12}, {opacity: 1, transform: 'none', offset: .9}, {opacity: 0, transform: 'none'}], 3600);
 }
 let gain = null; // of the win that is being shown
@@ -133,7 +146,7 @@ async function show(id) {
 }
 function begin(f) {
   const info = {coins, number: state.number + 1, sound, vib, others: others(), prices: prices(tower.length)}; frames.delete(f.id); frames.set(f.id, f); // the latest last
-  if (f.on) send(f, 'pause', {on: false, ...info}); else { f.on = true; send(f, 'start', {...info, city: true, insets: insets()}) } state.played = f.id; store();
+  if (f.on) send(f, 'pause', {on: false, ...info}); else { f.on = true; send(f, 'start', {...info, city: true, insets: insets(), challenge: inMode(state, f.id)}) } state.played = f.id; store();
 }
 function broken(f) { close(f); note(t('broken', say(byId(f.id).name))); failed.push(f.id); const left = active(state, ids).filter(i => !failed.includes(i)); if (left.length) return show(left[0]); failed = []; home() }
 // the same with the skyline: the level on the stage flies off, the block of the next one comes and opens
@@ -153,38 +166,45 @@ async function showInCity(id) {
 async function build(f, win) {
   gain = win;
   const n = turn; await pause(1500); if (n !== turn) return;
-  if (!sky || gone) { home(); return paid(win) }
-  due = win.pay; drawHome(); purse(win.before); folk(people(tower.length - 1)); drawShops(tower.length - 1); $('next').className = 'off'; $('home').hidden = false; $('sky').hidden = false; f.el.className = 'moving';
-  await sky.land(f.el, f.id, win.pay, ...PADS, win.at); if (n !== turn) return;
-  f.el.className = 'wait'; f.el.style.cssText = ''; drawShops(tower.length); $('next').className = ''; if (state.alt) open(state.alt);
+  if (!sky || gone) { home(); paid(win); return win.offer && dare(f.id, win.hard) }
+  due = win.pay; drawHome(); purse(win.before); folk(people(tower.length - win.rooms)); drawShops(tower.length - win.rooms); $('next').className = 'off'; $('home').hidden = false; $('sky').hidden = false; f.el.className = 'moving';
+  await sky.land(f.el, f.id, win.pay, ...PADS, win.at, win.tough); if (n !== turn) return;
+  f.el.className = 'wait'; f.el.style.cssText = ''; drawShops(tower.length); $('next').className = ''; if (state.alt) open(state.alt); if (win.offer) dare(f.id, win.hard);
+}
+// after a hard level: offers the challenge of this game, see "Challenge levels" in AGENTS.md
+function dare(id, hard) {
+  const e = $('dare'), li = (icon, k) => `<li><i>${icon}</i>${t(k)}</li>`; e.innerHTML = `<div class="card"><h2>${say(T.beat)[hard]}</h2><p></p><ul>${li('<b class="flame"></b>', 'dareHard')}${li(COIN, 'dareCoins')}${li(I('<path d="M4 20V9h7v11M11 20V4h9v16zM7 13h1M15 8h1M15 12h1M15 16h1"/>'), 'dareRooms')}</ul><p>${t('dareEnd')}</p><button class="go">${t('dareGo')}</button><button>${t('dareNo')}</button></div>`;
+  e.querySelector('p').textContent = t('dare', say(byId(id).name)); e.hidden = false; const [go, no] = e.querySelectorAll('button'), own = performance.now(), early = () => performance.now() - own < 350; // the last tap of the level is not for the card
+  go.onclick = () => { if (early()) return; e.hidden = true; state.mode[id] = 1; pick(state, id); store(); sky?.wake(); show(id) }; no.onclick = () => { if (early()) return; e.hidden = true; state.quiet[id] = QUIET; store() };
 }
 function home() {
-  turn++; leaving = false; due = 0; noNote(); $('next').className = ''; $('say').className = ''; if (stage) { stage.el.style.cssText = ''; stage.el.className = '' } if (sky && sky.won !== tower.length) sky.set(tower, known); if (stage?.on) send(stage, 'pause', {on: true}); tidy(stage?.on ? stage : null);
+  turn++; $('dare').hidden = true; leaving = false; due = 0; noNote(); $('next').className = ''; $('say').className = ''; if (stage) { stage.el.style.cssText = ''; stage.el.className = '' } if (sky && sky.won !== tower.length) sky.set(tower, known); if (stage?.on) send(stage, 'pause', {on: true}); tidy(stage?.on ? stage : null);
   $('stage').hidden = true; $('wipe').className = ''; $('home').hidden = false; drawHome(); if (fresher()) return; cityMenu();
   $('home').inert = true; setTimeout(() => $('home').inert = false, 350); // the second tap of a double tap is not for the menu
   if (state.number) install.offer();
 }
 // the back button of the phone leads to the menu too
 let leaving = false;
-addEventListener('popstate', () => { if ($('home').hidden) home() });
+addEventListener('popstate', () => { if ($('home').hidden) home(); else $('dare').hidden = true });
 function goHome() { if (leaving || !$('home').hidden) return; let back = false; try { back = history.state?.game } catch (e) {} if (back) { leaving = true; history.back() } else home() }
 addEventListener('resize', () => stage && send(stage, 'insets', {insets: insets()}));
 addEventListener('message', e => {
   const m = e.data, f = [...frames.values()].find(f => f.el.contentWindow === e.source); if (!f || !m || m.remix !== 1) return;
-  const rank = Math.max(0, Math.min(2, m.hard | 0)); if (m.type === 'hello') { state.hard[f.id] = rank; return f.hello() } if (f !== stage) return;
+  const [rank, tough] = [m.hard, m.tough].map(x => Math.max(0, Math.min(2, x | 0))); if (m.type === 'hello') { state.hard[f.id] = rank; state.tough[f.id] = tough; return f.hello() } if (f !== stage) return;
   const n = v => Math.max(0, Math.min(1000, Math.round(+v || 0))), menu = !$('home').hidden;
   if (m.type === 'spend') { coins = Math.max(0, coins - n(m.n)); store() }
+  else if (m.type === 'calm') { delete state.mode[f.id]; store(); if (menu) drawHome() }
   else if (m.type === 'won' && f.on) {
-    const at = Number.isInteger(m.level) && m.level >= 0 ? m.level : tower.filter(id => id === f.id).length; (known[f.id] = Array.isArray(known[f.id]) ? known[f.id] : []).push(at);
-    tower.push(f.id); const before = coins, hard = state.hard[f.id] || 0, sum = pay(tower.length, hard); coins += sum; f.on = false; advance(state, ids, true, undefined, rank); state.alt = nextAlt(f.id); store(); if (menu) { tidy(null); sky?.set(tower, known); drawHome(); return cityMenu() }
-    build(f, {before, pay: sum, hard, at});
+    const at = Number.isInteger(m.level) && m.level >= 0 ? m.level : tower.filter(id => id === f.id).length, inside = inMode(state, f.id) && !!m.challenge, built = inside ? ROOMS : 1, hard = hardOf(state, f.id), offer = offers(state, f.id), room = noted(at, inside), list = known[f.id] = Array.isArray(known[f.id]) ? known[f.id] : [];
+    for (let i = 0; i < built; i++) { list.push(room); tower.push(f.id) } const before = coins, sum = pay(tower.length, hard, inside); coins += sum; f.on = false; advance(state, ids, true, undefined, rank, tough); state.wins[f.id] += built - 1; state.alt = nextAlt(f.id); store(); if (menu) { tidy(null); sky?.set(tower, known); drawHome(); return cityMenu() }
+    build(f, {before, pay: sum, hard, tough: inside, rooms: built, at: room, offer});
   }
   else if (menu) return;
   else if (m.type === 'rest' && f.on) { // the level stays open behind the scenes, so undo leads right back into it
     const back = rest(state, ids, f.id); if (!back) { refund(n(m.n)); return show(f.id) }
     show(state.current); note(t('rests', say(byId(f.id).name)), () => { refund(n(m.n)); back(); store(); if ($('home').hidden) show(f.id); else { state.played = f.id; drawHome() } });
   }
-  else if (m.type === 'skip' && f.on) { f.on = false; const id = advance(state, ids, false, undefined, rank); state.alt = nextAlt(id); show(id) }
+  else if (m.type === 'skip' && f.on) { f.on = false; const id = advance(state, ids, false, undefined, rank, tough); state.alt = nextAlt(id); show(id) }
   else if (m.type === 'other') { f.on = false; if (state.current === f.id) goTo(state, other(state, ids)); show(state.current) }
   else if (m.type === 'home') goHome();
 });

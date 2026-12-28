@@ -2,7 +2,8 @@
 export const PER = 500, RING = 12; // rooms in a tower, rooms in one turn
 // Shops come in groups of 5. The groups take 10, 20, 30, 40, 50, then always 60 wins. Every shop pays 1 coin on every win, forever; nothing else pays coins.
 export const shops = n => { let k = 0, m = n, z; while (m > (z = Math.min(60, 10 * (k + 1)))) { m -= z; k++ } return k * 5 + Math.floor(m / (z / 5)) };
-export const TIMES = [1, 1.5, 2], pay = (n, hard = 0) => Math.ceil(shops(n) * TIMES[hard]); // what win n pays: 1.5 times as much on a hard level, twice on a super hard one
+export const TIMES = [1, 1.5, 2], TOUGH = [1, 2, 3]; // what a win pays per shop: more on a hard and a super hard level, and more again in a challenge (TOUGH)
+export const pay = (n, hard = 0, tough = false) => Math.ceil(shops(n) * (tough ? TOUGH : TIMES)[hard]); // n: rooms, with the ones this win builds
 export const opens = n => n > 0 && shops(n) > shops(n - 1); // win n brings a shop
 const POP = [0];
 export const people = n => { while (POP.length <= n) POP.push(POP[POP.length - 1] + 3 + shops(POP.length)); return POP[n] };
@@ -17,6 +18,8 @@ export function rooms(list, wins) {
   const rest = Object.keys(wins).flatMap(id => { const k = Math.max(0, wins[id] - (have[id] || 0)); return Array.from({length: k}, (_, i) => [(i + .5) / k, id]) });
   return [...rest.sort((a, b) => a[0] - b[0]).map(x => x[1]), ...list];
 }
+// A win in a challenge builds two rooms and is noted twice.
+export const ROOMS = 2, noted = (level, tough) => tough ? -1 - level : level; // challenge levels are noted as -1, -2, -3 ...
 // The level that was won in each room, counted from 0. known: per game the levels of its last wins, {"piggy": [0, 1, 3]}. For wins
 // from before levels were saved: as if none had been skipped
 export function levels(list, known = {}) {
