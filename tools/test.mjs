@@ -30,6 +30,8 @@ assert.deepEqual([1, 2, 30, 100, 300, 1000].map(S.shops), [0, 1, 10, 20, 37, 95]
 // "Reduce motion", on in many iPhones, never makes a game or the tower jump to the end: only the kit asks for it, and calm stays false
 for (const f of ['remix.js', 'index.html', 'kit/kit.css', ...ids.flatMap(id => readdirSync(root + 'games/' + id, {recursive: true}).filter(f => /\.(js|css|html)$/.test(f) && f !== 'kit.js').map(f => 'games/' + id + '/' + f))]) assert(!/prefers-reduced-motion/.test(readFileSync(root + f)), f + ' decides about reduced motion itself');
 assert.match(readFileSync(root + 'kit/kit.js', 'utf8'), /calm = false/);
+// after a game's last level it goes on at level 101, and hard levels keep their rhythm
+{ const src = readFileSync(root + 'kit/kit.js', 'utf8').match(/export const played = (.*);/)[1], played = (0, eval)(src); assert.deepEqual([[999, 1000], [1000, 1000], [1899, 1000], [1900, 1000], [5000, 5000], [70, 60]].map(a => played(...a)), [999, 100, 999, 100, 100, 10]); for (const id of ids) { const n = +readFileSync(root + 'games/' + id + '/kit.js', 'utf8').includes('played(level, game.levels)'); assert(n, 'old kit: ' + id) } }
 // no game reaches outside its folder
 for (const id of ids) { const p = 'games/' + id; assert(existsSync(root + p + '/kit.js')); for (const f of readdirSync(root + p, {recursive: true})) if (/\.(js|html|css)$/.test(f)) assert(!/(from|src=|href=|fetch\(|url\()\s*["'(]?(\.\.\/\.\.|\/|https?:)/.test(readFileSync(root + p + '/' + f, 'utf8')), p + '/' + f) }
 // German and English: no text without German, no "ß", and only base.js and the kit decide the language
