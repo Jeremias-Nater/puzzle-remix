@@ -6,11 +6,17 @@
 //                  hard: how hard the game's next level is (0, 1, 2), so that hard ones don't come one after the other
 //                  city: after `won` show no card with buttons, Puzzle Remix takes the level away and goes on
 //                  pause {on, coins, number, sound, vib, prices} | insets {insets}
-export const KIT = 4, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
+export const KIT = 5, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
 
-export const isDE = /^de/i.test(navigator.language || '');
-export const say = x => typeof x === 'string' ? x : isDE ? x.de : x.en; // texts are {en, de}
-if (isDE) document.documentElement.lang = 'de';
+// German or English, as in Swellrider: the first of the browser's languages that there is (every German is the same one, also
+// Swiss German), else English. ?lang=de or ?lang=en forces one; Puzzle Remix hands it on
+export const isDE = (() => {
+  const forced = new URLSearchParams(location.search).get('lang'); if (forced === 'de' || forced === 'en') return forced === 'de';
+  for (const l of navigator.languages?.length ? navigator.languages : [navigator.language || '']) { const b = l.toLowerCase().split(/[-_]/)[0]; if (b === 'de' || b === 'gsw') return true; if (b === 'en') return false }
+  return false;
+})();
+export const say = x => typeof x === 'string' ? x : isDE ? x.de ?? x.en : x.en; // texts are {en, de}
+document.documentElement.lang = isDE ? 'de' : 'en';
 const T = {
   level: {en: 'Level', de: 'Level'}, home: {en: 'Menu', de: 'Menü'}, sound: {en: 'Sound', de: 'Ton'}, again: {en: 'Restart level', de: 'Level neu starten'},
   next: {en: 'Next level', de: 'Nächstes Level'}, up: {en: 'Up next', de: 'Jetzt kommt'}, same: {en: 'Another {0}', de: 'Nochmal {0}'},

@@ -91,7 +91,7 @@ function open(id) {
   if (frames.has(id)) return frames.get(id);
   const el = document.createElement('iframe'), f = {id, el, ready: null, on: false}; el.title = say(byId(id).name); el.className = 'wait'; el.allow = 'autoplay';
   f.ready = new Promise((ok, no) => { f.hello = ok; const late = ms => setTimeout(() => no(Error('no answer')), ms); late(15000); el.onload = () => late(4000) }); f.ready.catch(() => {});
-  el.src = byId(id).path + '/index.html'; $('stage').append(el); frames.set(id, f); return f;
+  el.src = byId(id).path + '/index.html' + (/[?&]lang=(de|en)\b/.exec(location.search) ? '?lang=' + (isDE ? 'de' : 'en') : ''); $('stage').append(el); frames.set(id, f); return f;
 }
 function close(f) { f.el.remove(); frames.delete(f.id); if (stage === f) stage = null }
 // keeps the levels that are still open, but only the latest few: every frame costs memory
