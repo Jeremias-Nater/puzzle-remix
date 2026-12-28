@@ -57,7 +57,8 @@ function layout() {
   W = innerWidth; H = innerHeight; const a = kit.area(); S = Math.min((a.w - 10) / s.spaces, 58);
   const rows = s.h + 1.3, under = S * 2.75; U = Math.min((a.w - 24) / s.w, (a.h - under) / rows, 66); // the cars in the first row stick out at the top
   const y0 = a.y + Math.max(0, a.h - U * rows - under) * .62; gx = W / 2 - s.w * U / 2; gy = y0 + U * .5; lane = gy + (s.h + .36) * U; sy = gy + (s.h + .8) * U + S * .62; ty = sy + S * 1.62;
-  stamps.clear(); jobs = []; puffs = []; back = A.ground({c, W, H, U, S, gx, gy, lane, sy, ty, s, slotX, free: document.getElementById('powers').getBoundingClientRect().top}); sync(true);
+  // without a size, because the game is hidden, there is nothing to paint; frame() waits for a ground
+  stamps.clear(); jobs = []; puffs = []; back = Math.min(U, S) < 1 || !W || !H ? null : A.ground({c, W, H, U, S, gx, gy, lane, sy, ty, s, slotX, free: document.getElementById('powers').getBoundingClientRect().top}); sync(true);
 }
 // a picture, kept for the current size. The point it stands on lands at x, y
 function stamp(sheet, col, row, size, x, y, scale = 1, sx = 1, alpha = 1, sy = 1, turn = 0) {
