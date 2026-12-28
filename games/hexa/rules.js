@@ -2,11 +2,10 @@
 // Put stacks on the comb. Neighbours with the same colour on top slide together; NEED or more of one colour on top of a stack are cleared.
 // A stack is a string of colour letters from bottom to top. A level is one line:
 //   seed|colours|mix|goal|map|solution
-//   mix: 0 (stacks of one colour) to 9 (up to three colours); a "?" after it hides the colours below the top one
+//   mix: 0 (stacks of one colour) to 9 (up to three colours)
 //   goal: any of n40 (40 tiles), a20 (20 of colour a), z5 (5 times pollen); all bees must be free as well
 //   map: rows split by "/", neighbours in a row are two characters apart. "." free, "s" starts with a stack, 1 or 2 a bee below that much wax
 //        (a clear next to it takes one layer off), L M N closed until 20, 40, 60 tiles are cleared,
-//        A to H a bee that only a clear of colour a to h sets free, m stacks always gather here, d what is cleared here counts double,
 //        f a flower: gives pollen for every clear next to it, w starts with a sealed stack that a clear next to it opens
 //   solution: two characters a move: which of the three stacks, which cell (base 36)
 // The stacks come in the same order every time. Players' progress goes by level number, so don't change levels that are out.
@@ -20,7 +19,7 @@ export function parse(line) {
   map.split('/').forEach((row, y) => [...row].forEach((c, x) => { if (c !== ' ') cells.push({x, y, c}) }));
   for (const [, k, n] of goal.matchAll(/([a-z])(\d+)/g)) goals[k] = +n;
   const near = cells.map(a => cells.flatMap((b, j) => { const dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y); return dy === 0 && dx === 2 || dy === 1 && dx === 1 ? [j] : [] }));
-  return {seed: +seed, colours: +colours, mix: parseInt(mix), hidden: mix.includes('?'), goals, cells, near, lock: cells.map(c => LOCK[c.c] || 0), want: cells.map(c => /[A-H]/.test(c.c) ? c.c.toLowerCase() : ''), way: (way.match(/../g) || []).map(m => [+m[0], parseInt(m[1], 36)])};
+  return {seed: +seed, colours: +colours, mix: +mix, goals, cells, near, lock: cells.map(c => LOCK[c.c] || 0), way: (way.match(/../g) || []).map(m => [+m[0], parseInt(m[1], 36)])};
 }
 // the i-th stack of a level; negative numbers are the ones on the comb at the start
 export function stackAt(L, i, not = '') {
@@ -39,7 +38,7 @@ export function run(s) { let n = 0; while (n < s.length && s[s.length - 1 - n] =
 const beneath = s => { let n = 0; for (let i = s.length - run(s) - 1; i >= 0; i--) if (s[i] !== s[i + 1]) n++; return n }; // colours below the top one
 
 export function begin(L) {
-  const s = {st: L.cells.map(() => ''), wax: L.cells.map((c, i) => L.want[i] ? 1 : +c.c || 0), seal: L.cells.map(c => c.c === 'w'), cleared: 0, got: {}, drawn: 3, tray: [0, 1, 2].map(i => stackAt(L, i))};
+  const s = {st: L.cells.map(() => ''), wax: L.cells.map(c => +c.c || 0), seal: L.cells.map(c => c.c === 'w'), cleared: 0, got: {}, drawn: 3, tray: [0, 1, 2].map(i => stackAt(L, i))};
   L.cells.forEach((c, i) => { if (c.c === 's' || c.c === 'w') s.st[i] = stackAt(L, -1 - i, L.near[i].map(j => top(s.st[j]) || '').join('')) });
   return s;
 }
@@ -59,16 +58,16 @@ export function settle(L, s, i, steps) {
     const a = hot[0], c = face(s, a);
     if (!c || !L.near[a].some(j => face(s, j) === c)) { hot.shift(); continue }
     const group = [a]; for (const g of group) for (const j of L.near[g]) if (face(s, j) === c && !group.includes(j)) group.push(j);
-    // they gather on a gathering cell, then where the fewest other colours lie below, then where the most of this colour is, then on the stack just moved
-    const pull = g => L.cells[g].c === 'm' ? -99 : 0; let to = a; for (const g of group) { const d = beneath(s.st[g]) + pull(g) - beneath(s.st[to]) - pull(to); if (d < 0 || !d && run(s.st[g]) > run(s.st[to])) to = g }
+    // they gather where the fewest other colours lie below, then where the most of this colour is, then on the stack just moved
+    let to = a; for (const g of group) { const d = beneath(s.st[g]) - beneath(s.st[to]); if (d < 0 || !d && run(s.st[g]) > run(s.st[to])) to = g }
     const order = [to], from = {}; for (const g of order) for (const j of L.near[g]) if (group.includes(j) && !order.includes(j)) { order.push(j); from[j] = g }
     for (const g of order.slice(1).reverse()) { const n = run(s.st[g]); s.st[g] = s.st[g].slice(0, -n); s.st[from[g]] += c.repeat(n); steps?.push({k: 'move', from: g, to: from[g], n, c}) }
     const n = run(s.st[to]);
     if (n >= NEED) {
-      const count = L.cells[to].c === 'd' ? 2 * n : n; s.st[to] = s.st[to].slice(0, -n); s.cleared += count; s.got[c] = (s.got[c] || 0) + count;
-      const wax = L.near[to].filter(j => s.wax[j] && (!L.want[j] || L.want[j] === c)); for (const j of wax) s.wax[j]--;
+      s.st[to] = s.st[to].slice(0, -n); s.cleared += n; s.got[c] = (s.got[c] || 0) + n;
+      const wax = L.near[to].filter(j => s.wax[j]); for (const j of wax) s.wax[j]--;
       const seal = L.near[to].filter(j => s.seal[j]), pollen = L.near[to].filter(j => L.cells[j].c === 'f'); for (const j of seal) { s.seal[j] = false; hot.push(j) } if (pollen.length) s.got.z = (s.got.z || 0) + pollen.length;
-      steps?.push({k: 'clear', at: to, n, count, c, wax, seal, pollen});
+      steps?.push({k: 'clear', at: to, n, c, wax, seal, pollen});
     }
     for (const g of group) if (!hot.includes(g)) hot.push(g);
   }
