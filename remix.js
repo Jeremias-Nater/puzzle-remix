@@ -1,6 +1,6 @@
 // Puzzle Remix: the menu, the coins and the order of the games. Every game runs in a frame of its own and is only spoken to
 // by messages (list in AGENTS.md). A game that breaks can't take the others with it.
-import {fresh, isPaused, active, rest, goTo, pick, following, other, advance, inMode, hardOf, offers, QUIET} from './mix.js';
+import {fresh, isPaused, active, rest, goTo, pick, offer, less, other, advance, inMode, hardOf, offers, QUIET} from './mix.js';
 import {isDE, say, load, save, $} from './base.js';
 import {prices} from './prices.js';
 import {setupInstall} from './install.js';
@@ -16,6 +16,7 @@ const T = {
   mode: {en: 'Challenge', de: 'Challenge'}, beat: {en: ['', 'Hard level beaten!', 'Super hard level beaten!'], de: ['', 'Schweres Level geschafft!', 'Superschweres Level geschafft!']},
   dare: {en: 'Take on the challenge in {0}?', de: 'Lust auf die Challenge in {0}?'}, dareHard: {en: 'Only hard levels', de: 'Nur schwere Level'}, dareCoins: {en: '2 to 3 times the coins', de: '2- bis 3-mal so viele Münzen'}, dareRooms: {en: 'Two new rooms per win', de: 'Zwei neue Zimmer pro Sieg'},
   dareEnd: {en: 'Lose a level and it ends, unless you pay coins to stay in.', de: 'Verlierst du ein Level, ist sie vorbei, ausser du zahlst Münzen.'}, dareGo: {en: 'Start the challenge', de: 'Challenge starten'}, dareNo: {en: 'Not now', de: 'Jetzt nicht'},
+  swap: {en: 'Suggest another game', de: 'Anderes Spiel vorschlagen'}, once: {en: 'Skip this time', de: 'Diesmal überspringen'}, less: {en: 'Show less often', de: 'Seltener zeigen'}, rarely: {en: '{0} now shows up less often.', de: '{0} kommt jetzt seltener.'},
   sound: {en: 'Sound', de: 'Ton'}, vib: {en: 'Vibration', de: 'Vibration'},
 };
 const t = (k, a) => say(T[k]).replaceAll('{0}', a), num = n => n.toLocaleString(isDE ? 'de-CH' : 'en');
@@ -36,11 +37,11 @@ if (!ids.includes(state.current) || isPaused(state, state.current)) goTo(state, 
 const I = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 // two ways on: more of the game played last (big), or another one: state.alt, which moves on after every level that is won or skipped
 const again = () => ids.includes(state.played) && !isPaused(state, state.played) ? state.played : state.current;
-const nextAlt = id => following(state, active(state, ids), state.alt, id) || following(state, ids, id, id);
+const nextAlt = id => offer(state, active(state, ids), state.alt, id) || offer(state, ids, id, id);
 function drawNext() {
   const id = again(), name = say(byId(id).name); let {alt} = state; if (alt === id || !ids.includes(alt) || isPaused(state, alt)) alt = state.alt = nextAlt(id);
   const big = $('play'); big.dataset.id = id; big.querySelector('img').src = byId(id).path + '/' + byId(id).cover; big.querySelector('b').textContent = t(live(id) ? 'resume' : state.played ? 'next' : 'play'); big.querySelector('small').textContent = (inMode(state, id) ? t('mode') : t('level', state.number + 1)) + ' · ' + name; big.classList.toggle('fire', inMode(state, id));
-  $('alt').hidden = !alt; if (!alt) return; const g = byId(alt), line = isPaused(state, alt) ? t('resting') : live(alt) ? t('open') : inMode(state, alt) ? t('mode') : '';
+  $('alt').hidden = !alt; choice(false); $('swap').hidden = active(state, ids).filter(i => i !== id && i !== alt).length < 1; if (!alt) return; const g = byId(alt), line = isPaused(state, alt) ? t('resting') : live(alt) ? t('open') : inMode(state, alt) ? t('mode') : '';
   $('other').dataset.id = alt; $('other').firstChild.src = g.path + '/' + g.cover; $('other').classList.toggle('fire', inMode(state, alt)); $('other').lastChild.innerHTML = '<small></small><b></b>'; $('other').querySelector('small').textContent = t('change') + (line ? ' · ' + line : ''); $('other').querySelector('b').textContent = say(g.name);
 }
 function drawShops(n) { const k = shops(n); $('t-shops').textContent = k ? k > 1 ? t('shops', k) : t('shop') : '' }
@@ -51,6 +52,15 @@ function drawHome() {
 }
 $('other').onclick = () => { sky?.wake(); pick(state, state.alt); show(state.alt) };
 $('play').onclick = () => { sky?.wake(); show(again()) };
+// the small button beside the other game: another one is offered, this time or more often from now on
+function choice(on) { $('choice').hidden = !on; $('swap').ariaExpanded = on }
+function swap(rarely) {
+  const was = state.alt, back = rarely && less(state, was); state.alt = nextAlt(again()); store(); drawNext(); sky?.wake();
+  if (rarely) note(t('rarely', say(byId(was).name)), () => { back(); state.alt = was; store(); if (!$('home').hidden) drawNext() }); else noNote();
+}
+$('swap').innerHTML = I('<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>'); $('swap').ariaLabel = t('swap'); $('swap').onclick = () => choice($('choice').hidden);
+$('once').textContent = t('once'); $('once').onclick = () => swap(false); $('less').textContent = t('less'); $('less').onclick = () => swap(true);
+addEventListener('pointerdown', e => { if (!e.target.closest?.('#choice,#swap')) choice(false) });
 $('b-snd').onclick = () => { sound = !sound; save('sound', sound ? 1 : 0); drawHome() };
 $('b-vib').onclick = () => { vib = !vib; save('vib', vib ? 1 : 0); drawHome() };
 let noteTimer = 0; const noNote = () => { $('note').hidden = true; clearTimeout(noteTimer) };
