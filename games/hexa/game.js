@@ -1,6 +1,6 @@
 // Hexa Hive: put stacks on the comb, equal colours slide together, ten of a colour are cleared. The rules are in rules.js.
 import {play, now, tone, buzz, calm, isDE} from './kit.js';
-import {NEED, parse, begin, copy, place, settle, deal, isFree, isOpen, bees, left, won, full, run, top, face} from './rules.js';
+import {NEED, hard, parse, begin, copy, place, settle, deal, isFree, isOpen, bees, left, won, full, run, top, face} from './rules.js';
 import {LEVELS} from './levels.js';
 
 /* ---------- pictures ---------- */
@@ -24,7 +24,7 @@ const ICON = {
 
 /* ---------- the kit ---------- */
 const kit = play({
-  id: 'hexa', name: {en: 'Hexa Hive', de: 'Hexa Hive'}, levels: LEVELS.length, start, resize,
+  id: 'hexa', name: {en: 'Hexa Hive', de: 'Hexa Hive'}, levels: LEVELS.length, hard, start, resize,
   powers: [
     {id: 'fresh', name: {en: 'Three new stacks', de: 'Drei neue Stapel'}, icon: ICON.fresh, price: 15},
     {id: 'move', name: {en: 'Move a stack', de: 'Stapel versetzen'}, icon: ICON.move, price: 20},
@@ -57,7 +57,7 @@ function start(l) {
   lv = l; L = parse(LEVELS[l]); s = begin(L); look = copy(s); moves = 0; over = false; todo = []; act = null; mode = ''; taken = -1; answer = null; drop(); bits = []; fliers = []; words = []; back = null; trayT = now();
   kit.slot.innerHTML = '<div id="goals"></div>'; const box = kit.slot.firstChild;
   chips = [...Object.keys(L.goals).map(k => [k, k === 'n' ? dropIcon : k === 'z' ? svg(FLOWER) : tileIcon(paint(k))]), ...(bees(s) ? [['bee', svg(BEE)]] : [])].map(([k, icon]) => { const e = document.createElement('div'); e.innerHTML = icon + (k === 'n' ? '<i><u></u><b></b></i>' : '<b></b>'); box.append(e); return {k, e, n: -1} });
-  goals(); teach(); return {hard: l > 15 && l % 10 === 9};
+  goals(); teach();
 }
 const open = k => k === 'bee' ? bees(look) : left(L, look, k);
 function goals() {
