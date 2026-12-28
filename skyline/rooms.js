@@ -25,7 +25,7 @@ const eyes=(x,y,z,s,gap)=>[-1,1].flatMap(q=>[paint(at(sph(.085*s,10,8),x+q*gap,y
 // a block is an open room: frame (floor and lintel), side posts only where a run starts or ends, back wall, furniture
 const sec=(r0,r1,half,h,y,c='#fff',bev=.03,n=5)=>paint(sector(r0,r1,half,h,bev,n).translate(0,y,0),c);
 const FULL=STEP/2+.001,FLOOR=.13,shade=g=>{const p=g.attributes.position,c=g.attributes.color;for(let i=0;i<p.count;i++){const y=p.getY(i)/FH,v=.66+.34*Math.min(1,Math.max(0,1.25-Math.abs(y-.45)*1.3));c.setXYZ(i,c.getX(i)*v,c.getY(i)*v,c.getZ(i)*v)}return g};
-const post=d=>{const a=d*(STEP/2-.05);return sec(1.5,R+.025,.044,FH-.2,.09,'#f3f3f3',.03,2).rotateY(a).translate(0,a/STEP*RISE,0)};
+const post=(d,bev=.03,n=2)=>{const a=d*(STEP/2-.05);return sec(1.5,R+.025,.044,FH-.2,.09,'#f3f3f3',bev,n).rotateY(a).translate(0,a/STEP*RISE,0)};
 const onArc=(x,out=0)=>Math.sqrt((R+out)**2-x*x);
 const frame=mergeGeometries([sec(1.05,R,STEP/2-.004,FLOOR,0,'#dcdcdc'),sec(1.05,R+.05,STEP/2-.004,.17,FH-.18,'#fff',.045),sec(1.05,1.5,FULL,FH-.2,.1,'#999',0)]);
 const dome=(x,y,z,r,c,sq=1,n=9)=>paint(at(sph(r,n,7),x,y,z,0,0,0,[1,sq,1]),c),stick=(x,y,z,r,h,c)=>paint(at(cyl(r,r,h,8),x,y+h/2,z),c);
@@ -76,7 +76,7 @@ export const G={
  ...Object.fromEntries(SIGN.map((g,i)=>['sign'+i,mergeGeometries([stick(0,.13,-.02,.012,.1,'#5b4a68'),paint(at(cyl(.15,.15,.035,22),0,0,-.03,Math.PI/2),'#fffaf0'),paint(at(tor(.15,.018,6,24),0,0,-.015),'#5b4a68'),...g])]))};
 // the same pieces with few triangles, for when the tower is small on the screen
 const bx=(x,y,z,w,h,d,c)=>paint(at(new THREE.BoxGeometry(w,h,d),x,y,z),c),sl=(a,b,h,y,c)=>sec(a,b,FULL,h,y,c,0,2);
-export const LOW={frame:mergeGeometries([sl(1.05,R,FLOOR,0,'#dcdcdc'),sl(1.05,R+.05,.17,FH-.18,'#fff')]),bead:paint(sph(1,6,4),'#fff'),
+export const LOW={frame:mergeGeometries([sl(1.05,R,FLOOR,0,'#dcdcdc'),sl(1.05,R+.05,.17,FH-.18,'#fff')]),bead:paint(sph(1,5,4),'#fff'),postL:post(-1,0,1),postR:post(1,0,1),wall:shade(sl(1.4,1.52,FH-.24,.1,'#fff')),
  dec0:mergeGeometries([sl(1.45,1.92,.09,FLOOR-.03,'#5dbb63'),sl(1.45,1.85,.06,.62,'#5dbb63')]),dec1:sl(1.45,R+.35,.1,FLOOR-.04,'#8ed376'),dec2:sl(1.45,R+.07,.08,FLOOR-.02,'#fdf6ff'),dec3:mergeGeometries([sl(1.45,R+.31,.1,FLOOR-.04,'#565d78'),sl(R+.31,R+.35,.1,FLOOR-.04,'#c3cada')]),dec4:sl(1.45,R-.03,.57,.12,'#dd9b58'),
  gate:bx(.4,.45,R+.2,.06,.5,.06,'#ff9db0'),head:mergeGeometries([paint(at(sph(.27,9,6),0,0,0,0,0,0,[1.12,.96,.9]),'#fff'),bx(-.08,.07,.25,.08,.1,.06,'#1d1430'),bx(.17,.07,.23,.08,.1,.06,'#1d1430')]),
  pipe:(()=>{const g=new THREE.TorusGeometry(R+.02,.06,4,2,STEP);g.rotateX(Math.PI/2);g.rotateY(Math.PI/2-STEP/2);const p=g.attributes.position;let x=0,z=0;for(let i=0;i<p.count;i++){x+=p.getX(i);z+=p.getZ(i)}return slope(paint(g.rotateY(-Math.atan2(x,z)),'#fff'))})(),
@@ -88,7 +88,7 @@ export const LOW={frame:mergeGeometries([sl(1.05,R,FLOOR,0,'#dcdcdc'),sl(1.05,R+
  car:mergeGeometries([bx(0,.2,0,.74,.19,.36,'#fff'),bx(-.04,.35,0,.4,.14,.3,'#3d4f72'),bx(-.04,.44,0,.36,.05,.29,'#fff'),bx(0,.09,0,.58,.12,.38,'#2a2235')])};
 export const CAST=/^(frame|bead|head|house|tree|car|hole|dec1|dec3|fig\w+)$/;
 export const SIGNS=SIGN.length,AWN=['#f0506e','#3fa7e0','#ffb52e','#46b98a','#9a6fe0','#ff7f4d','#e868a8'];
-export const CAP={awnC:60,awnW:60,deck:RING,pot:RING,plankA:PER,plankB:PER,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,postR:PER+1,wall:PER+1,dec0:PER+1,dec1:PER+1,dec2:PER+1,dec3:PER+1,dec4:PER+1,gate:200,bead:3600,head:200,pipe:PER,screw:PER,hole:200,house:200,tree:200,berry:200,vial:PER,cork:200,car:PER};
+export const CAP={awnC:60,awnW:60,deck:RING,pot:RING,plankA:PER,plankB:PER,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,postR:PER+1,wall:PER+1,dec0:PER+1,dec1:PER+1,dec2:PER+1,dec3:PER+1,dec4:PER+1,gate:PER,bead:PER*14,head:PER,pipe:PER,screw:PER,hole:PER,house:PER,tree:PER,berry:200,vial:PER,cork:200,car:PER};
 // roofs stand on y=0, about 4 high
 const coil=[];for(let i=0;i<70;i++){const u=i/69,a=u*Math.PI*5.2,r=1.35*(1-u*.72);coil.push(paint(at(sph(.42-.1*u,12,9),Math.sin(a)*r,.4+u*2.3,Math.cos(a)*r),i%8<4?'#8fdc4e':'#ffd23f'))}
 {const h=mergeGeometries([paint(sph(.27,18,14),'#8fdc4e'),...eyes(0,.09,.2,1.1,.12)]);coil.push(at(h,0,3.05,.35,0,0,0,2.2))}
