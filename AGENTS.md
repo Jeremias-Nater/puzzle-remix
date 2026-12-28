@@ -32,6 +32,7 @@ No build step, no dependencies. German and English, by the phone's language.
   - Both keep their own saves. The old address (GitHub Pages) sends browsers to the stable one and hands their saves over (`move.js`).
 - Simple comes first: few buttons, few words.
 - Coins come only from the shops of the tower: a win pays 1 coin per open shop, 1.5 times as much on a hard level (rounded up), twice on a super hard one. Stars pay nothing. Everybody starts with 100. Power-ups cost coins. A level can be skipped for coins, and for free after 3 failed tries. From 100 wins on prices grow in step with the shops (`prices.js`), so that things always cost about the same number of wins.
+- Challenge mode, per game: offered after a hard level is won (after a "Not now" not for the next two hard wins of that game). Only hard levels, 2 or 3 coins per shop, two rooms per win. It stays on for that game while others are played, and ends with a lost level unless the player pays to stay in.
 - Nobody gets stuck in a game: see "How hard levels are".
 - More games will follow.
 
@@ -72,6 +73,7 @@ Everything a player reads comes in both, as in Swellrider.
    - Several levels in a row form one picture that goes on from room to room without a seam: `first`, `row` (a list) and `last` are like `{figure, low, skin, skinLow}`; `solo` is the room of a single level, if it is built this way too. With `whole: true` such a figure is built in the place of the room and may reach its left and right border. `loft` makes long shapes, `along(g, u)` moves a piece along the floor, `hang(g, x, y)` puts it on the back wall (at most 0.39 from the middle).
    - `pictures`, for games with a pixel picture per level: an async function that returns a list with one `{w, cells, colors}` per level (cells: a letter per cube, row by row, `.` is empty; at most 32 by 32). The picture of the level that was won hangs in the room, and the figure stands small beside it. `decor` brings the wall it hangs on, 1.685 from the middle.
 6. `test.mjs`: `rules()` checks the levels, `solve(page, frame, level)` wins the level on the screen.
+7. Challenge levels, if it has a way to be hard: see "Challenge levels". They can come later.
 
 ## How hard levels are
 
@@ -89,6 +91,19 @@ The same in every game, so that nobody gets stuck because a game becomes too har
 - After 3 failed tries (lost, or restarted; only tries of 10 seconds or more count) skipping the level is free. That is the kit's job.
 - The mix keeps hard levels of different games at least 3 levels apart, unless the player picks the game or no other game has a normal level next.
 - Levels that are out keep their number, but what is in a number may change: replace a level that is too hard by an easier one in the same place. Never insert, remove or move levels.
+
+## Challenge levels
+
+A second set of levels, all hard, for players who want more. A game without the set works as before and never offers the mode.
+
+- What a game adds: at least 1,000 levels of their own (none of them among the normal ones), `challenge: 1000` (how many) in `play({...})`, and `start(level, challenge)`: with `challenge` true it shows level `level` of this set, counted from 0. That is all. The kit and Puzzle Remix do the rest: the place in each set (the normal levels stay where they are), the mark, coins, prices, the question after a lost level.
+- How hard: every 10th (level 10, 20, 30 ...) is super hard, all others are hard, by the shares in "How hard levels are" (about 50 % and 30 %, never under 25 %), measured in the same way and without power-ups. The kit doesn't ask `hard(level)` for them.
+- Equally hard from the first to the last; what changes is variety. The mode is offered from about level 20 on, so the first 30 use only what the normal levels up to 20 have shown. Later ones may bring in everything the game has, new things one at a time and with a hint.
+- Not longer than 3 minutes. The other rules for levels hold too: possible without power-ups, never reordered once they are out.
+- Games with a pixel picture per level (`pictures` of the room): `pictures(true)` returns the list for the challenge levels.
+- Files with these levels that are named only in code go into `offline` in `game.json`.
+- To try it alone: `/games/<id>/?challenge`. In `test.mjs`, `rules()` checks this set too, and `solve(page, frame, level, challenge)` gets `true` for it. `tools/test.mjs --game <id>` then wins the first challenge level.
+- What the player sees: after a hard level is won, Puzzle Remix offers the challenge of that game. While it is on, the game shows only these levels, a win pays 2 coins per shop (3 on a super hard one) and builds two rooms. It stays on for this game while others are played. A lost level, or a restart after more than 10 seconds, ends it, unless the player pays to stay in (first price 40).
 
 ## Power-ups and prices
 
@@ -116,7 +131,7 @@ A game names only the first price (`price: 40`). Puzzle Remix makes it grow with
 
 All have `remix: 1` and `type`. A game that doesn't use the kit only has to speak these.
 
-- game to remix: `hello {hard}`; `spend {n}`; `won {stars, hard, level}`; `skip {hard}` (`hard`: 0, 1 or 2 for the game's next level; `level`: the one that was won, counted from 0); `rest {n}` (not this game for now, n coins were paid); `next {same}` (same: another level of this game); `other`; `home`
-- remix to game: `start {coins, number, sound, vib, insets: [top, right, bottom, left], others, city, prices}` (`prices`: `{5, 15, 25, 40, 50, skip, rest}`, what the first prices have grown to; also starts the next level in the same frame; `city`: after `won` show the stars, but no card with buttons, because 1.5 s later the menu takes the level away); `pause {on, sound, vib, coins, number, others, prices}` the player is in the menu, or back (then with the current coins, prices and level number); `insets {insets}`
+- game to remix: `hello {hard, tough}`; `spend {n}`; `won {stars, hard, tough, level, challenge}`; `skip {hard, tough}` (`hard`: 0, 1 or 2 for the game's next normal level; `tough`: 1 or 2 for its next challenge level, 0 or left out if it has none; `level`: the one that was won, counted from 0; `challenge`: it was a challenge level); `calm` (the challenge of this game is over); `rest {n}` (not this game for now, n coins were paid); `next {same}` (same: another level of this game); `other`; `home`
+- remix to game: `start {coins, number, sound, vib, insets: [top, right, bottom, left], others, city, prices, challenge}` (`challenge`: show the next challenge level, not a normal one; `prices`: `{5, 15, 25, 40, 50, skip, rest}`, what the first prices have grown to; also starts the next level in the same frame; `city`: after `won` show the stars, but no card with buttons, because 1.5 s later the menu takes the level away); `pause {on, sound, vib, coins, number, others, prices}` the player is in the menu, or back (then with the current coins, prices and level number); `insets {insets}`
 
 Every game is kept by its own project: snake by Snake Escape, hole by Black Hole, fluid by Fluid Sort.

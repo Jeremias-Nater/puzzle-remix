@@ -2,8 +2,8 @@
 import {play, rng, tone} from './kit.js';
 let dots = [], c = null;
 const kit = play({
-  id: 'GAME_ID', name: {en: 'GAME_NAME', de: 'GAME_NAME'}, levels: 100, hard: level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1,
-  start(level) { const r = rng(level + 1), a = kit.area(); dots = Array.from({length: 4 + level}, () => ({x: a.x + 30 + r() * (a.w - 60), y: a.y + 30 + r() * (a.h - 60)})); draw(); kit.hint({en: 'Tap the dots.', de: 'Tippe auf die Punkte.'}) },
+  id: 'GAME_ID', name: {en: 'GAME_NAME', de: 'GAME_NAME'}, levels: 100, challenge: 30, hard: level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1,
+  start(level, challenge) { const r = rng(level + (challenge ? 1001 : 1)), a = kit.area(); dots = Array.from({length: (challenge ? 10 : 4) + level}, () => ({x: a.x + 30 + r() * (a.w - 60), y: a.y + 30 + r() * (a.h - 60)})); draw(); kit.hint({en: 'Tap the dots.', de: 'Tippe auf die Punkte.'}) },
   resize() { c = kit.fit2d(); draw() },
   powers: [{id: 'half', name: {en: 'Half of them', de: 'Die Hälfte weg'}, price: 50, icon: '<b>½</b>'}],
   power() { if (dots.length < 2) return false; dots.length = Math.ceil(dots.length / 2); draw(); return true },
