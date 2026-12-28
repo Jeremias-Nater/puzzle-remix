@@ -1,5 +1,5 @@
 // Black Hole: steer a hole that swallows everything and grows. The rules are in js/, tools/ checks and tunes the levels (see README.md).
-import {play, say, el, now, tone, buzz, calm} from './kit.js';
+import {play, say, el, now, tone, buzz, calm, quiet as steady} from './kit.js';
 import {Sim, LASTS} from './js/sim.js';
 import {COUNT, WORLDS, rank} from './js/levels.js';
 import {KINDS, KIND, bit} from './js/things.js';
@@ -129,7 +129,7 @@ const cam = {x: 0, z: 0, V: 1}, FOV = .68; let arrowT = 0, arrowTo = null;
 function resize() { W = innerWidth; H = innerHeight; DPR = Math.min(sharp, devicePixelRatio || 1); kit.canvas.width = Math.round(W * DPR); kit.canvas.height = Math.round(H * DPR) }
 function draw(dt) {
   const {me, L, holes} = sim, q = k => 1 - Math.exp(-k * dt), T = now() / 1000; cam.x += (me.x - cam.x) * q(9); cam.z += (me.z - cam.z) * q(9); cam.V += (sim.V * (finale ? 1.45 : 1) - cam.V) * q(4); shake = Math.max(0, shake - dt * 2.2);
-  const V = cam.V, asp = W / H, tan = Math.tan(FOV / 2), dist = V * Math.max(5.2 / (tan * Math.min(asp, 1.5)), 6.8 / tan), tilt = 1.07, s = calm ? 0 : shake * shake * V * .35;
+  const V = cam.V, asp = W / H, tan = Math.tan(FOV / 2), dist = V * Math.max(5.2 / (tan * Math.min(asp, 1.5)), 6.8 / tan), tilt = 1.07, s = steady ? 0 : shake * shake * V * .35;
   const cx = cam.x + Math.sin(T * 61) * s, cz = cam.z + Math.cos(T * 53) * s + dist * .015, eye = [cx, dist * Math.sin(tilt), cz + dist * Math.cos(tilt)], M = view(eye, [cx, 0, cz], FOV, asp);
   const px = H / (2 * dist * tan), hw = dist * tan * asp * 1.45, hu = dist * 1.25, hd = dist * .62; // what can be in the picture
   if (finale) finale += dt; if (wave) { wave += dt * 1.6; if (wave > 1) wave = 0 }

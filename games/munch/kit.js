@@ -7,7 +7,7 @@
 //                  level: the level that was won, counted from 0
 //                  city: after `won` show no card with buttons, Puzzle Remix takes the level away and goes on
 //                  pause {on, coins, number, sound, vib, prices} | insets {insets}
-export const KIT = 6, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
+export const KIT = 8, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
 
 // German or English, as in Swellrider: the first of the browser's languages that there is (every German is the same one, also
 // Swiss German), else English. ?lang=de or ?lang=en forces one; Puzzle Remix hands it on
@@ -33,7 +33,9 @@ const T = {
 /* ---------- small helpers ---------- */
 export const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.innerHTML = html; return e };
 export const now = () => performance.now();
-export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// "Reduce motion", which many iPhones have on, only takes away what shakes, flashes or rains down (quiet). Movements that show what
+// happens in the game always play, so calm, which games used to skip them with, is always false.
+export const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches, calm = false;
 export const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
 const COIN = '<svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e39a12"/><circle cx="12" cy="11.300" r="10" fill="#ffd23f"/><circle cx="12" cy="11.300" r="7" fill="none" stroke="#e39a12" stroke-width="1.600"/><path d="M12 7.200l1.300 2.700 2.900.4-2.100 2 .5 2.900-2.600-1.400-2.600 1.400.5-2.900-2.100-2 2.900-.4z" fill="#e39a12"/></svg>';
 const I = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
@@ -65,7 +67,7 @@ const chime = {
 const COLORS = ['#ff6b6b', '#ffa23e', '#ffe066', '#7bd84f', '#2fd0b5', '#4db2ff', '#9d8bff', '#ff86c8'];
 let bits = null;
 function confetti(fx, stars) {
-  if (calm) return;
+  if (quiet) return;
   const W = innerWidth, H = innerHeight, k = Math.min(2, devicePixelRatio || 1), c = fx.getContext('2d'), power = Math.sqrt(H); fx.width = W * k; fx.height = H * k; fx.hidden = false;
   const own = bits = []; let last = now();
   const burst = (x, y, ang, n) => { for (let i = 0; i < n; i++) { const a = ang + (Math.random() - .5) * 1.1, v = power * (20 + Math.random() * 28); own.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 7, vr: (Math.random() - .5) * 12, l: 6 + Math.random() * 13, w: 5 + Math.random() * 4, c: COLORS[Math.random() * 8 | 0], p: Math.random() * 7}) } };
@@ -103,6 +105,7 @@ export function play(game) {
   const rank = () => game.hard?.(level % game.levels) || 0, cost = p => prices[p.price] ?? p.price, price = () => tries >= TRIES ? 0 : prices.skip ?? SKIP;
   const failed = () => { if (!counted && now() - since > 1e4) { counted = true; save(key + 'tries', ++tries) } }, passed = () => { level++; save(key + 'level', level); save(key + 'tries', tries = 0) };
   let asking = false, away = false; // the question about skipping is open; the player is in the menu
+  let seen = '', laid = ''; const size = () => [innerWidth, innerHeight, devicePixelRatio, Math.round(top.getBoundingClientRect().width)].join(), fit = () => { if (innerWidth && innerHeight) { seen = laid = size(); game.resize?.() } };
   const pause = () => game.pause?.(document.hidden || asking || away);
 
   const canvas = el('canvas', {id: 'board'}), fx = el('canvas', {id: 'fx', hidden: '', 'aria-hidden': 'true'});
@@ -199,17 +202,22 @@ export function play(game) {
   const home = $('k-home'), icon = () => { if (!inside) home.innerHTML = sound ? ICON.snd : ICON.mute };
   home.onclick = () => { if (inside) return tell('home'); sound = !sound; save('remix-sound', sound ? 1 : 0); icon() };
   addEventListener('pointerdown', () => { audio(); mark.hidden = true }, true); // the first touch is for the board
-  addEventListener('resize', () => { if (innerWidth) game.resize?.() }); // no size: the frame is out of sight
-  document.addEventListener('visibilitychange', pause);
+  // the board always fits the screen. A phone that brings the app back can measure too early or say nothing about a new size, so
+  // the sizes the canvas (`seen`) and the board (`laid`) were made for are compared all the time. Without a size the frame is out of sight and nothing is laid out
+  const check = () => { if (!document.hidden && innerWidth && innerHeight && (size() !== seen || size() !== laid)) fit() };
+  addEventListener('resize', fit); addEventListener('pageshow', fit); addEventListener('pointerdown', check, true); setInterval(check, 400);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) fit(); pause() });
+  canvas.addEventListener('contextrestored', fit); // the browser threw the picture away meanwhile
+  const ready = f => innerWidth && innerHeight ? f() : setTimeout(ready, 100, f);
   for (const n of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, e => e.preventDefault());
 
   const inset = v => ['t', 'r', 'b', 'l'].forEach((s, i) => document.documentElement.style.setProperty('--' + s, v[i] + 'px'));
   if (inside) {
     addEventListener('message', e => {
       const m = e.data; if (e.source !== parent || !m || m.remix !== 1) return;
-      if (m.type === 'start') { coins = 1e9; sound = m.sound; vib = m.vib; number = m.number; others = m.others !== false; city = !!m.city; away = false; prices = m.prices || {}; inset(m.insets); showCoins(m.coins); game.resize?.(); begin() }
+      if (m.type === 'start') { coins = 1e9; sound = m.sound; vib = m.vib; number = m.number; others = m.others !== false; city = !!m.city; away = false; prices = m.prices || {}; inset(m.insets); showCoins(m.coins); ready(() => { fit(); begin() }) }
       else if (m.type === 'after') { after = m; showAfter() }
-      else if (m.type === 'insets') { inset(m.insets); game.resize?.() }
+      else if (m.type === 'insets') { inset(m.insets); fit() }
       else if (m.type === 'pause') {
         away = m.on; pause(); if (m.on) return; sound = m.sound; vib = m.vib;
         if (m.coins !== undefined) { prices = m.prices || {}; showCoins(m.coins); others = m.others !== false; number = m.number; showLevel() }
@@ -217,13 +225,13 @@ export function play(game) {
     });
   } else { sound = load('remix-sound', '1') === '1'; icon(); showCoins(+load('remix-coins', 100)) }
   // the game registers its canvas first, then it is started
-  setTimeout(() => inside ? tell('hello', {hard: rank()}) : (game.resize?.(), begin()));
+  setTimeout(() => inside ? tell('hello', {hard: rank()}) : ready(() => { fit(); begin() }));
 
   return {
     canvas, slot, hint, win, lose, get playing() { return playing },
     // the part of the screen that is free for the board; set the hint first, it takes room too
-    area() { const a = top.getBoundingClientRect(), b = bottom.getBoundingClientRect(), x = 10; return {x, y: a.bottom + 8, w: innerWidth - 2 * x, h: Math.max(80, b.top - a.bottom - 18)} },
+    area() { laid = size(); const a = top.getBoundingClientRect(), b = bottom.getBoundingClientRect(), x = 10; return {x, y: a.bottom + 8, w: innerWidth - 2 * x, h: Math.max(80, b.top - a.bottom - 18)} },
     // fits the canvas to the screen and returns its 2D context scaled to CSS pixels
-    fit2d() { const k = Math.min(3, devicePixelRatio || 1); canvas.width = Math.round(innerWidth * k); canvas.height = Math.round(innerHeight * k); const c = canvas.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); return c },
+    fit2d() { seen = size(); const k = Math.min(3, devicePixelRatio || 1); canvas.width = Math.round(innerWidth * k); canvas.height = Math.round(innerHeight * k); const c = canvas.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); return c },
   };
 }

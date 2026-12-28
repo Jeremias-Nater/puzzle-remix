@@ -59,4 +59,3 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 @keyframes bump{50%{transform:scale(1.15)}}
 @keyframes nope{25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
 @media (max-height:520px) and (min-width:600px){#card>div{width:min(560px,100%);padding:14px 18px;gap:8px}#stars svg{width:40px;height:40px}#bottom{justify-items:end}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
