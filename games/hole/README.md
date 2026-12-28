@@ -12,5 +12,6 @@ A hole swallows everything that fits, and grows. 1000 levels in 35 worlds.
 | `tools/test-levels.mjs` | Checks all levels: all different, winnable in time, not over too soon. About 1.5 minutes on 4 cores. |
 
 - Levels are out: a change to `sim.js`, `levels.js` or the lists in `things.js` changes levels people have played. New worlds, goals and rules replace the plan of single levels in `later()` (`js/levels.js`), all others stay as they are. For lengths use `node tools/make-par.mjs --fix`, which only touches levels that are too short or too long.
+- Difficulty follows the rule in the main AGENTS.md: `rank()` says which levels are hard, `SHARE` how many attentive players should win them (both in `js/levels.js`). Only the time limit depends on it. `node tools/make-hard.mjs` measures the times, `--check` the win rates, both with a simulated player (`tools/bot.mjs`), not with real people.
 - Owner: the hole is quick and grows quickly; every level has growth tiers and its own scaling factor; levels must not end too soon (`range` in `tools/make-par.mjs`).
 - Tests: `self.autoplay = true` lets the page play itself, `self.test.sim` is the running level.

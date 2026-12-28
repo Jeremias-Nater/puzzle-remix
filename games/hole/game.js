@@ -1,7 +1,7 @@
 // Black Hole: steer a hole that swallows everything and grows. The rules are in js/, tools/ checks and tunes the levels (see README.md).
 import {play, say, el, now, tone, buzz, calm} from './kit.js';
 import {Sim, LASTS, HOT} from './js/sim.js';
-import {COUNT, WORLDS} from './js/levels.js';
+import {COUNT, WORLDS, rank} from './js/levels.js';
 import {KINDS, KIND, bit} from './js/things.js';
 import {renderer, view} from './js/gl.js';
 import {SKINS, SHAPES} from './js/skins.js';
@@ -16,10 +16,11 @@ let gl = null, sim = null, waiting = true, stick = null, W = 0, H = 0, DPR = 1, 
 let stars = 0; try { stars = +localStorage.getItem('game-hole-stars') || 0 } catch (e) {} // all stars ever won: they unlock new looks for the hole
 const newest = () => SKINS.findLastIndex(k => k.stars <= stars); let skin = newest();
 const pics = {}, img = (name, gold = 0) => `<img src="${pics[name + gold] ||= gl.picture(name, gold)}" alt="">`;
-const powers = [['magnet', 25], ['giant', 35], ['freeze', 30]].map(([id, price]) => ({id, price, name: NAMES[id], get icon() { return gl ? img(id) : '<i></i>' }}));
+const BOUGHT = {freeze: 10}; // seconds, where a bought power-up lasts longer than a found one
+const powers = [['magnet', 25], ['giant', 25], ['freeze', 25]].map(([id, price]) => ({id, price, name: NAMES[id], get icon() { return gl ? img(id) : '<i></i>' }}));
 const kit = play({
-  id: 'hole', name: D('Black Hole', 'Black Hole'), levels: COUNT, start, resize, powers,
-  power(id) { if (!sim || sim.over || sim.fx[id] > 0) return false; begin(); sim.start(id); return true },
+  id: 'hole', name: D('Black Hole', 'Black Hole'), levels: COUNT, hard: rank, start, resize, powers,
+  power(id) { if (!sim || sim.over || sim.fx[id] > 0) return false; begin(); sim.start(id, BOUGHT[id]); return true },
   pause(on) { paused = on; stick = null; keys.clear() },
   revive: {name: D('20 more seconds', '20 Sekunden mehr'), price: 40, go() { sim.over = null; sim.time += 20; waiting = false }},
 });
@@ -39,7 +40,7 @@ function start(n) {
   $('steps').innerHTML = L.kinds.map(k => `<i>${img(k[0])}</i>`).join(''); goalText(); steps();
   kit.hint(say(GOAL[type]).replace('{0}', L.goal.list.at(-1).need) + '.' + (note ? ' ' + say(note) + '.' : ''));
   if (newest() !== skin) { skin = newest(); shout(D('New hole!', 'Neues Loch!')) }
-  if (!last) { last = now(); requestAnimationFrame(frame) } return {hard: L.hard};
+  if (!last) { last = now(); requestAnimationFrame(frame) } return {hard: L.hard > 0}; // kits from before hard(level) read this
 }
 const begin = () => { if (waiting) { waiting = false; kit.hint('') } }; // the clock starts with the first move
 function goalText() { sim.goal.list.forEach((g, i) => { const c = $('goals').children[i], s = c.lastElementChild, l = g.need - g.got; c.classList.toggle('ok', l <= 0); if (sim.goal.type === 'order') c.classList.toggle('later', i > sim.goal.list.findIndex(g => g.got < g.need) && l > 0); const v = l > 0 ? g.any ? `${g.got} / ${g.need}` : g.streak ? `×${g.got} / ${g.need}` : g.rival ? say(GOAL.rivals) + ': ' + l : l : '✓'; if (s.textContent !== String(v)) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); s.textContent = v } }) }
@@ -50,7 +51,7 @@ function clock() {
   if (b.textContent !== x) { b.textContent = x; if (kit.playing && !waiting && s <= 5 && s > 0) tone(880, 860, 0, .07, .09) } b.className = sim.fx.freeze > 0 ? 'ice' : s <= 10 ? 'low' : '';
   const wild = sim.fx.frenzy > 0; $('heat').firstChild.style.transform = `scaleX(${wild ? sim.fx.frenzy / LASTS.frenzy : Math.min(1, sim.heat / HOT)})`; $('wild').className = wild && !sim.over ? 'on' : '';
   const on = Object.keys(LASTS).filter(k => sim.fx[k] > 0), key = on.join(); if (key !== shown) { shown = key; $('power').innerHTML = on.map(k => `<div>${img(k)}<i><u></u></i></div>`).join('') }
-  on.forEach((k, i) => $('power').children[i].querySelector('u').style.transform = `scaleX(${Math.min(1, sim.fx[k] / LASTS[k])})`);
+  on.forEach((k, i) => $('power').children[i].querySelector('u').style.transform = `scaleX(${Math.min(1, sim.fx[k] / Math.max(LASTS[k], BOUGHT[k] || 0))})`);
 }
 function shout(text, pictures = '') { const s = $('shout'); s.className = ''; s.innerHTML = `<span></span><div>${pictures}</div>`; s.firstChild.textContent = say(text); void s.offsetWidth; s.className = 'go' }
 
@@ -83,7 +84,7 @@ const hop = () => { const R = sim.me.R, q = sim.size(sim.me); for (const o of si
 
 /* ---------- the end of a level: what is left whirls into the hole, then the card comes ---------- */
 function finish() {
-  const own = sim, left = (sim.time - sim.t) / sim.time, share = sim.eaten / sim.goal.list[0].need, got = sim.goal.type === 'bonus' ? share >= .6 ? 3 : share >= .35 ? 2 : 1 : left >= .5 ? 3 : left >= .3 ? 2 : 1, wait = slowmo > 0 ? 600 : 250;
+  const own = sim, left = (sim.time - sim.t) / sim.time, share = sim.eaten / sim.goal.list[0].need, tight = sim.L.hard ? [.2, .08] : [.5, .3], got = sim.goal.type === 'bonus' ? share >= .6 ? 3 : share >= .35 ? 2 : 1 : left >= tight[0] ? 3 : left >= tight[1] ? 2 : 1, wait = slowmo > 0 ? 600 : 250;
   setTimeout(() => { if (sim === own) whirl() }, wait);
   setTimeout(() => { if (sim !== own || !kit.playing) return; stars += got; try { localStorage.setItem('game-hole-stars', stars) } catch (e) {} kit.win(got) }, wait + 850);
 }

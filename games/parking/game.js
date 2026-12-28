@@ -3,6 +3,8 @@ import {play, now, tone, buzz, calm} from './kit.js';
 import * as R from './rules.js';
 import * as A from './art.js';
 
+// what the help costs, in coins
+const PRICE = {undo: 5, mix: 25, magnet: 50, spaces: 40};
 const svg = p => `<svg viewBox="0 0 40 40">${p}</svg>`;
 const ICON = {
   undo: svg('<path d="M15 6L6 15l9 9M7 15h17a10 10 0 0 1 0 19h-7" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'),
@@ -14,9 +16,9 @@ const kit = play({
   resize() { c = kit.fit2d(); if (s) layout(); draw() },
   pause(on) { asleep = on; if (!on) draw() },
   powers: [
-    {id: 'undo', name: {en: 'Undo', de: 'Zurück'}, icon: ICON.undo, price: 10},
-    {id: 'mix', name: {en: 'Mix the colours', de: 'Farben mischen'}, icon: ICON.mix, price: 25},
-    {id: 'magnet', name: {en: 'Fetch three cars', de: 'Drei Autos holen'}, icon: ICON.magnet, price: 50},
+    {id: 'undo', name: {en: 'Undo', de: 'Zurück'}, icon: ICON.undo, price: PRICE.undo},
+    {id: 'mix', name: {en: 'Mix the colours', de: 'Farben mischen'}, icon: ICON.mix, price: PRICE.mix},
+    {id: 'magnet', name: {en: 'Fetch three cars', de: 'Drei Autos holen'}, icon: ICON.magnet, price: PRICE.magnet},
   ],
   power(id) {
     if (over || !s) return false;
@@ -27,7 +29,7 @@ const kit = play({
     for (const x of out) { const k = cars.get(x.id); k.box = false; k.way = []; k.mode = 'lift' }
     row = row.filter(id => !out.some(x => x.id === id)); trio(out); sync(); draw(); return true;
   },
-  revive: {name: {en: 'Two more spaces', de: 'Zwei Plätze mehr'}, price: 50, go() { s.spaces += 2; over = false; past = []; layout(); draw() }},
+  revive: {name: {en: 'Two more spaces', de: 'Zwei Plätze mehr'}, price: PRICE.spaces, go() { s.spaces += 2; over = false; past = []; layout(); draw() }},
 });
 
 let s = null, past = [], over = false; // the level (s.most: the most spaces used so far), earlier states, no more taps

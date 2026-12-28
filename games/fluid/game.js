@@ -15,7 +15,7 @@ const kit=play({
   powers:[
     {id:'undo',name:{en:'Undo',de:'Zurück'},icon:ICON.undo,price:5},
     {id:'hint',name:{en:'Show a move',de:'Zug zeigen'},icon:ICON.hint,price:15},
-    {id:'tube',name:{en:'Extra tube',de:'Extra Glas'},icon:ICON.tube,price:50},
+    {id:'tube',name:{en:'Extra tube',de:'Extra Glas'},icon:ICON.tube,price:40},
   ],
   power(id){ // false: nothing happened, so it costs nothing
     if(!tubes.length||wonAt)return false;

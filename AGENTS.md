@@ -7,12 +7,14 @@ No build step, no dependencies. German or English, by the phone's language.
 | `index.html`, `remix.js`, `base.js` | Menu, coins, and the frames the games run in. |
 | `install.js`, `manifest.webmanifest`, `sw.js` | Install as an app (same steps as Swellrider) and offline play. The service worker finds the files of every game by following their links; files a game names only in code go in its `game.json`: `"offline": ["levels/0.json"]`. |
 | `tools/icon.svg`, `tools/make-icons.mjs` | App icons. |
+| `move.js` | Takes saves along from the old address to the new one. |
 | `mix.js` | Which game comes next (rules without a screen). |
 | `skyline/` | The 3D city behind the menu and between levels. `rules.js`: shops, residents, saving (no drawing). `rooms.js`: every shape and colour. `skyline.js`: scene, camera, movement; the menu uses only what `createSkyline()` returns. `demo.html`: the skyline alone. `three.js`: the parts of three.js 0.170 listed in `tools/three-parts.js`, bundled with esbuild. |
 | `games.json` | The list of game folders. |
 | `games/<id>/` | One complete game: `game.json`, `cover.svg` (3:4), `index.html`, `game.js`, its own copy of the kit. Must not load anything from outside its folder. |
 | `kit/` | The master copy of the kit and the template for new games. |
 | `tools/new-game.mjs` | New game: `node tools/new-game.mjs tiles "Tile Match"`. Kit update of one game: `--kit <id>`. |
+| `tools/site-worker.js` | Serves the two addresses. After a change it has to be uploaded to Cloudflare as Worker `puzzle-remix`. |
 | `tools/test.mjs` | The mix, every game's own `test.mjs`, and with playwright every game in the real page. |
 
 ## Owner's decisions
@@ -23,7 +25,10 @@ No build step, no dependencies. German or English, by the phone's language.
 - While a level is played the skyline draws nothing. Without WebGL (try `/#flat`) the kit shows a card after a win instead.
 - Skip asks: only this level (60, free after 3 failed tries), or not this game for now (100). Undo right after gives the coins back and leads back into the level. In the background the game stays away for 30 levels and then just turns up again; sent away again without a win of it in between, for 60, then 120 (`rest` in `mix.js`). The player is not told about this. In the menu the game is greyed out, a tap plays it and ends the break. The last game left can't be sent away.
 - Leaving a level for the menu keeps it open; it goes on where it was, also after a level of another game (the last few open levels are kept).
-- main is public at once: GitHub Pages serves it at https://jeremias-nater.github.io/puzzle-remix/. Push only what `node tools/test.mjs` passes.
+- Two addresses, both straight from this repo, nothing to deploy (`tools/site-worker.js`, a Cloudflare Worker):
+  - https://dev.puzzle-remix.nater-web.ch is `main`, about half a minute after a push. Game projects push finished steps to `main` often and without asking the owner, as long as `node tools/test.mjs --game <id>` passes.
+  - https://puzzle-remix.nater-web.ch is `stable`, for players. Only the Puzzle Remix project moves it, to a commit of `main` that passed `node tools/test.mjs`: `git push origin <commit>:stable`. Back to an older state: a revert on `main`, then the same.
+  - Both keep their own saves. The old address (GitHub Pages) sends browsers to the stable one and hands their saves over (`move.js`).
 - Simple comes first: few buttons, few words.
 - Power-ups cost coins, winning pays coins (20 to 40, hard levels 20 more, super hard ones 50). A level can be skipped for coins (`SKIP` in the kit), and for free after 3 failed tries.
 - Nobody gets stuck in a game: see "How hard levels are".
