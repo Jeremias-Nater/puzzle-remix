@@ -50,8 +50,8 @@ export function solve({c,r,snakes}){
 export const kind=n=>n<20||n%10?0:n%50?1:2;
 export const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // How often an attentive player wins at the first try. The player looks at snakes in any order until one seems to be free, and taps it.
-// A free one is always recognised. A blocked one is taken for free in 1 % of the looks per clear cell in front of it (at most 8 %),
-// more on boards with small cells. That 1 % is an assumption, not measured with people. Three wrong taps lose.
+// A free one is always recognised. A blocked one is taken for free in 0.5 % of the looks per clear cell in front of it (at most 4 %),
+// more on boards with small cells. That 0.5 % is an assumption, not measured with people (it was 1 %, but the owner found the levels rather easy). Three wrong taps lose.
 export function wins({c,r,snakes},games=40){
   const rays=snakes.map(s=>ray(s,c,r)),rnd=rng(7);let sum=0;
   for(let k=0;k<games;k++){
@@ -59,7 +59,7 @@ export function wins({c,r,snakes},games=40){
     let left=snakes.map((_,i)=>i),wrong=0; // wrong: how many wrong taps to expect in this game
     while(left.length){
       const free=[];let q=0;
-      for(const i of left){const a=rays[i];let n=0;while(n<a.length&&g[a[n]]<0)n++;if(n===a.length)free.push(i);else q+=Math.min(8,n)*.01*c/16}
+      for(const i of left){const a=rays[i];let n=0;while(n<a.length&&g[a[n]]<0)n++;if(n===a.length)free.push(i);else q+=Math.min(8,n)*.005*c/16}
       wrong+=q/(free.length+1); // a blocked snake is looked at before all the free ones with this chance
       const f=free[rnd()*free.length|0];for(const p of snakes[f])g[p]=-1;left=left.filter(i=>i!==f);
     }
@@ -67,13 +67,15 @@ export function wins({c,r,snakes},games=40){
   }
   return sum/games;
 }
-// what level n has to be like: number of snakes and share of wins, each from and to
+// what level n has to be like: number of snakes and share of wins, each from and to. Owner: small levels are boring, so only the first few are small
+const STEPS=[[5,9],[10,22],[20,42],[50,68],[100,95]]; // snakes in a normal level: more until level 100, then no more
+const usual=n=>{const i=STEPS.findIndex(s=>n<=s[0]);if(i<0)return 95;if(!i)return 9;const [a,x]=STEPS[i-1],[b,y]=STEPS[i];return x+(y-x)*(n-a)/(b-a)};
 export function plan(n){
-  const k=kind(n),usual=n<=50?30:n<100?30+(n-50)*.6:60; // snakes in a normal level: more until level 100, then no more
-  if(k===2)return{snakes:[85,120],win:[.28,.38]};
-  if(k===1)return n<40?{snakes:[50,90],win:[.5,.62]}:{snakes:[70,105],win:[.43,.57]};
-  if(n>20&&n%10===1)return{snakes:[Math.min(12,n/3),usual*.75],win:[.95,1]}; // easy, after a hard one
-  if(n<=50)return{snakes:[1,46],win:[.88,1]};
-  return{snakes:[usual*.72,usual*1.25],win:[.82,.995]};
+  const k=kind(n),u=usual(n);
+  if(n<=5)return{snakes:[1,14],win:[.9,1]};
+  if(k===2)return{snakes:[Math.min(125,u*1.35),160],win:[.28,.38]};
+  if(k===1)return{snakes:[u*1.2,Math.min(145,u*1.6)],win:n<40?[.5,.62]:[.43,.57]};
+  if(n>20&&n%10===1)return{snakes:[u*.6,u*.8],win:[.93,1]}; // easy, after a hard one
+  return{snakes:[u*.82,u*1.25],win:n<=20?[.9,1]:n<=50?[.86,.99]:[.82,.96]};
 }
 export const fits=(n,v,w=wins(v))=>{const p=plan(n),s=v.snakes.length;return s>=p.snakes[0]&&s<=p.snakes[1]&&w>=p.win[0]&&w<=p.win[1]};
