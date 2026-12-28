@@ -100,12 +100,12 @@ addEventListener('message', e => {
   const n = v => Math.max(0, Math.min(1000, Math.round(+v || 0))), menu = !$('home').hidden;
   if (m.type === 'spend') { coins = Math.max(0, coins - n(m.n)); store() }
   else if (m.type === 'won' && f.on) {
-    coins += n(m.coins); f.on = false; const asked = state.more > 0, next = advance(state, ids, true); store(); if (menu) { tidy(null); return drawHome() }
-    send(f, 'after', {name: say(byId(next).name), same: true, left: asked ? state.more + 1 : 0, others: others()}); if (next !== f.id) open(next);
+    coins += n(m.coins); f.on = false; const next = advance(state, ids, true); store(); if (menu) { tidy(null); return drawHome() }
+    send(f, 'after', {name: say(byId(next).name), others: others()}); if (next !== f.id) open(next);
   }
   else if (menu) return;
   else if (m.type === 'skip' && f.on) { f.on = false; show(advance(state, ids, false)) }
-  else if (m.type === 'next' && !f.on) { if (m.same) pick(state, f.id, m.more || 1); show(state.current) }
+  else if (m.type === 'next' && !f.on) { if (m.same) pick(state, f.id); show(state.current) }
   else if (m.type === 'other') { f.on = false; if (state.current === f.id) goTo(state, other(state, ids)); show(state.current) }
   else if (m.type === 'home') goHome();
 });

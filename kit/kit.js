@@ -1,8 +1,8 @@
 // The kit: everything around the board, so that a game is only its rules and its drawing.
 // A game folder holds its own copy, needs nothing from outside and runs alone: open its index.html.
 // Inside Puzzle Remix the only things that cross the border are messages (see AGENTS.md):
-//   game -> remix  hello | spend {n} | skip | won {stars, coins} | next {same, more} | other | home
-//   remix -> game  start {coins, number, sound, vib, insets, others} | after {name, same, left, others}
+//   game -> remix  hello | spend {n} | skip | won {stars, coins} | next {same} | other | home
+//   remix -> game  start {coins, number, sound, vib, insets, others} | after {name, others}
 //                  pause {on, coins, number, sound, vib} | insets {insets}
 export const KIT = 2, SKIP = 60; // SKIP: what it costs to leave a level out
 
@@ -11,7 +11,7 @@ export const say = x => typeof x === 'string' ? x : isDE ? x.de : x.en; // texts
 if (isDE) document.documentElement.lang = 'de';
 const T = {
   level: {en: 'Level', de: 'Level'}, home: {en: 'Menu', de: 'Menü'}, sound: {en: 'Sound', de: 'Ton'}, again: {en: 'Restart level', de: 'Level neu starten'},
-  next: {en: 'Next level', de: 'Nächstes Level'}, up: {en: 'Up next', de: 'Jetzt kommt'}, more: {en: 'More {0}', de: 'Mehr {0}'}, left: {en: '{0}, {1} to go', de: '{0}, noch {1}'},
+  next: {en: 'Next level', de: 'Nächstes Level'}, up: {en: 'Up next', de: 'Jetzt kommt'}, again: {en: 'Another {0}', de: 'Nochmal {0}'},
   retry: {en: 'Try again', de: 'Nochmal'}, other: {en: 'Another game', de: 'Anderes Spiel'}, stars: {en: 'of 3 stars', de: 'von 3 Sternen'},
   skip: {en: 'Skip level', de: 'Level überspringen'}, skipShort: {en: 'Skip', de: 'Überspringen'}, keep: {en: 'Keep playing', de: 'Weiterspielen'}, skipNote: {en: 'You get no reward, and the next level comes right away.', de: 'Es gibt keine Belohnung, dafür kommt gleich das nächste Level.'},
   sure: {en: 'Tap again to restart the level.', de: 'Tippe nochmal, um das Level neu zu starten.'},
@@ -149,17 +149,17 @@ export function play(game) {
     setTimeout(() => {
       if (own !== run) return;
       card.innerHTML = `<div><div id="stars" role="img" aria-label="${stars} ${say(T.stars)}">${[0, 1, 2].map(i => STAR(i >= stars)).join('')}</div><h2>${say(T.praise)[stars - 1]}</h2><div id="gain">${COIN}+${gain}</div>
-        <button class="btn go" id="k-next"><span>${say(T.next)}<small></small></span></button><div id="k-more" hidden><span></span>${[1, 3, 5].map(n => `<button data-n="${n}">+${n}</button>`).join('')}</div><button class="btn" id="k-other" hidden>${say(T.other)}</button></div>`;
+        <button class="btn go" id="k-next"><span>${say(T.next)}<small></small></span></button><button class="btn" id="k-same" hidden></button></div>`;
       [...$('stars').children].forEach((s, i) => s.style.animationDelay = .2 + i * .15 + 's');
       cover(true); showCoins(coins + gain); for (let i = 0; i < stars + 1; i++) chime.coin(i + 5); showAfter();
-      $('k-next').onclick = () => { audio(); inside ? tell('next', {same: false}) : begin() }; $('k-more').onclick = e => { const n = +e.target.dataset.n; if (n) { audio(); tell('next', {same: true, more: n}) } }; $('k-other').onclick = () => { audio(); tell('other') };
+      $('k-next').onclick = () => { audio(); inside ? tell('next', {same: false}) : begin() }; $('k-same').onclick = () => { audio(); tell('next', {same: true}) };
     }, 900);
   }
   let after = null; // what Puzzle Remix has planned next
   function showAfter() {
     if (!after || !$('k-next')) return; const name = say(game.name), text = (k, ...a) => say(T[k]).replace(/\{(\d)\}/g, (_, i) => a[i]);
-    $('k-next').querySelector('small').textContent = after.left ? text('left', after.name, after.left) : say(T.up) + ': ' + after.name;
-    $('k-more').hidden = !after.same || !!after.left || after.others === false; $('k-more').firstChild.textContent = text('more', name); $('k-other').hidden = !after.left || after.others === false;
+    $('k-next').querySelector('small').textContent = say(T.up) + ': ' + after.name;
+    $('k-same').hidden = after.others === false; $('k-same').textContent = text('again', name);
   }
   function lose(title, text) {
     if (!playing) return; playing = false; if (asking) { asking = false; pause() } cover(false); const own = run, r = revived ? null : game.revive; if (busy) { game.cancel?.(); busy = null } hint(''); chime.lost();

@@ -8,8 +8,8 @@ import {SKINS, SHAPES} from './js/skins.js';
 
 const D = (en, de) => ({en, de}), $ = id => document.getElementById(id);
 const NAMES = {magnet: D('Magnet', 'Magnet'), giant: D('Giant', 'Riese'), speed: D('Speed', 'Tempo'), freeze: D('Freeze time', 'Zeit anhalten'), double: D('Double growth', 'Doppeltes Wachstum'), clock: D('+10 seconds', '+10 Sekunden'), frenzy: D('Frenzy!', 'Fressrausch!')};
-const GOAL = {grow: D('Grow to the biggest size', 'Wachse bis zur grössten Grösse'), collect: D('Eat all of these', 'Friss diese Sachen'), boss: D('Eat the giant with the crown', 'Friss den Riesen mit der Krone'), feast: D('Eat {0} things', 'Friss {0} Sachen'), gold: D('Eat the golden things', 'Friss die goldenen Sachen'), rivals: D('Eat the other holes', 'Friss die anderen Löcher'), bonus: D('Bonus: eat all you can', 'Bonus: Friss, so viel du kannst')};
-const NOTE = {bombs: D('Bombs cost 5 seconds each', 'Bomben kosten je 5 Sekunden'), ice: D('It’s slippery here', 'Hier ist es rutschig'), shy: D('They run away', 'Sie rennen davon'), lively: D('Everything is on the move', 'Hier ist alles unterwegs'), party: D('Lots of power-ups', 'Ganz viele Power-ups'), stacks: D('Eat the piles from below', 'Friss die Stapel von unten weg'), night: D('It’s dark out here', 'Hier ist es dunkel'), bonus: D('Everything fits', 'Alles passt rein'), rivals: D('They start bigger. Grow first', 'Sie sind grösser. Wachse zuerst'), first: D('Drag to steer the hole', 'Zieh, um das Loch zu steuern')};
+const GOAL = {grow: D('Grow to the biggest size', 'Wachse bis zur grössten Grösse'), collect: D('Eat all of these', 'Friss diese Sachen'), boss: D('Eat the giant with the crown', 'Friss den Riesen mit der Krone'), feast: D('Eat {0} things', 'Friss {0} Sachen'), gold: D('Eat the golden things', 'Friss die goldenen Sachen'), rivals: D('Eat the other holes', 'Friss die anderen Löcher'), bonus: D('Bonus: eat all you can', 'Bonus: Friss, so viel du kannst'), order: D('Eat these in order', 'Friss diese Sachen der Reihe nach'), streak: D('Reach the biggest size and eat {0} in a row without a break', 'Erreiche die grösste Grösse und friss {0} Sachen ohne Pause')};
+const NOTE = {bombs: D('Bombs cost 5 seconds each', 'Bomben kosten je 5 Sekunden'), ice: D('It’s slippery here', 'Hier ist es rutschig'), shy: D('They run away', 'Sie rennen davon'), lively: D('Everything is on the move', 'Hier ist alles unterwegs'), party: D('Lots of power-ups', 'Ganz viele Power-ups'), stacks: D('Eat the piles from below', 'Friss die Stapel von unten weg'), night: D('It’s dark out here', 'Hier ist es dunkel'), bonus: D('Everything fits', 'Alles passt rein'), wind: D('The wind blows everything around', 'Der Wind bläst alles herum'), portals: D('The two gates are linked', 'Die zwei Tore sind verbunden'), shower: D('It’s raining food', 'Es regnet Futter'), rivals: D('They start bigger. Grow first', 'Sie sind grösser. Wachse zuerst'), first: D('Drag to steer the hole', 'Zieh, um das Loch zu steuern')};
 const RIVAL = ['#ff5a6e', '#35c4c9', '#ff9f43'];
 
 let gl = null, sim = null, waiting = true, stick = null, W = 0, H = 0, DPR = 1, sharp = 2, slow = 0, last = 0, paused = false;
@@ -35,14 +35,14 @@ function start(n) {
   sim = new Sim(n); sim.V = sim.me.R ** .93; cam.x = sim.me.x; cam.z = sim.me.z; cam.V = sim.V * (calm ? 1 : 2.6); hops.clear(); balls.length = 0; aim = null; shake = gulp = gulpV = wave = finale = slowmo = 0; waiting = true; paused = false; stick = null; shown = ''; $('power').innerHTML = ''; $('shout').className = $('combo').className = '';
   const L = sim.L, type = L.goal.type, note = n < 2 ? NOTE.first : NOTE[type === 'rivals' || type === 'bonus' ? type : L.twist];
   $('goals').hidden = type === 'grow'; $('steps').hidden = type === 'bonus';
-  $('goals').innerHTML = L.goal.list.map(g => `<div class="chip${g.any || g.grow || g.rival ? ' txt' : ''}">${g.gold ? img(KINDS[sim.items.find(o => o.gold)?.kind ?? 0], 1) : g.kind !== undefined ? img(KINDS[g.kind]) : ''}<span></span></div>`).join('');
+  $('goals').innerHTML = L.goal.list.map(g => `<div class="chip${g.any || g.grow || g.rival || g.streak ? ' txt' : ''}"${g.grow ? ' hidden' : ''}>${g.gold ? img(KINDS[sim.items.find(o => o.gold)?.kind ?? 0], 1) : g.kind !== undefined ? img(KINDS[g.kind]) : ''}<span></span></div>`).join('');
   $('steps').innerHTML = L.kinds.map(k => `<i>${img(k[0])}</i>`).join(''); goalText(); steps();
-  kit.hint(say(GOAL[type]).replace('{0}', L.goal.list[0].need) + '.' + (note ? ' ' + say(note) + '.' : ''));
+  kit.hint(say(GOAL[type]).replace('{0}', L.goal.list.at(-1).need) + '.' + (note ? ' ' + say(note) + '.' : ''));
   if (newest() !== skin) { skin = newest(); shout(D('New hole!', 'Neues Loch!')) }
   if (!last) { last = now(); requestAnimationFrame(frame) } return {hard: L.hard};
 }
 const begin = () => { if (waiting) { waiting = false; kit.hint('') } }; // the clock starts with the first move
-function goalText() { sim.goal.list.forEach((g, i) => { const c = $('goals').children[i], s = c.lastElementChild, l = g.need - g.got; c.classList.toggle('ok', l <= 0); const v = l > 0 ? g.any ? `${g.got} / ${g.need}` : g.rival ? say(GOAL.rivals) + ': ' + l : l : '✓'; if (s.textContent !== String(v)) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); s.textContent = v } }) }
+function goalText() { sim.goal.list.forEach((g, i) => { const c = $('goals').children[i], s = c.lastElementChild, l = g.need - g.got; c.classList.toggle('ok', l <= 0); if (sim.goal.type === 'order') c.classList.toggle('later', i > sim.goal.list.findIndex(g => g.got < g.need) && l > 0); const v = l > 0 ? g.any ? `${g.got} / ${g.need}` : g.streak ? `×${g.got} / ${g.need}` : g.rival ? say(GOAL.rivals) + ': ' + l : l : '✓'; if (s.textContent !== String(v)) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); s.textContent = v } }) }
 const steps = () => [...$('steps').children].forEach((e, i) => e.className = i === Math.min(sim.me.tier, sim.L.n - 1) ? 'cur' : i < sim.me.tier ? 'on' : '');
 let shown = '';
 function clock() {
@@ -63,15 +63,18 @@ function spray(o, n, up = 1) { // little balls in the colour of what was eaten; 
 function moveBalls(dt) { let k = 0; for (const b of balls) { b.t += dt; b.vy -= b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; if (b.y < 0 && b.vy < 0) { b.y = 0; b.vy *= -.35; b.vx *= .5; b.vz *= .5 } if (b.t < .9) balls[k++] = b } balls.length = k }
 function combo(n) { if (n < 7) return; const c = $('combo'); c.textContent = '×' + (n + 1); c.style.color = ['#fff', '#ffe066', '#ffa23e', '#ff6b6b', '#ff86c8'][Math.min(4, (n - 7) / 9 | 0)]; c.style.fontSize = Math.min(58, 28 + n * .8) + 'px'; c.className = ''; void c.offsetWidth; c.className = 'go' }
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+const CHEER = {25: D('Super!', 'Super!'), 50: D('Awesome!', 'Stark!'), 100: D('Unbelievable!', 'Unglaublich!'), 200: D('Unstoppable!', 'Nicht zu stoppen!')};
+const METAL = new Set('bolt nail coin key hammer toolbox trophy dumbbell anchor compass cannon cannonball pan pot bucket car taxi van bus police wagon locomotive tractor digger mixer crane barrel hydrant signal filmreel camera syringe rocket sub heli plane'.split(' '));
 const boom = () => tone(150, 38, 0, .5, .32, 'triangle'), jingle = () => [660, 880, 1320].forEach((f, i) => tone(f, f * 1.02, i * .06, .18, .1));
 function react() {
   for (const e of sim.events) {
-    if (e.type === 'eat') { const n = now(), b = e.o.r / sim.me.R; gulpV += b * b * 2.2; if (b > .3) spray(e.o, b > .65 ? 6 : 3); combo(e.combo); if (n - eatT > 38) { eatT = n; const f = 300 * 2 ** (SCALE[Math.min(e.combo, 10)] / 12) * (1.15 - .4 * Math.min(1, b)); tone(f * 1.5, f * .75, 0, .09, .12); if (b > .7) tone(120, 45, 0, .18, .2, 'triangle') } if (e.goal) goalText(); if (b > .6) buzz(7); if (e.o.boss) { shake = 1; spray(e.o, 30, 1.5); slowmo = .7; buzz([30, 30, 60]) } }
+    if (e.type === 'eat') { const n = now(), b = e.o.r / sim.me.R; gulpV += b * b * 2.2; if (b > .3) spray(e.o, b > .65 ? 6 : 3); combo(e.combo); if (CHEER[e.combo + 1]) { shout(CHEER[e.combo + 1]); wave = .01; jingle() } if (n - eatT > 38) { eatT = n; const f = 300 * 2 ** (SCALE[Math.min(e.combo, 10)] / 12) * (1.15 - .4 * Math.min(1, b)); const k = KINDS[e.o.kind]; if (METAL.has(k)) { tone(f * 3, f * 2.96, 0, .16, .07, 'triangle'); tone(f * 4.5, f * 4.4, .01, .1, .03) } else if (e.o.walk) tone(f, f * 2.1, 0, .11, .12); else tone(f * 1.5, f * .75, 0, .09, .12); if (b > .7) tone(120, 45, 0, .18, .2, 'triangle') } if (e.goal) goalText(); if (b > .6) buzz(7); if (e.o.boss) { shake = 1; spray(e.o, 30, 1.5); slowmo = .7; buzz([30, 30, 60]) } }
     else if (e.type === 'size') { const L = sim.L; steps(); goalText(); hop(); wave = .01; gulpV += 2.5; spray(null, 18); [0, 4, 7, 12].forEach((s, i) => tone(330 * 2 ** ((s + e.tier) / 12), 330 * 2 ** ((s + e.tier) / 12), i * .055, .2, .11, 'triangle')); buzz(20); if (e.tier < L.n) shout(e.tier >= L.n - 1 ? D('Huge!', 'Riesig!') : D('Bigger!', 'Grösser!'), L.kinds[e.tier].slice(0, 3).map(k => img(k)).join('')); else shout(D('Biggest size!', 'Maximale Grösse!')) }
     else if (e.type === 'power') { if (e.power === 'frenzy') { wave = .01; shake = .5 } shout(NAMES[e.power], img(e.power)); jingle() }
     else if (e.type === 'bomb') { shout(D('−5 seconds', '−5 Sekunden'), img('bomb')); shake = 1; boom(); buzz([50, 30, 80]) }
     else if (e.type === 'rival') { goalText(); shout(D('Yum!', 'Mjam!')); shake = .6; jingle(); buzz(40) }
     else if (e.type === 'swallowed') { shout(D('Phew, spat out!', 'Uff, ausgespuckt!')); shake = 1; boom(); buzz(80) }
+    else if (e.type === 'gate') { wave = .01; spray(null, 18); tone(300, 1200, 0, .25, .14); tone(1200, 500, .2, .25, .1); buzz(25) }
     else if (e.type === 'rain') shout(D('Food from the sky!', 'Futter vom Himmel!'));
   }
   sim.events.length = 0;
@@ -87,6 +90,21 @@ function finish() {
 function whirl() {
   sim.fx = {}; sim.heat = 0; finale = .001; wave = .01; tone(90, 420, 0, 1.2, .12, 'triangle'); tone(240, 1500, .1, 1, .05); const {me} = sim;
   for (const o of sim.items) { const dx = o.x - me.x, dz = o.z - me.z; o.d = Math.hypot(dx, dz); o.a = Math.atan2(dz, dx) } const far = Math.max(1, ...sim.items.map(o => o.d)); for (const o of sim.items) o.wait = o.d / far * .65;
+  const own = sim, all = sim.eaten + sim.items.length, t0 = now(); shout(''); const box = $('shout').firstChild; // everything eaten is counted up
+  (function count() { if (sim !== own) return; const u = Math.min(1, (now() - t0) / 800); box.textContent = say(D('{0} eaten!', '{0} gefressen!')).replace('{0}', Math.round(all * u * (2 - u))); if (u < 1) requestAnimationFrame(count) })();
+}
+
+/* ---------- what is in the air: snow, leaves, bubbles, fireflies ---------- */
+// per world: colours of the little balls, falling speed (negative rises), size
+const AIR = {Winter: [[8], 1, .05], Forest: [[3, 1], .6, .045], Orchard: [[7, 8], .6, .045], Garden: [[7, 2, 8], .5, .045], Jungle: [[2], -.12, .035], Spooky: [[3], -.25, .04], 'Magic school': [[2, 6], -.3, .04], 'Coral reef': [[8, 5], -.9, .06], Bathroom: [[8, 5], -.5, .06], 'Candy land': [[7, 2, 5], .8, .04], 'Music hall': [[2, 7], -.3, .035], 'Sushi bar': [[7], .6, .045], Railway: [[8], -.3, .04], Funfair: [[0, 2, 5, 7], .7, .045], 'Sports day': [[0, 2, 5], .7, .045]};
+const air = Array.from({length: 34}, (_, i) => ({x: Math.random(), y: Math.random(), z: Math.random(), p: i * 2.4}));
+function drawAir(dt, V, T) {
+  if (calm) return; const a = AIR[WORLDS[sim.L.world].id], w = sim.wind, A = w || a; if (!A) return; const [colors, fall, size] = a || [[8], .3, .035];
+  for (const b of air) {
+    b.y = (b.y - fall * .16 * dt + 1) % 1; if (w) { b.x = (b.x + w.x * .5 * dt + 1) % 1; b.z = (b.z + w.z * .5 * dt + 1) % 1 }
+    const X = 12 * V, x = ((b.x * X - cam.x) % X + X) % X - X / 2, z = ((b.z * X * 1.6 - cam.z) % (X * 1.6) + X * 1.6) % (X * 1.6) - X * .8, edge = Math.min(1, b.y * 8, (1 - b.y) * 8);
+    gl.add(KIND['bit' + colors[b.p * 10 % colors.length | 0]], cam.x + x + Math.sin(T * .9 + b.p) * V * .25, b.y * 5 * V, cam.z + z, size * V * edge, 0, 0, 0, 0, .3);
+  }
 }
 
 /* ---------- steering: drag anywhere, or arrow keys / WASD ---------- */
@@ -116,6 +134,7 @@ function draw(dt) {
   if (finale) finale += dt; if (wave) { wave += dt * 1.6; if (wave > 1) wave = 0 }
   gulpV += (-gulp * 260 - gulpV * 16) * dt; gulp = Math.max(-.12, Math.min(.2, gulp + gulpV * dt)); moveBalls(dt);
   for (const b of balls) gl.add(KIND['bit' + b.c], b.x, b.y, b.z, b.r * Math.min(1, (.9 - b.t) * 4), 0, 0, 0, 0, .15);
+  drawAir(dt, V, T); if (!finale) for (const p of L.portals) gl.add(KIND.portal, p.x, .01, p.z, me.R * (1.02 + .06 * Math.sin(T * 4)), T * 1.4, 0, 0, 0, .3 + .2 * Math.sin(T * 4));
   for (const o of sim.items) {
     if (o.r * px < 1.1) continue;
     if (finale) { const u = (finale - o.wait) / .6; if (u > 1) continue; if (u > 0) { const d = o.d * (1 - u * u), a = o.a + u * u * 2.6; gl.add(o.kind + (o.r * px < 13 ? KINDS.length : 0), me.x + Math.cos(a) * d, (o.y || 0) * (1 - u) + Math.sin(u * Math.PI) * o.r * 1.5 - (u > .85 ? (u - .85) * me.R * 6 : 0), me.z + Math.sin(a) * d, o.r * (1 - u * .75), o.yaw + u * 5, u * 1.5, o.a, o.gold ? 1 : 0, 0); continue } }
@@ -144,4 +163,5 @@ function frame() {
   clock(); draw(dt); $('stick').hidden = !stick || !kit.playing; if (stick) { $('stick').style.transform = `translate(${stick.x}px,${stick.y}px)`; $('stick').firstChild.style.transform = `translate(${stick.dx * 34}px,${stick.dy * 34}px)` }
 }
 function settle(dt) { sim.falling = sim.falling.filter(o => { o.vy -= o.by.R * 26 * dt; o.y += o.vy * dt; o.t += dt; return o.y > -o.by.R * 3.4 - o.r * 2 }) } // the last thing still falls to the end
-self.test = {go: begin, get sim() { return sim }}; // for tools/test.mjs
+self.test = {go: begin, get sim() { return sim }, // for tools/test.mjs
+  ahead(seconds) { begin(); for (let i = 0; i < seconds * 60 && !sim.over; i++) { const a = sim.target(), dx = a ? a.x - sim.me.x : 0, dz = a ? a.z - sim.me.z : 0, d = Math.hypot(dx, dz) || 1; sim.step(1 / 60, dx / d, dz / d) } sim.events.length = 0; goalText(); steps() }}; // plays without drawing, because test machines draw slowly
