@@ -80,7 +80,7 @@ const cityMenu = () => { if (sky) { sky.menu(...PADS); $('sky').hidden = false }
     if (!s) return; s.set(tower); sky = s; $('sky').className = 'on'; $('home').className = 'city'; self.skyline = s; // for tests
     $('sky').addEventListener('webglcontextlost', () => { gone = true; fresher() });
     if (!$('home').hidden) cityMenu();
-  } catch (e) { console.warn('no skyline', e) }
+  } catch (e) { console.warn('no skyline', e); if (!sky) { gone = true; setTimeout(fresher, 3000) } } // e.g. old and new files mixed on a slow network: once more
 })();
 addEventListener('resize', () => { if (!$('home').hidden && !$('next').className) cityMenu() });
 // phones take the graphics away from apps in the background. Everything is saved, so the page starts anew, as soon as no level is played
