@@ -1,15 +1,14 @@
 // Puzzle Remix: the menu, the coins and the order of the games. Every game runs in a frame of its own and is only spoken to
 // by messages (list in AGENTS.md). A game that breaks can't take the others with it.
-import {PAUSE_AFTER, PAUSE_FOR, fresh, isPaused, active, canPause, goTo, pick, front, order, other, advance} from './mix.js';
+import {fresh, isPaused, active, rest, goTo, pick, front, order, other, advance} from './mix.js';
 import {isDE, say, load, save, $} from './base.js';
 import {setupInstall} from './install.js';
 const T = {
   play: {en: 'Play', de: 'Spielen'}, resume: {en: 'Continue', de: 'Weiterspielen'}, level: {en: 'Level {0}', de: 'Level {0}'},
-  games: {en: 'Pick a game', de: 'Spiel wählen'}, manage: {en: 'Take a break from games', de: 'Spiele pausieren'}, ready: {en: 'Done', de: 'Fertig'},
+  games: {en: 'Pick a game', de: 'Spiel wählen'},
   note: {en: 'It comes next, then the mix goes on.', de: 'Es kommt als Nächstes, danach geht der Mix weiter.'},
-  noteManage: {en: 'A paused game stays away for {0} levels.', de: 'Ein pausiertes Spiel kommt {0} Level lang nicht dran.'},
-  done: {en: '{0} done', de: '{0} geschafft'}, fresh: {en: 'New', de: 'Neu'}, open: {en: 'Level in progress', de: 'Level läuft'}, pause: {en: 'Pause', de: 'Pausieren'}, back: {en: 'Bring back', de: 'Zurückholen'},
-  soon: {en: 'After {0} levels', de: 'Ab {0} Leveln'}, last: {en: 'Stays in', de: 'Bleibt dabei'}, away: {en: 'Back in {0}', de: 'Zurück in {0}'},
+  resting: {en: 'On a break', de: 'Macht Pause'}, rests: {en: '{0} takes a break.', de: '{0} macht Pause.'}, undo: {en: 'Undo', de: 'Rückgängig'},
+  done: {en: '{0} done', de: '{0} geschafft'}, fresh: {en: 'New', de: 'Neu'}, open: {en: 'Level in progress', de: 'Level läuft'},
   broken: {en: '{0} could not start. Here is another game.', de: '{0} konnte nicht starten. Hier kommt ein anderes Spiel.'},
   sound: {en: 'Sound', de: 'Ton'}, vib: {en: 'Vibration', de: 'Vibration'},
 };
@@ -18,7 +17,7 @@ const t = (k, a) => say(T[k]).replace('{0}', a);
 const games = (await Promise.all((await (await fetch('games.json')).json()).map(async path => { try { return {...await (await fetch(path + '/game.json')).json(), path} } catch (e) { return null } }))).filter(Boolean);
 const ids = games.map(g => g.id), byId = id => games.find(g => g.id === id);
 let state = fresh(); try { state = Object.assign(state, JSON.parse(load('state', '{}'))) } catch (e) {}
-let coins = +load('coins', 100), sound = load('sound', '1') === '1', vib = load('vib', '1') === '1', managing = false;
+let coins = +load('coins', 100), sound = load('sound', '1') === '1', vib = load('vib', '1') === '1';
 const store = () => { save('state', JSON.stringify(state)); save('coins', coins) };
 if (!ids.includes(state.current) || isPaused(state, state.current)) goTo(state, other(state, ids));
 
@@ -30,25 +29,24 @@ function drawHome() {
   $('coins').lastElementChild.textContent = coins; $('play').firstElementChild.textContent = t(live(now.id) ? 'resume' : 'play'); $('play').lastElementChild.textContent = t('level', state.number + 1) + ' · ' + say(now.name);
   $('b-snd').innerHTML = I(sound ? '<path d="M4 10v4h4l5 4V6l-5 4zM16.500 9a4 4 0 0 1 0 6"/>' : '<path d="M4 10v4h4l5 4V6l-5 4zM17 10l4 4M21 10l-4 4"/>'); $('b-snd').ariaLabel = t('sound'); $('b-snd').ariaPressed = sound;
   $('b-vib').hidden = !navigator.vibrate || !navigator.maxTouchPoints; $('b-vib').innerHTML = I('<rect x="8" y="4" width="8" height="16" rx="2"/>' + (vib ? '<path d="M4.500 9v6M19.500 9v6"/>' : '<path d="M4 4l16 16"/>')); $('b-vib').ariaLabel = t('vib'); $('b-vib').ariaPressed = vib;
-  $('t-games').textContent = t('games'); $('t-note').textContent = managing ? t('noteManage', PAUSE_FOR) : t('note'); $('b-manage').textContent = t(managing ? 'ready' : 'manage');
+  $('t-games').textContent = t('games'); $('t-note').textContent = t('note');
   $('list').innerHTML = order(state, ids).map(id => {
-    const g = byId(id), off = isPaused(state, id), wins = state.wins[id] || 0, can = off || canPause(state, ids, id);
-    const line = off ? t('away', state.paused[id] - state.number) : live(id) ? t('open') : wins ? t('done', wins) : t('fresh');
-    return `<button class="g${off ? ' off' : ''}${managing && !can ? ' no' : ''}" data-id="${id}"${managing && !can ? ' disabled' : ''}><img src="${g.path}/${g.cover}" alt=""><b>${say(g.name)}</b><span>${managing ? off ? t('back') : can ? t('pause') : wins < PAUSE_AFTER ? t('soon', PAUSE_AFTER) : t('last') : line}</span></button>`;
+    const g = byId(id), off = isPaused(state, id), wins = state.wins[id] || 0;
+    const line = off ? t('resting') : live(id) ? t('open') : wins ? t('done', wins) : t('fresh');
+    return `<button class="g${off ? ' off' : ''}" data-id="${id}"><img src="${g.path}/${g.cover}" alt=""><b>${say(g.name)}</b><span>${line}</span></button>`;
   }).join('');
-  $('list').className = managing ? 'manage' : '';
 }
 $('list').onclick = e => {
   const id = e.target.closest('button')?.dataset.id; if (!id) return;
-  if (!managing) { if (state.current === id) front(state, id); else pick(state, id); return show(id) }
-  if (isPaused(state, id)) delete state.paused[id];
-  else if (canPause(state, ids, id)) { state.paused[id] = state.number + PAUSE_FOR; if (frames.has(id)) close(frames.get(id)); if (state.current === id) goTo(state, other(state, ids)) }
-  store(); drawHome();
+  if (state.current === id) front(state, id); else pick(state, id); show(id);
 };
-$('b-manage').onclick = () => { managing = !managing; drawHome() };
 $('b-snd').onclick = () => { sound = !sound; save('sound', sound ? 1 : 0); drawHome() };
 $('b-vib').onclick = () => { vib = !vib; save('vib', vib ? 1 : 0); drawHome() };
-let noteTimer = 0; const note = text => { $('note').textContent = text; $('note').hidden = false; clearTimeout(noteTimer); noteTimer = setTimeout(() => $('note').hidden = true, 3500) };
+let noteTimer = 0; const noNote = () => { $('note').hidden = true; clearTimeout(noteTimer) };
+function note(text, undo) { // with undo it stays longer and has a button
+  $('note').innerHTML = '<span></span>' + (undo ? `<button>${t('undo')}</button>` : ''); $('note').firstChild.textContent = text; $('note').className = $('home').hidden ? 'up' : ''; $('note').hidden = false;
+  if (undo) $('note').lastChild.onclick = () => { noNote(); undo() }; clearTimeout(noteTimer); noteTimer = setTimeout(noNote, undo ? 9000 : 3500);
+}
 
 /* ---------- the frames: one on the stage, the next one loading behind it, and levels that were left open ---------- */
 // a frame's `on`: a level has been started and is not over, so it can be continued
@@ -83,8 +81,8 @@ async function show(id) {
   setTimeout(() => { if (n === turn) wipe.className = '' }, 120);
 }
 function home() {
-  turn++; leaving = false; if (stage?.on) send(stage, 'pause', {on: true}); tidy(stage?.on ? stage : null);
-  $('stage').hidden = true; $('wipe').className = ''; $('home').hidden = false; managing = false; drawHome(); $('home').scrollTop = 0;
+  turn++; leaving = false; noNote(); if (stage?.on) send(stage, 'pause', {on: true}); tidy(stage?.on ? stage : null);
+  $('stage').hidden = true; $('wipe').className = ''; $('home').hidden = false; drawHome(); $('home').scrollTop = 0;
   $('home').inert = true; setTimeout(() => $('home').inert = false, 350); // the second tap of a double tap is not for the menu
   if (state.number) install.offer();
 }
@@ -104,11 +102,16 @@ addEventListener('message', e => {
     send(f, 'after', {name: say(byId(next).name), others: others()}); if (next !== f.id) open(next);
   }
   else if (menu) return;
+  else if (m.type === 'rest' && f.on) { // the level stays open behind the scenes, so undo leads right back into it
+    const back = rest(state, ids, f.id); if (!back) { refund(n(m.n)); return show(f.id) }
+    show(state.current); note(t('rests', say(byId(f.id).name)), () => { refund(n(m.n)); back(); store(); if ($('home').hidden) show(f.id); else drawHome() });
+  }
   else if (m.type === 'skip' && f.on) { f.on = false; show(advance(state, ids, false)) }
   else if (m.type === 'next' && !f.on) { if (m.same) pick(state, f.id); show(state.current) }
   else if (m.type === 'other') { f.on = false; if (state.current === f.id) goTo(state, other(state, ids)); show(state.current) }
   else if (m.type === 'home') goHome();
 });
+function refund(c) { coins += c; store() }
 const install = setupInstall(() => state.number > 0);
 drawHome();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active?.postMessage('more')).catch(() => {});
