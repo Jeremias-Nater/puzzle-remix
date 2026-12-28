@@ -1,7 +1,13 @@
 // 1000 levels, each worked out from its number alone. The same number always gives the same level.
 import {KIND,KINDS,height} from './things.js';
-import {PAR,SIZE,SLOW} from './par.js';
+import {PAR,SIZE,SLOW,HARD} from './par.js';
 export const COUNT=1000;
+// How hard a level is, the same rule as in all games of Puzzle Remix: 0 normal, 1 hard, 2 super hard. n counts from 0.
+export const rank=n=>n<15||n%10<9?0:n%50===49?2:1;
+// The share of attentive players who should win hard and super hard levels at the first try. Only the time limit depends on it,
+// and js/par.js holds the times for 10 % to 90 %, so other shares need no new measuring.
+export const SHARE=[1,.5,.33];
+const limitAt=(times,p)=>{const i=Math.max(0,Math.min(8,p*10-1)),k=Math.min(7,i|0);return Math.ceil(times[k]+(times[k+1]-times[k])*(i-k))};
 
 export const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const mix=(a,b)=>rng(Math.imul(a+1,7919)^Math.imul(b+7,104729));
@@ -159,9 +165,9 @@ export function build(n){
   if(p.twist==='bombs')for(let k=1;k<N;k++)for(let i=0,c=0;i<60&&c<4+(n/250|0);i++){const [u,v]=spot.scatter(r),q=rad(k)*.85,x=C[k][0]+u*D[k],z=C[k][1]+v*D[k];if(inside(x,z,q)&&Math.hypot(x-start.x,z-start.z)>q*3+3&&free(x,z,q,1.05)){put({x,z,r:q,tier:k,kind:KIND.bomb,yaw:0,bomb:true});c++}}
   // two gates that lead to each other
   const portals=[];if(p.twist==='portals'){const a=r()*6.283;for(const s of [-1,1])portals.push({x:Math.cos(a)*hw*.58*s,z:Math.sin(a)*hh*.58*s})}
-  const par=PAR[n]||60,slack=n<10?2.6:n%10===9?1.45:2.2-.3*n/COUNT;
-  const hard=n>=10&&n%10===9;
-  return{n,...p,arena,start,items,need,goal,portals,r0:.5,time:p.goal==='bonus'?20:Math.max(n<10?60:40,Math.ceil(par*slack/5)*5+5,hard?0:SLOW[n]||0),hard,seed:n};
+  const par=PAR[n]||60,slack=n<10?2.6:2.2-.3*Math.min(n,100)/100;
+  const hard=rank(n),easy=n>=20&&n%10===0;
+  return{n,...p,arena,start,items,need,goal,portals,r0:.5,time:p.goal==='bonus'?20:hard&&HARD[n]?limitAt(HARD[n],SHARE[hard]):Math.max(n<10?60:40,Math.ceil(par*slack*(easy?1.25:1)/5)*5+5,SLOW[n]||0),hard,seed:n};
 }
 // distance to the edge of the ground (a rectangle with round corners), negative inside
 export function edge({hw,hh,c},x,z){const a=Math.abs(x)-hw+c,b=Math.abs(z)-hh+c;return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-c}

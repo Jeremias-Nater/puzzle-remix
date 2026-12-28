@@ -26,7 +26,7 @@ export class Sim{
   // how big a hole is: a jump for every new size, and a little growth on the way there
   size(h){const {L}=this,k=h.tier,p=k<L.n?min(1,h.pts/L.need[k]):0;return L.r0*Math.pow(L.f,min(k,L.n-1))*(k<L.n?1.3*(1+.2*p):1.95)}
   fits(o,h=this.me){return o.r<=h.R*FIT}
-  start(power){this.fx[power]=(this.fx[power]||0)+LASTS[power];this.events.push({type:'power',power})}
+  start(power,seconds=LASTS[power]){this.fx[power]=(this.fx[power]||0)+seconds;this.events.push({type:'power',power})}
   tell(type,o){this.events.push({type,...o})}
   want(o){ // is this one of the things the level asks for?
     const order=this.goal.type==='order';
