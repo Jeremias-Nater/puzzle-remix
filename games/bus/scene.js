@@ -10,7 +10,7 @@ export function createScene(canvas) {
   const ren = new T.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'}); ren.toneMapping = T.NeutralToneMapping; ren.toneMappingExposure = 1.02; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; ren.localClippingEnabled = true;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(SKY, 1, 1, 120), sun = new T.DirectionalLight('#fff3df', 2.35), hemi = new T.HemisphereLight('#eef4ff', '#c9b8d8', 1.15); scene.add(sun, sun.target, hemi);
   sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.radius = 4; sun.shadow.bias = -.0005; sun.shadow.normalBias = .03;
-  { const p = new T.PMREMGenerator(ren); scene.environment = p.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55; p.dispose() }
+  const shine = () => { const p = new T.PMREMGenerator(ren); scene.environment = p.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55; p.dispose() }; shine(); // the light from all around; it lives only on the graphics chip
   const mat = (o = {}) => new T.MeshStandardMaterial({vertexColors: true, roughness: .3, ...o}), skin = mat({roughness: .24}), dull = mat({roughness: .75}), paint = mat({roughness: .26, metalness: .02}), flat = (color, o) => new T.MeshStandardMaterial({color, roughness: .8, ...o});
 
   /* people, as instances of a few parts */
@@ -86,5 +86,6 @@ export function createScene(canvas) {
   const cell = () => { const a = screen(0, 0, 1), b = screen(1, 0, 1); return b[0] - a[0] };
   const render = shadows => { if (shadows && !light) ren.shadowMap.needsUpdate = true; ren.render(scene, cam) };
   const simple = () => { if (light) return false; light = true; ren.shadowMap.enabled = false; sun.castShadow = false; hemi.intensity = 1.4; return true }; // for slow phones
-  return {build, fit, people, labels, label, burst, sparks, slots, slotAt, moveBus, screen, cell, render, simple, get w() { return W }, get light() { return light }, forget() { for (const k in texts) delete texts[k] }};
+  const restore = () => { shine(); ren.shadowMap.needsUpdate = true }; // after the browser took the graphics away and gave them back
+  return {restore, build, fit, people, labels, label, burst, sparks, slots, slotAt, moveBus, screen, cell, render, simple, get w() { return W }, get light() { return light }, forget() { for (const k in texts) delete texts[k] }};
 }

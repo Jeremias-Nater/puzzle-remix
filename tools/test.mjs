@@ -2,7 +2,7 @@
 // node tools/test.mjs --game <id> [screenshot folder]   one game (quick)
 import {availableParallelism} from 'node:os';
 import assert from 'node:assert'; import {readFileSync, readdirSync, existsSync, mkdirSync} from 'node:fs'; import {createServer} from 'node:http'; import {createRequire} from 'node:module'; import {extname} from 'node:path';
-import * as M from '../mix.js'; import * as S from '../skyline/rules.js'; import {prices, BASE} from '../prices.js';
+import * as M from '../mix.js'; import * as S from '../skyline/rules.js'; import {clips} from './clips.mjs'; import {prices, BASE} from '../prices.js';
 const root = new URL('..', import.meta.url).pathname, args = process.argv.slice(2), only = args[0] === '--game' ? args.splice(0, 2)[1] : null, shots = args[0]; if (shots) mkdirSync(shots, {recursive: true});
 const solve = {}, ids = [];
 for (const path of JSON.parse(readFileSync(root + 'games.json'))) { const {id} = JSON.parse(readFileSync(root + path + '/game.json')), T = await import(root + path + '/test.mjs'); if (only && id !== only) continue; ids.push(id); T.rules(); solve[id] = T.solve }
@@ -22,16 +22,22 @@ assert(ids.length, 'no such game: ' + only);
   for (let i = 0; i < 1000; i++) { const id = s.current, l = lv[id] = (lv[id] ?? -1) + 1; if (hard(l)) at.push(i); M.advance(s, ids, true, undefined, hard(l + 1)) } assert(at.length > 80); for (let i = 1; i < at.length; i++) assert(at[i] - at[i - 1] >= M.HARD_GAP, at[i - 1] + ' ' + at[i]); assert(Object.values(lv).every(l => l > 150)) }
 // the skyline: shops and residents by wins, rooms for wins from before there was a skyline, saving
 assert.deepEqual([1, 2, 30, 100, 300, 1000].map(S.shops), [0, 1, 10, 20, 37, 95]); assert.equal(S.PER, 500); assert.equal(S.people(300), 7851); assert.equal(S.rank(0).en, 'Camp');
-{ const l = S.rooms(['a'], {a: 3, b: 2}); assert.equal(l.length, 5); assert.equal(l.filter(x => x === 'b').length, 2); assert.equal(l[4], 'a'); assert.notEqual(l[0], l[1]); assert.deepEqual(S.unpack(S.pack(l)), l); assert.deepEqual(S.rooms(l, {a: 3, b: 2}), l); assert.deepEqual(S.unpack('x'), []) }
+{ const l = S.rooms(['a'], {a: 3, b: 2}); assert.equal(l.length, 5); assert.equal(l.filter(x => x === 'b').length, 2); assert.equal(l[4], 'a'); assert.notEqual(l[0], l[1]); assert.deepEqual(S.unpack(S.pack(l)), l); assert.deepEqual(S.rooms(l, {a: 3, b: 2}), l); assert.deepEqual(S.unpack('x'), []);
+  assert.deepEqual(S.levels(['a', 'b', 'a', 'a'], {a: [7, 9]}), [0, 0, 7, 9]); assert.deepEqual(S.levels(['a', 'a']), [0, 1]); assert.deepEqual(S.levels([], {a: [1]}), []) }
 // prices: even steps, never down, power-ups stay below a skip, and a skip stays at one to two and a half wins
 { const [a, b, c] = [0, 300, 1000].map(prices); assert.deepEqual([...BASE.map(x => a[x]), a.skip, a.rest], [5, 15, 25, 40, 50, 60, 100]); assert.deepEqual([...BASE.map(x => b[x]), b.skip, b.rest], [5, 20, 30, 55, 65, 90, 130]); assert.deepEqual([...BASE.map(x => c[x]), c.skip, c.rest], [15, 30, 50, 90, 100, 160, 200]);
   for (let n = 0; n < 5000; n++) { const p = prices(n), q = prices(n + 1), l = [...BASE.map(x => p[x]), p.skip, p.rest], win = 30 + S.shops(n); assert(l.every((x, i) => x % 5 === 0 && (!i || x > l[i - 1]))); for (const k in p) assert([0, 5, 10].includes(q[k] - p[k])); assert(p.skip / win >= 1 && p.skip / win <= 2.5) } }
+// "Reduce motion", on in many iPhones, never makes a game or the tower jump to the end: only the kit asks for it, and calm stays false
+for (const f of ['remix.js', 'index.html', 'kit/kit.css', ...ids.flatMap(id => readdirSync(root + 'games/' + id, {recursive: true}).filter(f => /\.(js|css|html)$/.test(f) && f !== 'kit.js').map(f => 'games/' + id + '/' + f))]) assert(!/prefers-reduced-motion/.test(readFileSync(root + f)), f + ' decides about reduced motion itself');
+assert.match(readFileSync(root + 'kit/kit.js', 'utf8'), /calm = false/);
+// after a game's last level it goes on at level 101, and hard levels keep their rhythm
+{ const src = readFileSync(root + 'kit/kit.js', 'utf8').match(/export const played = (.*);/)[1], played = (0, eval)(src); assert.deepEqual([[999, 1000], [1000, 1000], [1899, 1000], [1900, 1000], [5000, 5000], [70, 60]].map(a => played(...a)), [999, 100, 999, 100, 100, 10]); for (const id of ids) { const n = +readFileSync(root + 'games/' + id + '/kit.js', 'utf8').includes('played(level, game.levels)'); assert(n, 'old kit: ' + id) } }
 // no game reaches outside its folder
 for (const id of ids) { const p = 'games/' + id; assert(existsSync(root + p + '/kit.js')); for (const f of readdirSync(root + p, {recursive: true})) if (/\.(js|html|css)$/.test(f)) assert(!/(from|src=|href=|fetch\(|url\()\s*["'(]?(\.\.\/\.\.|\/|https?:)/.test(readFileSync(root + p + '/' + f, 'utf8')), p + '/' + f) }
 // German and English: no text without German, no "ß", and only base.js and the kit decide the language
 { const dirs = ['', 'kit/', 'skyline/', ...ids.map(id => 'games/' + id + '/')], files = dirs.flatMap(d => readdirSync(root + d, {recursive: d.startsWith('games/')}).filter(f => /\.(js|html|json)$/.test(f) && !/three\.js$|levels\//.test(f)).map(f => d + f));
   for (const f of files) { const s = readFileSync(root + f, 'utf8'), n = r => (s.match(r) || []).length; assert(!s.includes('ß'), 'ß in ' + f); assert.equal(n(/[{ ]"?en"?: ?['"`[]/g), n(/[, ]"?de"?: ?['"`[]/g), 'a text without its other language in ' + f); if (!/(^base|\/kit)\.js$/.test(f)) assert(!/navigator\.lang/.test(s), 'own language check in ' + f) } }
-console.log('rules ok');
+assert.deepEqual(await clips(ids), {}, 'nothing in the skyline pokes through a wall'); console.log('rules ok');
 
 const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json'};
 // serves the folder below /puzzle-remix/ as GitHub Pages does. With `list`, the games are small stand-ins made from the template
@@ -70,7 +76,7 @@ async function menu(city) {
   await visit(); await shot('first'); await choose('two'); f = await frame(); assert.equal((await st()).current, 'two');
   // a power-up, the win, and more of the same
   await f.tap('#powers [data-p]'); await wait(100); assert.equal(await coins(), 50); await win(); assert.equal(await coins(), 90); await shot('won'); 
-  let offered = ''; for (let i = 0; i < 3; i++) { const o = await p.getAttribute('#other', 'data-id'); assert(o !== 'two' && o !== offered, 'the other game changes'); offered = o; assert.equal(await p.textContent('#play b'), 'Nochmal Game two'); await same(); assert.equal((await st()).current, 'two'); await win() } const asked = await st(); assert(asked.current !== 'two' && asked.number === 4); await next();
+  let offered = ''; for (let i = 0; i < 3; i++) { const o = await p.getAttribute('#other', 'data-id'); assert(o !== 'two' && o !== offered, 'the other game changes'); offered = o; assert.equal(await p.textContent('#play b'), 'Nächstes Level'); await same(); assert.equal((await st()).current, 'two'); await win() } const asked = await st(); assert(asked.current !== 'two' && asked.number === 4); await next();
   // skip: asked first, paid once, even when tapped twice; and not at all after a win
   let c = await coins(), n = (await st()).number; await f.tap('#k-skip'); await shot('skip'); await f.evaluate(() => { const b = document.getElementById('k-doskip'); b.click(); b.click() }); await wait(700); f = await frame(); assert.equal(await coins(), c - 60); assert.equal((await st()).number, n + 1);
   c = await coins(); await pop(); await f.evaluate(() => { document.getElementById('k-skip')?.click(); document.getElementById('k-doskip')?.click() }); await win(); assert.equal(await coins(), c + 40 + S.shops(wins)); assert.equal((await st()).number, n + 2);
@@ -80,7 +86,7 @@ async function menu(city) {
   await p.goBack(); await wait(200); assert(await visible(), 'back button'); await choose('one'); f = await frame(); assert.equal(await f.evaluate(() => self.mark), 1); assert.equal(await f.textContent('#k-coins b'), String(c + 40 + S.shops(wins))); await win();
   // home while the win is still being shown
   await next(); c = await coins(); await pop(); wins++; await f.tap('#k-home'); await wait(300); assert.equal(await p.textContent('.coins b'), String(c + 40 + S.shops(wins)));
-  assert.equal(S.unpack(await p.evaluate(() => localStorage['remix-tower'])).length, wins); assert.equal((await p.textContent('#folk b')).replace(/\D/g, ''), String(S.people(wins))); if (city) assert.equal(await p.evaluate(() => skyline.won), wins); assert.match(await p.textContent('#play b'), /^Nochmal/);
+  assert.equal(S.unpack(await p.evaluate(() => localStorage['remix-tower'])).length, wins); assert.equal(await p.evaluate(() => Object.values(JSON.parse(localStorage['remix-levels'])).flat().length), wins); assert.equal((await p.textContent('#folk b')).replace(/\D/g, ''), String(S.people(wins))); if (city) assert.equal(await p.evaluate(() => skyline.won), wins); assert.match(await p.textContent('#play b'), /^Nächstes Level/);
   // restart needs two taps
   await menuTap('#play'); f = await frame(); const s = await f.evaluate(() => self.test.next()); await p.touchscreen.tap(...s); const left = () => f.evaluate(() => self.test.left()), rest = await left(); await f.tap('#k-again'); assert.equal(await left(), rest); await f.tap('#k-again'); assert.equal(await left(), rest + 1); await p.goBack(); await wait(400);
   // a hard level is marked and pays more; three failed tries make skipping free, also without coins; quick restarts don't count

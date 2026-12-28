@@ -11,7 +11,7 @@ const T = {
   resting: {en: 'On a break', de: 'Macht Pause'}, rests: {en: '{0} takes a break.', de: '{0} macht Pause.'}, undo: {en: 'Undo', de: 'Rückgängig'},
   open: {en: 'Level in progress', de: 'Level läuft'},
   broken: {en: '{0} could not start. Here is another game.', de: '{0} konnte nicht starten. Hier kommt ein anderes Spiel.'},
-  same: {en: 'Another {0}', de: 'Nochmal {0}'}, change: {en: 'Switch to', de: 'Wechsle zu'},
+  next: {en: 'Next level', de: 'Nächstes Level'}, change: {en: 'Switch to', de: 'Wechsle zu'},
   folk: {en: 'residents', de: 'Bewohner'}, wins: {en: '{0} levels won', de: '{0} Level geschafft'}, shops: {en: '{0} shops: +{0} coins on every win', de: '{0} Läden: +{0} Münzen pro Sieg'}, shop: {en: '1 shop: +1 coin on every win', de: '1 Laden: +1 Münze pro Sieg'},
   sound: {en: 'Sound', de: 'Ton'}, vib: {en: 'Vibration', de: 'Vibration'},
 };
@@ -22,7 +22,8 @@ const ids = games.map(g => g.id), byId = id => games.find(g => g.id === id);
 let state = fresh(); try { state = Object.assign(state, JSON.parse(load('state', '{}'))) } catch (e) {}
 let coins = +load('coins', 100), sound = load('sound', '1') === '1', vib = load('vib', '1') === '1';
 let tower = rooms(unpack(load('tower', '')), state.wins); // one room for every level won, as game ids
-const store = () => { save('state', JSON.stringify(state)); save('coins', coins); save('tower', pack(tower)) };
+let known = {}; try { known = JSON.parse(load('levels', '{}')) || {} } catch (e) {} // per game the levels that were won, for the pictures in the rooms
+const store = () => { save('levels', JSON.stringify(known)); save('state', JSON.stringify(state)); save('coins', coins); save('tower', pack(tower)) };
 state.played ??= Object.keys(state.last).sort((a, b) => state.last[b] - state.last[a])[0]; // saves from before `played`
 if (!ids.includes(state.current) || isPaused(state, state.current)) goTo(state, other(state, ids));
 
@@ -32,8 +33,8 @@ const I = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 const again = () => ids.includes(state.played) && !isPaused(state, state.played) ? state.played : state.current;
 const nextAlt = id => following(state, active(state, ids), state.alt, id) || following(state, ids, id, id);
 function drawNext() {
-  const id = again(), name = say(byId(id).name), level = t('level', state.number + 1); let {alt} = state; if (alt === id || !ids.includes(alt) || isPaused(state, alt)) alt = state.alt = nextAlt(id);
-  const plain = live(id) || !state.played, big = $('play'); big.dataset.id = id; big.querySelector('img').src = byId(id).path + '/' + byId(id).cover; big.querySelector('b').textContent = plain ? t(live(id) ? 'resume' : 'play') : t('same', name); big.querySelector('small').textContent = plain ? level + ' · ' + name : level;
+  const id = again(), name = say(byId(id).name); let {alt} = state; if (alt === id || !ids.includes(alt) || isPaused(state, alt)) alt = state.alt = nextAlt(id);
+  const big = $('play'); big.dataset.id = id; big.querySelector('img').src = byId(id).path + '/' + byId(id).cover; big.querySelector('b').textContent = t(live(id) ? 'resume' : state.played ? 'next' : 'play'); big.querySelector('small').textContent = t('level', state.number + 1) + ' · ' + name;
   $('alt').hidden = !alt; if (!alt) return; const g = byId(alt), line = isPaused(state, alt) ? t('resting') : live(alt) ? t('open') : '';
   $('other').dataset.id = alt; $('other').firstChild.src = g.path + '/' + g.cover; $('other').lastChild.innerHTML = '<small></small><b></b>'; $('other').querySelector('small').textContent = t('change') + (line ? ' · ' + line : ''); $('other').querySelector('b').textContent = say(g.name);
 }
@@ -55,7 +56,7 @@ function note(text, undo) { // with undo it stays longer and has a button
 
 /* ---------- the skyline behind the menu and between levels (skyline/). Until it is there, or without WebGL, the menu shows the plain sky and a wipe leads to the level ---------- */
 let sky = null, due = 0; // due: coins still flying
-const each = (s, f) => document.querySelectorAll(s).forEach(f), pause = ms => new Promise(r => setTimeout(r, ms)), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const each = (s, f) => document.querySelectorAll(s).forEach(f), pause = ms => new Promise(r => setTimeout(r, ms));
 const COIN = document.querySelector('.coins svg').outerHTML, purseAt = document.querySelector('.coins');
 function purse(n) { each('.coins b', b => b.textContent = num(n)) }
 // a new rank, in big letters over the skyline
@@ -66,7 +67,7 @@ function promoted(name, n) {
 function folk(n) { each('.folk b', b => b.textContent = num(n)); each('.folk span', b => b.textContent = t('folk') + ' · ' + say(rank(tower.length))) }
 function flyCoin(x, y, value, i) {
   let done = false; const own = turn, land = () => { if (done) return; done = true; e.remove(); if (own !== turn && !due) return; due = Math.max(0, due - value); purse(coins - due); const c = purseAt; c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); sky.tone(1250 + i * 60, 1250 + i * 60, .09, .05, 'triangle') };
-  const e = document.createElement('div'), to = purseAt.getBoundingClientRect(); if (calm) return land(); e.className = 'fly'; e.innerHTML = COIN; document.body.append(e);
+  const e = document.createElement('div'), to = purseAt.getBoundingClientRect(); e.className = 'fly'; e.innerHTML = COIN; document.body.append(e);
   e.animate([{transform: `translate(${x - 14}px,${y - 14}px) scale(0)`}, {transform: `translate(${x - 14 + (Math.random() - .5) * 60}px,${y - 50 - Math.random() * 50}px) scale(1.15)`, offset: .35, easing: 'cubic-bezier(.6,0,.8,.5)'}, {transform: `translate(${to.left + 9}px,${to.top + 9}px) scale(.9)`}], {duration: 900, delay: i * 75, easing: 'cubic-bezier(.2,.8,.4,1)', fill: 'both'}).onfinish = land;
 }
 let sayTimer = 0; const tellCity = x => { if ($('home').hidden) return; $('say').textContent = say(x); $('say').className = 'on'; clearTimeout(sayTimer); sayTimer = setTimeout(() => $('say').className = '', 2800) };
@@ -75,12 +76,19 @@ const cityMenu = () => { if (sky) { sky.menu(...PADS); $('sky').hidden = false }
 (async () => {
   try {
     const {createSkyline} = await import('./skyline/skyline.js'); if (location.hash === '#flat') return; // #flat: the way it looks without WebGL
+    while (!innerWidth || !innerHeight) await pause(100); // opened in the background: no size yet
     const s = await createSkyline({canvas: $('sky'), hands: $('hands'), games, sound: () => sound, vib: () => vib, on: {say: tellCity, people: folk, coin: flyCoin, night: on => document.body.classList.toggle('night', on), rank: promoted}});
-    if (!s) return; s.set(tower); sky = s; $('sky').className = 'on'; $('home').className = 'city'; self.skyline = s; // for tests
+    if (!s) return; s.set(tower, known); sky = s; $('sky').className = 'on'; $('home').className = 'city'; self.skyline = s; // for tests
+    $('sky').addEventListener('webglcontextlost', () => { gone = true; fresher() });
     if (!$('home').hidden) cityMenu();
-  } catch (e) { console.warn('no skyline', e) }
+  } catch (e) { console.warn('no skyline', e); if (!sky) { gone = true; setTimeout(fresher, 3000) } } // e.g. old and new files mixed on a slow network: once more
 })();
 addEventListener('resize', () => { if (!$('home').hidden && !$('next').className) cityMenu() });
+// phones take the graphics away from apps in the background. Everything is saved, so the page starts anew, as soon as no level is played
+let gone = false; const fresher = () => { if (!gone || document.hidden || $('home').hidden) return false; const n = +sessionStorage['remix-gone'] || 0; if (n > 4) return false; sessionStorage['remix-gone'] = n + 1; location.reload(); return true };
+// back from the background: the sizes are measured again
+const back = () => { if (document.hidden || fresher()) return; if (stage) send(stage, 'insets', {insets: insets()}); if (!$('home').hidden && !$('next').className) cityMenu() };
+document.addEventListener('visibilitychange', back); addEventListener('pageshow', e => e.persisted && back());
 
 /* ---------- the frames: one on the stage, the next one loading behind it, and levels that were left open ---------- */
 // a frame's `on`: a level has been started and is not over, so it can be continued
@@ -134,15 +142,15 @@ async function showInCity(id) {
 }
 // a level was won: it becomes a room of the tower, the residents move in, the coins fly, then the player goes on
 async function build(f, gain) {
-  const n = turn; await pause(calm ? 200 : 1500); if (n !== turn) return;
-  if (!sky) return home();
+  const n = turn; await pause(1500); if (n !== turn) return;
+  if (!sky || gone) return home();
   due = coins - gain.before; drawHome(); purse(gain.before); folk(people(tower.length - 1)); drawShops(tower.length - 1); $('next').className = 'off'; $('home').hidden = false; $('sky').hidden = false; f.el.className = 'moving';
-  await sky.land(f.el, f.id, gain.level, ...PADS); if (n !== turn) return;
+  await sky.land(f.el, f.id, gain.level, ...PADS, gain.at); if (n !== turn) return;
   f.el.className = 'wait'; f.el.style.cssText = ''; drawShops(tower.length); $('next').className = ''; if (state.alt) open(state.alt);
 }
 function home() {
-  turn++; leaving = false; due = 0; noNote(); $('next').className = ''; $('say').className = ''; if (stage) { stage.el.style.cssText = ''; stage.el.className = '' } if (sky && sky.won !== tower.length) sky.set(tower); if (stage?.on) send(stage, 'pause', {on: true}); tidy(stage?.on ? stage : null);
-  $('stage').hidden = true; $('wipe').className = ''; $('home').hidden = false; drawHome(); cityMenu();
+  turn++; leaving = false; due = 0; noNote(); $('next').className = ''; $('say').className = ''; if (stage) { stage.el.style.cssText = ''; stage.el.className = '' } if (sky && sky.won !== tower.length) sky.set(tower, known); if (stage?.on) send(stage, 'pause', {on: true}); tidy(stage?.on ? stage : null);
+  $('stage').hidden = true; $('wipe').className = ''; $('home').hidden = false; drawHome(); if (fresher()) return; cityMenu();
   $('home').inert = true; setTimeout(() => $('home').inert = false, 350); // the second tap of a double tap is not for the menu
   if (state.number) install.offer();
 }
@@ -157,8 +165,9 @@ addEventListener('message', e => {
   const n = v => Math.max(0, Math.min(1000, Math.round(+v || 0))), menu = !$('home').hidden;
   if (m.type === 'spend') { coins = Math.max(0, coins - n(m.n)); store() }
   else if (m.type === 'won' && f.on) {
-    tower.push(f.id); const before = coins, bonus = shops(tower.length); coins += n(m.coins) + bonus; f.on = false; advance(state, ids, true, undefined, rank); state.alt = nextAlt(f.id); store(); if (menu) { tidy(null); sky?.set(tower); drawHome(); return cityMenu() }
-    build(f, {before, level: n(m.coins)});
+    const at = Number.isInteger(m.level) && m.level >= 0 ? m.level : tower.filter(id => id === f.id).length; (known[f.id] = Array.isArray(known[f.id]) ? known[f.id] : []).push(at);
+    tower.push(f.id); const before = coins, bonus = shops(tower.length); coins += n(m.coins) + bonus; f.on = false; advance(state, ids, true, undefined, rank); state.alt = nextAlt(f.id); store(); if (menu) { tidy(null); sky?.set(tower, known); drawHome(); return cityMenu() }
+    build(f, {before, level: n(m.coins), at});
   }
   else if (menu) return;
   else if (m.type === 'rest' && f.on) { // the level stays open behind the scenes, so undo leads right back into it

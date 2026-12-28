@@ -1,4 +1,4 @@
-// Makes levels.js, and solutions.txt for the tests. The same code gives the same levels. Usage: node make-levels.mjs [level ...]
+// Makes levels.js, and solutions.txt for the tests. Usage: node make-levels.mjs [level ...]
 // With level numbers (from 0) it makes only those again; levels that are out keep their places. node make-levels.mjs --check: how hard they are
 import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads'; import {readFileSync, writeFileSync} from 'node:fs'; import {cpus} from 'node:os';
 import {COUNT, SEATS, DIRS, parse, free, clone, go, won} from './rules.js'; import {rng, rate} from './bot.mjs';
@@ -40,22 +40,25 @@ function build(p, r, noise) {
 export function open(line) { const s = clone(parse(line)); s.slots = Array(99).fill(-1); return openRest(s) }
 function openRest(s) { while (!won(s)) { const l = free(s); if (!l.length) return false; go(s, l[0]) } return true }
 
+// a second look with other games, because the first one is partly luck
+const LEAST = [.81, .44, .28], MOST = [1, .58, .38], sure = (l, line) => { const a = rate(line, 1200, 5).share; return a >= LEAST[hard(l)] && a <= MOST[hard(l)] };
 function make(l) {
   const p = plan(l), r = rng(l * 7919 + 5); let best = null, noise = hard(l) ? 5 : 3;
   for (let t = 0; t < 400; t++) {
     const line = build(p, r, noise * (.7 + r() * .6)); if (!line || !open(line)) continue;
     const a = rate(line, 40, t + 1).share; noise = Math.max(.5, Math.min(16, noise * (a > p.target ? 1.06 : .94))); if (Math.abs(a - p.target) > .12) continue;
-    const m = rate(line, 400, 77), off = Math.abs(m.share - p.target); if (m.way && (!best || off < best.off)) best = {line, off, ...m}; if (off < p.tol) break;
+    const m = rate(line, 400, 77), off = Math.abs(m.share - p.target); if (off < p.tol && !sure(l, line)) continue; if (m.way && (!best || off < best.off)) best = {line, off, ...m}; if (off < p.tol) break;
   }
   return best;
 }
 export const ABC = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-if (!isMainThread) { if (workerData?.bus) parentPort.on('message', l => parentPort.postMessage([l, workerData.lines ? rate(workerData.lines[l], 400, 5) : make(l)])) }
+if (!isMainThread) { if (workerData?.bus) parentPort.on('message', l => parentPort.postMessage([l, workerData.lines ? rate(workerData.lines[l], 400, 11) : make(l)])) }
 else if (process.argv[1] === new URL(import.meta.url).pathname) {
   const read = () => [readFileSync(new URL('levels.js', import.meta.url), 'utf8').split('`')[1].trim().split('\n'), readFileSync(new URL('solutions.txt', import.meta.url), 'utf8').trim().split('\n')];
   const check = process.argv[2] === '--check', some = check ? [] : process.argv.slice(2).map(Number), todo = some.length ? some : [...Array(COUNT).keys()], [lines, ways] = check || some.length ? read() : [[], []], share = []; let left = todo.length, at = 0;
   const done = () => {
     for (const [name, h] of [['normal', 0], ['hard', 1], ['super hard', 2]]) { const l = todo.filter(l => hard(l) === h).map(l => share[l]); if (l.length) console.log(name, l.length, 'min', Math.min(...l).toFixed(2), 'mean', (l.reduce((a, b) => a + b) / l.length).toFixed(2), 'max', Math.max(...l).toFixed(2)) }
+    if (check) console.log('look at', todo.filter(l => share[l] < LEAST[hard(l)] - .02 || share[l] > MOST[hard(l)] + .02).join(' '));
     if (!check) { writeFileSync(new URL('levels.js', import.meta.url), '// made by make-levels.mjs, one level per line; how to read them: rules.js\nexport default `\n' + lines.join('\n') + '\n`.trim().split(\'\\n\');\n'); writeFileSync(new URL('solutions.txt', import.meta.url), ways.join('\n') + '\n') } process.exit();
   };
   for (let k = 0; k < cpus().length; k++) { const w = new Worker(new URL(import.meta.url), {workerData: {bus: true, lines: check ? lines : null}}), next = () => { if (todo.length > at) w.postMessage(todo[at++]) }; w.on('error', e => { throw e }); w.on('message', ([l, m]) => { if (!m) throw Error('no level ' + l); share[l] = m.share; if (!check) { lines[l] = m.line; ways[l] = m.way.map(i => ABC[i]).join('') } if (!--left) done(); next() }); next() }

@@ -13,6 +13,21 @@ export const SUBJECTS = {
   road: '🚗🚕🚌🚒🚓🚂🛵🚑🚚',
   snow: '⛄🐧🐻‍❄🧦🎅',
 };
+// The levels were made in batches: [how many levels, their subjects]. To add levels, add a batch with new subjects here, raise COUNT in
+// js/rules.js by as many and run make-levels.mjs: it only makes what levels.txt doesn't have yet. Batches that are out must stay as they are.
+export const BATCHES = [
+  [400, SUBJECTS],
+  [600, {
+    meadow: '🐅🐆🦏🦛🐪🐫🦙🦘🦥🦦🦡🐁🐀🐇🦫🦌🐂🐃🐄🐖🐏🐐🦃🕊🦢🦩🦅🦆🐣🐥🐦🐗🐲🐉🐍🦎🕷🪲🐜🦬🦣🦍🦧🐒🐩🦮🐕‍🦺🐈‍⬛🫏🫎🪿🐦‍⬛🌵🌴🌱🌿🍀🍁🍂🌹🌺🌸🌼💐🪴🌾🪻🪷🏡🏚🏢🏥🏦🏨🏪🏫🏭🛖🏛🏟🎠🎢🎪⛲🗼🗽🗿🌈🔥🪵🪨🧺🚁🪂🏕🌞🌋⛰🏔🗻🐾🪹🪱🌧⛈🌤⛅🌦☀🚲🛴🏘',
+    sea: '🐡🦐🦪🪼🪸🚢🛥🚤🛶🤿🏖🏝🌊🧜‍♀️🧜‍♂️🛟🏄🚣',
+    space: '🌎🌏🌓🌜🌛🌝🌚🌟🌠☄🛰🔭👩‍🚀📡🔮',
+    food: '🍏🫐🍈🫒🥭🧄🧅🥔🍠🌶🫑🥒🥬🫛🫘🌰🥜🥖🥯🧇🥓🥩🍗🍖🥪🌯🫔🥙🧆🥘🍲🫕🥣🥗🧈🧂🥫🍘🍚🍛🍝🍤🍥🥮🍡🥟🥠🥡🍨🍧🍮🥧☕🫖🍵🥤🧋🧃🧉🥛🍼🧊🍴🥄🍳🏺🍽🫙🫓🫜🍄‍🟫🍋‍🟩',
+    things: '⚾🥎🎾🏐🏉🥏🎳🏏🏒🥍🏓🏸🥊🥋⛳⛸🎽🛷🥌🪀🎖🥇🥈🥉🎫🖼🧵🧶🪡👓🕶🥽🥼🦺👔👕👖🧣🧤🧥👘🩳👚👛👜👝🛍👞🥾👠👢👒🎓🪖⛑💄💍💼🌂☂☔⏱⌚⌛⏳🕰🧭🗺🧱💈🎰🪆🪩🏮🎉🎇🧨✨📢📣📯🎵🎶🎤📻🎷🪗🎹🎻🪕🪘🪇📱📞🔋🔌💻🖥🖨🖱💾💿🧮🎬📸📹📼🔍🕯🔦📕📖📘📙📓📜📰🔖🏷💰🪙💵💳✉📦📫📮🗳✏✒🖋🖌🖍📝📁📅📆📈📊📋📌📍📎📏📐✂🗑🗝🔨🪓⛏⚒🛠🏹🛡🪃🪚🔧🪛🔩⚙⚖🔗🪝🧰🪜🧪🔬🩺🌡🪞🪟🛏🛋🪑🚽🪠🚿🛁🧴🧷🧹🧻🪣🧼🪥🧽🧯🚩🏁🏴‍☠️♟🃏🪄🕳💣🧿🪭🛎🧳🚦🚥🚧⛽🛞♻⚜🔰💯♠♦♣🩷🧡💚💜🖤💖💝💘💔❣💕💗✔❌❓❗💤💬💥🦴🦷👣👀🧠👂👃👄👅🦾✋✌🤘🤙👍👊🙏💪🦶',
+    faces: '😃😁😆😅😂🤣🙂🙃😉😘🥲😋😝🤑🤗🤔🤐😐😏🙄😬😪🤤😷🤒🤕🤢🤧🥵🥶😵🤯🥸🧐😲🥺😨😢😭😱😣😞🥱😤😡🤬😹😻😼😽🙀😿😾👺👿☠👶🧒👧👩🧔👴👵👮🕵💂🥷👷🤴👸👲🧕🤵👰🧙🧚🧛🧝🧟👼🤶👨‍🍳👩‍🌾👨‍🔬👩‍🎨👨‍🚒👩‍✈️👨‍⚕️👩‍🎓👨‍🔧👩‍🏫👨‍🎤🏇🏂🧘💃🕺🫠👩‍🦰👨‍🦱👨‍🦳👨‍🦲',
+    road: '🚃🚄🚅🚉🚝🚞🚋🚍🚎🚐🚔🚖🚘🚙🛻🚛🏎🏍🛺🛤✈🛩💺🚠🚡🌉🌃🛹🛼',
+    snow: '❄☃',
+  }],
+];
 export const SCENES = { // scenes for each kind of subject; the first ones suit it best
   first: ['burst'], meadow: ['day', 'hills', 'burst', 'sunset', 'frame', 'dots'], sea: ['sea', 'deep', 'burst', 'sea'], space: ['night', 'galaxy', 'night'], food: ['burst', 'check', 'dots', 'frame', 'stripes'],
   things: ['burst', 'stripes', 'frame', 'dots', 'check'], faces: ['burst', 'night', 'dots', 'stripes', 'day'], road: ['street', 'sunset', 'street'], snow: ['winter', 'winter', 'night'],
@@ -43,9 +58,9 @@ export function scene(name, n, r, avoid) {
   }[name];
 }
 const split = s => [...new Intl.Segmenter().segment(s)].map(x => x.segment);
-export const LIST = Object.entries(SUBJECTS).flatMap(([kind, s]) => split(s).map(e => [e, kind]));
-// every subject in every size: {emoji: {size: [width, cells]}}
-export async function subjects(sizes) {
+export const list = subjects => Object.entries(subjects).flatMap(([kind, s]) => split(s).map(e => [e, kind]));
+// subjects in every size: {emoji: {size: [width, cells]}}
+export async function subjects(emojis, sizes) {
   const {chromium} = createRequire(import.meta.url)('playwright'), b = await chromium.launch(), p = await b.newPage();
   const r = await p.evaluate(({COLORS, list, sizes}) => {
     const lab = (r, g, b) => { [r, g, b] = [r, g, b].map(v => (v /= 255) > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92); const f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, x = f((.4124 * r + .3576 * g + .1805 * b) / .9505), y = f(.2126 * r + .7152 * g + .0722 * b), z = f((.0193 * r + .1192 * g + .9505 * b) / 1.089); return [116 * y - 16, 500 * (x - y), 200 * (y - z)] };
@@ -68,7 +83,7 @@ export async function subjects(sizes) {
       }
     }
     return out;
-  }, {COLORS, list: LIST.map(x => x[0]), sizes});
+  }, {COLORS, list: emojis, sizes});
   await b.close(); return r;
 }
 export const count = cells => { const n = {}; for (const c of cells) if (c !== '.') n[c] = (n[c] || 0) + 1; return n };
