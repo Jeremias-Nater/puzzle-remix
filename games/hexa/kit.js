@@ -1,0 +1,208 @@
+// The kit: everything around the board, so that a game is only its rules and its drawing.
+// A game folder holds its own copy, needs nothing from outside and runs alone: open its index.html.
+// Inside Puzzle Remix the only things that cross the border are messages (see AGENTS.md):
+//   game -> remix  hello | spend {n} | skip | won {stars, coins} | next {same} | other | home
+//   remix -> game  start {coins, number, sound, vib, insets, others, city} | after {name, others, coins, bonus}
+//                  city: after `won` show no card with buttons, Puzzle Remix takes the level away and goes on
+//                  pause {on, coins, number, sound, vib} | insets {insets}
+export const KIT = 2, SKIP = 60; // SKIP: what it costs to leave a level out
+
+export const isDE = /^de/i.test(navigator.language || '');
+export const say = x => typeof x === 'string' ? x : isDE ? x.de : x.en; // texts are {en, de}
+if (isDE) document.documentElement.lang = 'de';
+const T = {
+  level: {en: 'Level', de: 'Level'}, home: {en: 'Menu', de: 'Menü'}, sound: {en: 'Sound', de: 'Ton'}, again: {en: 'Restart level', de: 'Level neu starten'},
+  next: {en: 'Next level', de: 'Nächstes Level'}, up: {en: 'Up next', de: 'Jetzt kommt'}, same: {en: 'Another {0}', de: 'Nochmal {0}'},
+  retry: {en: 'Try again', de: 'Nochmal'}, other: {en: 'Another game', de: 'Anderes Spiel'}, stars: {en: 'of 3 stars', de: 'von 3 Sternen'},
+  skip: {en: 'Skip level', de: 'Level überspringen'}, skipShort: {en: 'Skip', de: 'Überspringen'}, keep: {en: 'Keep playing', de: 'Weiterspielen'}, skipNote: {en: 'You get no reward, and the next level comes right away.', de: 'Es gibt keine Belohnung, dafür kommt gleich das nächste Level.'},
+  sure: {en: 'Tap again to restart the level.', de: 'Tippe nochmal, um das Level neu zu starten.'},
+  poor: {en: 'Not enough coins. Finish levels to earn more.', de: 'Zu wenig Münzen. Schaffe Level, um mehr zu verdienen.'},
+  praise: {en: ['Well done!', 'Great!', 'Perfect!'], de: ['Geschafft!', 'Klasse!', 'Perfekt!']},
+};
+
+/* ---------- small helpers ---------- */
+export const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.innerHTML = html; return e };
+export const now = () => performance.now();
+export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+const COIN = '<svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e39a12"/><circle cx="12" cy="11.300" r="10" fill="#ffd23f"/><circle cx="12" cy="11.300" r="7" fill="none" stroke="#e39a12" stroke-width="1.600"/><path d="M12 7.200l1.300 2.700 2.900.4-2.100 2 .5 2.900-2.600-1.400-2.600 1.400.5-2.900-2.100-2 2.900-.4z" fill="#e39a12"/></svg>';
+const I = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
+const ICON = {
+  home: I('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'), again: I('<path d="M5 12a7 7 0 1 0 2.5-5.4M7 3v4h4"/>'),
+  skip: I('<path d="M6 6l7 6-7 6zM18 6v12"/>'),
+  snd: I('<path d="M4 10v4h4l5 4V6l-5 4zM16.500 9a4 4 0 0 1 0 6"/>'), mute: I('<path d="M4 10v4h4l5 4V6l-5 4zM17 10l4 4M21 10l-4 4"/>'),
+};
+const STAR = off => `<svg viewBox="0 0 24 24"${off ? ' class="off"' : ''}><path d="M12 2.500l2.900 6.200 6.800.8-5 4.600 1.300 6.700L12 17.400l-6 3.400 1.300-6.700-5-4.600 6.800-.8z"/></svg>`;
+
+/* ---------- sound and vibration ---------- */
+let ac = null, sound = true, vib = true;
+export function audio() { if (!sound) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {}) } catch (e) {} }
+export function tone(f0, f1, at, len, vol, type = 'sine') {
+  if (!sound || !ac) return;
+  const o = ac.createOscillator(), v = ac.createGain(), s = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f0, s); o.frequency.exponentialRampToValueAtTime(f1, s + len);
+  v.gain.setValueAtTime(0, s); v.gain.linearRampToValueAtTime(vol, s + .008); v.gain.exponentialRampToValueAtTime(.0008, s + len); o.connect(v).connect(ac.destination); o.start(s); o.stop(s + len + .02);
+}
+export const buzz = p => { if (vib && navigator.vibrate) try { navigator.vibrate(p) } catch (e) {} };
+const chime = {
+  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, i * .1, .22, .14, 'triangle')); for (const f of [523, 659, 784, 1047]) tone(f, f, .46, .8, .07, 'triangle') },
+  lost() { [392, 330, 262].forEach((f, i) => tone(f, f, i * .16, .28, .13, 'triangle')) },
+  power() { [660, 880, 1320].forEach((f, i) => tone(f, f * 1.02, i * .06, .18, .1)) },
+  coin(i) { tone(1180, 1200, i * .07, .06, .06); tone(1570, 1600, i * .07 + .04, .14, .06) },
+  nope() { tone(200, 150, 0, .14, .16, 'triangle') },
+};
+
+/* ---------- confetti ---------- */
+const COLORS = ['#ff6b6b', '#ffa23e', '#ffe066', '#7bd84f', '#2fd0b5', '#4db2ff', '#9d8bff', '#ff86c8'];
+let bits = null;
+function confetti(fx, stars) {
+  if (calm) return;
+  const W = innerWidth, H = innerHeight, k = Math.min(2, devicePixelRatio || 1), c = fx.getContext('2d'), power = Math.sqrt(H); fx.width = W * k; fx.height = H * k; fx.hidden = false;
+  const own = bits = []; let last = now();
+  const burst = (x, y, ang, n) => { for (let i = 0; i < n; i++) { const a = ang + (Math.random() - .5) * 1.1, v = power * (20 + Math.random() * 28); own.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 7, vr: (Math.random() - .5) * 12, l: 6 + Math.random() * 13, w: 5 + Math.random() * 4, c: COLORS[Math.random() * 8 | 0], p: Math.random() * 7}) } };
+  const n = 25 + stars * 16; burst(0, H * .8, -1.15, n); burst(W, H * .8, Math.PI + 1.15, n);
+  (function step() {
+    if (bits !== own) return;
+    const q = now(), dt = Math.min(.04, (q - last) / 1000); last = q; let live = false;
+    c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H); c.lineCap = 'round';
+    for (const b of own) {
+      b.vx *= 1 - 1.9 * dt; b.vy = b.vy * (1 - 1.9 * dt) + 620 * dt; b.x += (b.vx + Math.sin(q / 260 + b.p) * 26) * dt; b.y += b.vy * dt; b.r += b.vr * dt; if (b.y > H + 30) continue; live = true;
+      const l = b.l * Math.abs(Math.cos(q / 300 + b.p)) + 1, x = Math.cos(b.r) * l / 2, y = Math.sin(b.r) * l / 2; c.strokeStyle = b.c; c.lineWidth = b.w; c.beginPath(); c.moveTo(b.x - x, b.y - y); c.lineTo(b.x + x, b.y + y); c.stroke();
+    }
+    if (live) requestAnimationFrame(step); else { bits = null; fx.hidden = true }
+  })();
+}
+
+/* ---------- the frame around the board ---------- */
+// play(game) runs a game. game has:
+//   id, name {en, de}, levels (how many)
+//   start(level)            build and show a level, counted from 0. May be async. May return {hard: true} for a bigger reward
+//   resize()                the screen changed (optional)
+//   pause(on)               the app went to the background or came back (optional)
+//   powers [{id, name, icon (html), price}] and power(id): do it. Return false if it can't be used now: then it costs nothing.
+//                           A promise is waited for, e.g. until the player has picked a target; cancel() calls that off
+//   revive {name, price} and revive(): offered once after a lost level (optional)
+// It returns {canvas, slot, hint, win, lose, area, redraw}.
+export function play(game) {
+  const inside = parent !== window, key = 'game-' + game.id + '-';
+  const load = (k, d) => { try { return localStorage.getItem(k) ?? d } catch (e) { return d } }, save = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
+  const tell = (type, more) => { if (inside) parent.postMessage({remix: 1, type, id: game.id, ...more}, '*') };
+  let level = +load(key + 'level', 0) || 0, number = 0, coins = 0, playing = false, revived = false, hard = false, busy = null, run = 0, others = true, city = false;
+  let asking = false, away = false; // the question about skipping is open; the player is in the menu
+  const pause = () => game.pause?.(document.hidden || asking || away);
+
+  const canvas = el('canvas', {id: 'board'}), fx = el('canvas', {id: 'fx', hidden: '', 'aria-hidden': 'true'});
+  const top = el('div', {id: 'top'}, `<button class="ic" id="k-home" aria-label="${say(inside ? T.home : T.sound)}">${ICON.home}</button><div id="k-level"></div><div id="k-coins">${COIN}<b></b></div><div id="slot"></div>`);
+  const bottom = el('div', {id: 'bottom'}, `<div id="k-hint" aria-live="polite" hidden></div><div id="powers"></div>`), card = el('div', {id: 'card', hidden: ''});
+  document.body.append(canvas, top, bottom, card, fx);
+  const cover = on => { card.hidden = !on; document.body.classList.toggle('carded', on) };
+  const $ = id => document.getElementById(id), slot = $('slot');
+
+  function showCoins(n) {
+    const box = $('k-coins'); if (n > coins) { box.className = ''; void box.offsetWidth; box.className = 'bump' }
+    coins = n; box.lastElementChild.textContent = n; if (!inside) save('remix-coins', n); drawPowers();
+  }
+  function spend(n) { showCoins(coins - n); tell('spend', {n}) }
+  let hintTimer = 0;
+  function hint(text, ms) { clearTimeout(hintTimer); $('k-hint').hidden = !text; if (text) $('k-hint').textContent = say(text); if (ms) hintTimer = setTimeout(() => hint(''), ms) }
+  function tooPoor() { const b = $('k-coins'); b.className = ''; void b.offsetWidth; b.className = 'poor'; chime.nope(); hint(T.poor, 2600) }
+
+  function drawPowers() {
+    $('powers').innerHTML = `<button id="k-again" aria-label="${say(T.again)}">${ICON.again}</button>` + (game.powers || []).map(p =>
+      `<button data-p="${p.id}" class="${busy === p.id ? 'on' : coins < p.price ? 'poor' : ''}" aria-label="${say(p.name)}: ${p.price}">${p.icon}<span>${COIN}${p.price}</span></button>`).join('') + `<button id="k-skip" aria-label="${say(T.skip)}: ${SKIP}">${ICON.skip}</button>`;
+  }
+  $('powers').onclick = async e => {
+    const b = e.target.closest('button'); audio(); if (!b || !playing) return;
+    if (b.id === 'k-again') { // one tap too many next to the power-ups must not cost the level
+      if (b.className) return begin();
+      b.className = 'on'; hint(T.sure, 2500); const own = run; return setTimeout(() => own === run && drawPowers(), 2500);
+    }
+    if (b.id === 'k-skip') return askSkip();
+    const p = game.powers.find(p => p.id === b.dataset.p);
+    if (busy) { const was = busy; game.cancel?.(); if (was === p.id) return }
+    if (coins < p.price) return tooPoor();
+    const own = run; busy = p.id; drawPowers();
+    let ok = false; try { ok = await game.power(p.id) } finally { if (busy === p.id && own === run) busy = null }
+    if (own === run && ok !== false) { chime.power(); buzz(15); spend(p.price) } else drawPowers();
+  };
+
+  function askSkip() {
+    if (busy) game.cancel?.(); asking = true; pause();
+    card.innerHTML = `<div class="lost"><div><h2>${say(T.skip)}?</h2><p>${say(T.skipNote)}</p></div>${skipButton}<button class="btn" id="k-keep">${say(T.keep)}</button></div>`; cover(true);
+    $('k-keep').onclick = () => { cover(false); asking = false; pause() }; bindSkip();
+  }
+  const skipButton = `<button class="btn go" id="k-doskip">${say(T.skip)} ${COIN}${SKIP}</button>`;
+  function bindSkip() {
+    $('k-doskip').disabled = coins < SKIP;
+    $('k-doskip').onclick = () => { if (!asking && playing || $('k-doskip').disabled) return; $('k-doskip').disabled = true; audio(); run++; playing = false; busy = null; level++; save(key + 'level', level); spend(SKIP); asking = false; pause(); inside ? tell('skip') : begin() };
+  }
+
+  async function begin() {
+    const own = ++run; asking = false; pause(); if (busy) { game.cancel?.(); busy = null } cover(false); bits = null; fx.hidden = true; hint(''); revived = false; playing = true;
+    $('k-level').textContent = say(T.level) + ' ' + (number || level + 1); drawPowers();
+    const info = await game.start(level % game.levels); if (own === run) hard = !!info?.hard;
+  }
+  function win(stars) {
+    if (!playing) return; playing = false; if (asking) { asking = false; pause() } cover(false); const own = run; if (busy) { game.cancel?.(); busy = null }
+    stars = Math.max(1, Math.min(3, stars)); level++; save(key + 'level', level);
+    const gain = 10 + stars * 10 + (hard ? 20 : 0); after = null; tell('won', {stars, coins: gain}); hint('');
+    chime.win(); buzz([15, 60, 15, 60, 50]);
+    setTimeout(() => { if (own === run) confetti(fx, stars) }, 200);
+    const rating = `<div id="stars" role="img" aria-label="${stars} ${say(T.stars)}">${[0, 1, 2].map(i => STAR(i >= stars)).join('')}</div><h2>${say(T.praise)[stars - 1]}</h2>`, pop = () => [...$('stars').children].forEach((s, i) => s.style.animationDelay = (city ? .05 : .2) + i * .15 + 's');
+    if (city) { card.innerHTML = `<div class="bare">${rating}</div>`; pop(); cover(true); return }
+    setTimeout(() => {
+      if (own !== run) return;
+      card.innerHTML = `<div>${rating}<div id="gain">${COIN}+${gain}</div>
+        <button class="btn go" id="k-next"><span>${say(T.next)}<small></small></span></button><button class="btn" id="k-same" hidden></button></div>`;
+      pop();
+      cover(true); showCoins(coins + gain); for (let i = 0; i < stars + 1; i++) chime.coin(i + 5); showAfter();
+      $('k-next').onclick = () => { audio(); inside ? tell('next', {same: false}) : begin() }; $('k-same').onclick = () => { audio(); tell('next', {same: true}) };
+    }, 900);
+  }
+  let after = null; // what Puzzle Remix has planned next
+  function showAfter() {
+    if (!after || !$('k-next')) return; const name = say(game.name), text = (k, ...a) => say(T[k]).replace(/\{(\d)\}/g, (_, i) => a[i]);
+    $('k-next').querySelector('small').textContent = say(T.up) + ': ' + after.name;
+    $('k-same').hidden = after.others === false; if (after.bonus) { $('gain').lastChild.data = `+${after.gain}`; showCoins(after.coins) } $('k-same').textContent = text('same', name);
+  }
+  function lose(title, text) {
+    if (!playing) return; playing = false; if (asking) { asking = false; pause() } cover(false); const own = run, r = revived ? null : game.revive; if (busy) { game.cancel?.(); busy = null } hint(''); chime.lost();
+    setTimeout(() => {
+      if (own !== run) return;
+      card.innerHTML = `<div class="lost"><div><h2></h2><p></p></div>${r ? `<button class="btn go" id="k-revive"><span></span>${COIN}${r.price}</button>` : ''}<button class="btn${r ? '' : ' go'}" id="k-retry">${say(T.retry)}</button><div class="pair">${skipButton.replace(' go', '').replace(say(T.skip), say(T.skipShort))}${inside && others ? `<button class="btn" id="k-other">${say(T.other)}</button>` : ''}</div></div>`;
+      card.querySelector('h2').textContent = say(title); card.querySelector('p').textContent = say(text || ''); cover(true);
+      if (r) { $('k-revive').firstChild.textContent = say(r.name); $('k-revive').disabled = coins < r.price; $('k-revive').onclick = () => { audio(); revived = true; playing = true; cover(false); spend(r.price); chime.power(); game.revive.go() } }
+      bindSkip(); $('k-retry').onclick = () => { audio(); begin() }; if (inside && others) $('k-other').onclick = () => tell('other');
+    }, 600);
+  }
+
+  const home = $('k-home'), icon = () => { if (!inside) home.innerHTML = sound ? ICON.snd : ICON.mute };
+  home.onclick = () => { if (inside) return tell('home'); sound = !sound; save('remix-sound', sound ? 1 : 0); icon() };
+  addEventListener('pointerdown', audio, true);
+  addEventListener('resize', () => { if (innerWidth) game.resize?.() }); // no size: the frame is out of sight
+  document.addEventListener('visibilitychange', pause);
+  for (const n of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, e => e.preventDefault());
+
+  const inset = v => ['t', 'r', 'b', 'l'].forEach((s, i) => document.documentElement.style.setProperty('--' + s, v[i] + 'px'));
+  if (inside) {
+    addEventListener('message', e => {
+      const m = e.data; if (e.source !== parent || !m || m.remix !== 1) return;
+      if (m.type === 'start') { coins = 1e9; sound = m.sound; vib = m.vib; number = m.number; others = m.others !== false; city = !!m.city; away = false; inset(m.insets); showCoins(m.coins); game.resize?.(); begin() }
+      else if (m.type === 'after') { after = m; showAfter() }
+      else if (m.type === 'insets') { inset(m.insets); game.resize?.() }
+      else if (m.type === 'pause') {
+        away = m.on; pause(); if (m.on) return; sound = m.sound; vib = m.vib;
+        if (m.coins !== undefined) { showCoins(m.coins); others = m.others !== false; number = m.number; $('k-level').textContent = say(T.level) + ' ' + number }
+      }
+    });
+  } else { sound = load('remix-sound', '1') === '1'; icon(); showCoins(+load('remix-coins', 100)) }
+  // the game registers its canvas first, then it is started
+  setTimeout(() => inside ? tell('hello') : (game.resize?.(), begin()));
+
+  return {
+    canvas, slot, hint, win, lose, get playing() { return playing },
+    // the part of the screen that is free for the board; set the hint first, it takes room too
+    area() { const a = top.getBoundingClientRect(), b = bottom.getBoundingClientRect(), x = 10; return {x, y: a.bottom + 8, w: innerWidth - 2 * x, h: Math.max(80, b.top - a.bottom - 18)} },
+    // fits the canvas to the screen and returns its 2D context scaled to CSS pixels
+    fit2d() { const k = Math.min(3, devicePixelRatio || 1); canvas.width = Math.round(innerWidth * k); canvas.height = Math.round(innerHeight * k); const c = canvas.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); return c },
+  };
+}
