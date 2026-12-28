@@ -74,10 +74,13 @@ const TEACH = {
   3: () => !moves && {en: 'Clear ten next to the bee to set it free.', de: 'Räume zehn neben der Biene ab, dann ist sie frei.'},
   5: () => !moves && {en: 'Here you need these two colours.', de: 'Hier brauchst du diese zwei Farben.'},
 };
-const first = (c, k = 4) => LEVELS.findIndex(x => x.split('|')[k].includes(c)), LOCKED = first('L'), THICK = first('2');
+const first = (c, k = 4) => LEVELS.findIndex(x => x.split('|')[k].match(c)), LOCKED = first('L'), THICK = first('2');
 TEACH[first('f')] = () => !moves && {en: 'Every clear next to a flower gives pollen.', de: 'Jedes Abräumen neben einer Blume gibt Blütenstaub.'};
 TEACH[first('w')] = () => !moves && {en: 'Clear ten next to a sealed stack to open it.', de: 'Räume zehn neben einem versiegelten Stapel ab, dann geht er auf.'};
-TEACH[first('?', 2)] = () => !moves && {en: 'Here you only see the top colour of a stack.', de: 'Hier siehst du nur die oberste Farbe eines Stapels.'};
+TEACH[first(/\?/, 2)] = () => !moves && {en: 'Here you only see the top colour of a stack.', de: 'Hier siehst du nur die oberste Farbe eines Stapels.'};
+TEACH[first(/[A-H]/)] = () => !moves && {en: 'This bee wants its own colour cleared next to it.', de: 'Diese Biene will, dass du neben ihr ihre Farbe abräumst.'};
+TEACH[first('m')] = () => !moves && {en: 'Equal colours always slide onto the cell with the arrows.', de: 'Gleiche Farben rutschen immer auf das Feld mit den Pfeilen.'};
+TEACH[first('d')] = () => !moves && {en: 'Honey made on the golden cell counts double.', de: 'Honig auf dem goldenen Feld zählt doppelt.'};
 TEACH[LOCKED] = () => !moves && {en: 'The closed cell opens after that much honey.', de: 'Das geschlossene Feld geht nach so viel Honig auf.'};
 TEACH[THICK] = () => !moves && {en: 'Thick wax needs two clears next to it.', de: 'Dickes Wachs braucht zweimal Abräumen daneben.'};
 let taught = '';
@@ -151,7 +154,7 @@ function land(a) { // look after the step
   if (a.k === 'place') look.st[a.to] = a.stack;
   if (a.k === 'move') { look.st[a.from] = look.st[a.from].slice(0, -a.n); look.st[a.to] += a.c.repeat(a.n) }
   if (a.k === 'clear') {
-    const was = look.cleared; look.st[a.at] = look.st[a.at].slice(0, -a.n); look.cleared += a.n; look.got[a.c] = (look.got[a.c] || 0) + a.n;
+    const was = look.cleared; look.st[a.at] = look.st[a.at].slice(0, -a.n); look.cleared += a.count; look.got[a.c] = (look.got[a.c] || 0) + a.count;
     for (const j of a.wax) { look.wax[j]--; crumbs(j); if (!look.wax[j]) free(j) }
     for (const j of a.seal) { look.seal[j] = false; crumbs(j) } if (a.pollen.length) { look.got.z = (look.got.z || 0) + a.pollen.length; for (const j of a.pollen) { sfx('bee'); if (!calm) for (let m = 0; m < 6; m++) bits.push({x: spots[j][0] + (Math.random() - .5) * R, y: spots[j][1] + (Math.random() - .5) * R * .6, drop: 1, t: now() + m * 40, r: R * .13, to: spotOf('z'), c: '#ffcf2e'}) } }
     L.lock.forEach((n, i) => { if (n > was && n <= look.cleared) crumbs(i) }); goals();
@@ -166,7 +169,7 @@ function advance(n) {
 const WORDS = isDE ? ['Süss!', 'Klasse!', 'Wahnsinn!', 'Unglaublich!'] : ['Sweet!', 'Great!', 'Amazing!', 'Unbelievable!'];
 function praise(a, t) {
   clears++; if (calm) return; const [x, y] = spots[a.at];
-  words.push({x, y: y - look.st[a.at].length * thick(look.st[a.at].length) - R * .7, t, size: R * .8, text: '+' + a.n, c: a.c});
+  words.push({x, y: y - look.st[a.at].length * thick(look.st[a.at].length) - R * .7, t, size: R * .8, text: '+' + a.count, c: a.c});
   if (clears > 1 || a.n >= 15) words.push({x: W / 2, y: Math.min(...spots.map(p => p[1])) - R * .7, t, size: Math.min(R * 1.2, 44), text: WORDS[Math.min(3, clears > 1 ? clears - 2 : 0)], big: 1});
 }
 function crumbs(i) { if (calm) return; const [x, y] = spots[i]; for (let k = 0; k < 9; k++) { const a = Math.random() * 6.3, v = R * (1.5 + Math.random() * 3); bits.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7 - R * 3, r: R * (.08 + Math.random() * .1), c: '#fff0c2', t: now()}) } }
@@ -207,9 +210,22 @@ function drawCell(i) {
   const [x, y] = spots[i], w = look.wax[i], lock = L.lock[i] > look.cleared;
   hex(g, x, y + R * .13, R * .96); g.fillStyle = '#d48a22'; g.fill(); hex(g, x, y, R * .96); g.fillStyle = lock ? '#c98429' : '#f5b944'; g.fill();
   if (lock) { hex(g, x, y, R * .74); g.fillStyle = '#a9651a'; g.fill(); g.beginPath(); g.moveTo(x, y - R * .62); g.bezierCurveTo(x + R * .2, y - R * .36, x + R * .24, y - R * .28, x + R * .24, y - R * .16); g.arc(x, y - R * .16, R * .24, 0, Math.PI); g.bezierCurveTo(x - R * .24, y - R * .28, x - R * .2, y - R * .36, x, y - R * .62); g.fillStyle = '#ffd04a'; g.fill(); text(L.lock[i] - look.cleared, x, y + R * .33, R * .46, '#fff'); return }
-  if (!w) { hex(g, x, y + R * .04, R * .78); const f = L.cells[i].c === 'f'; g.fillStyle = f ? '#8ac44b' : '#e9a52f'; g.fill(); if (f && flower.complete) g.drawImage(flower, x - R * .62, y - R * .68, R * 1.24, R * 1.24); return }
+  const kind = L.cells[i].c; if (kind === 'm' || kind === 'd') return special(kind, x, y);
+  if (!w) { hex(g, x, y + R * .04, R * .78); const f = kind === 'f'; g.fillStyle = f ? '#8ac44b' : '#e9a52f'; g.fill(); if (f && flower.complete) g.drawImage(flower, x - R * .62, y - R * .68, R * 1.24, R * 1.24); return }
   for (let k = 0; k < w; k++) { const d = k * R * .24; hex(g, x, y - d + R * .04, R * .93); g.fillStyle = '#d9b676'; g.fill(); hex(g, x, y - d - R * .14, R * .93); g.fillStyle = '#fff0c2'; g.fill(); hex(g, x, y - d - R * .14, R * .76); g.strokeStyle = '#ecd196'; g.lineWidth = R * .07; g.stroke() }
+  if (L.want[i]) { const [a, b] = paint(L.want[i]); hex(g, x, y - R * .14, R * .84); g.strokeStyle = b; g.lineWidth = R * .2; g.stroke(); g.strokeStyle = a; g.lineWidth = R * .13; g.stroke() } // its colour
   if (bee.complete) { const b = R * 1.12; g.drawImage(bee, x - b / 2, y - b * .62 - (w - 1) * R * .24, b, b) }
+}
+// a cell where stacks gather (arrows to the middle) or where honey counts double
+function special(kind, x, y) {
+  const m = kind === 'm'; hex(g, x, y, R * .96); g.fillStyle = m ? '#8a4b1c' : '#ffdf4d'; g.fill(); hex(g, x, y + R * .04, R * .78); g.fillStyle = m ? '#a9632a' : '#ffc61a'; g.fill();
+  if (!m) return text('×2', x, y + R * .04, R * .72, INK);
+  hex(g, x, y + R * .04, R * .26); g.fillStyle = '#5e3110'; g.fill(); g.strokeStyle = '#ffe7a3'; g.lineWidth = R * .1; g.lineCap = g.lineJoin = 'round'; // a hole, and an arrow from every side
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, at = (r, t) => [x + (Math.cos(a) * r - Math.sin(a) * t) * R, y + R * .04 + (Math.sin(a) * r + Math.cos(a) * t) * R * SQ]; g.beginPath(); g.moveTo(...at(.6, .15)); g.lineTo(...at(.44, 0)); g.lineTo(...at(.6, -.15)); g.stroke() }
+}
+function badge(kind, x, y) { // says so in front of the stack that stands there
+  const m = kind === 'm', w = R * .46, z = y + R * .66; g.beginPath(); g.roundRect(x - w, z - R * .23, 2 * w, R * .46, R * .23); g.fillStyle = m ? '#8a4b1c' : '#ffdf4d'; g.fill(); g.strokeStyle = m ? '#ffe7a3' : INK; g.lineWidth = R * .06; g.stroke();
+  if (!m) return text('×2', x, z + R * .02, R * .4, INK); g.fillStyle = '#ffe7a3'; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(x + k * R * .07, z); g.lineTo(x + k * R * .3, z - R * .14); g.lineTo(x + k * R * .3, z + R * .14); g.fill() }
 }
 // a tile turns over like a page around the edge between two cells; d: 0 to 1 of the way
 function flip(c, y0, y1, d) {
@@ -239,19 +255,19 @@ function frame() {
   else if (held >= 0 && !drag?.moved || mode === 'move' && taken >= 0) spots.forEach((_, i) => isFree(L, look, i) && mark(i, '#fff9', .08));
   const order = spots.map((_, i) => i), a = act, k = a ? (n - a.t) / a.q : 0;
   for (const i of order) { // the rows come from back to front
-    let [x, y] = spots[i], t = look.st[i];
+    let [x, y] = spots[i], t = look.st[i]; const tag = () => 'md'.includes(L.cells[i].c) && badge(L.cells[i].c, ...spots[i]);
     if (a?.k === 'place' && a.to === i) { const d = ease((n - a.t) / 130), [x0, y0] = a.at0 || [x, y - R * .7]; drawStack(a.stack, x0 + (x - x0) * d, y0 + (y - y0) * d, {count: false}); continue }
     if (a?.k === 'move' && (a.from === i || a.to === i)) {
       const gone = Math.min(a.n, Math.floor(k / GAP) + 1), here = Math.max(0, Math.min(a.n, Math.floor((k - FLY) / GAP) + 1));
-      t = a.from === i ? t.slice(0, t.length - gone) : t + a.c.repeat(here); drawStack(t, x, y, {count: a.to === i || gone === a.n}); continue;
+      t = a.from === i ? t.slice(0, t.length - gone) : t + a.c.repeat(here); drawStack(t, x, y, {count: a.to === i || gone === a.n}); if (t) tag(); continue;
     }
     if (a?.k === 'clear' && a.at === i) {
       const f = Math.max(0, (k - 90) / POP), th = thick(t.length), rest = t.length - a.n; g.fillStyle = 'rgba(110,55,5,.22)'; hex(g, x, y + R * .1, R * .97); g.fill();
       for (let j = 0; j < t.length; j++) { const d = j < rest ? 0 : f - (t.length - 1 - j); if (d < 1) drawTile(masked(t, a.n)[j], x, y - (j + 1) * th - Math.max(0, d) * R * .3, d > 0 ? 1 - d * .8 : 1) }
-      while (a.told < a.n && f > a.told) { sfx('honey', a.told); if (!calm) bits.push({x, y: y - (t.length - a.told) * th, drop: 1, t: n, r: R * .2, to: spotOf(L.goals[a.c] ? a.c : L.goals.n ? 'n' : 'bee'), c: L.goals[a.c] ? paint(a.c)[0] : HONEY}); a.told++ } continue;
+      while (a.told < a.n && f > a.told) { sfx('honey', a.told); if (!calm) bits.push({x, y: y - (t.length - a.told) * th, drop: 1, t: n, r: R * .2, to: spotOf(L.goals[a.c] ? a.c : L.goals.n ? 'n' : 'bee'), c: L.goals[a.c] ? paint(a.c)[0] : HONEY}); a.told++ } tag(); continue;
     }
     if (mode === 'move' && taken === i) y -= R * .5; if (mode === 'clear' && t && !calm) { x += Math.sin(n / 70 + i) * R * .03; more = true }
-    drawStack(t, x, y, {glow: hot.has(i) || taken === i, sealed: look.seal[i]});
+    drawStack(t, x, y, {glow: hot.has(i) || taken === i, sealed: look.seal[i]}); if (t) tag();
   }
   if (a?.k === 'move') { // tiles turn over while they fly
     const y0 = spots[a.from][1], y1 = spots[a.to][1], f = look.st[a.from], t = look.st[a.to], tf = thick(f.length);
