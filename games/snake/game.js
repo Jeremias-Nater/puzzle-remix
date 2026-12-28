@@ -1,7 +1,7 @@
 // Snake Escape: tap a snake and it crawls out the way it looks. Rules, levels and drawing come from the Snake Escape project.
 import {play, now, tone, buzz} from './kit.js';
 
-const COUNT = 1000, PER_FILE = 250, files = new Map();
+const COUNT = 2000, PER_FILE = 250, files = new Map();
 function levelText(l) {
   const f = l / PER_FILE | 0; if (!files.has(f)) { const p = fetch('levels/' + f + '.json').then(r => { if (!r.ok) throw Error(r.status); return r.json() }); files.set(f, p); p.catch(() => files.delete(f)) }
   return files.get(f).then(a => a[l % PER_FILE]);

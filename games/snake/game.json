@@ -1,1 +1,1 @@
-{"id": "snake", "name": {"en": "Snake Escape", "de": "Snake Escape"}, "color": "#1f9d6b", "cover": "cover.svg", "offline": ["levels/0.json", "levels/1.json", "levels/2.json", "levels/3.json"]}
+{"id": "snake", "name": {"en": "Snake Escape", "de": "Snake Escape"}, "color": "#1f9d6b", "cover": "cover.svg", "offline": ["levels/0.json", "levels/1.json", "levels/2.json", "levels/3.json", "levels/4.json", "levels/5.json", "levels/6.json", "levels/7.json"]}
