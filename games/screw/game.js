@@ -127,7 +127,7 @@ let waiting = 0; function dirty() { if (!waiting && !paused) waiting = requestAn
 function chips(x, y, tone, n) { const t = now(); for (let i = 0; i < n; i++) bits.push({x, y, vx: (Math.random() - .5) * 9, vy: -Math.random() * 7 - 1, r: Math.random() * 6, vr: (Math.random() - .5) * 18, l: .06 + Math.random() * .16, w: .03 + Math.random() * .06, tone, t}) }
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : 1 - (1 - t) ** 3, D = Math.PI / 360;
 function poseNow(p, t) { // where a plank is seen
-  const q = track(p, t); if (!p.from && !p.path || !p.err) return q; const k = 1 - ease((t - p.t) / 170); if (p.back || !k) return q; return {x: q.x + p.err[0] * k, y: q.y + p.err[1] * k, a: q.a + p.err[2] * k};
+  const q = track(p, t); if (!p.from && !p.path || !p.err) return q; const k = 1 - ease((t - p.t) / (170 + Math.abs(p.err[2]))); if (p.back || !k) return q; return {x: q.x + p.err[0] * k, y: q.y + p.err[1] * k, a: q.a + p.err[2] * k};
 }
 function track(p, t) { // a swing speeds up like a pendulum, then rocks a little
   if (p.path) { const w = p.path, m = t - p.t - 150, z = w[w.length - 1]; if (m <= 0) return at3(w[0]);
