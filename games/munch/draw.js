@@ -64,8 +64,8 @@ export function wall(c, x, y, left, look) {
 }
 
 // a monster on the rim, drawn as if it sat on the upper one: the board is below y = 0.
-// open 0..1, look: where the eyes turn, sleep: how many until it wakes, full: nothing left to eat, up: turn that keeps signs upright
-export function monster(c, m, {open, look, sleep, full, up}) {
+// open 0..1, look: where the eyes turn, sleep: how many until it wakes, full: nothing left to eat, up: turn that keeps signs upright, blink: eyes shut for a moment
+export function monster(c, m, {open, look, sleep, full, up, blink}) {
   const [mid, dark, light] = COLORS[m.color], w = m.len / 2 - .05, h = .74;
   const body = new Path2D(); body.moveTo(-w, 0); body.lineTo(-w, -h + .3); body.quadraticCurveTo(-w, -h, -w + .3, -h); body.lineTo(w - .3, -h); body.quadraticCurveTo(w, -h, w, -h + .3); body.lineTo(w, 0); body.closePath();
   c.fillStyle = dark; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * (w - .08), -h + .2); c.lineTo(s * (w - .1), -h - .13); c.lineTo(s * (w - .34), -h + .04); c.fill() }
@@ -77,6 +77,7 @@ export function monster(c, m, {open, look, sleep, full, up}) {
   for (const x of eyes) {
     c.lineCap = 'round'; c.lineWidth = .06; c.strokeStyle = m.color === 'h' ? '#5c4d36' : '#fff';
     if (sleep || full) { c.beginPath(); if (full) c.arc(x, y + .06, .13, Math.PI * 1.1, Math.PI * 1.9); else c.arc(x, y - .05, .13, Math.PI * .1, Math.PI * .9); c.stroke(); continue }
+    if (blink) { c.beginPath(); c.moveTo(x - .13, y); c.lineTo(x + .13, y); c.stroke(); continue }
     c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, .17, 0, TAU); c.fill(); c.fillStyle = '#1d1433'; c.beginPath(); c.arc(x + look[0] * .07, y + look[1] * .07, .09, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x + look[0] * .07 - .03, y + look[1] * .07 - .03, .03, 0, TAU); c.fill();
   }
   c.save(); c.translate(one ? .21 : 0, y); c.rotate(up); if (sleep) count(c, 0, 0, sleep, '#1d1433', '#fff'); else sign(c, m.color, 0, 0, one ? .28 : .3, m.color === 'h' ? '#8a785c' : '#fff'); c.restore();

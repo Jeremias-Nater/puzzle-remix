@@ -61,10 +61,11 @@ export const solved = s => s.gums.every(g => g.gone || g.color === 'x');
 
 // The way to the end as [gummy, x, y, eaten there?], or null: none, or none found with `cap` positions per gummy eaten.
 // Eating never hurts, so whatever can be eaten is eaten at once; in between the fewest slides that let some gummy be eaten.
-export function solve(level, cap = 3000) {
+// With `first` it stops after the first bite.
+export function solve(level, cap = 3000, first = false) {
   let s = clone(level); const way = [];
   while (!solved(s)) {
-    const key = t => t.map(p => String.fromCharCode(p)).join(''), first = s.gums.map(g => g.y * s.c + g.x), seen = new Set([key(first)]), queue = [[first, null, null]]; let found = null;
+    const key = t => t.map(p => String.fromCharCode(p)).join(''), begin = s.gums.map(g => g.y * s.c + g.x), seen = new Set([key(begin)]), queue = [[begin, null, null]]; let found = null;
     for (let q = 0; q < queue.length && !found; q++) {
       const [pos] = queue[q]; s.gums.forEach((g, i) => { g.x = pos[i] % s.c; g.y = pos[i] / s.c | 0 }); const a = grid(s);
       const all = s.gums.map((g, i) => g.gone || g.ice > s.eaten ? [] : reach(s, a, i));
@@ -77,7 +78,7 @@ export function solve(level, cap = 3000) {
     }
     if (!found) return null;
     const [q, i, x, y] = found, steps = []; for (let k = q; queue[k][2]; k = queue[k][1]) steps.unshift(queue[k][2]);
-    way.push(...steps, [i, x, y, true]); s.gums[i].x = x; s.gums[i].y = y; eat(s, i);
+    way.push(...steps, [i, x, y, true]); s.gums[i].x = x; s.gums[i].y = y; eat(s, i); if (first) break;
   }
   return way;
 }

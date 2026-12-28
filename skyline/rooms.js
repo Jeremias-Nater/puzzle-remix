@@ -35,10 +35,6 @@ const DEC=[
  mergeGeometries([sec(1.45,R+.07,FULL,.08,FLOOR-.02,'#fdf6ff',0,6),...[[-.38,'#ffd23f'],[.38,'#58c8ff']].flatMap(([x,c])=>[paint(at(cyl(.035,.105,.17,12),x,FLOOR+.145,1.83),c),stick(x,FLOOR+.22,1.83,.035,.08,'#f4fbff'),paint(at(tor(.038,.014,5,10),x,FLOOR+.3,1.83,Math.PI/2),'#fff')]),...[[-.2,.6,.035],[-.27,.5,.025],[.2,.56,.04],[.27,.63,.022],[.05,.63,.028]].map(q=>dome(q[0],q[1],1.6,q[2],'#e9dcff'))]),
  mergeGeometries([sec(1.45,R+.33,FULL,.09,FLOOR-.03,'#565d78',0,6),sec(1.5,1.56,FULL,.07,.36,'#ffd23f',0,6),sec(R+.31,R+.35,FULL,.1,FLOOR-.04,'#c3cada',0,6),...[-.27,.27].map(x=>paint(at(rbox(.26,.02,.035,.008),x,FLOOR+.066,onArc(x,.21),0,x/R),'#fff')),paint(at(rbox(.5,.045,.1,.02),0,.665,1.78),'#fff6cf')]),
  mergeGeometries([[.12,.19,1.78,'#b87a48'],[.31,.185,1.76,'#a56a3b'],[.495,.19,1.78,'#b07343']].map(([y,h,q,c])=>sec(1.45,q,FULL,h,y,c,0,4)).concat([-.36,.36].flatMap(x=>[.2,.6].map(y=>dome(x,y,1.75,.02,'#7a4b26')))))];
-// munch: a playroom; piggy: a conveyor belt
-DEC.push(
- mergeGeometries([sec(1.45,R+.3,FULL,.09,FLOOR-.03,'#4d86ea',0,6),sec(R+.28,R+.33,FULL,.12,FLOOR-.04,'#ffd23f',0,6),...[-.39,-.13,.13,.39].map((x,i)=>paint(at(rbox(.17,.012,.17,.005),x,FLOOR+.062+x*RISE,onArc(x,i%2?.17:-.08),0,x/R),'#6fa2f7')),...[[-.33,.52,.06,'#fff'],[-.16,.58,.04,'#ffd23f'],[.2,.57,.05,'#fff'],[.36,.5,.035,'#ff9ad5']].map(q=>dome(q[0],q[1],1.55,q[2],q[3]))]),
- mergeGeometries([sec(1.45,R+.3,FULL,.09,FLOOR-.03,'#4b5068',0,6),sec(R+.28,R+.34,FULL,.13,FLOOR-.04,'#f4f6ff',0,6),sec(1.5,1.55,FULL,.05,.34,'#f4f6ff',0,6),...[-.35,0,.35].flatMap(x=>[-1,1].map(q=>paint(at(new THREE.BoxGeometry(.12,.012,.035),x,FLOOR+.066+x*RISE,onArc(x,.13)+q*.036,0,x/R+q*.75),'#8f97c4')))]));
 DEC[0]=mergeGeometries([DEC[0],sec(1.45,1.52,FULL,.02,.3,'#4c9a63',0)]);
 const wall=shade(sec(1.4,1.5+.02,FULL,FH-.24,.1,'#fff',0,5));
 const wheel=(x,z)=>[paint(at(cyl(.105,.105,.09,16),x,.1,z,Math.PI/2),'#2a2235'),paint(at(cyl(.05,.05,.1,10),x,.1,z,Math.PI/2),'#dfe5f0')];
@@ -59,9 +55,8 @@ const SIGN=[
  [...[0,1,2,3].map(i=>pz(cyl(.034,.034,.045,10),0,-.068+i*.045,['#e2466b','#fff','#3f7fe0','#fff'][i],1,.02)),pz(sph(.036,8,6),0,.095,'#d8dde8',1,.02)],
  [pz(sph(.062,10,7),0,-.015,'#4fb3a2',[1.1,.9,.7]),pz(sph(.016,6,5),0,.055,'#2f8375',1,.02),pz(tor(.032,.01,5,10),-.075,-.01,'#4fb3a2',1,.02),pz(cyl(.01,.018,.06,7),.078,.005,'#4fb3a2',1,.02,0,-.8)],
  [...[-.052,.052].map(x=>pz(tor(.038,.009,5,14),x,-.025,'#2f2b45',1,.02)),pz(B(.075,.013,.013),0,.012,'#ff7a45',1,.02,0,.25),pz(B(.06,.013,.013),.0,-.02,'#ff7a45',1,.02),pz(B(.04,.012,.012),.045,.045,'#2f2b45',1,.02)]];
-const look=(x,y,z,s,c='#fff')=>[-1,1].flatMap(q=>[paint(at(sph(s,10,8),q*x,y,z,0,0,0,[1,1,.6]),c),paint(at(sph(s*.56,8,6),q*x,y-s*.06,z+s*.42,0,0,0,[1,1,.55]),'#1d1433'),paint(at(sph(s*.18,5,4),q*x-s*.18,y+s*.2,z+s*.72),'#fff')]);
 export const G={
- frame,postL:post(-1),postR:post(1),wall,dec0:DEC[0],dec1:DEC[1],dec2:DEC[2],dec3:DEC[3],dec4:DEC[4],dec5:DEC[5],dec6:DEC[6],
+ frame,postL:post(-1),postR:post(1),wall,dec0:DEC[0],dec1:DEC[1],dec2:DEC[2],dec3:DEC[3],dec4:DEC[4],
  gate:mergeGeometries([stick(.4,FLOOR+.06,R+.2,.035,.2,'#e9ecf4'),...[0,1,2,3].map(i=>paint(at(rbox(.085,.05,.05,.015),.4,FLOOR+.3+i*.08,R+.2,0,0,Math.PI/2),i%2?'#fff':'#ff4d6d'))]),
  bead:paint(sph(1,10,6),'#fff'),
  head:mergeGeometries([paint(at(sph(.27,18,14),0,0,0,0,0,0,[1.12,.96,.9]),'#fff'),...eyes(.05,.07,.22,1.05,.12)]),
@@ -75,26 +70,14 @@ export const G={
  vial:mergeGeometries([paint(at(new THREE.CapsuleGeometry(.185,.2,6,16),0,-.06,0),'#fff'),paint(at(cyl(.186,.186,.14,18),0,.13,0),'#f2fbff'),paint(at(tor(.18,.035,7,20),0,.215,0,Math.PI/2),'#fff'),...[-1,1].flatMap(q=>[dome(q*.07,-.02,.172,.034,'#241335'),dome(q*.07+.01,-.005,.2,.011,'#fff')]),paint(at(new THREE.TorusGeometry(.036,.011,5,8,Math.PI),0,-.065,.18,0,0,Math.PI),'#241335')]),
  cork:paint(at(cyl(.14,.12,.13,14),0,.27,0),'#d9a066'),
  car:carG,
- // Gummy Munch: a monster (body in its colour, face) and the gummies waiting for it
- munch:mergeGeometries([paint(at(rbox(.56,.45,.36,.12),0,.225,0),'#fff'),...[-1,1].flatMap(q=>[paint(at(new THREE.ConeGeometry(.065,.15,8),q*.2,.475,0,0,0,-q*.35),'#c4c4c4'),paint(at(sph(.075,8,6),q*.15,.025,.1,0,0,0,[1,.6,1.4]),'#d8d8d8')])]),
- munchF:mergeGeometries([...look(.115,.31,.165,.083),paint(at(rbox(.4,.13,.03,.014),0,.145,.175),'#3a0d22'),...[-.14,-.07,0,.07,.14].map(x=>paint(at(new THREE.ConeGeometry(.034,.06,4),x,.18,.19,Math.PI,0,0,[1,1,.5]),'#fff')),paint(at(sph(.07,8,6),0,.1,.18,0,0,0,[1.2,.45,.4]),'#ff7d9c')]),
- gummy:mergeGeometries([paint(at(rbox(.56,.22,.24,.07),0,.115,0),'#fff'),paint(at(rbox(.27,.24,.24,.07),-.145,.31,0),'#fff')]),
- gummyF:mergeGeometries([paint(at(rbox(.14,.035,.02,.009),-.145,.385,.12),'#ffffff'),paint(at(rbox(.12,.035,.02,.009),.16,.185,.12),'#ffffff'),...[-1,1].map(q=>dome(-.145+q*.026,.2,.115,.036,'#fff',1,8)),paint(at(new THREE.ConeGeometry(.058,.085,8),-.145,.148,.115,Math.PI,0,0,[1,1,.5]),'#fff')]),
- // Piggy Pixels: a pig and its face
- pig:mergeGeometries([paint(at(sph(.24,16,11),0,.255,0,0,0,0,[1.05,.86,.95]),'#fff'),...[-1,1].flatMap(q=>[paint(at(new THREE.ConeGeometry(.075,.13,5),q*.16,.445,.02,.15,0,-q*.4,[1,1,.6]),'#eee'),...[-.09,.1].map(z=>paint(at(cyl(.055,.05,.12,8),q*.12,.06,z),'#cfcfcf'))]),paint(at(sph(.098,12,8),0,.225,.205,0,0,0,[1.1,.85,.5]),'#fff')]),
- pigF:mergeGeometries([paint(at(sph(.09,12,7),0,.226,.222,0,0,0,[1.1,.85,.45]),'#ffc2cf'),...[-1,1].flatMap(q=>[paint(at(sph(.021,6,5),q*.034,.228,.258,0,0,0,[.8,1.3,.5]),'#7a2440'),dome(q*.12,.315,.18,.036,'#241a35',1.15,8),dome(q*.12-.01,.33,.212,.012,'#fff',1,5)])]),
  // shops: an awning in the shop's colour with white stripes, and a round sign at the side
  awnC:mergeGeometries([-2,0,2].map(q=>strip(q))),awnW:mergeGeometries([-1,1].map(q=>strip(q))),deck:sec(1.2,1.84,STEP/2-.03,.03,FH-.015,'#fff',0,4),
  pot:mergeGeometries([paint(at(cyl(.11,.085,.13,10),0,.065,0),'#f3e3cf'),dome(0,.2,0,.125,'#58b866'),dome(.07,.25,.03,.07,'#74cf74'),dome(-.05,.28,.03,.035,'#ff8fb8'),dome(.05,.3,-.02,.03,'#ffd34f')]),
  ...Object.fromEntries(SIGN.map((g,i)=>['sign'+i,mergeGeometries([stick(0,.13,-.02,.012,.1,'#5b4a68'),paint(at(cyl(.15,.15,.035,22),0,0,-.03,Math.PI/2),'#fffaf0'),paint(at(tor(.15,.018,6,24),0,0,-.015),'#5b4a68'),...g])]))};
 // the same pieces with few triangles, for when the tower is small on the screen
 const bx=(x,y,z,w,h,d,c)=>paint(at(new THREE.BoxGeometry(w,h,d),x,y,z),c),sl=(a,b,h,y,c)=>sec(a,b,FULL,h,y,c,0,2);
-const lowFace=(x,y,z,s)=>[bx(-x,y,z,s,s,.03,'#1d1433'),bx(x,y,z,s,s,.03,'#1d1433')];
 export const LOW={frame:mergeGeometries([sl(1.05,R,FLOOR,0,'#dcdcdc'),sl(1.05,R+.05,.17,FH-.18,'#fff')]),bead:paint(sph(1,6,4),'#fff'),
- dec0:mergeGeometries([sl(1.45,1.92,.09,FLOOR-.03,'#5dbb63'),sl(1.45,1.85,.06,.62,'#5dbb63')]),dec1:sl(1.45,R+.35,.1,FLOOR-.04,'#8ed376'),dec2:sl(1.45,R+.07,.08,FLOOR-.02,'#fdf6ff'),dec3:mergeGeometries([sl(1.45,R+.31,.1,FLOOR-.04,'#565d78'),sl(R+.31,R+.35,.1,FLOOR-.04,'#c3cada')]),dec4:sl(1.45,R-.03,.57,.12,'#dd9b58'),dec5:sl(1.45,R+.33,.1,FLOOR-.04,'#4d86ea'),dec6:mergeGeometries([sl(1.45,R+.29,.1,FLOOR-.04,'#4b5068'),sl(R+.29,R+.34,.11,FLOOR-.04,'#f4f6ff')]),
- munch:mergeGeometries([bx(0,.23,0,.56,.45,.34,'#fff'),...[-1,1].map(q=>paint(at(new THREE.ConeGeometry(.07,.15,4),q*.2,.49,0),'#c4c4c4'))]),munchF:mergeGeometries([...[-1,1].map(q=>bx(q*.115,.31,.175,.15,.15,.02,'#fff')),...lowFace(.115,.3,.19,.08),bx(0,.13,.175,.4,.1,.02,'#3a0d22')]),
- gummy:mergeGeometries([bx(0,.115,0,.56,.22,.24,'#fff'),bx(-.145,.31,0,.27,.2,.24,'#fff')]),gummyF:bx(-.145,.2,.12,.1,.1,.02,'#fff'),
- pig:mergeGeometries([paint(at(sph(.24,8,5),0,.255,0,0,0,0,[1.05,.86,.95]),'#fff'),bx(0,.06,0,.32,.12,.24,'#cfcfcf'),...[-1,1].map(q=>paint(at(new THREE.ConeGeometry(.075,.13,4),q*.16,.445,.02),'#eee'))]),pigF:mergeGeometries([bx(0,.225,.23,.16,.11,.03,'#ffc2cf'),...lowFace(.12,.315,.2,.06)]),
+ dec0:mergeGeometries([sl(1.45,1.92,.09,FLOOR-.03,'#5dbb63'),sl(1.45,1.85,.06,.62,'#5dbb63')]),dec1:sl(1.45,R+.35,.1,FLOOR-.04,'#8ed376'),dec2:sl(1.45,R+.07,.08,FLOOR-.02,'#fdf6ff'),dec3:mergeGeometries([sl(1.45,R+.31,.1,FLOOR-.04,'#565d78'),sl(R+.31,R+.35,.1,FLOOR-.04,'#c3cada')]),dec4:sl(1.45,R-.03,.57,.12,'#dd9b58'),
  gate:bx(.4,.45,R+.2,.06,.5,.06,'#ff9db0'),head:mergeGeometries([paint(at(sph(.27,9,6),0,0,0,0,0,0,[1.12,.96,.9]),'#fff'),bx(-.08,.07,.25,.08,.1,.06,'#1d1430'),bx(.17,.07,.23,.08,.1,.06,'#1d1430')]),
  pipe:(()=>{const g=new THREE.TorusGeometry(R+.02,.06,4,2,STEP);g.rotateX(Math.PI/2);g.rotateY(Math.PI/2-STEP/2);const p=g.attributes.position;let x=0,z=0;for(let i=0;i<p.count;i++){x+=p.getX(i);z+=p.getZ(i)}return slope(paint(g.rotateY(-Math.atan2(x,z)),'#fff'))})(),
  plankA:bx(0,0,0,1.1,.22,.09,'#fff').rotateZ(.2),plankB:bx(0,0,0,1.1,.22,.09,'#fff').rotateZ(-.2),
@@ -103,9 +86,9 @@ export const LOW={frame:mergeGeometries([sl(1.05,R,FLOOR,0,'#dcdcdc'),sl(1.05,R+
  house:mergeGeometries([bx(0,.16,0,.34,.32,.28,'#fff6e6'),paint(at(new THREE.ConeGeometry(.32,.24,4),0,.43,0,0,Math.PI/4),'#ff6b4a')]),tree:mergeGeometries([bx(0,.09,0,.08,.18,.08,'#9a6a41'),paint(at(sph(.2,7,5),0,.33,0),'#4fb56a')]),
  vial:mergeGeometries([paint(at(cyl(.185,.14,.4,9),0,-.03,0),'#fff'),paint(at(cyl(.21,.21,.05,9),0,.21,0),'#fff'),bx(-.07,-.02,.17,.05,.06,.03,'#241335'),bx(.07,-.02,.17,.05,.06,.03,'#241335')]),
  car:mergeGeometries([bx(0,.2,0,.74,.19,.36,'#fff'),bx(-.04,.35,0,.4,.14,.3,'#3d4f72'),bx(-.04,.44,0,.36,.05,.29,'#fff'),bx(0,.09,0,.58,.12,.38,'#2a2235')])};
-export const CAST=/^(frame|bead|head|house|tree|car|hole|dec1|dec3|dec[56]|munch|gummy|pig|fig\w+)$/;
+export const CAST=/^(frame|bead|head|house|tree|car|hole|dec1|dec3|fig\w+)$/;
 export const SIGNS=SIGN.length,AWN=['#f0506e','#3fa7e0','#ffb52e','#46b98a','#9a6fe0','#ff7f4d','#e868a8'];
-export const CAP={awnC:60,awnW:60,deck:RING,pot:RING,plankA:PER,plankB:PER,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,postR:PER+1,wall:PER+1,dec0:PER+1,dec1:PER+1,dec2:PER+1,dec3:PER+1,dec4:PER+1,dec5:PER+1,dec6:PER+1,munch:200,munchF:200,gummy:PER,gummyF:PER,pig:PER,pigF:PER,gate:200,bead:3600,head:200,pipe:PER,screw:PER,hole:200,house:200,tree:200,berry:200,vial:PER,cork:200,car:PER};
+export const CAP={awnC:60,awnW:60,deck:RING,pot:RING,plankA:PER,plankB:PER,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,postR:PER+1,wall:PER+1,dec0:PER+1,dec1:PER+1,dec2:PER+1,dec3:PER+1,dec4:PER+1,gate:200,bead:3600,head:200,pipe:PER,screw:PER,hole:200,house:200,tree:200,berry:200,vial:PER,cork:200,car:PER};
 // roofs stand on y=0, about 4 high
 const coil=[];for(let i=0;i<70;i++){const u=i/69,a=u*Math.PI*5.2,r=1.35*(1-u*.72);coil.push(paint(at(sph(.42-.1*u,12,9),Math.sin(a)*r,.4+u*2.3,Math.cos(a)*r),i%8<4?'#8fdc4e':'#ffd23f'))}
 {const h=mergeGeometries([paint(sph(.27,18,14),'#8fdc4e'),...eyes(0,.09,.2,1.1,.12)]);coil.push(at(h,0,3.05,.35,0,0,0,2.2))}
@@ -114,21 +97,16 @@ export const ROOF=[mergeGeometries(coil),
  mergeGeometries([paint(at(new THREE.LatheGeometry([[0,0],[1.45,0],[1.6,.25],[1.5,.55],[.5,2.3],[.5,3.1],[.66,3.2],[.5,3.3]].map(p=>new THREE.Vector2(...p)),30),0,0,0),'#ff86c2'),paint(at(cyl(.44,.38,.55,18),0,3.45,0),'#d9a066'),...eyes(0,.95,1.18,2,.32)]),
  at(carG.clone(),0,0,0,0,.5,0,4.3),
  mergeGeometries([paint(at(cyl(.62,.5,2.4,20),0,1.2,0),'#c5cedd'),...[.35,.85,1.35,1.85].map(y=>paint(at(tor(.62,.1,8,26),0,y,0,Math.PI/2+.12),'#eef2f8')),paint(at(cyl(1.5,.7,.6,30),0,2.65,0),'#f4f6fb'),paint(at(new THREE.BoxGeometry(2,.12,.4),0,2.95,0),'#6b7488'),paint(at(new THREE.BoxGeometry(.4,.12,2),0,2.951,0),'#6b7488')])];
-// the big ones on a finished tower: a piece in a colour, with its face
-const dyed=(g,c)=>{g=g.clone();const a=g.attributes.color,k=new THREE.Color(c);for(let i=0;i<a.count;i++)a.setXYZ(i,a.getX(i)*k.r,a.getY(i)*k.g,a.getZ(i)*k.b);return g};
-ROOF.push(at(mergeGeometries([dyed(G.munch,'#ff4a5c'),G.munchF.clone()]),0,0,0,0,0,0,5.4),
- at(mergeGeometries([dyed(G.pig,'#ff8fb0'),G.pigF.clone()]),0,0,0,0,0,0,5.8));
 ROOF.forEach(g=>g.computeBoundingSphere());
 export const FIG=[['#ffdf4d','#ff9a45','#ff6f86','#58c8ff'],0,['#ff7fc0','#58c8ff','#ffd23f','#6fe08a','#ff9a3d'],['#ff6b6b','#ffd23f','#5cc4ff','#8be04e','#ff9ad5','#ffffff']];
 const BOARD=['#ff8674','#ffd152','#5fcdb6','#76b7ff','#c9a0ff'];
-const GUM=['#ff4a5c','#ffc52e','#43b7ff','#5fd06a','#b07bff'],PIG=['#ff5b66','#ffd23f','#59c8fb','#ff9ac8','#8fdc62'];
-export const ROOM=['#79c97c','#a8e2fb','#b79bea','#8790ad','#c98a4d','#a9c8ff','#97a6f5']; // the back walls
+export const ROOM=['#79c97c','#a8e2fb','#b79bea','#8790ad','#c98a4d']; // the back walls
 
 /* ---- which room belongs to which game ---- */
-export const KINDS=['snake','hole','fluid','car','screw','munch','piggy']; // the rooms drawn here; their number is used in G (dec0 to dec6), ROOM and ROOF
+export const KINDS=['snake','hole','fluid','car','screw']; // the rooms drawn here; their number is used in G (dec0 to dec4), ROOM and ROOF
 export const ALIAS={parking:'car'}; // games whose id is not the name of their room
 // what the message says when n levels of a game are in a row
-export const RUN=[n=>({en:`Your snake is ${n} levels long`,de:`Deine Schlange ist ${n} Level lang`}),n=>({en:`Your street is ${n} levels long`,de:`Deine Strasse ist ${n} Level lang`}),n=>({en:`${n} tubes on one pipe`,de:`${n} Gläser an einem Rohr`}),n=>({en:`${n} cars in the queue`,de:`${n} Autos in der Schlange`}),n=>({en:`${n} screws in one plank`,de:`${n} Schrauben in einem Brett`}),n=>({en:n>2?`${n-1} gummies for one monster`:'A gummy for the monster',de:n>2?`${n-1} Gummis für ein Monster`:'Ein Gummi für das Monster'}),n=>({en:`${n} pigs on the belt`,de:`${n} Schweinchen auf dem Band`})];
+export const RUN=[n=>({en:`Your snake is ${n} levels long`,de:`Deine Schlange ist ${n} Level lang`}),n=>({en:`Your street is ${n} levels long`,de:`Deine Strasse ist ${n} Level lang`}),n=>({en:`${n} tubes on one pipe`,de:`${n} Gläser an einem Rohr`}),n=>({en:`${n} cars in the queue`,de:`${n} Autos in der Schlange`}),n=>({en:`${n} screws in one plank`,de:`${n} Schrauben in einem Brett`})];
 const ROWS={}; // kinds with other figures in the rooms before the last one of a run, and how many
 // A game can bring its own room: {wall, decor, figure, low, roof, row}, see AGENTS.md. Only figure is needed. It returns the room's number
 export const addRoom=({wall:c='#b9a7d6',decor,figure,low,roof,row})=>{const a=ROOM.length;ROOM.push(c);G['dec'+a]=decor||sl(1.45,R+.07,.08,FLOOR-.02,'#f3ecff');LOW['dec'+a]=sl(1.45,R+.07,.08,FLOOR-.02,'#f3ecff');G['fig'+a]=figure;LOW['fig'+a]=low||figure;CAP['dec'+a]=CAP['fig'+a]=PER+1;
@@ -152,10 +130,7 @@ export const figures=({put,T,C,a,l,e,n,o,t,pop,white,steel})=>{const id=o+l;
    if(a===2){const c=FIG[2][Math.floor(rnd(id)*5)];if(q>l||e>l)put(T,'pipe',g,0,z+.37,w,white,1);put(T,'vial',g,r+.03,z+.44,p*1.02,c);if(q===e)put(T,'cork',g,r+.03,z+.44,p,'#fff')}
    if(a===3){put(T,'car',g,r+.04,z+.19,p*1.02,FIG[3][k%6]);if(q===e)put(T,'gate',g,0,z,w,'#fff',p)}
    if(a===4){put(T,q%2?'plankA':'plankB',g,r-.07+.03*(q%2),z+.4,p,BOARD[(k+id)%5]);put(T,'screw',g,r-.01,z+.4,p*.74,steel)}
-   const duo=(p1,p2,s,c,rr=r,y=.19)=>{put(T,p1,g,rr,z+y,s,c);put(T,p2,g,rr,z+y,s,'#fff')};
-   if(a===5){const c=GUM[Math.floor(rnd(id)*5)];if(q===e)duo('munch','munchF',p*1.08,c,r+.06);else duo('gummy','gummyF',1.02,c,r+.05)}
-   if(a===6)duo('pig','pigF',p*1.1,PIG[k%5],r+.05);
-   if(a>6)put(T,'fig'+a+(q<e&&ROWS[a]?'r'+k%ROWS[a]:''),g,r-.12,z+.19,p*1.1,'#fff')}
+   if(a>4)put(T,'fig'+a+(q<e&&ROWS[a]?'r'+k%ROWS[a]:''),g,r-.12,z+.19,p*1.1,'#fff')}
 };
 
 /* ---- people ---- */

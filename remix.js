@@ -154,16 +154,16 @@ $('play').onclick = () => { sky?.wake(); show(state.current) };
 addEventListener('resize', () => stage && send(stage, 'insets', {insets: insets()}));
 addEventListener('message', e => {
   const m = e.data, f = [...frames.values()].find(f => f.el.contentWindow === e.source); if (!f || !m || m.remix !== 1) return;
-  if (m.type === 'hello') return f.hello(); if (f !== stage) return;
+  const rank = Math.max(0, Math.min(2, m.hard | 0)); if (m.type === 'hello') { state.hard[f.id] = rank; return f.hello() } if (f !== stage) return;
   const n = v => Math.max(0, Math.min(1000, Math.round(+v || 0))), menu = !$('home').hidden;
   if (m.type === 'spend') { coins = Math.max(0, coins - n(m.n)); store() }
   else if (m.type === 'won' && f.on) {
-    tower.push(f.id); const before = coins, bonus = shops(tower.length); coins += n(m.coins) + bonus; f.on = false; const next = advance(state, ids, true); store(); if (menu) { tidy(null); sky?.set(tower); drawHome(); return cityMenu() }
+    tower.push(f.id); const before = coins, bonus = shops(tower.length); coins += n(m.coins) + bonus; f.on = false; const next = advance(state, ids, true, undefined, rank); store(); if (menu) { tidy(null); sky?.set(tower); drawHome(); return cityMenu() }
     if (f.city) return build(f, next, {before, level: n(m.coins)});
     send(f, 'after', {name: say(byId(next).name), others: others(), coins, bonus, gain: n(m.coins) + bonus}); if (next !== f.id) open(next);
   }
   else if (menu) return;
-  else if (m.type === 'skip' && f.on) { f.on = false; show(advance(state, ids, false)) }
+  else if (m.type === 'skip' && f.on) { f.on = false; show(advance(state, ids, false, undefined, rank)) }
   else if (m.type === 'next' && !f.on) { if (m.same) pick(state, f.id); show(state.current) }
   else if (m.type === 'other') { f.on = false; if (state.current === f.id) goTo(state, other(state, ids)); show(state.current) }
   else if (m.type === 'home') goHome();
