@@ -21,7 +21,7 @@ No build step, no dependencies. German and English, by the phone's language.
 ## Owner's decisions
 
 - The games are technically independent of each other; only the coins are shared. So: a frame per game, own storage keys (`game-<id>-*`), own kit copy.
-- One view for the start and after every level: the tower and two ways on. The big button plays more of the game played last, the one above it another game. After every level won or skipped the next other game is offered there (`alt` in `remix.js`), so all come round. No list of games and no button to change the offer. After a skipped level or a lost one ("Another game") the mix chooses (`mix.js`).
+- One view for the start and after every level: the tower and two ways on. The big button plays more of the game played last, the one above it another game. After every level won or skipped the next other game is offered there (`alt` in `remix.js`), so all come round. No list of games. The small button beside the offer has two free choices: "Skip this time" offers the next game, "Show less often" also leaves this one out for the next 2 rounds, chosen again 4, then 8 (`less` in `mix.js`); every win of it takes a step back, and it never disappears. After a skipped level or a lost one ("Another game") the mix chooses (`mix.js`).
 - The skyline (`skyline/`): every level won is a room, 500 rooms are a tower, then the next one starts beside it. A won level shrinks to a block and lands; the player picks another of the same game or the next; its block comes and opens. The look follows the clock: clay by day, lights at night. Residents move in after every win; shops open and each pays 1 coin on every win, forever (`pay` in `rules.js`). Nothing is paid while away, a skipped level builds and pays nothing. Coins may pile up.
 - While a level is played the skyline draws nothing. Without WebGL (try `/#flat`) the kit shows a card after a win instead.
 - Skip asks: only this level (60 at first, free after 3 failed tries), or not this game for now (40 more than a skip at first). Undo right after gives the coins back and leads back into the level. In the background the game stays away for 30 levels and then just turns up again; sent away again without a win of it in between, for 60, then 120 (`rest` in `mix.js`). The player is not told about this. It isn't offered in the menu meanwhile. The last game left can't be sent away.
@@ -114,11 +114,11 @@ A game names only the first price (`price: 40`). Puzzle Remix makes it grow with
 | First price, up to 100 wins | After 1,000 | After 4,000 | Help | Examples |
 |---|---|---|---|---|
 | 5 | 25 | 85 | Take back the last move | undo |
-| 15 | 70 | 260 | A tip or another choice, the board stays as it is | show a move, three new stacks |
-| 25 | 120 | 430 | Help for a moment, or another order | stop the clock, magnet, mix the colours, move a stack, send any pig |
-| 40 | 190 | 690 | One piece less or one place more | magic wand, eat a gummy, extra tube, extra hole |
-| 40 | 190 | 690 | Go on after a lost level, once per level: enough time, lives or room for a real chance | 30 more seconds, 2 more lives |
-| 50 | 240 | 865 | Clears a lot at once | fetch three cars, a pig fires everything at once |
+| 15 | 70 | 260 | A tip or another choice, the board stays as it is | show the next moves, show what is free, three stacks that fit |
+| 25 | 120 | 430 | Help for a moment, or another order | stop the clock, magnet, mix the colours, move a stack, open any box |
+| 40 | 190 | 690 | One piece less or one place more | eat a gummy, take a stack away, extra tube, two more places |
+| 40 | 190 | 690 | Go on after a lost level, once per level: enough time, lives or room for a real chance | 60 more seconds, 2 more lives |
+| 50 | 240 | 865 | Clears a lot at once | fetch three cars, clear the belt, a super pig clears one colour |
 
 - Skipping a level costs 60 at first, 70 after 100 wins, 335 after 1,000 and 1,210 after 4,000. Every power-up stays below that. A new shop makes things 5 or 10 dearer at most.
 - A win pays 10 coins after 30 wins, 20 after 100, 37 after 300 and 95 after 1,000. A skip costs 6 wins after 30, and about 3.5 from 100 on.
