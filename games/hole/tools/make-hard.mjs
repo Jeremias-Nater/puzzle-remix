@@ -9,7 +9,7 @@ import {runAll} from './run.mjs';
 import {COUNT,build,rank} from '../js/levels.js';
 import {PAR,SIZE,SLOW,HARD} from '../js/par.js';
 const args=process.argv.slice(2),check=args.includes('--check'),tries=+args.find(a=>a.startsWith('--tries='))?.slice(8)||0,only=args.filter(a=>!a.startsWith('--')).map(a=>a-1),all=only.length?only:Array.from({length:COUNT},(_,i)=>i);
-const hard=all.filter(rank),normal=all.filter(n=>!rank(n)&&build(n).goal.type!=='bonus'),seeds=(from,c)=>Array.from({length:c},(_,i)=>from+i);
+const hard=all.filter(rank),normal=all.filter(n=>!rank(n)),seeds=(from,c)=>Array.from({length:c},(_,i)=>from+i);
 const group=l=>{const g={};for(const x of l)(g[x.n]??=[]).push(x);return g},rate=l=>l.filter(x=>x.won).length/l.length,pct=x=>(x*100).toFixed(0)+' %',mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 if(check){
   const g=group([...await runAll(true,'attentive',hard,seeds(1001,tries||30)),...await runAll(true,'attentive',normal,seeds(1001,tries||6))]);

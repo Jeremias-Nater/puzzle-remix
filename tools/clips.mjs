@@ -1,0 +1,29 @@
+// Looks for things in the rooms of the skyline that poke through floors, ceilings, walls or into the next room, or reach out at the front: for every
+// kind of room, on wide and narrow floors, alone and in a run, also while the last one jumps out. Every corner of every figure and of all
+// furniture is measured. Returns {kind: {"what where": how deep}}
+import {readFileSync, existsSync} from 'node:fs';
+import * as S from '../skyline/rooms.js'; import {PER, opens} from '../skyline/rules.js';
+export async function clips(ids, most = .012) {
+  const {R, STEP, RISE, BASE, G, FLOOR, TOP, WALL, wide} = S, names = [...S.KINDS], out = {};
+  for (const id of ids) { const f = JSON.parse(readFileSync(new URL(`../games/${id}/game.json`, import.meta.url))).room, u = new URL(`../games/${id}/${f}`, import.meta.url); if (/\.js$/.test(f || '') && existsSync(u)) names[S.addRoom((await import(u)).default(S.TOOLS))] = id }
+  names[S.addRoom(S.arcade('#888888'))] = 'arcade';
+  names.forEach((name, a) => { for (const picture of S.PICS[a] ? [true, false] : [false]) {
+    const found = {};
+    for (let t = 0; t < 5; t++) for (const pop of [1, .3, .7, 1.15]) for (const [l, e, n = e + 3] of [[24, 24], [25, 30], [240, 240], [241, 246], [470, 470], [471, 476], [59, 59], [57, 59], [100, 100, 101], [101, 102, 103], [101, 104, 105]]) {
+      const put = (T, k, turn, rad, y, s, c, sy = s, sx = s) => {
+        const p = G[k].attributes.position, cs = Math.cos(turn), sn = Math.sin(turn), hit = (where, deep) => { const n = k.replace(/\d/g, '') + ' ' + where; if (deep > most && deep > (found[n] || 0)) found[n] = +deep.toFixed(3) };
+        for (let i = 0; i < p.count; i++) {
+          const X = p.getX(i) * sx, Y = p.getY(i) * sy + y, Z = p.getZ(i) * s + rad, x = X * cs + Z * sn, z = Z * cs - X * sn, r = Math.hypot(x, z);
+          let d = (Math.atan2(x, z) - turn) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+          const q = Math.min(e, Math.max(l, Math.round(turn / STEP + d / STEP))), side = turn + d - q * STEP, y0 = BASE + q * RISE, w = wide(t, y0), h = Y - y0 - side / STEP * RISE;
+          hit('ceiling', h - TOP); if (!/^dec/.test(k)) hit('floor', FLOOR - h); hit('out at the front', r - R * w); if (!/^dec/.test(k)) hit('back wall', 1.5 * w - r);
+          if (q === l) hit('left wall', (-side - STEP / 2) * r + .003); if (q === e) hit('right wall', (side - STEP / 2) * r + .003);
+        }
+      };
+      S.figures({put, T: {lo: 0, hi: PER}, a, l, e, n, o: t * PER, t, pop, pic: () => picture ? {} : null});
+      if (pop === 1) put(0, 'dec' + a, l * STEP, 0, BASE + l * RISE, wide(t, BASE + l * RISE + .3), 0, 1);
+    }
+    if (Object.keys(found).length) out[name + (picture ? ' with a picture' : '')] = found;
+  } });
+  return out;
+}

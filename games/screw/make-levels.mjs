@@ -56,12 +56,12 @@ function wins(L, par, r, n, more) {
       if (!best) break; [s, last] = best; seen.add(s.occ);
     }
     if (won(s)) good++;
-    if (more && k === 19 && (good * 5 < more[0] - 25 || good * 5 > more[1] + 25)) { k++; break } // clearly not what is wanted
+    const far = {19: 25, 49: 16, 99: 12}[k], e = good / (k + 1) * 100; if (more && far && (e < more[0] - far || e > more[1] + far)) { k++; break } // clearly not what is wanted
   }
   return good / k * 100;
 }
 // counted again with new games, because the one that just fits was often only lucky
-const holds = (l, L, r) => { const [a, b] = WINS[grade(l)], e = wins(L, L.screws.length, r, 500); return e >= a && e <= b ? e : null };
+const holds = (l, L, r) => { const [a, b] = WINS[grade(l)], e = wins(L, L.screws.length, r, 500, WINS[grade(l)]); return e >= a && e <= b ? e : null };
 const write = way => way.map(([a, h]) => ABC[a] + ABC[h]).join('');
 function level({l, old}) {
   if (old) { const L = parse(old.line), e = holds(l, L, rng(l * 104729 + 5)), way = e !== null && solve(L, begin(L), 4000); if (way) return {l, miss: 0, line: old.line.replace(/^\d+/, way.length), way: write(way), wins: e, extra: way.length - L.screws.length} }

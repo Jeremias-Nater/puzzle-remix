@@ -164,6 +164,6 @@ kit.canvas.addEventListener('pointerdown', e => { // whoever is drawn closest to
   if (!s || !kit.playing || ending) return; const near = view.cell() * .72; let best = -1, d = near;
   for (let i = 0; i < men.length; i++) { if (s.at[i] < 0) continue; const [x, , z] = cellAt(s.at[i]), p = view.screen(x, .5, z), q = Math.hypot(p[0] - e.clientX, (p[1] - e.clientY) * .9) - (open.has(i) ? near * .1 : 0); if (q < d) { d = q; best = i } } if (best >= 0) tap(best);
 });
-kit.canvas.addEventListener('webglcontextrestored', () => wake(.1));
+kit.canvas.addEventListener('webglcontextrestored', () => { view.restore(); wake(.1) });
 document.fonts?.load('700 60px Fredoka').then(() => { view.forget(); wake(.1) });
 self.test = {ready: l => !!s && level === l && kit.playing, spot: i => { const [x, , z] = cellAt(s.at[i]); return view.screen(x, .5, z).slice(0, 2) }, out: () => s.out, waiting: () => waiting(s)}; // for test.mjs

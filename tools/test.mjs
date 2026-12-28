@@ -2,7 +2,7 @@
 // node tools/test.mjs --game <id> [screenshot folder]   one game (quick)
 import {availableParallelism} from 'node:os';
 import assert from 'node:assert'; import {readFileSync, readdirSync, existsSync, mkdirSync} from 'node:fs'; import {createServer} from 'node:http'; import {createRequire} from 'node:module'; import {extname} from 'node:path';
-import * as M from '../mix.js'; import * as S from '../skyline/rules.js'; import {prices, BASE} from '../prices.js';
+import * as M from '../mix.js'; import * as S from '../skyline/rules.js'; import {clips} from './clips.mjs'; import {prices, BASE} from '../prices.js';
 const root = new URL('..', import.meta.url).pathname, args = process.argv.slice(2), only = args[0] === '--game' ? args.splice(0, 2)[1] : null, shots = args[0]; if (shots) mkdirSync(shots, {recursive: true});
 const solve = {}, ids = [];
 for (const path of JSON.parse(readFileSync(root + 'games.json'))) { const {id} = JSON.parse(readFileSync(root + path + '/game.json')), T = await import(root + path + '/test.mjs'); if (only && id !== only) continue; ids.push(id); T.rules(); solve[id] = T.solve }
@@ -30,12 +30,14 @@ assert.deepEqual([1, 2, 30, 100, 300, 1000].map(S.shops), [0, 1, 10, 20, 37, 95]
 // "Reduce motion", on in many iPhones, never makes a game or the tower jump to the end: only the kit asks for it, and calm stays false
 for (const f of ['remix.js', 'index.html', 'kit/kit.css', ...ids.flatMap(id => readdirSync(root + 'games/' + id, {recursive: true}).filter(f => /\.(js|css|html)$/.test(f) && f !== 'kit.js').map(f => 'games/' + id + '/' + f))]) assert(!/prefers-reduced-motion/.test(readFileSync(root + f)), f + ' decides about reduced motion itself');
 assert.match(readFileSync(root + 'kit/kit.js', 'utf8'), /calm = false/);
+// after a game's last level it goes on at level 101, and hard levels keep their rhythm
+{ const src = readFileSync(root + 'kit/kit.js', 'utf8').match(/export const played = (.*);/)[1], played = (0, eval)(src); assert.deepEqual([[999, 1000], [1000, 1000], [1899, 1000], [1900, 1000], [5000, 5000], [70, 60]].map(a => played(...a)), [999, 100, 999, 100, 100, 10]); for (const id of ids) { const n = +readFileSync(root + 'games/' + id + '/kit.js', 'utf8').includes('played(level, game.levels)'); assert(n, 'old kit: ' + id) } }
 // no game reaches outside its folder
 for (const id of ids) { const p = 'games/' + id; assert(existsSync(root + p + '/kit.js')); for (const f of readdirSync(root + p, {recursive: true})) if (/\.(js|html|css)$/.test(f)) assert(!/(from|src=|href=|fetch\(|url\()\s*["'(]?(\.\.\/\.\.|\/|https?:)/.test(readFileSync(root + p + '/' + f, 'utf8')), p + '/' + f) }
 // German and English: no text without German, no "ß", and only base.js and the kit decide the language
 { const dirs = ['', 'kit/', 'skyline/', ...ids.map(id => 'games/' + id + '/')], files = dirs.flatMap(d => readdirSync(root + d, {recursive: d.startsWith('games/')}).filter(f => /\.(js|html|json)$/.test(f) && !/three\.js$|levels\//.test(f)).map(f => d + f));
   for (const f of files) { const s = readFileSync(root + f, 'utf8'), n = r => (s.match(r) || []).length; assert(!s.includes('ß'), 'ß in ' + f); assert.equal(n(/[{ ]"?en"?: ?['"`[]/g), n(/[, ]"?de"?: ?['"`[]/g), 'a text without its other language in ' + f); if (!/(^base|\/kit)\.js$/.test(f)) assert(!/navigator\.lang/.test(s), 'own language check in ' + f) } }
-console.log('rules ok');
+assert.deepEqual(await clips(ids), {}, 'nothing in the skyline pokes through a wall'); console.log('rules ok');
 
 const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json'};
 // serves the folder below /puzzle-remix/ as GitHub Pages does. With `list`, the games are small stand-ins made from the template

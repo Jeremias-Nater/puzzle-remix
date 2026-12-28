@@ -1,8 +1,8 @@
 // The rules, without a screen. A board with holes, planks on it, screws through both.
 // Move: take a screw out and put it into a free hole. A plank with one screw left swings down until it hangs or touches a
-// screw; with none left it falls off. Planks lie in layers and slide over each other, but never over a screw: so every screw can
-// always be reached. All planks off: won.
-// Everything is counted in whole numbers (a cell is 1000, a turn is 720), so every phone gets exactly the same swing.
+// screw. With none left it falls: off the board, or until it comes to rest on screws below it, where it covers holes. Planks lie
+// in layers and slide over each other, but never over a screw: so every screw can always be reached. All planks off: won.
+// Everything is counted in whole numbers (a cell is 1000, a turn is 720), so every phone gets exactly the same swing and fall.
 export const CELL = 1000, TURN = 720, HALF = 340, TOUCH = 540, ROOM = 420, FIT = 120; // half a plank's width; how near a screw comes to a plank; the same for putting one in, less, because a hole that is mostly in sight must take a screw; how exactly holes must lie over each other
 const SIN = Array.from({length: TURN}, (_, i) => Math.round(Math.sin(i * Math.PI * 2 / TURN) * 16384)), sin = a => SIN[a], cos = a => SIN[(a + TURN / 4) % TURN];
 export const turn = (x, y, a) => [Math.round((x * cos(a) - y * sin(a)) / 16384), Math.round((x * sin(a) + y * cos(a)) / 16384)];
@@ -40,7 +40,7 @@ export function holeAt(P, q, x, y) { const [u, v] = local(q, x, y); return P.hol
 // cover: no screw can go in there; fit: one of the plank's holes lies there; near: a screw there may hold or stop the plank
 function pose(L, i, x, y, a) {
   const all = L.poses[i] ||= new Map(), k = x + ',' + y + ',' + a; let q = all.get(k); if (q) return q;
-  const P = L.planks[i]; q = {x, y, a, k, cover: 0, fit: 0, near: 0, next: new Map()}; all.set(k, q);
+  const P = L.planks[i]; q = {x, y, a, k, cover: 0, fit: 0, near: 0, next: new Map(), falls: []}; all.set(k, q);
   L.holes.forEach(([u, v], h) => { if (holeAt(P, q, u, v) >= 0) q.fit |= 1 << h; else if (covers(P, q, u, v, ROOM)) q.cover |= 1 << h; if ((u - x) ** 2 + (v - y) ** 2 < 9 * P.reach * P.reach) q.near |= 1 << h });
   return q;
 }
@@ -50,9 +50,10 @@ const position = (at, p) => ({at, occ: at.reduce((m, h) => m | 1 << h, 0), p});
 export const begin = L => { L.poses = []; return position(L.screws.slice(), L.planks.map((p, i) => pose(L, i, p.o[0], p.o[1], 0))) };
 const taken = s => s.p.reduce((m, q) => q ? m | q.cover : m, s.occ);
 export const isFree = (L, s, h) => !(taken(s) >> h & 1);
-// one plank follows gravity. Returns its new place, the same one if it stays, or null when it falls
+// one plank follows gravity. Returns its new place, the same one if it stays, or null when it is off the board
 export function settle(L, s, i) {
-  const q = s.p[i], held = q.fit & s.occ; if (!held) return null; if (held & held - 1) return q;
+  const q = s.p[i], held = q.fit & s.occ; if (held & held - 1) return q;
+  if (!held) { for (const f of q.falls) if ((s.occ & f.swept) === f.occ) return f.to; return fall(L, s, i, q) }
   const k = q.near & s.occ; let to = q.next.get(k); if (!to) q.next.set(k, to = swing(L, s, i, q, 31 - Math.clz32(held))); return to;
 }
 export const pinOf = (L, s, i) => { const h = L.holes.findIndex((_, h) => s.p[i].fit & s.occ & 1 << h); return h < 0 ? null : [h, holeAt(L.planks[i], s.p[i], ...L.holes[h])] }; // the first screw that holds a plank: [hole of the board, hole of the plank]
@@ -69,6 +70,34 @@ function swing(L, s, i, q, h) {
   }
   return a === q.a ? q : pose(L, i, now.x, now.y, a);
 }
+// A loose plank. In small steps it goes straight down, and where screws are in the way it slides or tips over them, whatever lowers
+// its middle most. When nothing does, it rests. `way` collects every step for the picture. Only + - * / and roots, so still the same everywhere
+const DOWN = [0, 40], SLIDES = [[20, 35], [-20, 35], [35, 20], [-35, 20], [39, 10], [-39, 10]], SINK = TOUCH - 12, RAD = .00873;
+export function fall(L, s, i, q, way) {
+  const P = L.planks[i], end = Math.max(...L.holes.map(h => h[1])) + TOUCH, floor = [], now = L.holes.map(() => 0); let x = q.x, y = q.y, a = q.a, swept = 0, last = 0, n = 0, to;
+  const measure = (x, y, a, out) => { const p = {x, y, a}; for (let h = 0; h < L.holes.length; h++) { const [u, v] = L.holes[h]; if ((u - x) ** 2 + (v - y) ** 2 > (P.reach + 60) ** 2) { out[h] = 1e6; continue } out[h] = dist(P, ...local(p, u, v)) } };
+  const note = () => { for (let h = 0; h < now.length; h++) { if (now[h] < TOUCH + 60) swept |= 1 << h; floor[h] = Math.max(floor[h] ?? 0, Math.min(SINK, now[h])) } };
+  const next = [], can = (u, v, b) => { measure(u, v, b, next); for (let h = 0; h < next.length; h++) if (s.occ >> h & 1 && next[h] < floor[h] - 1) return false; return true };
+  const top = () => { let m = 1e9; for (const [e, f, g, h] of P.segs) m = Math.min(m, y + (e * sin(a) + f * cos(a)) / 16384, y + (g * sin(a) + h * cos(a)) / 16384); return m };
+  measure(x, y, a, now); note(); way?.push([x, y, a]);
+  for (; n < 1500; n++) {
+    let best = null, most = 0, turned = 0;
+    if (can(x + DOWN[0], y + DOWN[1], a)) best = [x, y + DOWN[1], a];
+    else {
+      const mx = x + (P.com[0] * cos(a) - P.com[1] * sin(a)) / 16384, my = y + (P.com[0] * sin(a) + P.com[1] * cos(a)) / 16384;
+      for (const [u, v] of SLIDES) if (v > most && can(x + u, y + v, a)) { most = v; best = [x + u, y + v, a] }
+      for (let h = 0; h < now.length; h++) if (s.occ >> h & 1 && now[h] < TOUCH + 45) {
+        const [u, v] = L.holes[h], off = mx - u, tie = Math.abs(off) <= 30; if (tie && my > v) continue; // it hangs on this screw
+        const d = tie ? last || 1 : off > 0 ? 1 : -1, gain = tie ? .1 : Math.abs(off) * RAD; if (gain <= most) continue;
+        const b = (a + d + TURN) % TURN, c = (cos(a) * cos(b) + sin(a) * sin(b)) / 268435456, e = (cos(a) * sin(b) - sin(a) * cos(b)) / 268435456, X = u + (x - u) * c - (y - v) * e, Y = v + (x - u) * e + (y - v) * c;
+        if (can(X, Y, b)) { most = gain; best = [X, Y, b]; turned = d }
+      }
+    }
+    if (!best) break; [x, y, a] = best; last = turned || last; measure(x, y, a, now); note(); way?.push([x, y, a]); if (top() > end) { to = null; break }
+  }
+  if (to === undefined) { x = Math.round(x); y = Math.round(y); to = Math.abs(x - q.x) + Math.abs(y - q.y) < 60 && Math.min(Math.abs(a - q.a), TURN - Math.abs(a - q.a)) < 4 ? q : pose(L, i, x, y, a) }
+  if (!way) q.falls.push({swept, occ: s.occ & swept, to}); return to;
+}
 export function move(L, s, screw, hole) { // the caller has checked isFree
   const at = s.at.slice(), was = 1 << at[screw]; at[screw] = hole; const t = {at, occ: s.occ & ~was | 1 << hole, p: s.p.slice()};
   for (let i = 0; i < t.p.length; i++) if (t.p[i] && t.p[i].near & was) t.p[i] = settle(L, t, i); return t;
@@ -78,7 +107,7 @@ export const drill = (L, list, x, y) => { L.holes.push([x, y]); L.poses = []; re
 export const won = s => s.p.every(p => !p);
 export function moves(L, s) { const no = taken(s), out = []; for (let i = 0; i < s.at.length; i++) for (let h = 0; h < L.holes.length; h++) if (!(no >> h & 1)) out.push([i, h]); return out }
 export const freeHoles = (L, s) => L.holes.length - bits(taken(s));
-const holding = s => bits(s.p.reduce((m, q) => q ? m | q.fit & s.occ : m, 0)); // each of these screws has to move at least once
+const holding = s => Math.max(s.p.some(q => q) ? 1 : 0, bits(s.p.reduce((m, q) => q ? m | q.fit & s.occ : m, 0))); // each of these screws has to move at least once
 const key = s => s.occ + '|' + s.p.map(p => p ? p.k : '').join(';'); // which screw is where makes no difference
 // the shortest way to win: a list of [screw, hole]. null: there is none. undefined: not found within `limit` positions
 export function solve(L, s, limit) { const it = search(L, s, limit); for (;;) { const r = it.next(); if (r.done) return r.value } }

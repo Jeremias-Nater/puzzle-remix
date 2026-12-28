@@ -55,7 +55,7 @@ export const WORLDS=[
 ].map(w=>({...w,t:w.t.map(s=>s.split(' '))}));
 
 export const LAYOUTS=['scatter','rings','spiral','rows','grid','clusters','star','heart','waves','spokes','checker','streets','flower','smiley','squares','zigzag'];
-export const GOALS=['grow','collect','boss','feast','gold','rivals','bonus'];
+const LOOKALIKE=['tower tower2 tower3 controltower clocktower hospital','house bluehouse hut barn church','tree appletree','pine snowpine xmas','apple greenapple tomato cherry','orange lemon','car taxi police','van bus ambulance stall','cookie coin','bean pea seed crumb rice','pebble marble shell','hazelnut acorn walnut peanut','berry cherry','cake giantcake cupcake','crate barrel chest','bolt nail','castle temple','mountain volcano','ant ladybird','button sprinkle candy','boat ship','watermelon pumpkin','bucket mug pot'].map(l=>l.split(' '));
 export const TWISTS=['','lively','bombs','shy','party','stacks','night'];
 const MOVERS=new Set('ant ladybird duck crab chicken cat dog sheep pig cow penguin frog bee ghost robot astronaut car taxi police van bus tractor boat ufo sleigh dino elephant fish jelly octopus turtle shark digger mixer skateboard luckycat raptor stego longneck mammoth owl unicorn dragon parrot wagon locomotive wheelchair ambulance snail caterpillar butterfly monkey zebra lion hippo giraffe pirateship'.split(' '));
 
@@ -84,28 +84,24 @@ let plan=null;
 const FIRST=26; // the worlds of the first version; the dealing must stay as it was
 // Later additions replace the plan of single levels from 61 on, so all other levels stay as they are.
 const later=(n,p)=>{
-  if(n<60||p.goal==='bonus')return;
-  if(n%4===1)p.world=FIRST+((n-61)/4|0)%(WORLDS.length-FIRST);
+  if(n>=60&&n%4===1)p.world=FIRST+((n-61)/4|0)%(WORLDS.length-FIRST);
 };
 function planAll(){
   plan=[];const seen=new Set(),deal=(len,salt)=>{ // cards dealt from shuffled decks, no card twice in short order
     const out=[];for(let d=0;out.length<COUNT;d++){let a=shuffle(Array.from({length:len},(_,i)=>i),mix(d,salt));const tail=out.slice(-(len>>1));a=[...a.filter(c=>!tail.includes(c)),...a.filter(c=>tail.includes(c))];out.push(...a)}return out};
   const worlds=deal(FIRST,1),lays=deal(LAYOUTS.length,2);
-  const G=['collect','boss','grow','feast','collect','gold','boss','rivals','collect','feast'],T=['','stacks','lively','night','bombs','','party','stacks','shy','','lively','night','stacks'];
+  const G=['list','boss','list','list','list','list','boss','list','list','list'],T=['','stacks','lively','night','bombs','','party','stacks','shy','','lively','night','stacks'];
   for(let n=0;n<COUNT;n++)for(let k=0;;k++){
     const r=mix(n,100+k),p={world:worlds[n],layout:LAYOUTS[lays[n]],goal:G[(n+(n/10|0)*3)%10],twist:T[(n*3+(n/13|0))%13]};
     // the first levels introduce one thing at a time
-    const first=[['Picnic','scatter','grow'],['Kitchen','clusters','boss'],['Beach','rings','collect'],['Town','streets','boss'],['Candy land','heart','feast'],['Farm','rows','collect'],['Space','spiral','gold'],['Winter','flower','rivals']][n];
+    const first=[['Picnic','scatter','list'],['Kitchen','clusters','boss'],['Beach','rings','list'],['Town','streets','boss'],['Candy land','heart','list'],['Farm','rows','list'],['Space','spiral','list'],['Winter','flower','list']][n];
     if(first){p.world=WORLDS.findIndex(w=>w.id===first[0]);p.layout=first[1];p.goal=first[2];p.twist=''}
-    if(p.goal==='rivals'&&p.twist==='bombs')p.twist='';
-    if(n%20===14){p.goal='bonus';p.twist=''} // now and then a round where everything fits right away
     later(n,p);
     const total=9;
     p.n=n<3?4:n<8?5:4+(r()*4|0);p.s=n<8||r()<.6?0:r()*(total-p.n+1)|0;
     // some levels grow in small steps, others in giant leaps; the whole journey stays below 45x
     const top=Math.min(2.7,Math.pow(45,1/(p.n-1)));p.f=n<4?1.9:Math.round((1.5+(top-1.5)*r())*20)/20;
     p.eat=n<4?15:Math.round((112+r()*45+n/25)/p.n);p.fill=.2+r()*.13;p.wide=n<4?16:19+r()*4;p.round=r()<.35?1:r()<.5?.15:.5;p.slim=r()<.3?.72+r()*.2:1;p.drift=r()*.6;
-    if(p.goal==='bonus'){p.n=4;p.s=Math.min(p.s,5);p.f=1.5;p.wide=22;p.fill=.36;p.drift=0;p.slim=1}
     p.kinds=[];for(let t=0;t<p.n;t++){const all=WORLDS[p.world].t[Math.min(8,p.s+t)],c=2+(r()*(all.length-1)|0);p.kinds.push(shuffle(all,r).slice(0,Math.min(c,all.length)))}
     const sig=[p.world,p.goal,p.layout,p.n,p.s,p.f,p.kinds.map(a=>[...a].sort()).join('/')].join();
     if(seen.has(sig))continue;seen.add(sig);p.sig=sig;plan.push(p);break;
@@ -141,25 +137,23 @@ export function build(n){
     }
     need[k]=Math.max(3,Math.min((k===0?Math.ceil(p.eat*.4):k===1?Math.ceil(p.eat*.7):p.eat),Math.floor(got*.55)))*2**k;
   }
-  // goals
-  const goal={type:p.goal,list:[]},by=new Map();for(const o of items)if(!o.boss){const k=o.tier*1000+o.kind;by.set(k,(by.get(k)||0)+1)}
-  if(p.goal==='collect'){
-    const late=shuffle([...by].filter(([k,c])=>(k/1000|0)>=N-3&&c>=3),r),c=Math.min(late.length,2+(r()*3|0));
-    late.sort((a,b)=>(b[0]/1000|0)-(a[0]/1000|0));const pick=[late[0],...shuffle(late.slice(1),r).slice(0,c-1)].sort((a,b)=>a[0]-b[0]);
-    for(const [k,m] of pick)goal.list.push({kind:k%1000,tier:k/1000|0,need:Math.max(2,Math.min(30,Math.round(m*(.35+.3*r())))),got:0});
-  }else if(p.goal==='boss')goal.list.push({kind:boss.kind,need:1,got:0});
-  else if(p.goal==='feast')goal.list.push({any:true,need:Math.round(items.length*(.5+.12*r())/5)*5,got:0});
-  else if(p.goal==='gold'){const c=4+(r()*5|0),pool=shuffle(items.filter(o=>o.tier>=N-3&&!o.on),r);pool.sort((a,b)=>(b.tier===N-1)-(a.tier===N-1));const big=pool.filter(o=>o.tier===N-1).length;[...pool.slice(0,Math.min(big,3)),...pool.slice(big)].slice(0,c).forEach(o=>o.gold=true);goal.list.push({gold:true,need:c,got:0})}
-  else if(p.goal==='bonus')goal.list.push({any:true,need:items.length,got:0});
-  else if(p.goal==='rivals')goal.list.push({rival:true,need:n<10?1:1+(r()*3|0),got:0});
-  else goal.list.push({grow:true,need:N,got:0});
+  // The goal is a short list of things to find, one kind per size: something small to begin with, something of the biggest size,
+  // and a few in between. Kinds that look like another one in the level are only taken when there is nothing else.
+  const goal={type:p.goal,list:[]},by=new Map(),here=new Set(p.kinds.flat());for(const o of items)if(!o.boss&&!o.bomb)by.set(o.kind,(by.get(o.kind)||0)+1);
+  const twins=k=>LOOKALIKE.filter(l=>l.includes(k)&&l.some(x=>x!==k&&here.has(x))).length,last=N-1,middle=shuffle(Array.from({length:N-3},(_,i)=>i+2),r).filter(k=>k<last);
+  const count=n<2?2:n<8?3:3+(r()<.35),low=r()<.5?0:1,sizes=[...new Set(boss?[low,...middle,last]:[last,low,...middle])].slice(0,boss?count-1:count).sort((a,b)=>a-b);
+  for(const k of sizes){
+    const kind=shuffle(p.kinds[k],r).filter(x=>by.get(KIND[x])&&KIND[x]!==boss?.kind).sort((a,b)=>(twins(a)+(by.get(KIND[a])<3))-(twins(b)+(by.get(KIND[b])<3)))[0];if(!kind)continue;
+    const m=by.get(KIND[kind]);goal.list.push({kind:KIND[kind],tier:k,need:Math.min(m,k===last?3+(r()*6|0):5+(r()*8|0),Math.max(2,Math.round(m*(.35+.25*r())))),got:0});
+  }
+  if(boss)goal.list.push({kind:boss.kind,tier:N,boss:true,need:1,got:0});
   // things that walk or drive
   const share=p.twist==='lively'||p.twist==='shy'?.9:.3,names=p.kinds.flat().filter(k=>MOVERS.has(k)).map(k=>KIND[k]);
   for(const o of items)if(!o.boss&&!o.on&&p.twist!=='stacks'&&names.includes(o.kind)&&r()<share)o.walk=(.5+r()*.7)*(p.twist==='shy'?1.4:1);
   if(p.twist==='bombs')for(let k=1;k<N;k++)for(let i=0,c=0;i<60&&c<4+(n/250|0);i++){const [u,v]=spot.scatter(r),q=rad(k)*.85,x=C[k][0]+u*D[k],z=C[k][1]+v*D[k];if(inside(x,z,q)&&Math.hypot(x-start.x,z-start.z)>q*3+3&&free(x,z,q,1.05)){put({x,z,r:q,tier:k,kind:KIND.bomb,yaw:0,bomb:true});c++}}
   const par=PAR[n]||60,slack=n<10?2.6:2.2-.3*Math.min(n,100)/100;
   const hard=rank(n),easy=n>=20&&n%10===0;
-  return{n,...p,arena,start,items,need,goal,r0:.5,time:p.goal==='bonus'?20:hard&&HARD[n]?limitAt(HARD[n],SHARE[hard]):Math.max(n<10?60:40,Math.ceil(par*slack*(easy?1.25:1)/5)*5+5,SLOW[n]||0),hard,seed:n};
+  return{n,...p,arena,start,items,need,goal,r0:.5,time:hard&&HARD[n]?limitAt(HARD[n],SHARE[hard]):Math.max(n<10?60:40,Math.ceil(par*slack*(easy?1.25:1)/5)*5+5,SLOW[n]||0),hard,seed:n};
 }
 // distance to the edge of the ground (a rectangle with round corners), negative inside
 export function edge({hw,hh,c},x,z){const a=Math.abs(x)-hw+c,b=Math.abs(z)-hh+c;return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-c}

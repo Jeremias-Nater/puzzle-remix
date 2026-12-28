@@ -4,7 +4,7 @@
 import * as THREE from './three.js';
 import {mergeGeometries,RoomEnvironment,EffectComposer,RenderPass,UnrealBloomPass,OutputPass} from './three.js';
 import {PER,RING,levels,shops,opens,people,rank,shopName,sunTimes} from './rules.js';
-import {rnd,FH,STEP,R,RISE,HT,BASE,wide,LOOK,paint,at,sph,cyl,tor,rbox,sector,G,LOW,CAP,CAST,ROOF,ROOM,FIG,KINDS,ALIAS,RUN,addRoom,arcade,TOOLS,figures,WEAR,SKIN,HAIR,PERSON,AWN,SIGNS,PICS} from './rooms.js';
+import {rnd,FH,STEP,R,RISE,HT,BASE,wide,LOOK,paint,at,sph,cyl,tor,rbox,sector,G,LOW,CAP,CAST,ROOF,ROOM,CONFETTI,KINDS,ALIAS,RUN,addRoom,arcade,TOOLS,figures,WEAR,SKIN,HAIR,PERSON,AWN,SIGNS,PICS} from './rooms.js';
 
 // canvas; hands: the element that is touched to turn the towers; games: [{id, name, color, room, path}]; sound() and vib(): switched on?
 // on: {say(text), people(n), coin(x, y, value, i), night(yes), rank(name, people): a new rank}. Texts are {en, de}
@@ -39,7 +39,7 @@ totalEmissiveRadiance+=diffuseColor.rgb*(gum*(.04+rim*.9)+glow+vW*pulse)+vec3(1.
 // pixels wide, and how much of it is there already (0 to 1)
 const picC=document.createElement('canvas');picC.width=picC.height=1024;const picT=new THREE.CanvasTexture(picC);picT.flipY=false;picT.colorSpace=THREE.SRGBColorSpace;picT.magFilter=1003;picT.anisotropy=4;
 const albums={};let fields=0,show=1;const pic=(k,last)=>{const a=albums[seq[k]];if(!a?.length)return null;const[f,w]=a[lvl[k]%a.length];return new THREE.Color(f,w,last?show:1)};
-const album=async a=>{if(!PICS[a]||albums[a])return;albums[a]=[];try{const list=await PICS[a](),x=picC.getContext('2d'),out=[];for(const{w,cells,colors}of list){if(fields>1023)break;const h=cells.length/w,n=Math.max(w,h),f=fields++,dx=f%32*32+(n-w>>1),dy=(f>>5)*32+(n-h>>1);for(let i=0;i<cells.length;i++)if(colors[cells[i]]){x.fillStyle=colors[cells[i]];x.fillRect(dx+i%w,dy+(i/w|0),1,1)}out.push([f,n])}albums[a]=out;picT.needsUpdate=true;for(const T of towers)refresh(T)}catch(e){delete albums[a]}};
+const album=async a=>{if(!PICS[a]||albums[a])return;albums[a]=[];try{const list=await PICS[a](),x=picC.getContext('2d',{willReadFrequently:true}),all=x.getImageData(0,0,1024,1024),picD=new Uint32Array(all.data.buffer),out=[],rgba={},hex=c=>rgba[c]??=(C.set(c).getHex()>>16&255|C.getHex()&65280|(C.getHex()&255)<<16|255<<24)>>>0;for(const{w,cells,colors}of list){if(fields>1023)break;const h=cells.length/w,n=Math.max(w,h),f=fields++,dx=f%32*32+(n-w>>1),dy=(f>>5)*32+(n-h>>1);for(let i=0;i<cells.length;i++)if(colors[cells[i]])picD[(dy+(i/w|0))*1024+dx+i%w]=hex(colors[cells[i]]);out.push([f,n])}x.putImageData(all,0,0);albums[a]=out;picT.needsUpdate=true;for(const T of towers)refresh(T)}catch(e){delete albums[a]}};
 const framed=mf=>{const m=make();m.userData={...mf.userData,gum:{value:0},glow:{value:.3}};m.roughness=.45;const was=m.onBeforeCompile;m.onBeforeCompile=s=>{was(s);s.uniforms.pics={value:picT};
  s.vertexShader='varying vec3 vP;varying vec2 vU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=instanceColor;vU=vec2(uv.x,1.-uv.y);');
  s.fragmentShader='uniform sampler2D pics;varying vec3 vP;varying vec2 vU;\n'+s.fragmentShader.replace('#include <color_fragment>',`float field=floor(vP.r+.5);vec2 at=vU*floor(vP.g+.5),rest=fract(at),wide=fwidth(at);vec4 dot4=texture2D(pics,(vec2(mod(field,32.),floor(field/32.))*32.+at)/1024.);
@@ -55,16 +55,17 @@ const Tower=t=>{const g=new THREE.Group(),mb=make(),mf=make(1),mp=framed(mf),I={
  const roof=new THREE.Group(),lid=new THREE.Mesh(new THREE.LatheGeometry([[0,.5],[2,.5],[2.16,.42],[2.16,.1],[2.05,0],[0,0]].reverse().map(p=>new THREE.Vector2(...p)),44),base.material),top=new THREE.Mesh(ROOF[0],mf);const neck=new THREE.Mesh(cyl(1.6,1.6,FH+.1,40).translate(0,-FH/2,0),base.material);roof.add(lid,neck,top);
  for(const m of[core,plinth,lid,top])m.castShadow=m.receiveShadow=true;const rise=new THREE.Mesh(ramp,base.material);rise.position.y=BASE;const rw=wide(t,BASE+.4);rise.scale.set(rw,1,rw);rise.castShadow=rise.receiveShadow=true;g.add(core,plinth,rise,roof);const[x,z]=spot(t);g.position.set(x,0,z);scene.add(g);return towers[t]={t,g,I,mesh,mb,mf,mp,core,plinth,roof,top,n:0,lo:0,hi:PER,spin:.4,want:.4}};
 // far away the small figures take on some of the tower's colour, so a tower reads as one shape
-const put=(T,k,a,rad,y,s,c,sy=s,sx=s)=>{const m=T.I[k]||T.mesh(k),i=m.count++;const cs=Math.cos(a),sn=Math.sin(a),e=spare.elements;e[0]=cs*sx;e[1]=0;e[2]=-sn*sx;e[3]=0;e[4]=0;e[5]=sy;e[6]=0;e[7]=0;e[8]=sn*s;e[9]=0;e[10]=cs*s;e[11]=0;e[12]=sn*rad;e[13]=y;e[14]=cs*rad;e[15]=1;m.setMatrixAt(i,spare);C.set(c);if(low&&T.tint&&m.material===T.mf)C.lerp(T.tint,.3);m.setColorAt(i,C)};
-const hsl={};const tone=(t,a,l)=>{C.set(L.tower[t%5]).getHSL(hsl);const d=[-.055,.05,0,-.085,.09][a%5],h=[.012,-.012,0,.02,-.02][a%5];return new THREE.Color().setHSL((hsl.h+h+1)%1,hsl.s*(1-Math.abs(d)),Math.min(.9,hsl.l+d*(1-nf*.5)+(rnd(l)-.5)*.025))};
+const put=(T,k,a,rad,y,s,c,sy=s,sx=s)=>{const m=T.I[k]||T.mesh(k),i=m.count++;const cs=Math.cos(a),sn=Math.sin(a),e=spare.elements;e[0]=cs*sx;e[1]=0;e[2]=-sn*sx;e[3]=0;e[4]=0;e[5]=sy;e[6]=0;e[7]=0;e[8]=sn*s;e[9]=0;e[10]=cs*s;e[11]=0;e[12]=sn*rad;e[13]=y;e[14]=cs*rad;e[15]=1;m.setMatrixAt(i,spare);C.set(c);if(low&&T.tint&&m.material===T.mf&&!/^(eyes|awn)/.test(k))C.lerp(T.tint,.15);m.setColorAt(i,C)};
 const wallCol=(t,a)=>new THREE.Color(ROOM[a]).lerp(new THREE.Color(L.tower[t%5]),.16).multiplyScalar(1-.42*nf);
+// the angle of tower T as the camera sees it. Rooms on its far side are not drawn; every bit of a turn it is built again
+const facing=T=>T.spin-Math.atan2(cam.position.x-T.g.position.x,cam.position.z-T.g.position.z);
 // builds everything on tower T: n blocks stand, block n is falling at height dy, the last figure is popped out by pop (0 to 1)
-const build=(T,n,{dy=0,sq=1,fall=false,pop=1}={})=>{const{t,I}=T;T.n=n;const night1=new THREE.Color(1-.55*nf,1-.58*nf,1-.4*nf),DECK=new THREE.Color('#ffeccb').lerp(new THREE.Color(L.tower[t%5]),.25+.35*nf),steel=new THREE.Color('#eef1f7').multiply(night1);T.tint=new THREE.Color(L.tower[t%5]);for(const k in I)I[k].count=0;const o=t*PER;
- for(let l=Math.max(0,T.lo);l<n+(fall?1:0)&&l<=T.hi;l++){const y=BASE+l*RISE,w=wide(t,y),f=fall&&l===n,s=l===n-1&&!fall?sq:f?1.12:1;const a=seq[o+l],g=l*STEP,Y=y+(f?dy:0),X=w*(1+(1-s)*.13),c=tone(t,a,o+l),b=(l+1<n)&&seq[o+l+1]===a;put(T,'frame',g,0,Y,X,c,s);if(f||!l||seq[o+l-1]!==a)put(T,'postL',g,0,Y,X,c,s);if(!b)put(T,'postR',g,0,Y,X,c,s);put(T,'wall',g,0,Y,X,wallCol(t,a),s);put(T,'dec'+a,g,0,Y,X,night1,s)}
+const build=(T,n,{dy=0,sq=1,fall=false,pop=1}={})=>{const{t,I}=T;T.n=n;const turn=T.turn=facing(T),seen=l=>Math.cos(l*STEP+turn)>-.3;const night1=new THREE.Color(1-.55*nf,1-.58*nf,1-.4*nf),DECK=new THREE.Color('#ffeccb').lerp(new THREE.Color(L.tower[t%5]),.25+.35*nf);T.tint=new THREE.Color(L.tower[t%5]);for(const k in I)I[k].count=0;const o=t*PER;
+ for(let l=Math.max(0,T.lo);l<n+(fall?1:0)&&l<=T.hi;l++){const y=BASE+l*RISE,w=wide(t,y),f=fall&&l===n;if(!seen(l)&&l<n-RING-1)continue;const s=l===n-1&&!fall?sq:f?1.12:1;const a=seq[o+l],g=l*STEP,Y=y+(f?dy:0),X=w*(1+(1-s)*.13),c=T.tint;put(T,'frame',g,0,Y,X,c,s);if(f||!l||seq[o+l-1]!==a)put(T,'postL',g,0,Y,X,c,s);if(f||l===n-1)put(T,'postR',g,0,Y,X,c,s);if(!seen(l))continue;put(T,'wall',g,0,Y,X,wallCol(t,a),s);put(T,'dec'+a,g,0,Y,X,night1,s)}
  for(let l=0;l<n;){const a=seq[o+l];let e=l;while(e+1<n&&seq[o+e+1]===a)e++;if(e<T.lo||l>T.hi){l=e+1;continue}
-  figures({put,T,C,a,l,e,n,o,t,pop,white:night1,steel,pic});
+  figures({put,T,seen,a,l,e,n,o,t,pop,pic});
   l=e+1}
- for(let l=Math.max(0,T.lo);l<n&&l<=T.hi;l++)if(opens(o+l+1)){const z=BASE+l*RISE,w=wide(t,z+.7),p=l===n-1?Math.max(.001,pop):1,k=shops(o+l+1)-1;put(T,'awnC',l*STEP,0,z+.72,w,AWN[k%AWN.length],p);put(T,'awnW',l*STEP,0,z+.72,w,'#fff8ee',p);if(!low)put(T,'sign'+k%SIGNS,(l-.38)*STEP,R*w+.27,z+.47,p*1.15,'#fff')}
+ for(let l=Math.max(0,T.lo);l<n&&l<=T.hi;l++)if(opens(o+l+1)&&seen(l)){const z=BASE+l*RISE,w=wide(t,z+.7),p=l===n-1?Math.max(.001,pop):1,k=shops(o+l+1)-1;put(T,'awnC',l*STEP,0,z+.8,w,AWN[k%AWN.length],p);put(T,'awnW',l*STEP,0,z+.8,w,'#fff8ee',p);if(!low)put(T,'sign'+k%SIGNS,(l-.42)*STEP,R*w+.2,z+.45,p*.95,'#fff')}
  // the open top is a roof terrace
  if(n<PER)for(let l=Math.max(0,n-RING+1);l<n;l++){const z=BASE+l*RISE,w=wide(t,z);put(T,'deck',l*STEP,0,z+(l===n-1?FH*(sq-1):0),w,DECK,1);if(rnd(o+l+77)<.34&&l<n-1)put(T,'pot',(l+.3)*STEP,R*w*.62,z+FH+.02,1.15,'#fff')}
  for(const k in I){I[k].instanceMatrix.needsUpdate=true;I[k].instanceColor.needsUpdate=true}
@@ -72,7 +73,8 @@ const build=(T,n,{dy=0,sq=1,fall=false,pop=1}={})=>{const{t,I}=T;T.n=n;const nig
  ren.shadowMap.needsUpdate=true;dirty=true};
 
 /* ---- surroundings ---- */
-const ground=new THREE.Mesh(new THREE.CircleGeometry(260,64).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({roughness:1}));ground.receiveShadow=true;scene.add(ground);
+// in rings: triangles that reach from the tower to the horizon are drawn inexactly and cut through its base
+const ground=new THREE.Mesh(new THREE.LatheGeometry([260,120,60,32,18,10,5,0].map(r=>new THREE.Vector2(r,0)),48),new THREE.MeshStandardMaterial({roughness:1}));ground.receiveShadow=true;scene.add(ground);
 const far=new THREE.InstancedMesh(rbox(1,1,1,.06).translate(0,.5,0),new THREE.MeshStandardMaterial({roughness:.9}),150),wood=new THREE.InstancedMesh(sph(1,12,9),new THREE.MeshStandardMaterial({roughness:.85}),70),lamps=new THREE.InstancedMesh(new THREE.PlaneGeometry(.34,.5),new THREE.MeshBasicMaterial({color:'#ffcf7a'}),900),cloud=new THREE.InstancedMesh(sph(1,16,12),new THREE.MeshStandardMaterial({roughness:1,emissive:'#fff',emissiveIntensity:.25}),40);
 wood.castShadow=wood.receiveShadow=true;{let li=0;const M=new THREE.Matrix4();for(let i=0;i<150;i++){const x=-85+rnd(i)*195,z=-42-rnd(i+300)*50,w=3+rnd(i+60)*4,h=3+rnd(i+90)**2*20;M.makeScale(w,h,w).setPosition(x,0,z);far.setMatrixAt(i,M);for(let j=0;j<6;j++){M.makeTranslation(x+(Math.floor(rnd(i*9+j)*4)-1.5)*w*.21,1+Math.floor(rnd(i*7+j*3)*(h-1.5)),z+w/2+.03);lamps.setMatrixAt(li++*7%900,M)}}
  for(let i=0;i<70;i++){let x=-22+rnd(i+500)*66;const z=i<30?5+rnd(i+700)*4:-7-rnd(i+700)*11;if(i<30&&Math.abs(x)<5)x+=x<0?-5:5;const s=.45+rnd(i+800)*.75;M.makeScale(s,s*1.15,s).setPosition(x,s*.95,z);wood.setMatrixAt(i,M)}
@@ -93,7 +95,7 @@ const setTime=h=>{hour=h;const[a,b]=sunTimes();const q=Math.min(h-a,b-h),k=q>=1.
  const u=Math.min(1,Math.max(0,(h-a)/(b-a))),day=new THREE.Vector3(lerp(-44,44,u),16+34*Math.sin(u*Math.PI),40);sunDir.copy(day).lerp(new THREE.Vector3(-26,42,40),nf);
  lamps.count=Math.round(900*nf);lamps.visible=nf>.01;stars.material.opacity=nf;stars.visible=nf>.01;cloud.material.color.set('#fff').lerp(C.set('#3b2b86'),nf);cloud.material.emissiveIntensity=.25*(1-nf);puffs.material.color.copy(cloud.material.color);puffs.material.emissiveIntensity=.3*(1-nf);scene.environmentIntensity=.25*nf;ren.toneMappingExposure=L.exp;bitsM.material.emissive.set('#ffc46b').multiplyScalar(nf);if(bloom)bloom.strength=.34*nf;
  for(const T of towers)dress(T);ren.shadowMap.needsUpdate=true;dirty=true};
-const dress=T=>{for(const m of[T.mb,T.mf]){const f=m===T.mf,u=m.userData;m.roughness=f?.55:lerp(.82,.3,nf);u.glow.value=nf*(f?.42:.1);u.amp.value=still?0:lerp(.085,.04,nf);u.pulse.value=lerp(.12,f?.9:2.2,nf)}T.mp.userData.glow.value=lerp(.72,1,nf);C.set(L.tower[T.t%5]);const c=C.clone();T.core.material.color.copy(c).multiplyScalar(L.core);T.plinth.material.color.copy(c).multiplyScalar(lerp(.86,1.1,nf));refresh(T)};
+const dress=T=>{for(const m of[T.mb,T.mf]){const f=m===T.mf,u=m.userData;m.roughness=f?.55:lerp(.82,.3,nf);u.glow.value=f?lerp(.17,.42,nf):nf*.1;u.amp.value=still?0:lerp(.085,.04,nf);u.pulse.value=lerp(.12,f?.9:2.2,nf)}T.mp.userData.glow.value=lerp(.72,1,nf);C.set(L.tower[T.t%5]);const c=C.clone();T.core.material.color.copy(c).multiplyScalar(L.core);T.plinth.material.color.copy(c).multiplyScalar(lerp(.86,1.1,nf));refresh(T)};
 const clockNow=()=>{const d=new Date();return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600};
 
 /* ---- people: a crowd on the open top of the tower, walkers round every tower, newcomers on umbrellas ---- */
@@ -105,11 +107,20 @@ const topSpot=(T,l,da,rad)=>{const y=BASE+l*RISE,a=(l+da)*STEP+T.spin,w=wide(T.t
 const folk=t=>{body.count=headM.count=hairM.count=brolly.count=armM.count=0;const e=t-cheer,joy=still?0:Math.max(0,1-e/2.6);
  for(const T of towers){const m=Math.min(26,6+Math.floor(T.n/12));for(let i=0;i<m;i++){const id=T.t*50+i+900,d=rnd(id)<.5?1:-1,a=rnd(id+9)*6.28+(still?0:t*d*(.05+rnd(id+4)*.07)),r=3.2+rnd(id+2)*1.1;stand(id,T.g.position.x+Math.sin(a)*r,still?0:Math.abs(Math.sin(t*5+id))*.035,T.g.position.z+Math.cos(a)*r,a+d*Math.PI/2,1.12,1,joy>.1&&rnd(id)<.6?1:0,still?0:Math.sin(t*5+id)*.7)}
   if(T.n===PER&&T.roof.visible){const y=T.roof.position.y+.52,w=T.roof.scale.x,party=crown&&crown.T===T;for(let i=0;i<9;i++){const id=T.t*70+i+4000,a=i*.698+(still?0:t*.05);stand(id,T.g.position.x+Math.sin(a)*1.98*w,y*1+(party?Math.abs(Math.sin(t*9+id))*.3:0),T.g.position.z+Math.cos(a)*1.98*w,a+Math.PI/2,1.12,1,party?1:0,still?0:Math.sin(t*4+id)*.5)}}
-  // on the balconies of the street
-  if(!low&&T.g.visible)for(let l=Math.max(0,T.lo);l<Math.min(T.n,T.hi);l++){const k=T.t*PER+l;if(seq[k]===1&&seq[k+1]===1&&l<T.n-1){const id=k*3+7000,a=(l+.32+(still?0:Math.sin(t*.35+id)*.2))*STEP+T.spin,z=BASE+l*RISE,rr=R*wide(T.t,z)+.24;stand(id,T.g.position.x+Math.sin(a)*rr,z+.2+(a-l*STEP-T.spin)/STEP*RISE,T.g.position.z+Math.cos(a)*rr,a+(Math.cos(t*.35+id)>0?1:-1)*1.1,.9,1,0,still?0:Math.sin(t*5+id)*.6)}}
   if(T.n<PER&&T.t===curT()){const done=T.n,skip=guests.length?1:0;for(let i=skip;i<Math.min(done,RING-1);i++){const l=done-1-i,c=1+Math.floor(rnd(l+T.t*400)*3);for(let q=0;q<c;q++){const id=l*4+q+T.t*1300,[x,y,z,a]=topSpot(T,l,(q-(c-1)/2)*.29+(rnd(id)-.5)*.08,1.45+rnd(id+1)*.4);const hq=t-hitAt-(hitL-l)*.035,hop=still||hq<0||hq>.42?0:Math.sin(hq/.42*Math.PI);stand(id,x,y+.03+hop*.3+joy*Math.abs(Math.sin(e*(8+rnd(id)*3)+id))*.26+(still?0:Math.max(0,Math.sin(t*1.3+id*2))**14*.07),z,a+(rnd(id+3)-.5)*1.2+(still?0:Math.sin(t*.6+id)*.35),1.12,1,Math.max(hop,joy>.05&&rnd(id+6)<.8?Math.min(1,joy*3):0),0)}}}}
  let live=false;guests=guests.filter(g=>{const k=t-g.at;if(k<0)return live=true;if(!g.in&&(k>=g.dur||still)){g.in=true;g.f?.()}const[x,y,z,a]=topSpot(g.T,g.l,g.da,g.r);if(k<g.dur&&!still){live=true;const u=1-k/g.dur,h=u*g.h,sx=Math.sin(k*2.4+g.id)*.32*u;stand(g.id,x+sx,y+h,z,a+Math.sin(k*2)*.5,1.2,1,1,Math.sin(k*9)*.3);FM.compose(FP.set(x+sx,y+h+.12,z),FQ.setFromAxisAngle(UP,k),FS.setScalar(1.2*Math.min(1,k*5)));brolly.setMatrixAt(brolly.count,FM);brolly.setColorAt(brolly.count,C.set(WEAR[g.id%8]));brolly.count++}else{const j=k-g.dur,s=1.2*(g.gone?Math.max(0,Math.min(1,1-(t-g.gone)/.35)):1);live||=j<1.5||!!g.gone;stand(g.id,x,y+Math.abs(Math.sin(j*8))*.22*Math.max(0,1-j/1.3),z,a+Math.sin(j*3)*.3*Math.exp(-j)+Math.sin(t*.6+g.id)*.3,s,1-.35*Math.exp(-9*j)*Math.cos(j*26),Math.max(0,1-j/1.2))}return!g.gone||t<g.gone+.4});
  for(const m of[body,headM,hairM,brolly,armM]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.material.emissive.set('#8a70ff').multiplyScalar(.28*nf)}return live||joy||t-hitAt<.9};
+
+/* ---- sharpness ---- */
+// As sharp as the screen whenever nothing moves. While something moves: a step down after a second of slow frames, first fewer pixels, then no
+// shadows and no glow, and up again after a while of fast ones. A step that was too slow is not tried again until the skyline is opened anew
+const most=Math.min(3,devicePixelRatio||1),steps=[most,...[2.5,2,1.5].filter(x=>x<most)].map(r=>({r}));steps.push({r:Math.min(1.5,most),light:true},{r:1,light:true});
+let level=0,best=0,sharp=false,frames=0,spent=0,fast=0,skip=60,calm=0,moves=0;const ratio=()=>sharp?most:steps[level].r;
+const redo=()=>{const p={...P};resize();Object.assign(P,p);skip=8;frames=spent=0};
+const setLevel=i=>{level=i;const l=!!steps[i].light;if(l!==light){light=l;ren.shadowMap.enabled=sun.castShadow=!l;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});ren.shadowMap.needsUpdate=true}redo()};
+const measure=(busy,dt)=>{if(!busy){moves=0;calm+=dt;if(calm>.6&&!sharp&&level){sharp=true;redo();dirty=true}return}
+ if(++moves<3)return;calm=0;if(sharp){sharp=false;redo()}if(skip>0){skip--;return}if(dt>.4)return;frames++;spent+=dt;if(spent<1||frames<6)return;const mean=spent/frames;frames=spent=0;
+ if(mean>.024){fast=0;if(level<steps.length-1){best=level+1;setLevel(mean>.05?Math.min(steps.length-1,level+2):level+1)}}else if(mean<.0185&&level>best&&++fast>4){fast=0;setLevel(level-1)}};
 
 /* ---- camera ---- */
 let view='menu',focus=0,vw=1,vh=1,dirty=true;const P={x:0,y:0,z:0,d:60,p:.1},Q={...P};
@@ -117,7 +128,7 @@ const topY=T=>BASE+T.n*RISE+FH;
 const curT=()=>Math.max(0,Math.floor((seq.length-1)/PER));
 // menu: everything built so far; room: close to the top of tower t
 const aim=(v=view,t=focus)=>{view=v;focus=t;const T=towers[t],a=vw/vh,tn=Math.tan(cam.fov*Math.PI/360),free=Math.max(.2,1-(pads[0]+pads[1])/vh),fit=(w,h)=>Math.max(w/2/tn/a,h/2/tn/free),[x,z]=spot(t);
- if(v==='room'){Q.x=x;Q.z=z;Q.y=Math.max(1.7,topY(T)-(T.n===PER?-1.2:1.5));if(T.n<PER)Q.y+=.75;Q.d=fit(5.7,T.n===PER?9:6.4);Q.p=.32}
+ if(v==='room'){Q.x=x;Q.z=z;Q.y=Math.max(1.7,topY(T)-(T.n===PER?-1.2:1.5));if(T.n<PER)Q.y+=.75;Q.d=fit(5.7,T.n===PER?9:6.4);Q.p=.27}
  if(v==='menu'&&towers.length<2){const h=Math.max(5,topY(T)+(T.n===PER?5:1.6));Q.x=x;Q.z=z;Q.y=h/2;Q.d=fit(7.6,h+.8);Q.p=.17}
  else if(v==='menu'){const n=towers.length,w=Math.min(n,5);Q.x=spot(n-1)[0]-(w-1)*3.7;Q.z=-1;Q.y=(HT+5)/2+(a<.8?1:0);Q.d=fit((w-1)*7.4+6.4,HT+8);Q.p=.13}dirty=true};
 // high: 0 to 1, close to the top of a tall tower; the haze takes the colour of the sky and clouds hang around
@@ -127,8 +138,8 @@ let high=0;const place=()=>{const d=P.d;{const hh=d*Math.tan(cam.fov*Math.PI/360
  cam.position.set(P.x,P.y+Math.sin(P.p)*d,P.z+Math.cos(P.p)*d);cam.lookAt(P.x,P.y,P.z);const s=Math.min(40,Math.max(7,d*.36)),k=sun.shadow.camera;
  scene.fog.near=d+5-high*2;scene.fog.far=d+(view==='room'?62:95)-high*34;scene.fog.color.set(L.fog).lerp(C.set(L.sky[1]).lerp(new THREE.Color(L.sky[0]),.35),high*.9);puffs.position.set(P.x,P.y,P.z);puffs.visible=high>.02;puffs.material.opacity=high*lerp(.95,.5,nf);
  if(k.top!==s){k.left=k.bottom=-s;k.right=k.top=s;k.near=1;k.far=160;k.updateProjectionMatrix()}sun.target.position.set(P.x,P.y,P.z);sun.position.set(P.x,P.y,P.z).add(sunDir)};
-const resize=()=>{vw=innerWidth;vh=innerHeight;const r=Math.min(light?1:2,devicePixelRatio||1);ren.setPixelRatio(r);ren.setSize(vw,vh,false);cam.aspect=vw/vh;const off=(pads[1]-pads[0])/2;cam.setViewOffset(vw,vh,0,off,vw,vh);cam.updateProjectionMatrix();
- if(!composer){const rt=new THREE.WebGLRenderTarget(vw*r,vh*r,{type:THREE.HalfFloatType,samples:4});composer=new EffectComposer(ren,rt);composer.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new THREE.Vector2(vw/2,vh/2),.34,.5,.8);composer.addPass(bloom);composer.addPass(new OutputPass());bloom.strength=.34*nf}composer.setPixelRatio(r);composer.setSize(vw,vh);bloom.setSize(vw*r/2,vh*r/2);aim();if(!act)Object.assign(P,Q)};
+const resize=()=>{vw=innerWidth;vh=innerHeight;const r=ratio();ren.setPixelRatio(r);ren.setSize(vw,vh,false);cam.aspect=vw/vh;const off=(pads[1]-pads[0])/2;cam.setViewOffset(vw,vh,0,off,vw,vh);cam.updateProjectionMatrix();
+ if(!composer){const rt=new THREE.WebGLRenderTarget(vw*r,vh*r,{type:THREE.HalfFloatType,samples:most>2?2:4});composer=new EffectComposer(ren,rt);composer.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new THREE.Vector2(vw/2,vh/2),.34,.5,.8);composer.addPass(bloom);composer.addPass(new OutputPass());bloom.strength=.34*nf}composer.setPixelRatio(r);composer.setSize(vw,vh);bloom.setSize(vw*r/2,vh*r/2);aim();if(!act)Object.assign(P,Q)};
 
 /* ---- sound ---- */
 let ac,combo=0;const NOTE=[0,2,4,7,9,12,14,16,19,21,24];
@@ -155,7 +166,7 @@ const payday=()=>{const n=seq.length,b=shops(n);if(b)for(const X of towers)for(c
  const seen=[];for(const X of towers)for(let l=X.n-1;l>=0;l--)if(opens(X.t*PER+l+1)){const a=l*STEP+X.spin;if(Math.cos(a)<.15)continue;const y=BASE+l*RISE+.6,v=new THREE.Vector3(X.g.position.x+Math.sin(a)*2.4,y,X.g.position.z+Math.cos(a)*2.4).project(cam);const x=(v.x+1)/2*vw,q=(1-v.y)/2*vh;if(x>0&&x<vw&&q>pads[0]&&q<vh-pads[1])seen.push([x,q])}
  const c=Math.min(b,12);for(let i=0;i<c;i++){const v=Math.floor(b*(i+1)/c)-Math.floor(b*i/c),p=seen.length?seen[i%seen.length]:[vw/2+(rnd(i+n)-.5)*120,vh-pads[1]-20];on.coin(p[0],p[1],v,i+1);if(i%2===0)ping(i%8+2,.1+i*.075)}};
 // a new rank: confetti, and the page shows its name in big letters
-const promote=n=>{on.rank?on.rank(rank(n),people(n)):on.say(rank(n));cheer=now();const T=towers[curT()];if(!quiet)for(let i=0;i<120;i++){const a=rnd(i+n)*6.28,q=1+rnd(i+50)*3.4;bits.push({p:[T.g.position.x,topY(T)+.2,T.g.position.z],v:[Math.sin(a)*q,4+rnd(i+90)*5,Math.cos(a)*q],g:8,s:.05+rnd(i)*.06,l:1.8+rnd(i+7),m:2.4,c:FIG[3][i%5]})}[0,2,4,5,7,9].forEach((k,i)=>ping(k,i*.09))};
+const promote=n=>{on.rank?on.rank(rank(n),people(n)):on.say(rank(n));cheer=now();const T=towers[curT()];if(!quiet)for(let i=0;i<120;i++){const a=rnd(i+n)*6.28,q=1+rnd(i+50)*3.4;bits.push({p:[T.g.position.x,topY(T)+.2,T.g.position.z],v:[Math.sin(a)*q,4+rnd(i+90)*5,Math.cos(a)*q],g:8,s:.05+rnd(i)*.06,l:1.8+rnd(i+7),m:2.4,c:CONFETTI[i%5]})}[0,2,4,5,7,9].forEach((k,i)=>ping(k,i*.09))};
 const welcome=()=>{const n=seq.length,T=towers[curT()],l=(n-1)%PER,m=Math.min(8,3+Math.floor(shops(n)/7)),from=people(n-1),to=people(n),t=now();guests=[];if(l<PER-1)for(let i=0;i<m;i++)guests.push({T,l:Math.max(0,l-[0,1,0,2][i%4]),id:n*9+i,da:((i*.37)%1-.5)*.75,r:1.3+(i%2)*.36,h:1.5+rnd(n+i)*.9,at:t+.25+i*.09,dur:1.05+rnd(n*3+i)*.45,f:()=>{count(Math.max(shown,Math.round(from+(to-from)*(i+1)/m)));ping(i%6+3)}});
  const own=n;after(still?0:1.35,()=>{if(seq.length===own){count(to);cheer=now();payday()}});if(opens(n))after(.5,()=>on.say({en:shopName(n).en+' opened: +1 coin on every win',de:shopName(n).de+' ist offen: +1 Münze pro Sieg'}));if(rank(n).en!==rank(n-1).en)after(1.9,()=>promote(n))};
 
@@ -172,8 +183,8 @@ const flowStep=t=>{const due=later.filter(x=>x.t<=t);later=later.filter(x=>x.t>t
 const reset=()=>{later=[];guests=[];bits=[];morph=act=crown=hover=done=null;show=1;seq.length=won;while(towers.length>curT()+1)scene.remove(towers.pop().g);for(let t=0;t<=curT();t++){const T=towers[t]||Tower(t);T.n=Math.max(0,Math.min(PER,won-t*PER));dress(T)}count(people(won))};
 const spring=t=>1-Math.exp(-7*t)*Math.cos(25*t);
 const step=(t,dt)=>{if(act){const e=Math.max(0,t-act.at);if(!act.hit&&t>=act.at+act.fall)impact();if(!act.hit){const k=act.fall?e/act.fall:1;build(act.T,act.l,{fall:true,dy:(1-k*k)*HOV})}else{const h=t-act.hitAt,D=.85;if(h>=D||still)finish();else{const soft=look==='night'?.12:.36;show=Math.min(1,Math.max(0,(h-.12)/.62));build(act.T,act.T.n,{sq:1-soft*Math.exp(-7.5*h)*Math.cos(h*24),pop:seq[seq.length-1]===0?Math.min(1,1-(1-Math.min(1,h/.6))**3):h<.07?.001:spring(h-.07)})}}}
- if(crown){const e=t-crown.at,T=crown.T;if(e>0){T.roof.visible=true;const k=Math.min(1,e/.5),y=BASE+(PER-1)*RISE+FH-.02;T.roof.position.y=y+(1-k*k)*9;const s=Math.max(.92,wide(T.t,y));T.roof.scale.set(s,s,s);if(k===1){if(!crown.hit){crown.hit=e;thud(1.4);[0,2,3,5,7].forEach((n,i)=>ping(n,.08+i*.1));T.mb.userData.wt.value=T.mf.userData.wt.value=0;T.mb.userData.wy.value=T.mf.userData.wy.value=y;if(!quiet)for(let i=0;i<170;i++){const a=rnd(i)*6.28,s=2+rnd(i+50)*5;bits.push({p:[T.g.position.x,y+2,T.g.position.z],v:[Math.sin(a)*s,5+rnd(i+90)*8,Math.cos(a)*s],g:9,s:.09+rnd(i)*.09,l:2.2+rnd(i+7),m:3,c:FIG[3][i%5]})}on.say({en:`Tower ${T.t+1} is finished! Most played: ${names[T.best].en}`,de:`Turm ${T.t+1} ist fertig! Am meisten gespielt: ${names[T.best].de}`})}const h=e-crown.hit;T.roof.scale.y=s*(1-.35*Math.exp(-6*h)*Math.cos(h*20));if(h>1.7){T.roof.scale.y=s;crown=null;aim('menu',T.t);after(1,()=>done?.())}}ren.shadowMap.needsUpdate=true}}
- for(const T of towers){const u=T.mb.userData.wt;if(u.value<4){u.value+=dt;T.mf.userData.wt.value=u.value}const d=T.want-T.spin;if(Math.abs(d)>.0005){T.spin+=d*(still?1:1-Math.exp(-dt*7));T.g.rotation.y=T.spin;T.top.rotation.y=-T.spin;ren.shadowMap.needsUpdate=true;dirty=true}}
+ if(crown){const e=t-crown.at,T=crown.T;if(e>0){T.roof.visible=true;const k=Math.min(1,e/.5),y=BASE+(PER-1)*RISE+FH-.02;T.roof.position.y=y+(1-k*k)*9;const s=Math.max(.92,wide(T.t,y));T.roof.scale.set(s,s,s);if(k===1){if(!crown.hit){crown.hit=e;thud(1.4);[0,2,3,5,7].forEach((n,i)=>ping(n,.08+i*.1));T.mb.userData.wt.value=T.mf.userData.wt.value=0;T.mb.userData.wy.value=T.mf.userData.wy.value=y;if(!quiet)for(let i=0;i<170;i++){const a=rnd(i)*6.28,s=2+rnd(i+50)*5;bits.push({p:[T.g.position.x,y+2,T.g.position.z],v:[Math.sin(a)*s,5+rnd(i+90)*8,Math.cos(a)*s],g:9,s:.09+rnd(i)*.09,l:2.2+rnd(i+7),m:3,c:CONFETTI[i%5]})}on.say({en:`Tower ${T.t+1} is finished! Most played: ${names[T.best].en}`,de:`Turm ${T.t+1} ist fertig! Am meisten gespielt: ${names[T.best].de}`})}const h=e-crown.hit;T.roof.scale.y=s*(1-.35*Math.exp(-6*h)*Math.cos(h*20));if(h>1.7){T.roof.scale.y=s;crown=null;aim('menu',T.t);after(1,()=>done?.())}}ren.shadowMap.needsUpdate=true}}
+ for(const T of towers){const u=T.mb.userData.wt;if(u.value<4){u.value+=dt;T.mf.userData.wt.value=u.value}const d=T.want-T.spin;if(Math.abs(d)>.0005){T.spin+=d*(still?1:1-Math.exp(-dt*7));T.g.rotation.y=T.spin;T.top.rotation.y=-T.spin;ren.shadowMap.needsUpdate=true;dirty=true}if(T.g.visible&&Math.abs(Math.sin((facing(T)-T.turn)/2))>.07)refresh(T)}
  {const d=(view==='room'?Math.min(1,Math.max(0,(P.y-2)/7)):0)-high;if(Math.abs(d)>.002){high+=d*(still?1:1-Math.exp(-dt*5));dirty=true}}
  const k=still?1:1-Math.exp(-dt*4.2);let mv=0;for(const i in P){const d=Q[i]-P[i];mv+=Math.abs(d);P[i]+=d*k}if(mv>.002){dirty=true;ren.shadowMap.needsUpdate=true}
  bits=bits.filter(b=>{b.l-=dt;b.v[1]-=b.g*dt;const dr=Math.exp(-dt*(b.g<0?3.4:.6));for(let i=0;i<3;i++){b.v[i]*=dr;b.p[i]+=b.v[i]*dt}return b.l>0}).slice(-260);
@@ -181,9 +192,8 @@ const step=(t,dt)=>{if(act){const e=Math.max(0,t-act.at);if(!act.hit&&t>=act.at+
  const re=(t-ringAt)/.5;ring.visible=re<1&&!still;if(ring.visible){const s=R*1.02+re*1.7;ring.scale.set(s,1,s);ring.material.opacity=(1-re)*(look==='night'?1:.7);ring.material.color.set(look==='night'?'#ffb3f0':'#fff')}
  return act||crown||bits.length||ring.visible||towers.some(T=>T.mb.userData.wt.value<2)};
 let lt=now(),lp=0,slow=0,running=0;const draw=()=>{place();if(nf>.02&&!light)composer.render();else ren.render(scene,cam)};
-const loop=id=>{if(id!==running)return;requestAnimationFrame(()=>loop(id));const t=now(),dt=Math.min(.04,t-lt);lt=t;const crowd=folk(t),flowing=flowStep(t),busy=step(t,dt)||flowing||crowd;if(id!==running)return;
- // slow phone: fewer pixels, no shadows, no glow
- if(busy&&!light&&dt>=.039&&++slow>24){light=true;ren.shadowMap.enabled=false;sun.castShadow=false;const p={...P};resize();Object.assign(P,p)}if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty||!still&&t-lp>.05){draw();lp=t;dirty=false}};
+const loop=id=>{if(id!==running)return;requestAnimationFrame(()=>loop(id));const t=now(),real=t-lt,dt=Math.min(.04,real);lt=t;const crowd=folk(t),flowing=flowStep(t),busy=step(t,dt)||flowing||crowd;if(id!==running)return;
+ measure(busy||dirty,real);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty||!still&&t-lp>.05){draw();lp=t;dirty=false}};
 
 /* ---- hands: a sideways drag turns the tower, a tap goes close to its top and back ---- */
 const ptr=new Map();let moved=0;
@@ -196,7 +206,7 @@ hands.addEventListener('pointerup',e=>{if(!ptr.delete(e.pointerId)||moved>5||hov
 /* ---- what the menu uses ---- */
 let clock=0,first=true;const sync=()=>{if(now()-clock>30&&!morph&&!act){clock=now();setTime(clockNow())}};setInterval(()=>running&&sync(),5000);setInterval(()=>running&&!document.hidden&&sized(),500);
 const sized=()=>{if(innerWidth&&(vw!==innerWidth||vh!==innerHeight)){resize();return true}};addEventListener('resize',()=>{if(running)sized()});
-const start=()=>{sized();sync();if(!running){running=now()+1;lt=now();dirty=true;loop(running)}},stop=()=>{running=0};
+const start=()=>{sized();sync();if(!running){running=now()+1;lt=now();skip=60;best=0;dirty=true;loop(running)}},stop=()=>{running=0};
 const pad=(top,bottom)=>{if(pads[0]===top&&pads[1]===bottom)return;pads=[top,bottom];const p={...P};resize();Object.assign(P,p)};
 const api={
  // the rooms in the order they were won, as game ids; known: see levels() in rules.js
@@ -213,6 +223,6 @@ const api={
  open(el){el.style.visibility='';return new Promise(ok=>go(el,false,.46,()=>{shape(el,0);ok()}))},
  stop,wake,tone:tone2,get running(){return!!running},get won(){return won},
  // for tests and demo.html
- setTime(h){clock=1e9;setTime(h)},T:{towers,P,Q,ren,scene,get light(){return light},get view(){return view}},
+ setTime(h){clock=1e9;setTime(h)},T:{towers,P,Q,ren,scene,get light(){return light},get sharp(){return[level,ratio()]},get view(){return view}},
 };
 Tower(0);resize();setTime(clockNow());clock=now();return api}
