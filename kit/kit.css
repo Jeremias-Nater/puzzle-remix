@@ -35,6 +35,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 #powers #k-again,#powers #k-skip{width:46px;height:46px;align-self:end;border-radius:14px;padding:0;grid-template-rows:1fr}
 #powers #k-skip.free{background:var(--go);color:var(--goink)}
 #powers #k-again svg,#powers #k-skip svg{width:24px;height:24px}
+@media (max-width:359px){#powers{gap:5px}#powers button{width:62px}}
 #top{z-index:7}.carded #slot{visibility:hidden} /* menu and coins stay in reach over a card */
 #card{position:fixed;inset:0;z-index:5;display:grid;overflow:auto;padding:calc(var(--t) + 64px) 16px calc(var(--b) + 16px);background:rgba(10,6,20,.55)}
 #card>div{margin:auto;width:min(380px,100%);display:grid;gap:14px;background:var(--panel);border-radius:26px;padding:24px;text-align:center;animation:pop .38s cubic-bezier(.2,1.5,.4,1)}

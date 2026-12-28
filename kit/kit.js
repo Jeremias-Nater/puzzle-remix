@@ -109,8 +109,8 @@ export function play(game) {
     coins = n; box.lastElementChild.textContent = n; if (!inside) save('remix-coins', n); drawPowers();
   }
   function spend(n) { showCoins(coins - n); tell('spend', {n}) }
-  let hintTimer = 0;
-  function hint(text, ms) { clearTimeout(hintTimer); $('k-hint').hidden = !text; if (text) $('k-hint').textContent = say(text); if (ms) hintTimer = setTimeout(() => hint(''), ms) }
+  let hintTimer = 0, lasting = ''; // a text with a time gives way to the lasting one again
+  function hint(text, ms) { clearTimeout(hintTimer); if (!ms) lasting = text; $('k-hint').hidden = !text; if (text) $('k-hint').textContent = say(text); if (ms) hintTimer = setTimeout(() => hint(lasting), ms) }
   function tooPoor() { const b = $('k-coins'); b.className = ''; void b.offsetWidth; b.className = 'poor'; chime.nope(); hint(T.poor, 2600) }
 
   function drawPowers() {

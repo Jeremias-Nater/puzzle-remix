@@ -9,7 +9,7 @@ const T = {
   resting: {en: 'On a break', de: 'Macht Pause'}, rests: {en: '{0} takes a break.', de: '{0} macht Pause.'}, undo: {en: 'Undo', de: 'Rückgängig'},
   open: {en: 'Level in progress', de: 'Level läuft'},
   broken: {en: '{0} could not start. Here is another game.', de: '{0} konnte nicht starten. Hier kommt ein anderes Spiel.'},
-  same: {en: 'Another {0}', de: 'Nochmal {0}'}, change: {en: 'Switch to', de: 'Wechsle zu'}, more: {en: 'Show another game', de: 'Anderes Spiel zeigen'},
+  same: {en: 'Another {0}', de: 'Nochmal {0}'}, change: {en: 'Switch to', de: 'Wechsle zu'},
   folk: {en: 'residents', de: 'Bewohner'}, wins: {en: '{0} levels won', de: '{0} Level geschafft'}, shops: {en: '{0} shops: +{0} coins on every win', de: '{0} Läden: +{0} Münzen pro Sieg'}, shop: {en: '1 shop: +1 coin on every win', de: '1 Laden: +1 Münze pro Sieg'},
   sound: {en: 'Sound', de: 'Ton'}, vib: {en: 'Vibration', de: 'Vibration'},
 };
@@ -26,15 +26,14 @@ if (!ids.includes(state.current) || isPaused(state, state.current)) goTo(state, 
 
 /* ---------- menu ---------- */
 const I = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
-// two ways on: more of the game played last (big), or another one: state.alt, the next in turn each time more of the same is chosen.
-// The button beside it goes through all games, also those on a break
-let alt = null, looking = false;
+// two ways on: more of the game played last (big), or another one: state.alt, which moves on after every level that is won or skipped
 const again = () => ids.includes(state.played) && !isPaused(state, state.played) ? state.played : state.current;
+const nextAlt = id => following(state, active(state, ids), state.alt, id) || following(state, ids, id, id);
 function drawNext() {
-  const id = again(), name = say(byId(id).name), level = t('level', state.number + 1); alt ??= state.alt; if (alt === id || !ids.includes(alt) || isPaused(state, alt) && !looking) alt = following(state, active(state, ids), alt === id ? id : alt, id) || following(state, ids, id, id); state.alt = alt;
+  const id = again(), name = say(byId(id).name), level = t('level', state.number + 1); let {alt} = state; if (alt === id || !ids.includes(alt) || isPaused(state, alt)) alt = state.alt = nextAlt(id);
   const plain = live(id) || !state.played; $('play').dataset.id = id; $('play').firstElementChild.textContent = plain ? t(live(id) ? 'resume' : 'play') : t('same', name); $('play').lastElementChild.textContent = plain ? level + ' · ' + name : level;
   $('alt').hidden = !alt; if (!alt) return; const g = byId(alt), line = isPaused(state, alt) ? t('resting') : live(alt) ? t('open') : '';
-  $('other').dataset.id = alt; $('other').firstChild.src = g.path + '/' + g.cover; $('other').lastChild.innerHTML = '<small></small><b></b>'; $('other').querySelector('small').textContent = t('change') + (line ? ' · ' + line : ''); $('other').querySelector('b').textContent = say(g.name); $('b-mix').hidden = ids.length < 3;
+  $('other').dataset.id = alt; $('other').firstChild.src = g.path + '/' + g.cover; $('other').lastChild.innerHTML = '<small></small><b></b>'; $('other').querySelector('small').textContent = t('change') + (line ? ' · ' + line : ''); $('other').querySelector('b').textContent = say(g.name);
 }
 function drawShops(n) { const k = shops(n); $('t-shops').textContent = k ? k > 1 ? t('shops', k) : t('shop') : '' }
 function drawHome() {
@@ -44,10 +43,8 @@ function drawHome() {
   $('b-snd').innerHTML = I(sound ? '<path d="M4 10v4h4l5 4V6l-5 4zM16.500 9a4 4 0 0 1 0 6"/>' : '<path d="M4 10v4h4l5 4V6l-5 4zM17 10l4 4M21 10l-4 4"/>'); $('b-snd').ariaLabel = t('sound'); $('b-snd').ariaPressed = sound;
   $('b-vib').hidden = !navigator.vibrate || !navigator.maxTouchPoints; $('b-vib').innerHTML = I('<rect x="8" y="4" width="8" height="16" rx="2"/>' + (vib ? '<path d="M4.500 9v6M19.500 9v6"/>' : '<path d="M4 4l16 16"/>')); $('b-vib').ariaLabel = t('vib'); $('b-vib').ariaPressed = vib;
 }
-$('b-mix').innerHTML = I('<path d="M4 7h3.500c5 0 4.500 10 9.500 10h3M4 17h3.500c1.700 0 2.700-1.200 3.500-2.700M13.500 9.700C14.300 8.200 15.300 7 17 7h3M17.500 4L20.500 7l-3 3M17.500 14l3 3-3 3"/>'); $('b-mix').ariaLabel = t('more');
-$('b-mix').onclick = () => { looking = true; alt = following(state, ids, alt, again()); drawNext(); looking = false };
-$('other').onclick = () => { sky?.wake(); pick(state, alt); show(alt) };
-$('play').onclick = () => { sky?.wake(); const id = again(); if (!live(id) && state.played) state.alt = following(state, active(state, ids), alt, id); show(id) };
+$('other').onclick = () => { sky?.wake(); pick(state, state.alt); show(state.alt) };
+$('play').onclick = () => { sky?.wake(); show(again()) };
 $('b-snd').onclick = () => { sound = !sound; save('sound', sound ? 1 : 0); drawHome() };
 $('b-vib').onclick = () => { vib = !vib; save('vib', vib ? 1 : 0); drawHome() };
 let noteTimer = 0; const noNote = () => { $('note').hidden = true; clearTimeout(noteTimer) };
@@ -119,7 +116,7 @@ async function show(id) {
 }
 function begin(f) {
   const info = {coins, number: state.number + 1, sound, vib, others: others()}; frames.delete(f.id); frames.set(f.id, f); // the latest last
-  if (f.on) send(f, 'pause', {on: false, ...info}); else { f.on = true; send(f, 'start', {...info, city: true, insets: insets()}) } state.played = f.id; alt = null; store();
+  if (f.on) send(f, 'pause', {on: false, ...info}); else { f.on = true; send(f, 'start', {...info, city: true, insets: insets()}) } state.played = f.id; store();
 }
 function broken(f) { close(f); note(t('broken', say(byId(f.id).name))); failed.push(f.id); const left = active(state, ids).filter(i => !failed.includes(i)); if (left.length) return show(left[0]); failed = []; home() }
 // the same with the skyline: the level on the stage flies off, the block of the next one comes and opens
@@ -141,10 +138,10 @@ async function build(f, gain) {
   if (!sky) return home();
   due = coins - gain.before; drawHome(); purse(gain.before); folk(people(tower.length - 1)); drawShops(tower.length - 1); $('next').className = 'off'; $('home').hidden = false; $('sky').hidden = false; f.el.className = 'moving';
   await sky.land(f.el, f.id, gain.level, ...PADS); if (n !== turn) return;
-  f.el.className = 'wait'; f.el.style.cssText = ''; drawShops(tower.length); $('next').className = ''; if (alt) open(alt);
+  f.el.className = 'wait'; f.el.style.cssText = ''; drawShops(tower.length); $('next').className = ''; if (state.alt) open(state.alt);
 }
 function home() {
-  turn++; leaving = false; due = 0; noNote(); alt = null; $('next').className = ''; $('say').className = ''; if (stage) { stage.el.style.cssText = ''; stage.el.className = '' } if (sky && sky.won !== tower.length) sky.set(tower); if (stage?.on) send(stage, 'pause', {on: true}); tidy(stage?.on ? stage : null);
+  turn++; leaving = false; due = 0; noNote(); $('next').className = ''; $('say').className = ''; if (stage) { stage.el.style.cssText = ''; stage.el.className = '' } if (sky && sky.won !== tower.length) sky.set(tower); if (stage?.on) send(stage, 'pause', {on: true}); tidy(stage?.on ? stage : null);
   $('stage').hidden = true; $('wipe').className = ''; $('home').hidden = false; drawHome(); cityMenu();
   $('home').inert = true; setTimeout(() => $('home').inert = false, 350); // the second tap of a double tap is not for the menu
   if (state.number) install.offer();
@@ -160,19 +157,20 @@ addEventListener('message', e => {
   const n = v => Math.max(0, Math.min(1000, Math.round(+v || 0))), menu = !$('home').hidden;
   if (m.type === 'spend') { coins = Math.max(0, coins - n(m.n)); store() }
   else if (m.type === 'won' && f.on) {
-    tower.push(f.id); const before = coins, bonus = shops(tower.length); coins += n(m.coins) + bonus; f.on = false; advance(state, ids, true, undefined, rank); store(); if (menu) { tidy(null); sky?.set(tower); drawHome(); return cityMenu() }
+    tower.push(f.id); const before = coins, bonus = shops(tower.length); coins += n(m.coins) + bonus; f.on = false; advance(state, ids, true, undefined, rank); state.alt = nextAlt(f.id); store(); if (menu) { tidy(null); sky?.set(tower); drawHome(); return cityMenu() }
     build(f, {before, level: n(m.coins)});
   }
   else if (menu) return;
   else if (m.type === 'rest' && f.on) { // the level stays open behind the scenes, so undo leads right back into it
     const back = rest(state, ids, f.id); if (!back) { refund(n(m.n)); return show(f.id) }
-    show(state.current); note(t('rests', say(byId(f.id).name)), () => { refund(n(m.n)); back(); store(); if ($('home').hidden) show(f.id); else { state.played = f.id; alt = null; drawHome() } });
+    show(state.current); note(t('rests', say(byId(f.id).name)), () => { refund(n(m.n)); back(); store(); if ($('home').hidden) show(f.id); else { state.played = f.id; drawHome() } });
   }
-  else if (m.type === 'skip' && f.on) { f.on = false; show(advance(state, ids, false, undefined, rank)) }
+  else if (m.type === 'skip' && f.on) { f.on = false; const id = advance(state, ids, false, undefined, rank); state.alt = nextAlt(id); show(id) }
   else if (m.type === 'other') { f.on = false; if (state.current === f.id) goTo(state, other(state, ids)); show(state.current) }
   else if (m.type === 'home') goHome();
 });
 function refund(c) { coins += c; store() }
 const install = setupInstall(() => state.number > 0);
 drawHome();
+self.offer = id => { state.alt = id; drawNext() }; // for tests
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active?.postMessage('more')).catch(() => {});
