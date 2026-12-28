@@ -21,7 +21,7 @@ assert(ids.length, 'no such game: ' + only);
 { const ids = ['a', 'b', 'c', 'd', 'e'], s = M.fresh(), lv = {}, at = []; M.goTo(s, 'a'); const hard = l => l % 10 === 9 ? 1 : 0;
   for (let i = 0; i < 1000; i++) { const id = s.current, l = lv[id] = (lv[id] ?? -1) + 1; if (hard(l)) at.push(i); M.advance(s, ids, true, undefined, hard(l + 1)) } assert(at.length > 80); for (let i = 1; i < at.length; i++) assert(at[i] - at[i - 1] >= M.HARD_GAP, at[i - 1] + ' ' + at[i]); assert(Object.values(lv).every(l => l > 150)) }
 // the skyline: shops and residents by wins, rooms for wins from before there was a skyline, saving
-assert.deepEqual([1, 2, 30, 100, 300, 1000].map(S.shops), [0, 1, 10, 20, 37, 95]); assert.equal(S.people(300), 7851); assert.equal(S.rank(0).en, 'Camp');
+assert.deepEqual([1, 2, 30, 100, 300, 1000].map(S.shops), [0, 1, 10, 20, 37, 95]); assert.equal(S.PER, 500); assert.equal(S.people(300), 7851); assert.equal(S.rank(0).en, 'Camp');
 { const l = S.rooms(['a'], {a: 3, b: 2}); assert.equal(l.length, 5); assert.equal(l.filter(x => x === 'b').length, 2); assert.equal(l[4], 'a'); assert.notEqual(l[0], l[1]); assert.deepEqual(S.unpack(S.pack(l)), l); assert.deepEqual(S.rooms(l, {a: 3, b: 2}), l); assert.deepEqual(S.unpack('x'), []) }
 // prices: even steps, never down, power-ups stay below a skip, and a skip stays at one to two and a half wins
 { const [a, b, c] = [0, 300, 1000].map(prices); assert.deepEqual([...BASE.map(x => a[x]), a.skip, a.rest], [5, 15, 25, 40, 50, 60, 100]); assert.deepEqual([...BASE.map(x => b[x]), b.skip, b.rest], [5, 20, 30, 55, 65, 90, 130]); assert.deepEqual([...BASE.map(x => c[x]), c.skip, c.rest], [15, 30, 50, 90, 100, 160, 200]);
