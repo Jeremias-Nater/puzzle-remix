@@ -13,7 +13,7 @@ export const wide=(t,y)=>SHAPE[t%5](Math.min(1,Math.max(0,y/HT)));
 export const LOOK={
  clay:{sky:['#79c6ea','#d9eef0','#ffe6c9'],ground:'#a9d69b',far:'#dcd3dc',fog:'#ffe6c9',sun:['#fff0d8',2.5],hemi:['#eaf6ff','#e9b99a',1.55],tower:['#f0826a','#f4bd4f','#5db5a4','#5f97db','#b583d1'],leaf:'#5fae6c',core:.72,exp:1,puff:'#fff6ea'},
  dusk:{sky:['#9b98e0','#f3a3a3','#ffd09a'],ground:'#8fae7a',far:'#c98f9b',fog:'#ffc08c',sun:['#ffab6b',2.5],hemi:['#e2d6ff','#e59a80',1.75],tower:['#d8604f','#dc9a3f','#4a9a92','#4f7ccc','#9a68c4'],leaf:'#4c8a62',core:.6,exp:1,puff:'#ffe3c2'},
- night:{sky:['#090524','#251063','#b13c8f'],ground:'#150b3a',far:'#1b1050',fog:'#7a2c86',sun:['#a9b4ff',1.7],hemi:['#7a78ff','#c23f9c',1.5],tower:['#5a3fd0','#2f5fd0','#8a35b8','#2277b8','#b03a8c'],leaf:'#1d3a66',core:.4,exp:1.05,puff:'#ffd98a'}};
+ night:{sky:['#090524','#251063','#b13c8f'],ground:'#1c2358',far:'#1b1050',fog:'#7a2c86',sun:['#c6ccff',1.5],hemi:['#9a98f0','#a8588f',1.25],tower:['#b9566e','#bd8546','#37908c','#4470c4','#8d5bbd'],leaf:'#1d3a66',core:.4,exp:1.05,puff:'#ffd98a'}};
 
 /* ---- shapes ---- */
 export const paint=(g,c)=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');const n=g.attributes.position.count,k=new THREE.Color(c),a=new Float32Array(n*3);for(let i=0;i<n;i++)k.toArray(a,i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
@@ -77,15 +77,17 @@ export const G={
  board:mergeGeometries([paint(at(rbox(.66,.66,.06,.022),0,0,-.03),'#e3ad45'),paint(at(rbox(.6,.6,.03,.01),0,0,-.012),'#fff6df'),paint(at(new THREE.BoxGeometry(.555,.555,.01),0,0,.001),'#17112e')]),pic:(()=>{const g=new THREE.PlaneGeometry(.54,.54).toNonIndexed(),uv=g.attributes.uv.clone();return at(paint(g,'#fff').setAttribute('uv',uv),0,0,.014)})(),
  // shops: an awning in the shop's colour with white stripes, and a round sign at the side
  awnC:mergeGeometries([-2,0,2].map(q=>strip(q))),awnW:mergeGeometries([-1,1].map(q=>strip(q))),deck:sec(1.2,1.84,FULL,.03,FH-.015,'#fff',0,4),
+ // the garden ledge around every tenth floor: a hedge with blossoms and small lamps
+ belt:mergeGeometries([sec(R+.02,R+.2,FULL,.06,.005,'#fff1da',0,3),...[-.36,-.12,.12,.36].flatMap((q,i)=>[paint(at(sph(.1,8,5),Math.sin(q*STEP)*(R+.11),.09+q*RISE,Math.cos(q*STEP)*(R+.11),0,q*STEP,0,[1.3,.62,.72]),i%2?'#74cf74':'#58b866'),paint(at(sph(.027,6,4),Math.sin((q+.03)*STEP)*(R+.17),.14+q*RISE,Math.cos((q+.03)*STEP)*(R+.17)),['#ff8fb8','#ffd34f','#ffffff','#ff7a5c'][i])]),...[-.24,.24].map(q=>paint(at(sph(.035,7,5),Math.sin(q*STEP)*(R+.225),.03+q*RISE,Math.cos(q*STEP)*(R+.225)),'#ffe9a8'))]),
  pot:mergeGeometries([paint(at(cyl(.11,.085,.13,10),0,.065,0),'#f3e3cf'),dome(0,.2,0,.125,'#58b866'),dome(.07,.25,.03,.07,'#74cf74'),dome(-.05,.28,.03,.035,'#ff8fb8'),dome(.05,.3,-.02,.03,'#ffd34f')]),
  ...Object.fromEntries(SIGN.map((g,i)=>['sign'+i,mergeGeometries([stick(0,.13,-.02,.012,.1,'#5b4a68'),paint(at(cyl(.15,.15,.035,22),0,0,-.03,Math.PI/2),'#fffaf0'),paint(at(tor(.15,.018,6,24),0,0,-.015),'#5b4a68'),...g])]))};
 // the same pieces with few triangles, for when the tower is small on the screen
 const bx=(x,y,z,w,h,d,c)=>paint(at(new THREE.BoxGeometry(w,h,d),x,y,z),c),sl=(a,b,h,y,c)=>sec(a,b,FULL,h,y,c,0,2);
-export const LOW={board:bx(0,0,-.03,.66,.66,.06,'#e3ad45'),frame:mergeGeometries([band([BASEMENT[1],[R+.052,FLOOR],[1.4,FLOOR]],2,'#fff',false),band([[1.4,TOP],[R+.052,TOP],CEIL[4],CEIL[5]],2,'#fff',false)]),bead:paint(sph(1,5,4),'#fff'),postL:post(-1,1),postR:post(1,1),wall:shade(sl(1.4,1.52,FH-.19,.1,'#fff')),
+export const LOW={belt:mergeGeometries([sl(R+.02,R+.2,.06,.005,'#fff1da'),sl(R+.04,R+.19,.08,.065,'#62c26e')]),board:bx(0,0,-.03,.66,.66,.06,'#e3ad45'),frame:mergeGeometries([band([BASEMENT[1],[R+.052,FLOOR],[1.4,FLOOR]],2,'#fff',false),band([[1.4,TOP],[R+.052,TOP],CEIL[4],CEIL[5]],2,'#fff',false)]),bead:paint(sph(1,5,4),'#fff'),postL:post(-1,1),postR:post(1,1),wall:shade(sl(1.4,1.52,FH-.19,.1,'#fff')),
  head:paint(sph(.168,8,6),'#fff'),eyes:mergeGeometries([bx(-.083,.075,.15,.1,.12,.08,'#fff'),bx(.083,.075,.15,.1,.12,.08,'#fff'),bx(-.08,.075,.19,.05,.07,.02,'#14201e'),bx(.08,.075,.19,.05,.07,.02,'#14201e')])};
 export const CAST=/^(frame|bead|head|awnC|awnW|fig\w+)$/;
 export const SIGNS=SIGN.length,AWN=['#f0506e','#3fa7e0','#ffb52e','#46b98a','#9a6fe0','#ff7f4d','#e868a8'];
-export const CAP={board:PER,pic:PER,awnC:60,awnW:60,deck:RING,pot:RING,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,postR:3,wall:PER+1,bead:60,head:PER,eyes:PER};
+export const CAP={belt:RING*5,board:PER,pic:PER,awnC:60,awnW:60,deck:RING,pot:RING,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,postR:3,wall:PER+1,bead:60,head:PER,eyes:PER};
 // roofs stand on y=0, about 4 high
 const coil=[];for(let i=0;i<70;i++){const u=i/69,a=u*Math.PI*5.2,r=1.35*(1-u*.72);coil.push(paint(at(sph(.42-.1*u,12,9),Math.sin(a)*r,.4+u*2.3,Math.cos(a)*r),i%8<4?'#8fdc4e':'#ffd23f'))}
 {const h=mergeGeometries([paint(sph(.27,18,14),'#8fdc4e'),...eyes(0,.09,.2,1.1,.12)]);coil.push(at(h,0,3.05,.35,0,0,0,2.2))}
