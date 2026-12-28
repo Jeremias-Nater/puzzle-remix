@@ -1,13 +1,13 @@
 // Plays levels for make-levels.mjs: once as well as it can (the solution), and often like a hasty player (how hard it is).
-import {begin, copy, place, isFree, won, full, left, bees, top, run} from './rules.js';
+import {begin, copy, place, isFree, won, full, left, top, face, run} from './rules.js';
 function worth(L, s) {
-  let v = 0; for (const k in L.goals) v -= left(L, s, k) * (k === 'n' ? 1 : 1.6);
-  for (const w of s.wax) v -= w * 14;
+  let v = 0; for (const k in L.goals) v -= left(L, s, k) * (k === 'n' ? 1 : k === 'z' ? 9 : 1.6);
+  for (const w of s.wax) v -= w * 14; for (const w of s.seal) if (w) v -= 9;
   s.st.forEach((a, i) => {
     if (!a) { if (isFree(L, s, i)) v += 2.5; return }
     for (let k = 1; k < a.length; k++) if (a[k] !== a[k - 1]) v -= 2.2;
-    const n = run(a); v += n * n * .06; if (n < a.length) { const c = a[a.length - n - 1]; if (L.near[i].some(j => s.st[j] && top(s.st[j]) === c)) v += 1.5 }
-    if (n > 4) for (const j of L.near[i]) if (s.wax[j]) v += 1;
+    const n = run(a); v += n * n * .06; if (n < a.length) { const c = a[a.length - n - 1]; if (L.near[i].some(j => face(s, j) === c)) v += 1.5 }
+    if (n > 4) for (const j of L.near[i]) if (s.wax[j] || s.seal[j] || L.cells[j].c === 'f') v += 1;
   });
   return v;
 }
@@ -21,7 +21,7 @@ export function best(L, width = 14, max = 60) {
     const all = [], seen = new Set();
     for (const b of beam) for (const o of options(L, b.s)) {
       const way = b.way + o.a + o.i.toString(36); if (won(L, o.s)) return way; if (full(L, o.s)) continue;
-      const key = o.s.st.join() + '|' + o.s.tray.slice().sort().join() + o.s.wax.join(''); if (seen.has(key)) continue; seen.add(key); all.push({s: o.s, way, v: o.v});
+      const key = o.s.st.join() + '|' + o.s.tray.slice().sort().join() + o.s.wax.join('') + (o.s.got.z || 0); if (seen.has(key)) continue; seen.add(key); all.push({s: o.s, way, v: o.v});
     }
     if (!all.length) return null; beam = all.sort((x, y) => y.v - x.v).slice(0, width);
   }
