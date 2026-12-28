@@ -1,5 +1,6 @@
 // node tools/test.mjs [screenshot folder]               everything: rules, the menu with small stand-in games, every game
 // node tools/test.mjs --game <id> [screenshot folder]   one game (quick)
+import {availableParallelism} from 'node:os';
 import assert from 'node:assert'; import {readFileSync, readdirSync, existsSync, mkdirSync} from 'node:fs'; import {createServer} from 'node:http'; import {createRequire} from 'node:module'; import {extname} from 'node:path';
 import * as M from '../mix.js'; import * as S from '../skyline/rules.js';
 const root = new URL('..', import.meta.url).pathname, args = process.argv.slice(2), only = args[0] === '--game' ? args.splice(0, 2)[1] : null, shots = args[0]; if (shots) mkdirSync(shots, {recursive: true});
@@ -10,8 +11,12 @@ assert(ids.length, 'no such game: ' + only);
   for (let i = 1; i < 30; i++) assert(seen[i] !== seen[i - 1]); assert(ids.every(i => seen.filter(x => x === i).length === 10));
   for (let i = 0; i < 4; i++) { M.pick(s, 'a'); assert.equal(s.current, 'a'); M.advance(s, ids, true); assert(s.current !== 'a') } // the same game again, by hand
   M.pick(s, 'c'); assert.deepEqual(M.order(s, ids), ['c', 'a', 'b']); M.advance(s, ids, true);
-  assert(M.canPause(s, ids, 'a')); s.paused.a = s.number + M.PAUSE_FOR; if (s.current === 'a') M.goTo(s, M.other(s, ids)); assert.equal(M.order(s, ids)[2], 'a'); for (let i = 0; i < M.PAUSE_FOR - 1; i++) { assert(s.current !== 'a'); M.advance(s, ids, true) } M.advance(s, ids, true); assert(!M.isPaused(s, 'a'));
-  s.paused.a = s.paused.b = 1e9; assert(!M.canPause(s, ids, 'c')) }
+  // a break: 30 levels, longer when it is sent away again without a win, back to 30 after a win
+  const away = () => { let n = 0; while (M.isPaused(s, 'a')) { assert(s.current !== 'a'); M.advance(s, ids, true); n++ } return n };
+  M.pick(s, 'a'); const undo = M.rest(s, ids, 'a'); assert.equal(M.order(s, ids)[2], 'a'); undo(); assert(!M.isPaused(s, 'a') && !s.breaks.a);
+  for (const n of [30, 60, 120, 120]) { M.goTo(s, 'a'); assert(M.rest(s, ids, 'a')); assert.equal(away(), n) }
+  M.pick(s, 'a'); M.advance(s, ids, false); assert(M.rest(s, ids, 'a')); M.pick(s, 'a'); assert(!M.isPaused(s, 'a')); M.advance(s, ids, true); assert(M.rest(s, ids, 'a')); assert.equal(away(), 30);
+  assert(M.rest(s, ids, 'a') && M.rest(s, ids, 'b')); assert(!M.rest(s, ids, 'c')) }
 // all games have a hard level at the same time: they come at least 3 levels apart, and none is lost
 { const ids = ['a', 'b', 'c', 'd', 'e'], s = M.fresh(), lv = {}, at = []; M.goTo(s, 'a'); const hard = l => l % 10 === 9 ? 1 : 0;
   for (let i = 0; i < 1000; i++) { const id = s.current, l = lv[id] = (lv[id] ?? -1) + 1; if (hard(l)) at.push(i); M.advance(s, ids, true, undefined, hard(l + 1)) } assert(at.length > 80); for (let i = 1; i < at.length; i++) assert(at[i] - at[i - 1] >= M.HARD_GAP, at[i - 1] + ' ' + at[i]); assert(Object.values(lv).every(l => l > 150)) }
@@ -56,7 +61,7 @@ async function menu(city) {
   const visible = () => p.isVisible('#home'), menuTap = async s => { await wait(400); await p.tap(s) };
   await visit(); await shot('first'); await p.tap('.g[data-id="two"]'); f = await frame(); assert.equal((await st()).current, 'two'); assert.equal((await st()).picked[0], 'two');
   // a power-up, the win, and more of the same
-  await f.tap('#powers [data-p]'); await wait(100); assert.equal(await coins(), 80); await win(); assert.equal(await coins(), 120); await shot('won'); 
+  await f.tap('#powers [data-p]'); await wait(100); assert.equal(await coins(), 50); await win(); assert.equal(await coins(), 90); await shot('won'); 
   for (let i = 0; i < 3; i++) { await same(); assert.equal((await st()).current, 'two'); await win() } const asked = await st(); assert(asked.current !== 'two' && asked.number === 4); await next();
   // skip: asked first, paid once, even when tapped twice; and not at all after a win
   let c = await coins(), n = (await st()).number; await f.tap('#k-skip'); await shot('skip'); await f.evaluate(() => { const b = document.getElementById('k-doskip'); b.click(); b.click() }); await wait(700); f = await frame(); assert.equal(await coins(), c - 60); assert.equal((await st()).number, n + 1);
@@ -74,10 +79,11 @@ async function menu(city) {
   await p.evaluate(() => { localStorage['game-two-level'] = 19; localStorage['remix-coins'] = 5 }); await p.reload(); await visit(); await menuTap('.g[data-id="two"]'); f = await frame(); assert.equal(await f.textContent('#k-level small'), 'Schwer'); await f.waitForSelector('#k-mark:not([hidden])'); await shot('hard');
   const again = async () => { await f.tap('#k-again'); await f.tap('#k-again'); await wait(100) }; await again(); assert.equal(await f.evaluate(() => localStorage['game-two-tries'] || '0'), '0');
   for (let i = 0; i < 3; i++) { await f.evaluate(() => { const t = performance.now.bind(performance); performance.now = () => t() + 11000 }); await again() } await f.tap('#k-skip'); await wait(400); await shot('free'); n = (await st()).number; await f.tap('#k-doskip'); await wait(700); f = await frame(); assert.equal(await coins(), 5); assert.equal((await st()).number, n + 1); assert.equal(await p.evaluate(() => localStorage['game-two-tries']), '0');
-  await p.goBack(); await wait(400); await p.evaluate(() => localStorage['game-two-level'] = 49); await p.reload(); await visit(); await menuTap('.g[data-id="two"]'); f = await frame(); await f.waitForSelector('#k-mark.h2:not([hidden])'); await shot('super'); c = await coins(); await win(); assert.equal(await coins(), c + 90 + S.shops(wins)); await toMenu(); await wait(400);
-  // pausing games until one is left
-  await p.evaluate(names => { const s = JSON.parse(localStorage['remix-state']); for (const i of names) s.wins[i] = 3; localStorage['remix-state'] = JSON.stringify(s) }, names); await p.reload(); await visit(); await p.tap('#b-manage'); await p.tap('.g[data-id="one"]'); await p.tap('.g[data-id="two"]'); assert(await p.isDisabled('.g[data-id="three"]')); await p.evaluate(() => document.getElementById('home').scrollTo(0, 9999)); await shot('manage');
-  await p.tap('#b-manage'); await p.tap('#play'); f = await frame(); assert.equal((await st()).current, 'three'); await win(); assert(!await (city ? p : f).isVisible(city ? '#same' : '#k-same')); await toMenu(); await wait(400);
+  // not this game for now: undo leads back into the same level, a tap in the menu ends the break, the last game can't be sent away
+  await p.evaluate(() => localStorage['remix-coins'] = 500); await p.reload(); await visit(); await p.tap('.g[data-id="one"]'); f = await frame(); await f.evaluate(() => self.mark = 2); const send = async () => { await f.tap('#k-skip'); await f.evaluate(() => { const b = document.getElementById('k-rest'); b.click(); b.click() }); await wait(500) };
+  await send(); assert.equal(await coins(), 400); assert((await st()).current !== 'one'); await frame(); await shot('rest'); await p.tap('#note button'); await wait(300); f = await frame(); assert.equal(await f.evaluate(() => self.mark), 2); assert.equal(await coins(), 500); assert.equal(await f.textContent('#k-coins b'), '500'); assert.deepEqual((await st()).breaks, {});
+  await send(); await frame(); await p.goBack(); await wait(400); await p.evaluate(() => document.getElementById('home').scrollTo(0, 9999)); await shot('break'); assert(await p.isVisible('.g.off[data-id="one"]')); await p.tap('.g[data-id="one"]'); f = await frame(); assert.deepEqual((await st()).paused, {}); assert.equal(await f.evaluate(() => self.mark), 2);
+  for (let i = 0; i < 2; i++) { await send(); f = await frame() } await f.tap('#k-skip'); assert(!await f.isVisible('#k-rest')); await f.tap('#k-keep'); await win(); assert(!await (city ? p : f).isVisible(city ? '#same' : '#k-same')); await toMenu(); await wait(400);
   // saved by the first version
   await p.evaluate(() => localStorage['remix-state'] = '{"number":7,"current":"two","run":2,"want":{"two":3},"wins":{"two":4},"paused":{},"last":{}}'); await p.evaluate(() => localStorage.removeItem('remix-tower')); await p.reload(); await visit(); assert.equal((await p.textContent('#folk b')).trim(), String(S.people(4))); assert.match(await p.textContent('#play'), /Level 8/); await p.tap('#play'); f = await frame(); await win(); await p.goBack();
   assert.deepEqual(errors, []);
@@ -86,5 +92,7 @@ async function menu(city) {
   names.push('broken'); await p.reload(); await visit(); await p.tap('.g[data-id="broken"]'); await wait(800); await shot('loading'); f = await frame(); assert((await st()).current !== 'broken'); await shot('broken');
   console.log('menu ok, ' + (city ? 'with' : 'without') + ' skyline'); await ctx.close(); close();
 }
-try { await Promise.all([...(only ? [] : [menu(0), menu(1)]), ...ids.map(game)]) } finally { await b.close() }
+// a few at a time: every page draws with the processor here, and with all games at once the tests run out of time
+const jobs = [...(only ? [] : [() => menu(1), () => menu(0)]), ...ids.map(id => () => game(id))], work = async () => { while (jobs.length) await jobs.shift()() };
+try { await Promise.all(Array.from({length: Math.max(2, Math.min(4, availableParallelism() - 1))}, work)) } finally { await b.close() }
 process.exit();

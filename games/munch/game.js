@@ -1,6 +1,6 @@
 // Gummy Munch: slide every gummy to the monster of its colour. Rules in rules.js, looks in draw.js.
-import {play, now, tone, buzz, calm, say} from './kit.js';
-import {COUNT, OUT, SHAPES, size, parse, grid, fits, eater, reach, eat, solve, solved} from './rules.js';
+import {play, now, tone, buzz, calm} from './kit.js';
+import {COUNT, hard, OUT, SHAPES, size, parse, grid, fits, eater, reach, eat, solve, solved} from './rules.js';
 import {COLORS, gummy, monster, wall} from './draw.js';
 
 let lines = null;
@@ -16,21 +16,21 @@ const LOOKS = [['#14284f', '#1f3a6e', '#2d5194', '#456cb3', '#b3c6ea', '#5b86d1'
   ['#4b2a1c', '#653c2a', '#83513a', '#a97055', '#e6cbbc', '#c98b67', '#301a11', '#472b1f', ['#d9a584', '#895639', '#b57d5b']], ['#33246b', '#45338a', '#5a46ac', '#7a66cb', '#cfc6f2', '#8d78e3', '#211648', '#322465', ['#a898ee', '#5947a5', '#7f6cc9']]];
 let look = LOOKS[0];
 const kit = play({
-  id: 'munch', name: {en: 'Gummy Munch', de: 'Gummi Mampf'}, levels: COUNT, start, resize, cancel, pause(on) { paused = on; last = now(); if (on) drop() },
+  id: 'munch', name: {en: 'Gummy Munch', de: 'Gummi Mampf'}, levels: COUNT, hard, start, resize, cancel, pause(on) { paused = on; last = now(); if (on) drop() },
   powers: [
-    {id: 'hint', name: {en: 'Show the next move', de: 'Nächsten Zug zeigen'}, price: 20, icon: '<svg viewBox="0 0 40 40"><path d="M20 3a12.500 12.500 0 0 0-7 23c1.500 1.200 2 2.500 2 4h10c0-1.500.5-2.800 2-4a12.500 12.500 0 0 0-7-23z" fill="#ffd23f"/><path d="M15.500 33.500h9M17.500 37h5" stroke="#c9d6ee" stroke-width="2.800" stroke-linecap="round"/><path d="M13 15a7.500 7.500 0 0 1 5-6" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></svg>'},
-    {id: 'ice', name: {en: 'Stop the clock for 20 seconds', de: 'Uhr 20 Sekunden anhalten'}, price: 20, icon: '<svg viewBox="0 0 40 40" fill="none" stroke="#8fdcff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v32M6 12l28 16M34 12L6 28M15 6l5 4 5-4M15 34l5-4 5 4M6 18l1-6-5-1M34 22l-1 6 5 1M34 18l-1-6 5-1M6 22l1 6-5 1"/></svg>'},
-    {id: 'fork', name: {en: 'Eat any gummy', de: 'Ein Gummi wegessen'}, price: 50, icon: '<svg viewBox="0 0 40 40"><path d="M18 20L6 34" stroke="#c9d6ee" stroke-width="5" stroke-linecap="round"/><path d="M15 15l10 10c3 0 5-1 7-3l5-5M20 14l7-8M24 18l8-8" fill="none" stroke="#c9d6ee" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><rect x="21" y="3" width="15" height="15" rx="5" fill="#ff4a5c"/><path d="M25 7h5" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></svg>'},
+    {id: 'hint', name: {en: 'Show the next move', de: 'Nächsten Zug zeigen'}, price: 15, icon: '<svg viewBox="0 0 40 40"><path d="M20 3a12.500 12.500 0 0 0-7 23c1.500 1.200 2 2.500 2 4h10c0-1.500.5-2.800 2-4a12.500 12.500 0 0 0-7-23z" fill="#ffd23f"/><path d="M15.500 33.500h9M17.500 37h5" stroke="#c9d6ee" stroke-width="2.800" stroke-linecap="round"/><path d="M13 15a7.500 7.500 0 0 1 5-6" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></svg>'},
+    {id: 'ice', name: {en: 'Stop the clock for 20 seconds', de: 'Uhr 20 Sekunden anhalten'}, price: 25, icon: '<svg viewBox="0 0 40 40" fill="none" stroke="#8fdcff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v32M6 12l28 16M34 12L6 28M15 6l5 4 5-4M15 34l5-4 5 4M6 18l1-6-5-1M34 22l-1 6 5 1M34 18l-1-6 5-1M6 22l1 6-5 1"/></svg>'},
+    {id: 'fork', name: {en: 'Eat any gummy', de: 'Ein Gummi wegessen'}, price: 40, icon: '<svg viewBox="0 0 40 40"><path d="M18 20L6 34" stroke="#c9d6ee" stroke-width="5" stroke-linecap="round"/><path d="M15 15l10 10c3 0 5-1 7-3l5-5M20 14l7-8M24 18l8-8" fill="none" stroke="#c9d6ee" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><rect x="21" y="3" width="15" height="15" rx="5" fill="#ff4a5c"/><path d="M25 7h5" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></svg>'},
   ],
   power(id) {
     if (!s) return false;
     if (id === 'hint') { if (tips.length) return false; drop(); tips = solve(s, 20000, true) || []; aim(); if (!tips.length) kit.hint({en: 'No hint here. Make some room first.', de: 'Hier gibt es keinen Tipp. Mach erst etwas Platz.'}, 2500); return tips.length > 0 }
     if (id === 'ice') { if (!s.secs) return false; frozen += 20; clock(); return true }
-    drop(); kit.hint({en: 'Tap the gummy you want to eat.', de: 'Tippe auf das Gummi, das du essen willst.'}); return new Promise(done => fork = done);
+    drop(); kit.hint({en: 'Tap the gummy to eat.', de: 'Welches Gummi soll weg?'}); return new Promise(done => fork = done);
   },
   revive: {name: {en: '30 more seconds', de: '30 Sekunden mehr'}, price: 40, go() { left = 30; clock() }},
 });
-kit.slot.innerHTML = '<div id="clock"><i></i><u style="left:45%"></u><u style="left:20%"></u><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b></b><em hidden>' + say({en: 'Hard', de: 'Schwer'}) + '</em></div>';
+kit.slot.innerHTML = '<div id="clock"><i></i><u style="left:45%"></u><u style="left:20%"></u><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b></b></div>';
 const box = kit.slot.firstChild;
 
 let c = null, s = null, lv = 0, U = 40, X = 0, Y = 0; // size of a cell and where the board starts
@@ -42,10 +42,10 @@ let view = [], faces = [], bites = [], crumbs = [], cheers = [], combo = 0, bitt
 async function start(l) {
   const own = ++asked; s = null; drag = null; fork = null; draw(); const all = await load(); if (own !== asked) return;
   lv = l; s = parse(all[l]); if (tried !== l) { tried = l; tries = 0 } s.secs = Math.round(s.secs * (1 + .15 * Math.min(3, tries)) / 5) * 5; // a little more time after every lost try
-  left = s.secs; tips = []; ghost = null; const hard = l > 15 && l % 10 === 9; box.lastChild.hidden = !hard; frozen = 0; running = touched = false; bites = []; crumbs = [];
+  left = s.secs; tips = []; ghost = null; frozen = 0; running = touched = false; bites = []; crumbs = [];
   const t = now(); view = s.gums.map((g, i) => ({x: g.x, y: g.y, pop: 0, pic: null, born: calm ? 0 : t + (g.x + g.y) * 28})); faces = s.mons.map(() => ({open: 0, bite: -1e9, blink: -1e9, party: 0}));
   look = LOOKS[(l / 50 | 0) % LOOKS.length]; ['bg', 'panel', 'btn', 'line', 'muted'].forEach((k, i) => document.documentElement.style.setProperty('--' + k, look[i])); combo = 0; cheers = [];
-  box.style.visibility = s.secs ? '' : 'hidden'; clock(); tip(); resize(); return {hard};
+  box.style.visibility = s.secs ? '' : 'hidden'; clock(); tip(); resize();
 }
 const tip = () => kit.hint(HINTS[lv] || '');
 function cancel() { if (fork) { const f = fork; fork = null; tip(); f(false) } }
