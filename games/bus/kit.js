@@ -2,11 +2,11 @@
 // A game folder holds its own copy, needs nothing from outside and runs alone: open its index.html.
 // Inside Puzzle Remix the only things that cross the border are messages (see AGENTS.md):
 //   game -> remix  hello {hard} | spend {n} | skip {hard} | rest {n} | won {stars, coins, hard} | next {same} | other | home
-//   remix -> game  start {coins, number, sound, vib, insets, others, city} | after {name, others, coins, bonus}
+//   remix -> game  start {coins, number, sound, vib, insets, others, city, prices} | after {name, others, coins, bonus}
 //                  hard: how hard the game's next level is (0, 1, 2), so that hard ones don't come one after the other
 //                  city: after `won` show no card with buttons, Puzzle Remix takes the level away and goes on
-//                  pause {on, coins, number, sound, vib} | insets {insets}
-export const KIT = 3, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
+//                  pause {on, coins, number, sound, vib, prices} | insets {insets}
+export const KIT = 4, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
 
 export const isDE = /^de/i.test(navigator.language || '');
 export const say = x => typeof x === 'string' ? x : isDE ? x.de : x.en; // texts are {en, de}
@@ -83,6 +83,7 @@ function confetti(fx, stars) {
 //   resize()                the screen changed (optional)
 //   pause(on)               the app went to the background or came back (optional)
 //   powers [{id, name, icon (html), price}] and power(id): do it. Return false if it can't be used now: then it costs nothing.
+//                           price is the first price, from the table in AGENTS.md; Puzzle Remix says what it has grown to
 //                           A promise is waited for, e.g. until the player has picked a target; cancel() calls that off
 //   revive {name, price} and revive(): offered once after a lost level (optional)
 // It returns {canvas, slot, hint, win, lose, area, redraw}.
@@ -90,9 +91,9 @@ export function play(game) {
   const inside = parent !== window, key = 'game-' + game.id + '-';
   const load = (k, d) => { try { return localStorage.getItem(k) ?? d } catch (e) { return d } }, save = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
   const tell = (type, more) => { if (inside) parent.postMessage({remix: 1, type, id: game.id, ...more}, '*') };
-  let level = +load(key + 'level', 0) || 0, number = 0, coins = 0, playing = false, revived = false, hard = 0, busy = null, run = 0, others = true, city = false;
+  let level = +load(key + 'level', 0) || 0, number = 0, coins = 0, playing = false, revived = false, hard = 0, busy = null, run = 0, others = true, city = false, prices = {}; // prices: what the first prices have grown to
   let tries = +load(key + 'tries', 0) || 0, since = 0, counted = false; // failed tries on this level; one try counts once, and only from 10 s, so that nobody fails on purpose to skip
-  const rank = () => game.hard?.(level % game.levels) || 0, price = () => tries >= TRIES ? 0 : SKIP;
+  const rank = () => game.hard?.(level % game.levels) || 0, cost = p => prices[p.price] ?? p.price, price = () => tries >= TRIES ? 0 : prices.skip ?? SKIP;
   const failed = () => { if (!counted && now() - since > 1e4) { counted = true; save(key + 'tries', ++tries) } }, passed = () => { level++; save(key + 'level', level); save(key + 'tries', tries = 0) };
   let asking = false, away = false; // the question about skipping is open; the player is in the menu
   const pause = () => game.pause?.(document.hidden || asking || away);
@@ -115,7 +116,7 @@ export function play(game) {
 
   function drawPowers() {
     $('powers').innerHTML = `<button id="k-again" aria-label="${say(T.again)}">${ICON.again}</button>` + (game.powers || []).map(p =>
-      `<button data-p="${p.id}" class="${busy === p.id ? 'on' : coins < p.price ? 'poor' : ''}" aria-label="${say(p.name)}: ${p.price}">${p.icon}<span>${COIN}${p.price}</span></button>`).join('') + `<button id="k-skip" ${price() ? '' : ' class="free"'} aria-label="${say(T.skip)}: ${price() || say(T.free)}">${ICON.skip}</button>`;
+      `<button data-p="${p.id}" class="${busy === p.id ? 'on' : coins < cost(p) ? 'poor' : ''}" aria-label="${say(p.name)}: ${cost(p)}">${p.icon}<span>${COIN}${cost(p)}</span></button>`).join('') + `<button id="k-skip" ${price() ? '' : ' class="free"'} aria-label="${say(T.skip)}: ${price() || say(T.free)}">${ICON.skip}</button>`;
   }
   $('powers').onclick = async e => {
     const b = e.target.closest('button'); audio(); if (!b || !playing) return;
@@ -126,19 +127,19 @@ export function play(game) {
     if (b.id === 'k-skip') return askSkip();
     const p = game.powers.find(p => p.id === b.dataset.p);
     if (busy) { const was = busy; game.cancel?.(); if (was === p.id) return }
-    if (coins < p.price) return tooPoor();
+    if (coins < cost(p)) return tooPoor();
     const own = run; busy = p.id; drawPowers();
     let ok = false; try { ok = await game.power(p.id) } finally { if (busy === p.id && own === run) busy = null }
-    if (own === run && ok !== false) { chime.power(); buzz(15); spend(p.price) } else drawPowers();
+    if (own === run && ok !== false) { chime.power(); buzz(15); spend(cost(p)) } else drawPowers();
   };
 
   // skip this level or send the whole game away for a while; back: draws the card that was there before (after a lost level)
   function askSkip(back) {
-    if (busy) game.cancel?.(); asking = true; pause(); const some = inside && others, close = () => { asking = false; back ? back() : cover(false) }, cost = price(), row = (id, name, n, go) => `<button class="btn${go}" id="${id}"${coins < n ? ' disabled' : ''}><span>${say(name)}</span><i>${n ? COIN + n : say(T.free)}</i></button>`;
-    card.innerHTML = `<div class="lost ask"><h2>${say(game.name)}</h2>${coins < cost ? `<p>${say(T.poor)}</p>` : ''}${row('k-doskip', T.skip, cost, ' go')}${some ? row('k-rest', T.rest, REST, '') : ''}<button class="btn" id="k-keep">${say(back ? T.back : T.keep)}</button></div>`; cover(true);
+    if (busy) game.cancel?.(); asking = true; pause(); const some = inside && others, close = () => { asking = false; back ? back() : cover(false) }, fee = price(), leave = prices.rest ?? REST, row = (id, name, n, go) => `<button class="btn${go}" id="${id}"${coins < n ? ' disabled' : ''}><span>${say(name)}</span><i>${n ? COIN + n : say(T.free)}</i></button>`;
+    card.innerHTML = `<div class="lost ask"><h2>${say(game.name)}</h2>${coins < fee ? `<p>${say(T.poor)}</p>` : ''}${row('k-doskip', T.skip, fee, ' go')}${some ? row('k-rest', T.rest, leave, '') : ''}<button class="btn" id="k-keep">${say(back ? T.back : T.keep)}</button></div>`; cover(true);
     $('k-keep').onclick = () => { close(); pause() };
-    $('k-doskip').onclick = () => { if (!asking) return; audio(); run++; playing = false; busy = null; passed(); if (cost) spend(cost); asking = false; pause(); inside ? tell('skip', {hard: rank()}) : begin() };
-    if (some) $('k-rest').onclick = () => { if (!asking) return; audio(); away = true; close(); pause(); spend(REST); tell('rest', {n: REST}) }; // the level waits as it is, for an undo
+    $('k-doskip').onclick = () => { if (!asking) return; audio(); run++; playing = false; busy = null; passed(); if (fee) spend(fee); asking = false; pause(); inside ? tell('skip', {hard: rank()}) : begin() };
+    if (some) $('k-rest').onclick = () => { if (!asking) return; audio(); away = true; close(); pause(); spend(leave); tell('rest', {n: leave}) }; // the level waits as it is, for an undo
   }
 
   async function begin() {
@@ -180,9 +181,9 @@ export function play(game) {
     setTimeout(() => {
       if (own !== run) return;
       (function draw() {
-      card.innerHTML = `<div class="lost"><div><h2></h2><p></p></div>${r ? `<button class="btn go" id="k-revive"><span></span>${COIN}${r.price}</button>` : ''}<button class="btn${r ? '' : ' go'}" id="k-retry">${say(T.retry)}</button><div class="pair"><button class="btn" id="k-ask">${say(T.skipShort)}${price() ? '' : ' · ' + say(T.free)}</button>${inside && others ? `<button class="btn" id="k-other">${say(T.other)}</button>` : ''}</div></div>`;
+      card.innerHTML = `<div class="lost"><div><h2></h2><p></p></div>${r ? `<button class="btn go" id="k-revive"><span></span>${COIN}${cost(r)}</button>` : ''}<button class="btn${r ? '' : ' go'}" id="k-retry">${say(T.retry)}</button><div class="pair"><button class="btn" id="k-ask">${say(T.skipShort)}${price() ? '' : ' · ' + say(T.free)}</button>${inside && others ? `<button class="btn" id="k-other">${say(T.other)}</button>` : ''}</div></div>`;
       card.querySelector('h2').textContent = say(title); card.querySelector('p').textContent = say(text || ''); cover(true);
-      if (r) { $('k-revive').firstChild.textContent = say(r.name); $('k-revive').disabled = coins < r.price; $('k-revive').onclick = () => { audio(); revived = true; playing = true; cover(false); spend(r.price); chime.power(); game.revive.go() } }
+      if (r) { $('k-revive').firstChild.textContent = say(r.name); $('k-revive').disabled = coins < cost(r); $('k-revive').onclick = () => { audio(); revived = true; playing = true; cover(false); spend(cost(r)); chime.power(); game.revive.go() } }
       $('k-ask').onclick = () => askSkip(draw); $('k-retry').onclick = () => { audio(); begin() }; if (inside && others) $('k-other').onclick = () => tell('other');
       })();
     }, 600);
@@ -199,12 +200,12 @@ export function play(game) {
   if (inside) {
     addEventListener('message', e => {
       const m = e.data; if (e.source !== parent || !m || m.remix !== 1) return;
-      if (m.type === 'start') { coins = 1e9; sound = m.sound; vib = m.vib; number = m.number; others = m.others !== false; city = !!m.city; away = false; inset(m.insets); showCoins(m.coins); game.resize?.(); begin() }
+      if (m.type === 'start') { coins = 1e9; sound = m.sound; vib = m.vib; number = m.number; others = m.others !== false; city = !!m.city; away = false; prices = m.prices || {}; inset(m.insets); showCoins(m.coins); game.resize?.(); begin() }
       else if (m.type === 'after') { after = m; showAfter() }
       else if (m.type === 'insets') { inset(m.insets); game.resize?.() }
       else if (m.type === 'pause') {
         away = m.on; pause(); if (m.on) return; sound = m.sound; vib = m.vib;
-        if (m.coins !== undefined) { showCoins(m.coins); others = m.others !== false; number = m.number; showLevel() }
+        if (m.coins !== undefined) { prices = m.prices || {}; showCoins(m.coins); others = m.others !== false; number = m.number; showLevel() }
       }
     });
   } else { sound = load('remix-sound', '1') === '1'; icon(); showCoins(+load('remix-coins', 100)) }

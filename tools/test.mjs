@@ -2,7 +2,7 @@
 // node tools/test.mjs --game <id> [screenshot folder]   one game (quick)
 import {availableParallelism} from 'node:os';
 import assert from 'node:assert'; import {readFileSync, readdirSync, existsSync, mkdirSync} from 'node:fs'; import {createServer} from 'node:http'; import {createRequire} from 'node:module'; import {extname} from 'node:path';
-import * as M from '../mix.js'; import * as S from '../skyline/rules.js';
+import * as M from '../mix.js'; import * as S from '../skyline/rules.js'; import {prices, BASE} from '../prices.js';
 const root = new URL('..', import.meta.url).pathname, args = process.argv.slice(2), only = args[0] === '--game' ? args.splice(0, 2)[1] : null, shots = args[0]; if (shots) mkdirSync(shots, {recursive: true});
 const solve = {}, ids = [];
 for (const path of JSON.parse(readFileSync(root + 'games.json'))) { const {id} = JSON.parse(readFileSync(root + path + '/game.json')), T = await import(root + path + '/test.mjs'); if (only && id !== only) continue; ids.push(id); T.rules(); solve[id] = T.solve }
@@ -23,6 +23,9 @@ assert(ids.length, 'no such game: ' + only);
 // the skyline: shops and residents by wins, rooms for wins from before there was a skyline, saving
 assert.deepEqual([1, 2, 30, 100, 300, 1000].map(S.shops), [0, 1, 10, 20, 37, 95]); assert.equal(S.people(300), 7851); assert.equal(S.rank(0).en, 'Camp');
 { const l = S.rooms(['a'], {a: 3, b: 2}); assert.equal(l.length, 5); assert.equal(l.filter(x => x === 'b').length, 2); assert.equal(l[4], 'a'); assert.notEqual(l[0], l[1]); assert.deepEqual(S.unpack(S.pack(l)), l); assert.deepEqual(S.rooms(l, {a: 3, b: 2}), l); assert.deepEqual(S.unpack('x'), []) }
+// prices: even steps, never down, power-ups stay below a skip, and a skip stays at one to two and a half wins
+{ const [a, b, c] = [0, 300, 1000].map(prices); assert.deepEqual([...BASE.map(x => a[x]), a.skip, a.rest], [5, 15, 25, 40, 50, 60, 100]); assert.deepEqual([...BASE.map(x => b[x]), b.skip, b.rest], [5, 20, 30, 55, 65, 90, 130]); assert.deepEqual([...BASE.map(x => c[x]), c.skip, c.rest], [15, 30, 50, 90, 100, 160, 200]);
+  for (let n = 0; n < 5000; n++) { const p = prices(n), q = prices(n + 1), l = [...BASE.map(x => p[x]), p.skip, p.rest], win = 30 + S.shops(n); assert(l.every((x, i) => x % 5 === 0 && (!i || x > l[i - 1]))); for (const k in p) assert([0, 5, 10].includes(q[k] - p[k])); assert(p.skip / win >= 1 && p.skip / win <= 2.5) } }
 // no game reaches outside its folder
 for (const id of ids) { const p = 'games/' + id; assert(existsSync(root + p + '/kit.js')); for (const f of readdirSync(root + p, {recursive: true})) if (/\.(js|html|css)$/.test(f)) assert(!/(from|src=|href=|fetch\(|url\()\s*["'(]?(\.\.\/\.\.|\/|https?:)/.test(readFileSync(root + p + '/' + f, 'utf8')), p + '/' + f) }
 console.log('rules ok');
@@ -47,7 +50,7 @@ async function player(name, more) {
 // one game: alone, at a late level, then in the mix with a power-up
 async function game(id) {
   const {url, close} = await serve(), {ctx, p, errors, wait, shot, coins, st, frame, choose} = await player(id);
-  await p.goto(url + 'games/' + id + '/'); await wait(1200); await shot('start'); await solve[id](p, p.mainFrame(), 0); await p.waitForSelector('#k-next', {timeout: 90000}); await wait(700); await shot('won'); assert(await coins() >= 120);
+  await p.goto(url + 'games/' + id + '/'); await wait(1200); await shot('start'); for (const x of await p.$$eval('#powers [data-p] span', l => l.map(e => +e.textContent))) assert(BASE.includes(x), 'a first price from the table: ' + x); await solve[id](p, p.mainFrame(), 0); await p.waitForSelector('#k-next', {timeout: 90000}); await wait(700); await shot('won'); assert(await coins() >= 120);
   await p.evaluate(id => { localStorage['game-' + id + '-level'] = 59 }, id); await p.reload(); await wait(1500); await shot('level-60'); await p.evaluate(id => { localStorage['game-' + id + '-level'] = 1 }, id);
   await p.goto(url); await p.waitForFunction(() => self.skyline, null, {timeout: 30000}); await choose(id); const f = await frame(); await wait(500); assert.equal((await st()).current, id); const before = await coins();
   const list = await f.$$eval('#powers [data-p]', l => l.map(b => b.dataset.p)); for (const x of list) { if (await coins() < before) break; await f.tap(`#powers [data-p="${x}"]`); await wait(400) } if (list.length) assert(await coins() < before, 'power costs'); await shot('power');
@@ -87,6 +90,14 @@ async function menu(city) {
   await send(); assert.equal(await coins(), 400); assert((await st()).current !== 'one'); await frame(); await shot('rest'); await p.tap('#note button'); await wait(300); f = await frame(); assert.equal(await f.evaluate(() => self.mark), 2); assert.equal(await coins(), 500); assert.equal(await f.textContent('#k-coins b'), '500'); assert.deepEqual((await st()).breaks, {});
   await send(); await frame(); await p.goBack(); await wait(400); await shot('break'); assert(await p.getAttribute('#other', 'data-id') !== 'one', 'a game on a break is not offered'); await p.tap('#play'); f = await frame();
   await send(); f = await frame(); await f.tap('#k-skip'); assert(!await f.isVisible('#k-rest')); await f.tap('#k-keep'); await win(); assert.match(await p.textContent('#other'), /Macht Pause/);
+  // prices grow with the wins, for power-ups, skipping and sending away; also in a level that was left open
+  if (!city) {
+    const list = () => f.evaluate(() => [document.querySelector('[data-p] span').textContent, document.getElementById('k-skip').getAttribute('aria-label').match(/\d+/)[0]].map(Number)), won = async n => { await p.evaluate(n => { localStorage['remix-state'] = JSON.stringify({...JSON.parse(localStorage['remix-state']), current: 'two', wins: {two: n}, paused: {}, breaks: {}}); localStorage.removeItem('remix-tower'); localStorage['remix-coins'] = 500 }, n); await p.reload(); await visit(); await choose('two'); f = await frame() };
+    await won(299); assert.deepEqual(await list(), [60, 80]); await win(); await same(); assert.deepEqual(await list(), [65, 90]); c = await coins(); await f.tap('#powers [data-p]'); await wait(100); assert.equal(await coins(), c - 65);
+    await f.tap('#k-skip'); await wait(400); await shot('prices'); assert.equal(await f.textContent('#k-doskip i'), '90'); assert.equal(await f.textContent('#k-rest i'), '130'); await f.tap('#k-rest'); await wait(500); assert.equal(await coins(), c - 195); await p.tap('#note button'); await wait(300); f = await frame(); assert.equal(await coins(), c - 65); assert.deepEqual(await list(), [65, 90]);
+    await f.tap('#k-skip'); await f.tap('#k-doskip'); await wait(700); f = await frame(); assert.equal(await coins(), c - 155);
+    await p.goBack(); await wait(400);
+  }
   // saved by the first version
   await p.evaluate(() => localStorage['remix-state'] = '{"number":7,"current":"two","run":2,"want":{"two":3},"wins":{"two":4},"paused":{},"last":{}}'); await p.evaluate(() => localStorage.removeItem('remix-tower')); await p.reload(); await visit(); assert.equal((await p.textContent('#folk b')).trim(), String(S.people(4))); assert.match(await p.textContent('#play'), /Level 8/); await p.tap('#play'); f = await frame(); await win(); await p.goBack();
   assert.deepEqual(errors, []);
