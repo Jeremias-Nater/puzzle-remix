@@ -10,4 +10,4 @@ const kit = play({
 });
 function draw() { c.clearRect(0, 0, innerWidth, innerHeight); c.fillStyle = '#ffd23f'; for (const d of dots) { c.beginPath(); c.arc(d.x, d.y, 24, 0, 7); c.fill() } }
 kit.canvas.addEventListener('pointerdown', e => { const i = dots.findIndex(d => Math.hypot(d.x - e.clientX, d.y - e.clientY) < 34); if (i < 0 || !kit.playing) return; dots.splice(i, 1); tone(500, 800, 0, .1, .15); draw(); if (!dots.length) kit.win(3) });
-self.test = {next: () => dots[0] && [dots[0].x, dots[0].y]}; // for tools/test.mjs
+self.test = {next: () => dots[0] && [dots[0].x, dots[0].y], left: () => dots.length}; // for tools/test.mjs
