@@ -24,6 +24,7 @@ export const order = (s, ids) => { const rank = id => (isPaused(s, id) ? 1e6 : 0
 export function other(s, ids, rnd = Math.random) {
   let a = active(s, ids).filter(id => id !== s.current).sort((x, y) => (s.last[x] ?? -1) - (s.last[y] ?? -1)); if (!a.length) return active(s, ids)[0];
   if (s.number + 1 - s.lastHard < HARD_GAP) { const easy = a.filter(id => !s.hard[id]); if (easy.length) a = easy }
+  else { const hard = a.filter(id => s.hard[id]); if (hard.length > 1) a = hard } // several are waiting: one now, so that they never pile up
   return a[a.length > 2 ? rnd() * 2 | 0 : 0];
 }
 // a level is over (won or skipped): goes on to the next game and returns it. hard: how hard the next level of the game just played is
