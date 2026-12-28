@@ -14,8 +14,11 @@ export default ({THREE, mergeGeometries, paint, at, sph, cyl, tor, sec, R, FLOOR
   const comb = []; for (let row = 0; row < 3; row++) for (let i = -2; i <= 2; i++) { const x = (i + (row % 2 ? .5 : 0)) * .165; if (Math.abs(x) < .37) comb.push(cell(x, .3 + row * .143, ['#f7a81b', '#ffc93c', '#e8920c'][(i + row * 2 + 6) % 3])) }
   // the roof: a beehive of straw rings with a door and a big bee on top
   const ring = [[1.45, .3], [1.5, .75], [1.4, 1.2], [1.2, 1.62], [.9, 2], [.5, 2.28]];
+  // several levels in a row: stacks of different heights, and the bee sits on the last one
+  const COLOURS = ['#2e8df2', '#f0424c', '#9152e6', '#16994a', '#ff86c6', '#1cc8c8'], stack = (from, n) => Array.from({length: n}, (_, i) => hex(.215, .062, i * .068, COLOURS[(from + (i >> 1)) % 6]));
+  const row = [[0, 4], [3, 6], [1, 3], [4, 7], [2, 5]].map(([from, n]) => ({figure: mergeGeometries(stack(from, n)), low: mergeGeometries([hex(.215, n * .034, 0, COLOURS[from]), hex(.215, n * .034, n * .034, COLOURS[(from + (n - 1 >> 1)) % 6])])}));
   return {
-    wall: '#ffe3a0',
+    row, wall: '#ffe3a0',
     figure: mergeGeometries([...TILES.map((c, i) => hex(.215, .062, i * .068, c)), ...lift(bee(), .2, 1.15)]),
     low: mergeGeometries([hex(.215, .2, 0, TILES[1]), paint(at(sph(.13, 5, 4), 0, .31, 0), YELLOW)]),
     decor: mergeGeometries([sec(1.45, R + .07, FULL, .08, FLOOR - .02, '#f5b944', 0, 6), ...comb]),

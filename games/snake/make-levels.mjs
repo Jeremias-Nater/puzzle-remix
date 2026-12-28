@@ -81,7 +81,7 @@ function build(c,r,mask,maxLen){
 // Makes a board harder without more snakes: turns snakes round, head to tail, as long as that brings the share of wins down to `aim`.
 function tangle(v,aim){
   let w=wins(v,8);
-  for(let i=0;i<500&&w>aim;i++){
+  for(let i=0;i<700&&w>aim;i++){
     const at=rnd()*v.snakes.length|0,old=v.snakes[at];v.snakes[at]=[...old].reverse();
     const x=solve(v)?wins(v,8):1;if(x<=w&&x>aim-.06)w=x;else v.snakes[at]=old;
   }
@@ -92,19 +92,19 @@ const names=Object.keys(SHAPES),TRIES=400,GOOD=6;
 function make(n){
   rnd=rng(n*7919);
   const p=plan(n),k=kind(n),easy=!k&&n%10===1,mid=(p.win[0]+p.win[1])/2;
-  const shape=easy||!k&&n%10===5||k===1&&n%20===0?names[(n/5|0)%names.length]:null;
+  const shape=easy||!k&&n%10===5&&n>5||k===1&&n%20===0?names[(n/5|0)%names.length]:null;
   let best=null,bs=-1e9,good=0,scale=1;
   for(let i=0;i<TRIES&&good<GOOD;i++){
     const want=p.snakes[0]+(p.snakes[1]-p.snakes[0])*(.2+.6*rnd());
     const area=(u,v)=>!shape||SHAPES[shape](u,v);
     let part=0;for(let y=0;y<20;y++)for(let x=0;x<20;x++)if(area((x+.5)/10-1,(y+.5)/10-1))part++;part/=400;
-    const tall=shape?1.12:1.3+rnd()*.15,c=Math.max(7,Math.min(27,Math.round(Math.sqrt(want*7.2*scale/part/tall)))),r=Math.round(c*tall);
-    const maxLen=Math.round(5+(c*Math.sqrt(part)-5)/21*15+rnd()*3);
+    const tall=shape?1.12:1.3+rnd()*.15,ideal=Math.sqrt(want*7.2*scale/part/tall),c=Math.max(6,Math.min(27,Math.round(ideal))),r=Math.round(c*tall);
+    const maxLen=Math.round((5+(c*Math.sqrt(part)-5)/21*15+rnd()*3)*Math.min(1,(27/ideal)**3)); // no room for a wider board: shorter snakes
     const mask=Array.from({length:c*r},(_,q)=>area((q%c+.5)/c*2-1,((q/c|0)+.5)/r*2-1));
     const v={c,r,snakes:build(c,r,mask,maxLen)};if(!solve(v))throw Error('unsolvable '+n);
     const s=v.snakes.length;scale*=Math.max(.9,Math.min(1.1,want/s))**.5;
     if(s<p.snakes[0]||s>p.snakes[1])continue;
-    if(k)tangle(v,mid);
+    tangle(v,k?mid:easy?.98:p.win[0]+(p.win[1]-p.win[0])*(.4+.5*rnd()));
     const w=wins(v);if(!fits(n,v,w))continue;
     good++;const score=v.snakes.reduce((a,s)=>a+s.length,0)/mask.filter(Boolean).length*4-(k?Math.abs(w-mid)*2:0);
     if(score>bs){bs=score;best=encode(v)}
