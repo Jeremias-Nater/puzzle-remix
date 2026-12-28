@@ -183,7 +183,7 @@ hands.addEventListener('pointercancel',e=>ptr.delete(e.pointerId));hands.addEven
 hands.addEventListener('pointerup',e=>{if(!ptr.delete(e.pointerId)||moved>5||hover||act||crown||!won)return;if(view==='room')aim('menu',curT());else{let best=1e9,b=0;for(const T of towers){const v=new THREE.Vector3(T.g.position.x,P.y,T.g.position.z).project(cam),d=Math.abs((v.x+1)/2*vw-e.clientX);if(d<best){best=d;b=T.t}}aim('room',b)}});
 
 /* ---- what the menu uses ---- */
-let clock=0,first=true;const sync=()=>{if(now()-clock>30&&!morph&&!act){clock=now();setTime(clockNow())}};setInterval(()=>running&&sync(),5000);
+let clock=0,first=true;const sync=()=>{if(now()-clock>30&&!morph&&!act){clock=now();setTime(clockNow())}};setInterval(()=>running&&sync(),5000);setInterval(()=>running&&!document.hidden&&sized(),500);
 const sized=()=>{if(innerWidth&&(vw!==innerWidth||vh!==innerHeight)){resize();return true}};addEventListener('resize',()=>{if(running)sized()});
 const start=()=>{sized();sync();if(!running){running=now()+1;lt=now();dirty=true;loop(running)}},stop=()=>{running=0};
 const pad=(top,bottom)=>{if(pads[0]===top&&pads[1]===bottom)return;pads=[top,bottom];const p={...P};resize();Object.assign(P,p)};

@@ -75,12 +75,19 @@ const cityMenu = () => { if (sky) { sky.menu(...PADS); $('sky').hidden = false }
 (async () => {
   try {
     const {createSkyline} = await import('./skyline/skyline.js'); if (location.hash === '#flat') return; // #flat: the way it looks without WebGL
+    while (!innerWidth || !innerHeight) await pause(100); // opened in the background: no size yet
     const s = await createSkyline({canvas: $('sky'), hands: $('hands'), games, sound: () => sound, vib: () => vib, on: {say: tellCity, people: folk, coin: flyCoin, night: on => document.body.classList.toggle('night', on), rank: promoted}});
     if (!s) return; s.set(tower); sky = s; $('sky').className = 'on'; $('home').className = 'city'; self.skyline = s; // for tests
+    $('sky').addEventListener('webglcontextlost', () => { gone = true; fresher() });
     if (!$('home').hidden) cityMenu();
   } catch (e) { console.warn('no skyline', e) }
 })();
 addEventListener('resize', () => { if (!$('home').hidden && !$('next').className) cityMenu() });
+// phones take the graphics away from apps in the background. Everything is saved, so the page starts anew, as soon as no level is played
+let gone = false; const fresher = () => { if (!gone || document.hidden || $('home').hidden) return false; const n = +sessionStorage['remix-gone'] || 0; if (n > 4) return false; sessionStorage['remix-gone'] = n + 1; location.reload(); return true };
+// back from the background: the sizes are measured again
+const back = () => { if (document.hidden || fresher()) return; if (stage) send(stage, 'insets', {insets: insets()}); if (!$('home').hidden && !$('next').className) cityMenu() };
+document.addEventListener('visibilitychange', back); addEventListener('pageshow', e => e.persisted && back());
 
 /* ---------- the frames: one on the stage, the next one loading behind it, and levels that were left open ---------- */
 // a frame's `on`: a level has been started and is not over, so it can be continued
@@ -135,14 +142,14 @@ async function showInCity(id) {
 // a level was won: it becomes a room of the tower, the residents move in, the coins fly, then the player goes on
 async function build(f, gain) {
   const n = turn; await pause(1500); if (n !== turn) return;
-  if (!sky) return home();
+  if (!sky || gone) return home();
   due = coins - gain.before; drawHome(); purse(gain.before); folk(people(tower.length - 1)); drawShops(tower.length - 1); $('next').className = 'off'; $('home').hidden = false; $('sky').hidden = false; f.el.className = 'moving';
   await sky.land(f.el, f.id, gain.level, ...PADS); if (n !== turn) return;
   f.el.className = 'wait'; f.el.style.cssText = ''; drawShops(tower.length); $('next').className = ''; if (state.alt) open(state.alt);
 }
 function home() {
   turn++; leaving = false; due = 0; noNote(); $('next').className = ''; $('say').className = ''; if (stage) { stage.el.style.cssText = ''; stage.el.className = '' } if (sky && sky.won !== tower.length) sky.set(tower); if (stage?.on) send(stage, 'pause', {on: true}); tidy(stage?.on ? stage : null);
-  $('stage').hidden = true; $('wipe').className = ''; $('home').hidden = false; drawHome(); cityMenu();
+  $('stage').hidden = true; $('wipe').className = ''; $('home').hidden = false; drawHome(); if (fresher()) return; cityMenu();
   $('home').inert = true; setTimeout(() => $('home').inert = false, 350); // the second tap of a double tap is not for the menu
   if (state.number) install.offer();
 }
