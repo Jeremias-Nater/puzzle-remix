@@ -2,7 +2,7 @@
 // node tools/test.mjs --game <id> [screenshot folder]   one game (quick)
 import {availableParallelism} from 'node:os';
 import assert from 'node:assert'; import {readFileSync, readdirSync, existsSync, mkdirSync} from 'node:fs'; import {createServer} from 'node:http'; import {createRequire} from 'node:module'; import {extname} from 'node:path';
-import * as M from '../mix.js'; import * as S from '../skyline/rules.js'; import {prices, BASE} from '../prices.js';
+import * as M from '../mix.js'; import * as S from '../skyline/rules.js'; import {clips} from './clips.mjs'; import {prices, BASE} from '../prices.js';
 const root = new URL('..', import.meta.url).pathname, args = process.argv.slice(2), only = args[0] === '--game' ? args.splice(0, 2)[1] : null, shots = args[0]; if (shots) mkdirSync(shots, {recursive: true});
 const solve = {}, ids = [];
 for (const path of JSON.parse(readFileSync(root + 'games.json'))) { const {id} = JSON.parse(readFileSync(root + path + '/game.json')), T = await import(root + path + '/test.mjs'); if (only && id !== only) continue; ids.push(id); T.rules(); solve[id] = T.solve }
@@ -35,7 +35,7 @@ for (const id of ids) { const p = 'games/' + id; assert(existsSync(root + p + '/
 // German and English: no text without German, no "ß", and only base.js and the kit decide the language
 { const dirs = ['', 'kit/', 'skyline/', ...ids.map(id => 'games/' + id + '/')], files = dirs.flatMap(d => readdirSync(root + d, {recursive: d.startsWith('games/')}).filter(f => /\.(js|html|json)$/.test(f) && !/three\.js$|levels\//.test(f)).map(f => d + f));
   for (const f of files) { const s = readFileSync(root + f, 'utf8'), n = r => (s.match(r) || []).length; assert(!s.includes('ß'), 'ß in ' + f); assert.equal(n(/[{ ]"?en"?: ?['"`[]/g), n(/[, ]"?de"?: ?['"`[]/g), 'a text without its other language in ' + f); if (!/(^base|\/kit)\.js$/.test(f)) assert(!/navigator\.lang/.test(s), 'own language check in ' + f) } }
-console.log('rules ok');
+assert.deepEqual(await clips(ids), {}, 'nothing in the skyline pokes through a wall'); console.log('rules ok');
 
 const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json'};
 // serves the folder below /puzzle-remix/ as GitHub Pages does. With `list`, the games are small stand-ins made from the template

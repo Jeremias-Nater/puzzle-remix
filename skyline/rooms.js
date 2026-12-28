@@ -17,29 +17,31 @@ export const LOOK={
 /* ---- shapes ---- */
 export const paint=(g,c)=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');const n=g.attributes.position.count,k=new THREE.Color(c),a=new Float32Array(n*3);for(let i=0;i<n;i++)k.toArray(a,i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
 export const at=(g,x=0,y=0,z=0,rx=0,ry=0,rz=0,s=1)=>g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),Array.isArray(s)?new THREE.Vector3(...s):new THREE.Vector3(s,s,s)));
-export const sph=(r,a=14,b=10)=>new THREE.SphereGeometry(r,a,b),cyl=(a,b,h,n=16)=>new THREE.CylinderGeometry(a,b,h,n),tor=(r,t,a=8,b=26)=>new THREE.TorusGeometry(r,t,a,b),rbox=(x,y,z,r)=>new RoundedBoxGeometry(x,y,z,1,r);
+export const sph=(r,a=14,b=10)=>new THREE.SphereGeometry(r,a,b),cyl=(a,b,h,n=16)=>new THREE.CylinderGeometry(a,b,h,n),tor=(r,t,a=8,b=26,arc=Math.PI*2)=>new THREE.TorusGeometry(r,t,a,b,arc),rbox=(x,y,z,r)=>new RoundedBoxGeometry(x,y,z,1,r);
 const slope=g=>{const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+Math.atan2(p.getX(i),p.getZ(i))/STEP*RISE);return g};
 export const sector=(r0,r1,half,h,bev,n=5)=>{const s=[];for(let i=0;i<=n;i++){const a=-half+2*half*i/n;s.push(new THREE.Vector2(Math.sin(a)*r1,-Math.cos(a)*r1))}for(let i=n;i>=0;i--){const a=-half+2*half*i/n;s.push(new THREE.Vector2(Math.sin(a)*r0,-Math.cos(a)*r0))}
  let g=new THREE.ExtrudeGeometry(new THREE.Shape(s),{depth:h-2*bev,bevelEnabled:bev>0,bevelSize:bev,bevelThickness:bev,bevelOffset:-bev,bevelSegments:2,curveSegments:1});g.translate(0,0,bev);g.rotateX(-Math.PI/2);g=toCreasedNormals(g,.75);return slope(paint(g,'#fff'))};
 const eyes=(x,y,z,s,gap)=>[-1,1].flatMap(q=>[paint(at(sph(.085*s,10,8),x+q*gap,y,z),'#fff'),paint(at(sph(.05*s,8,6),x+q*gap+.012*s,y,z+.052*s),'#1d1430')]);
 // a block is an open room: frame (floor and lintel), side posts only where a run starts or ends, back wall, furniture
 const sec=(r0,r1,half,h,y,c='#fff',bev=.03,n=5)=>paint(sector(r0,r1,half,h,bev,n).translate(0,y,0),c);
-const FULL=STEP/2+.001,FLOOR=.13,shade=g=>{const p=g.attributes.position,c=g.attributes.color;for(let i=0;i<p.count;i++){const y=p.getY(i)/FH,v=.66+.34*Math.min(1,Math.max(0,1.25-Math.abs(y-.45)*1.3));c.setXYZ(i,c.getX(i)*v,c.getY(i)*v,c.getZ(i)*v)}return g};
-const post=(d,bev=.03,n=2)=>{const a=d*(STEP/2-.05);return sec(1.5,R+.025,.044,FH-.2,.09,'#f3f3f3',bev,n).rotateY(a).translate(0,a/STEP*RISE,0)};
+export const FULL=STEP/2+.001,FLOOR=.13,LINTEL=.11;const shade=g=>{const p=g.attributes.position,c=g.attributes.color;for(let i=0;i<p.count;i++){const y=p.getY(i)/FH,v=.66+.34*Math.min(1,Math.max(0,1.25-Math.abs(y-.45)*1.3));c.setXYZ(i,c.getX(i)*v,c.getY(i)*v,c.getZ(i)*v)}return g};
+const post=(d,bev=.03,n=2)=>{const a=d*(STEP/2-.05);return sec(1.5,R+.025,.044,FH-.15,.09,'#f3f3f3',bev,n).rotateY(a).translate(0,a/STEP*RISE,0)};
 const onArc=(x,out=0)=>Math.sqrt((R+out)**2-x*x);
-const frame=mergeGeometries([sec(1.05,R,STEP/2-.004,FLOOR,0,'#dcdcdc'),sec(1.05,R+.05,STEP/2-.004,.17,FH-.18,'#fff',.045),sec(1.05,1.5,FULL,FH-.2,.1,'#999',0)]);
+const frame=mergeGeometries([sec(1.05,R,STEP/2-.004,FLOOR,0,'#dcdcdc'),sec(1.05,R+.05,STEP/2-.004,LINTEL,FH-LINTEL-.01,'#fff',.045),sec(1.05,1.5,FULL,FH-.15,.1,'#999',0)]);
 const dome=(x,y,z,r,c,sq=1,n=9)=>paint(at(sph(r,n,7),x,y,z,0,0,0,[1,sq,1]),c),stick=(x,y,z,r,h,c)=>paint(at(cyl(r,r,h,8),x,y+h/2,z),c);
 const DEC=[
  mergeGeometries([...Array.from({length:11},(_,i)=>{const x=-.45+i*.09,h=.07+rnd(i+4)*.08;return paint(at(new THREE.ConeGeometry(.045,h,5),x,FLOOR+h/2-.01,onArc(x,-.05-rnd(i)*.06),0,0,(rnd(i+9)-.5)*.5),i%3?'#5dbb63':'#7ed67a')}),...[-.4,-.24,.1,.28,.43].map((x,i)=>dome(x,.68+rnd(i)*.03,onArc(x,-.1),.075+rnd(i+3)*.045,i%2?'#4fae5c':'#6cc873',.8)),stick(.37,FLOOR,1.8,.03,.1,'#fff3e0'),dome(.37,FLOOR+.11,1.8,.085,'#ff6b5e',.75),dome(.34,FLOOR+.16,1.86,.018,'#fff'),dome(.41,FLOOR+.15,1.86,.016,'#fff')]),
  mergeGeometries([sec(1.45,R+.33,FULL,.09,FLOOR-.03,'#86d46b',0,6),sec(R+.31,R+.35,FULL,.1,FLOOR-.04,'#eedfc2',0,6),...[[-.3,.56,.09],[-.2,.58,.11],[-.09,.555,.08],[.3,.47,.06],[.38,.485,.075]].map(q=>dome(q[0],q[1],1.58,q[2],'#fff',.7))]),
- mergeGeometries([sec(1.45,R+.07,FULL,.08,FLOOR-.02,'#fdf6ff',0,6),...[[-.38,'#ffd23f'],[.38,'#58c8ff']].flatMap(([x,c])=>[paint(at(cyl(.035,.105,.17,12),x,FLOOR+.145,1.83),c),stick(x,FLOOR+.22,1.83,.035,.08,'#f4fbff'),paint(at(tor(.038,.014,5,10),x,FLOOR+.3,1.83,Math.PI/2),'#fff')]),...[[-.2,.6,.035],[-.27,.5,.025],[.2,.56,.04],[.27,.63,.022],[.05,.63,.028]].map(q=>dome(q[0],q[1],1.6,q[2],'#e9dcff'))]),
- mergeGeometries([sec(1.45,R+.33,FULL,.09,FLOOR-.03,'#565d78',0,6),sec(1.5,1.56,FULL,.07,.36,'#ffd23f',0,6),sec(R+.31,R+.35,FULL,.1,FLOOR-.04,'#c3cada',0,6),...[-.27,.27].map(x=>paint(at(rbox(.26,.02,.035,.008),x,FLOOR+.066,onArc(x,.21),0,x/R),'#fff')),paint(at(rbox(.5,.045,.1,.02),0,.665,1.78),'#fff6cf')]),
+ mergeGeometries([sec(1.45,R+.2,FULL,.08,FLOOR-.02,'#fdf6ff',0,6),...[[-.38,'#ffd23f'],[.38,'#58c8ff']].flatMap(([x,c])=>[paint(at(cyl(.035,.105,.17,12),x,FLOOR+.145,1.83),c),stick(x,FLOOR+.22,1.83,.035,.08,'#f4fbff'),paint(at(tor(.038,.014,5,10),x,FLOOR+.3,1.83,Math.PI/2),'#fff')]),...[[-.2,.6,.035],[-.27,.5,.025],[.2,.56,.04],[.27,.63,.022],[.05,.63,.028]].map(q=>dome(q[0],q[1],1.6,q[2],'#e9dcff'))]),
+ mergeGeometries([sec(1.45,R+.4,FULL,.09,FLOOR-.03,'#565d78',0,6),sec(1.5,1.56,FULL,.07,.36,'#ffd23f',0,6),sec(R+.38,R+.42,FULL,.1,FLOOR-.04,'#c3cada',0,6),...[-.27,.27].map(x=>paint(at(rbox(.26,.02,.035,.008),x,FLOOR+.066,onArc(x,.24),0,x/R),'#fff')),paint(at(rbox(.5,.045,.1,.02),0,.665,1.78),'#fff6cf')]),
  mergeGeometries([[.12,.19,1.78,'#b87a48'],[.31,.185,1.76,'#a56a3b'],[.495,.19,1.78,'#b07343']].map(([y,h,q,c])=>sec(1.45,q,FULL,h,y,c,0,4)).concat([-.36,.36].flatMap(x=>[.2,.6].map(y=>dome(x,y,1.75,.02,'#7a4b26')))))];
 DEC[0]=mergeGeometries([DEC[0],sec(1.45,1.52,FULL,.02,.3,'#4c9a63',0)]);
-const wall=shade(sec(1.4,1.5+.02,FULL,FH-.24,.1,'#fff',0,5));
+const wall=shade(sec(1.4,1.5+.02,FULL,FH-.19,.1,'#fff',0,5));
 const wheel=(x,z)=>[paint(at(cyl(.105,.105,.09,16),x,.1,z,Math.PI/2),'#2a2235'),paint(at(cyl(.05,.05,.1,10),x,.1,z,Math.PI/2),'#dfe5f0')];
 const carG=mergeGeometries([paint(at(rbox(.74,.19,.36,.08),0,.2,0),'#fff'),paint(at(rbox(.42,.18,.31,.07),-.04,.35,0),'#3d4f72'),paint(at(rbox(.36,.05,.29,.025),-.04,.445,0),'#fff'),paint(at(rbox(.03,.17,.32,.01),-.03,.355,0),'#fff'),paint(at(rbox(.05,.05,.3,.02),.36,.14,0),'#e8ecf5'),paint(at(rbox(.05,.05,.3,.02),-.36,.14,0),'#e8ecf5'),...[-.23,.23].flatMap(x=>[...wheel(x,-.15),...wheel(x,.15)]),dome(.35,.235,.12,.04,'#fff2a8'),dome(.35,.235,-.12,.04,'#fff2a8'),dome(-.355,.235,.12,.034,'#ff5a5a')]);
-const strip=q=>{const a=q*STEP*.17,g=sector(R-.02,R+.27,STEP*.085,.07,.012,2),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)-Math.max(0,Math.hypot(p.getX(i),p.getZ(i))-R)*.5);g.rotateY(a);g.translate(0,a/STEP*RISE,0);g.computeVertexNormals();return paint(g,'#fff')};
+// one stripe of an awning: a short roof in front of the lintel, so that it hides nothing of the room, with a round flap
+const strip=q=>{const a=q*STEP*.17,g=sector(R+.03,R+.19,STEP*.085,.04,.01,2),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)-Math.max(0,Math.hypot(p.getX(i),p.getZ(i))-R-.03)*.5);
+ const flap=at(new THREE.CylinderGeometry(.095,.095,.03,8,1,false,Math.PI/2,Math.PI).rotateX(-Math.PI/2),0,-.055,R+.17,0,0,0,[1,.7,1]);const h=mergeGeometries([paint(g,'#fff'),paint(flap,'#e9e9e9')]);h.rotateY(a);h.translate(0,a/STEP*RISE,0);h.computeVertexNormals();return h};
 const pz=(g,x,y,c,s=1,z=.015,rx=0,rz=0)=>paint(at(g,x,y,z,rx,0,rz,s),c),B=(w,h,d=.04)=>new THREE.BoxGeometry(w,h,d);
 // the signs, in the order of the shops in rules.js: bakery, flowers, cinema, books, ice cream, toys, cafe, records, pizza, barber, tea, bikes
 const SIGN=[
@@ -63,11 +65,11 @@ export const G={
  pipe:slope(paint((()=>{const g=new THREE.TorusGeometry(R+.02,.06,8,8,STEP);g.rotateX(Math.PI/2);g.rotateY(Math.PI/2-STEP/2);const p=g.attributes.position;let x=0,z=0;for(let i=0;i<p.count;i++){x+=p.getX(i);z+=p.getZ(i)}return g.rotateY(-Math.atan2(x,z))})(),'#fff')),
  plankA:paint(at(rbox(1.13,.23,.09,.035),0,0,0,0,0,.2),'#fff'),plankB:paint(at(rbox(1.13,.23,.09,.035),0,0,0,0,0,-.2),'#fff'),
  screw:mergeGeometries([paint(at(cyl(.27,.27,.05,24),0,0,.02,Math.PI/2),'#8d97aa'),paint(at(new THREE.SphereGeometry(.24,20,8,0,Math.PI*2,0,Math.PI/2),0,0,.04,Math.PI/2,0,0,[1,.5,1]),'#f4f6fb'),paint(at(rbox(.3,.075,.05,.015),0,0,.145),'#5d6679'),paint(at(rbox(.075,.3,.05,.015),0,0,.146),'#5d6679')]),
- hole:at(mergeGeometries([paint(at(cyl(.42,.46,.16,26),0,0,-.05,Math.PI/2),'#6cbf58'),paint(at(tor(.34,.075,10,30),0,0,.05),'#ffcf3f'),paint(at(new THREE.CircleGeometry(.33,28),0,0,.05),'#12082a'),paint(at(tor(.235,.03,6,28),0,0,.055),'#7a4be0'),paint(at(tor(.14,.018,6,24),0,0,.055),'#4b2a94'),...[[.05,.2,.02],[-.17,.08,.015],[.12,-.15,.017],[-.06,-.06,.012],[.2,.03,.011]].map(([x,y,q])=>dome(x,y,.065,q,'#fff3c4',1,6))]),0,0,0,-.62),
+ hole:at(mergeGeometries([paint(at(cyl(.42,.46,.16,26),0,0,-.05,Math.PI/2),'#6cbf58'),paint(at(tor(.34,.075,10,30),0,0,.05),'#ffcf3f'),paint(at(new THREE.CircleGeometry(.33,28),0,0,.05),'#12082a'),paint(at(tor(.235,.03,6,28),0,0,.055),'#7a4be0'),paint(at(tor(.14,.018,6,24),0,0,.055),'#4b2a94'),...[[.05,.2,.02],[-.17,.08,.015],[.12,-.15,.017],[-.06,-.06,.012],[.2,.03,.011]].map(([x,y,q])=>dome(x,y,.065,q,'#fff3c4',1,6))]),0,0,0,-.25),
  house:mergeGeometries([paint(at(rbox(.34,.32,.28,.03),0,.16,0),'#fff6e6'),paint(at(cyl(0,.32,.24,4),0,.43,0,0,Math.PI/4),'#ff6b4a'),paint(at(new THREE.BoxGeometry(.1,.17,.02),0,.09,.145),'#a9713f')]),
  tree:mergeGeometries([paint(at(cyl(.04,.05,.18,8),0,.09,0),'#9a6a41'),paint(at(sph(.2,12,9),0,.33,0,0,0,0,[1,1.12,1]),'#4fb56a')]),
  berry:mergeGeometries([paint(at(cyl(.2,.03,.34,14),0,.17,0),'#f0394f'),paint(at(sph(.2,14,8),0,.33,0,0,0,0,[1,.5,1]),'#f0394f'),paint(at(new THREE.ConeGeometry(.17,.13,5),0,.45,0),'#3fa355')]),
- vial:mergeGeometries([paint(at(new THREE.CapsuleGeometry(.185,.2,6,16),0,-.06,0),'#fff'),paint(at(cyl(.186,.186,.14,18),0,.13,0),'#f2fbff'),paint(at(tor(.18,.035,7,20),0,.215,0,Math.PI/2),'#fff'),...[-1,1].flatMap(q=>[dome(q*.07,-.02,.172,.034,'#241335'),dome(q*.07+.01,-.005,.2,.011,'#fff')]),paint(at(new THREE.TorusGeometry(.036,.011,5,8,Math.PI),0,-.065,.18,0,0,Math.PI),'#241335')]),
+ vial:mergeGeometries([paint(at(new THREE.CapsuleGeometry(.185,.1,6,16),0,-.01,0),'#fff'),paint(at(cyl(.186,.186,.14,18),0,.13,0),'#f2fbff'),paint(at(tor(.18,.035,7,20),0,.215,0,Math.PI/2),'#fff'),...[-1,1].flatMap(q=>[dome(q*.07,-.02,.172,.034,'#241335'),dome(q*.07+.01,-.005,.2,.011,'#fff')]),paint(at(new THREE.TorusGeometry(.036,.011,5,8,Math.PI),0,-.065,.18,0,0,Math.PI),'#241335')]),
  cork:paint(at(cyl(.14,.12,.13,14),0,.27,0),'#d9a066'),
  car:carG,
  // a pixel picture on its board; the plane takes its picture from skyline.js
@@ -78,15 +80,15 @@ export const G={
  ...Object.fromEntries(SIGN.map((g,i)=>['sign'+i,mergeGeometries([stick(0,.13,-.02,.012,.1,'#5b4a68'),paint(at(cyl(.15,.15,.035,22),0,0,-.03,Math.PI/2),'#fffaf0'),paint(at(tor(.15,.018,6,24),0,0,-.015),'#5b4a68'),...g])]))};
 // the same pieces with few triangles, for when the tower is small on the screen
 const bx=(x,y,z,w,h,d,c)=>paint(at(new THREE.BoxGeometry(w,h,d),x,y,z),c),sl=(a,b,h,y,c)=>sec(a,b,FULL,h,y,c,0,2);
-export const LOW={board:bx(0,0,-.035,.62,.62,.06,'#fff'),frame:mergeGeometries([sl(1.05,R,FLOOR,0,'#dcdcdc'),sl(1.05,R+.05,.17,FH-.18,'#fff')]),bead:paint(sph(1,5,4),'#fff'),postL:post(-1,0,1),postR:post(1,0,1),wall:shade(sl(1.4,1.52,FH-.24,.1,'#fff')),
- dec0:mergeGeometries([sl(1.45,1.92,.09,FLOOR-.03,'#5dbb63'),sl(1.45,1.85,.06,.62,'#5dbb63')]),dec1:sl(1.45,R+.35,.1,FLOOR-.04,'#8ed376'),dec2:sl(1.45,R+.07,.08,FLOOR-.02,'#fdf6ff'),dec3:mergeGeometries([sl(1.45,R+.31,.1,FLOOR-.04,'#565d78'),sl(R+.31,R+.35,.1,FLOOR-.04,'#c3cada')]),dec4:sl(1.45,R-.03,.57,.12,'#dd9b58'),
+export const LOW={board:bx(0,0,-.035,.62,.62,.06,'#fff'),frame:mergeGeometries([sl(1.05,R,FLOOR,0,'#dcdcdc'),sl(1.05,R+.05,LINTEL,FH-LINTEL-.01,'#fff')]),bead:paint(sph(1,5,4),'#fff'),postL:post(-1,0,1),postR:post(1,0,1),wall:shade(sl(1.4,1.52,FH-.19,.1,'#fff')),
+ dec0:mergeGeometries([sl(1.45,1.92,.09,FLOOR-.03,'#5dbb63'),sl(1.45,1.85,.06,.62,'#5dbb63')]),dec1:sl(1.45,R+.35,.1,FLOOR-.04,'#8ed376'),dec2:sl(1.45,R+.2,.08,FLOOR-.02,'#fdf6ff'),dec3:mergeGeometries([sl(1.45,R+.38,.1,FLOOR-.04,'#565d78'),sl(R+.38,R+.42,.1,FLOOR-.04,'#c3cada')]),dec4:sl(1.45,R-.03,.57,.12,'#dd9b58'),
  gate:bx(.4,.45,R+.2,.06,.5,.06,'#ff9db0'),head:mergeGeometries([paint(at(sph(.27,9,6),0,0,0,0,0,0,[1.12,.96,.9]),'#fff'),bx(-.08,.07,.25,.08,.1,.06,'#1d1430'),bx(.17,.07,.23,.08,.1,.06,'#1d1430')]),
  pipe:(()=>{const g=new THREE.TorusGeometry(R+.02,.06,4,2,STEP);g.rotateX(Math.PI/2);g.rotateY(Math.PI/2-STEP/2);const p=g.attributes.position;let x=0,z=0;for(let i=0;i<p.count;i++){x+=p.getX(i);z+=p.getZ(i)}return slope(paint(g.rotateY(-Math.atan2(x,z)),'#fff'))})(),
  plankA:bx(0,0,0,1.1,.22,.09,'#fff').rotateZ(.2),plankB:bx(0,0,0,1.1,.22,.09,'#fff').rotateZ(-.2),
  screw:mergeGeometries([paint(at(cyl(.26,.26,.14,12),0,0,.06,Math.PI/2),'#eef1f7'),bx(0,0,.135,.3,.08,.02,'#5d6679'),bx(0,0,.136,.08,.3,.02,'#5d6679')]),
- hole:at(mergeGeometries([paint(at(cyl(.42,.46,.16,12),0,0,-.05,Math.PI/2),'#6cbf58'),paint(at(tor(.34,.08,5,16),0,0,.05),'#ffcf3f'),paint(at(new THREE.CircleGeometry(.33,14),0,0,.055),'#12082a')]),0,0,0,-.62),
+ hole:at(mergeGeometries([paint(at(cyl(.42,.46,.16,12),0,0,-.05,Math.PI/2),'#6cbf58'),paint(at(tor(.34,.08,5,16),0,0,.05),'#ffcf3f'),paint(at(new THREE.CircleGeometry(.33,14),0,0,.055),'#12082a')]),0,0,0,-.25),
  house:mergeGeometries([bx(0,.16,0,.34,.32,.28,'#fff6e6'),paint(at(new THREE.ConeGeometry(.32,.24,4),0,.43,0,0,Math.PI/4),'#ff6b4a')]),tree:mergeGeometries([bx(0,.09,0,.08,.18,.08,'#9a6a41'),paint(at(sph(.2,7,5),0,.33,0),'#4fb56a')]),
- vial:mergeGeometries([paint(at(cyl(.185,.14,.4,9),0,-.03,0),'#fff'),paint(at(cyl(.21,.21,.05,9),0,.21,0),'#fff'),bx(-.07,-.02,.17,.05,.06,.03,'#241335'),bx(.07,-.02,.17,.05,.06,.03,'#241335')]),
+ vial:mergeGeometries([paint(at(cyl(.185,.14,.43,9),0,-.02,0),'#fff'),paint(at(cyl(.21,.21,.05,9),0,.21,0),'#fff'),bx(-.07,-.02,.17,.05,.06,.03,'#241335'),bx(.07,-.02,.17,.05,.06,.03,'#241335')]),
  car:mergeGeometries([bx(0,.2,0,.74,.19,.36,'#fff'),bx(-.04,.35,0,.4,.14,.3,'#3d4f72'),bx(-.04,.44,0,.36,.05,.29,'#fff'),bx(0,.09,0,.58,.12,.38,'#2a2235')])};
 export const CAST=/^(frame|bead|head|house|tree|car|hole|dec1|dec3|fig\w+)$/;
 export const SIGNS=SIGN.length,AWN=['#f0506e','#3fa7e0','#ffb52e','#46b98a','#9a6fe0','#ff7f4d','#e868a8'];
@@ -123,19 +125,25 @@ export const arcade=color=>{const m=(w,h,d,x,y,z,c,b=.03,rx=0)=>paint(at(rbox(w,
 // what a game's own room.js gets to build with
 export const TOOLS={THREE,mergeGeometries,paint,at,sph,cyl,tor,rbox,dome,stick,sec,rnd,R,FLOOR,FULL};
 
+// a game's figure is made as large as fits between floor, lintel and posts, and stands at the front edge: its size and its distance from the middle
+export const SPACE={high:FH-LINTEL-.01-.23,half:.33,front:.05}; // half: of the width between the posts, on a floor of normal width
+const boxes={},fit=(f,w,shop)=>{const b=boxes[f]??=(G[f].computeBoundingBox(),G[f].boundingBox),s=Math.min(1.1,(SPACE.high-(shop?.05:0))/b.max.y,SPACE.half*w/(Math.max(b.max.x,-b.min.x)+.02),(R*.24*w+SPACE.front)/(b.max.z-b.min.z));return[s,R*w+SPACE.front-b.max.z*s]};
+
 /* ---- the figures of a run of rooms ---- */
 // a: the kind; white and steel: these colours as they look at this hour; l to e the first and last room of the run; n rooms stand; pic: the picture of a room, if it has one; o the number of the tower's first room; pop: 0 to 1 while the last one jumps out
 export const figures=({put,T,C,a,l,e,n,o,t,pop,white,steel,pic})=>{const id=o+l;
-  if(a===0){const cs=FIG[0].filter((_,i)=>i!==[2,0,9,3,9][t%5]),col=cs[Math.floor(rnd(id)*cs.length)],end=e===n-1?(e===l?l-.3+.52*pop:e-.78+pop):e+.22;const pt=u=>{const y=BASE+u*RISE+FH/2;return[u*STEP,R*wide(t,y)-.02+.09*Math.cos(u*Math.PI*2+rnd(id)*6),y-.015+.1*Math.sin(u*Math.PI*2+rnd(id)*6)]};
-   for(let u=l-.33,i=0;u<end;u+=.075,i++){const[g,r,y]=pt(u);put(T,'bead',g,r,y,Math.min(.165,.09+i*.02)*(1+.09*(i%4===0)),i%8<4?col:C.clone().set(col).multiplyScalar(.86))}const[g,r,y]=pt(end);put(T,'head',g,r+.1,y+.02,e===n-1&&e===l?Math.max(.01,Math.min(1.1,pop*1.2)):1.05,col)}
-  else for(let q=Math.max(l,T.lo);q<=Math.min(e,T.hi);q++){const z=BASE+q*RISE,w=wide(t,z+.3),r=R*w,g=q*STEP,last=q===n-1,p=last?Math.max(.001,pop):1,k=o+q;
-   if(a===1){if(q===e)put(T,'hole',g,r+.07,z+.43,p*Math.min(1,.8+.07*(q-l)),'#fff');else put(T,['house','tree','berry'][k%3],g,r+.02,z+.19,p*1.02,'#fff')}
-   if(a===2){const c=FIG[2][Math.floor(rnd(id)*5)];if(q>l||e>l)put(T,'pipe',g,0,z+.37,w,white,1);put(T,'vial',g,r+.03,z+.44,p*1.02,c);if(q===e)put(T,'cork',g,r+.03,z+.44,p,'#fff')}
-   if(a===3){put(T,'car',g,r+.04,z+.19,p*1.02,FIG[3][k%6]);if(q===e)put(T,'gate',g,0,z,w,'#fff',p)}
-   if(a===4){put(T,q%2?'plankA':'plankB',g,r-.07+.03*(q%2),z+.4,p,BOARD[(k+id)%5]);put(T,'screw',g,r-.01,z+.4,p*.74,steel)}
+  if(a===0){const cs=FIG[0].filter((_,i)=>i!==[2,0,9,3,9][t%5]),col=cs[Math.floor(rnd(id)*cs.length)],shop=opens(o+e+1)?1:0,stop=e+.17,end=e===n-1?(e===l?l-.2+.37*pop:e-.83+pop):stop;
+   // the head looks out in front of the room, under the awning if there is one
+   const pt=u=>{const y=BASE+u*RISE+FH/2,k=Math.min(1,Math.max(0,(u-stop+.42)/.42)),out=k*k*(3-2*k),v=u*Math.PI*2+rnd(id)*6;return[u*STEP,R*wide(t,y)-.03+.07*Math.cos(v)*(1-out)+.29*out,y+.01+.09*Math.sin(v)*(1-out)-.07*shop*out]};
+   for(let u=l-.2,i=0;u<end;u+=.075,i++){const[g,r,y]=pt(u);put(T,'bead',g,r,y,Math.min(.16,.09+i*.02)*(1+.09*(i%4===0)),i%8<4?col:C.clone().set(col).multiplyScalar(.86))}const[g,r,y]=pt(end);put(T,'head',g,r,y+.01,(e===n-1&&e===l?Math.max(.01,Math.min(1.05,pop*1.2)):1)*(shop?.8:1),col)}
+  else for(let q=Math.max(l,T.lo);q<=Math.min(e,T.hi);q++){const z=BASE+q*RISE,w=wide(t,z+.3),r=R*w,g=q*STEP,last=q===n-1,p=last?Math.max(.001,pop):1,k=o+q,shop=opens(k+1);
+   if(a===1){const s=shop?.57*Math.min(1,w*1.15):.77*Math.min(1,.8+.07*(q-l));if(q===e)put(T,'hole',g,shop?r-.1:r+.07+.24*s,z+.2+.46*s,p*s,'#fff');else put(T,['house','tree','berry'][k%3],g,shop?r-.17:r+.02,z+.2,p*.93,'#fff')}
+   if(a===2){const c=FIG[2][Math.floor(rnd(id)*5)],s=.88,y=z+.205+.245*s,d=shop?r-.13:r-.03;if(q>l||e>l)put(T,'pipe',g,0,z+.37,w,white,1);put(T,'vial',g,d,y,p*s,c);if(q===e)put(T,'cork',g,d,y,p*s,'#fff')}
+   if(a===3){const s=.9*Math.min(1,w*1.04);put(T,'car',shop?g+.03:g,r+.05+.2*s,z+.195,p*s,FIG[3][k%6]);if(q===e)put(T,'gate',g,0,z+(shop?.03:0),w,'#fff',p*(shop?.84:1))}
+   if(a===4){const d=shop?r+.09:r+.11+(q%2?.1:0);put(T,q%2?'plankA':'plankB',g,d,z+.42,p,BOARD[(k+id)%5],p,p*w*.97);put(T,'screw',g,d+.055,z+.42,p*.74,steel)}
    if(a>4){const f='fig'+a+(q<e&&ROWS[a]?'r'+k%ROWS[a]:''),c=pic(k,last);
-    if(c){const shop=opens(k+1),s=shop?.8:1,h=g+(shop?.085:-.045),y=z+(shop?.42:.475);put(T,'board',h,r+.13,y,s,'#efe9ff');put(T,'pic',h,r+.13,y,s,c);if(!shop)put(T,f,g+.185,r+.2,z+.19,p*.5,'#fff')}
-    else put(T,f,g,r-.12,z+.19,p*1.1,'#fff')}}
+    if(c){const s=shop?.74:1,h=g+(shop?.085:-.045);put(T,'board',h,r+.13,z+.19+.32*s,s,'#efe9ff');put(T,'pic',h,r+.13,z+.19+.32*s,s,c);if(!shop)put(T,f,g+.185,r+.2,z+.215,p*.5,'#fff')}
+    else{const[s,d]=fit(f,w,shop);put(T,f,g,d,z+.2,p*s,'#fff')}}}
 };
 
 /* ---- people ---- */
