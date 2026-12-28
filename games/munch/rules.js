@@ -2,7 +2,7 @@
 // Gummies slide freely on the board. A monster on the rim eats a gummy of its colour that is pushed against it, if its mouth is
 // wide enough and nothing is in between. No monster likes cookies: those only lie in the way.
 // Eating only ever makes room and a slide can be taken back, so no level can get stuck.
-export const COUNT = 1000;
+export const COUNT = 2000;
 // the rule of all games, by level from 0: 0 normal, 1 hard (every 10th from the 20th), 2 super hard (every 50th)
 export const hard = level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1;
 // the shapes, row by row; a shape's number is its place here
