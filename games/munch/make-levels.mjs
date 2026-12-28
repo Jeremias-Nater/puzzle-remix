@@ -13,19 +13,32 @@ const LATER = [[5, 7, 4], [6, 7, 5], [6, 8, 5], [6, 7, 5], [5, 8, 5], [6, 8, 6],
 const NEW = {way: 10, ice: 22, wall: 34, inner: 46, sleep: 64, cookie: 84}; // the first level of each new thing
 const WEIGHT = [3, 6, 6, 4, 4, 4, 5, 5, 5, 5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, .5, .7, .7];
 
+// from level 1000 on many boards have a form of their own: the walls of the left half, the right half is the same
+const FORMS = [
+  (c, r) => [[0, 0], [0, r - 1]], // corners cut
+  (c, r) => [[0, 0], [1, 0], [0, 1]], // a roof
+  (c, r) => [[0, r - 1], [1, r - 1], [0, r - 2]], // a bowl
+  (c, r) => [[0, r >> 1], [0, (r - 1) >> 1]], // a waist
+  (c, r) => [[(c - 1) >> 1, r >> 1], [(c - 1) >> 1, (r - 1) >> 1]], // a hole in the middle
+  (c, r) => [[1, 1], [1, r - 2]], // four posts
+  c => [[(c - 1) >> 1, 0], [(c - 1) >> 1, 1]], // a heart
+  (c, r) => [[0, 0], [0, 1], [0, r - 1], [0, r - 2]]]; // a cross
 function plan(l) {
   const r = rng(l * 31 + 7), h = hard(l), easy = l >= 20 && l % 10 === 0, use = {};
   const [c, rows, n] = h === 2 ? SUPER[Math.min(2, l / 150 | 0)] : h ? HARD[Math.min(3, l / 60 | 0)] : l < 100 ? STEPS.find(s => l < s[0]).slice(1) : easy ? [5, 7, 4] : LATER[r() * LATER.length | 0];
+  const form = l >= 1000 && r() < .4 ? 1 + (r() * FORMS.length | 0) : 0;
   const known = Object.keys(NEW).filter(k => NEW[k] < l), fresh = Object.keys(NEW).find(k => l >= NEW[k] && l < NEW[k] + 3), p = Math.min(1, l / 300);
   if (fresh) use[fresh] = true; else if (l > 12) for (let k = 0; k < 1 + (r() < .3 + p * .4); k++) use[known[r() * known.length | 0]] = true;
   // how many slides that don't end in a bite: the measure for how much there is to think about
   const slides = h === 2 ? [Math.min(13, 9 + l / 60 | 0), 20] : h ? [Math.min(9, 5 + l / 25 | 0), 12] : easy ? [1, 2] : l < 100 ? [1 + l / 40 | 0, 2 + l / 40 | 0] : r() < .5 ? [3, 3] : [4, 4];
-  return {c, r: rows, n, use, slides, free: h ? .3 : easy ? .46 : Math.max(.34, .5 - l / 600)};
+  if (form) { delete use.cookie; use.wall = true }
+  return {c, r: rows, n, use, form, slides, free: h ? .3 : easy ? .46 : Math.max(.34, .5 - l / 600)};
 }
 function random(o, r) {
   const s = {c: o.c, r: o.r, secs: 0, walls: [], gums: [], mons: [], eaten: 0}, int = n => r() * n | 0, colors = [...'abcdefgh'].sort(() => r() - .5).slice(0, o.n);
   const wall = w => { if (!s.walls.some(v => v[0] === w[0] && v[1] === w[1])) s.walls.push(w) };
-  if (o.use.wall) { const even = r() < .7; for (let k = 1 + int(3); k; k--) { const x = int(o.c), y = int(o.r); wall([x, y]); if (even) wall([o.c - 1 - x, y]) } } // mostly the same left and right
+  if (o.form) for (const [x, y] of FORMS[o.form - 1](o.c, o.r)) { wall([x, y]); wall([o.c - 1 - x, y]) }
+  else if (o.use.wall) { const even = r() < .7; for (let k = 1 + int(3); k; k--) { const x = int(o.c), y = int(o.r); wall([x, y]); if (even) wall([o.c - 1 - x, y]) } } // mostly the same left and right
   const total = WEIGHT.reduce((a, b) => a + b); let free = o.c * o.r - s.walls.length; const goal = free * o.free;
   for (let t = 0; t < 400 && free > goal; t++) {
     let k = r() * total, shape = 0; while ((k -= WEIGHT[shape]) > 0) shape++; if (SHAPES[shape].length > free - goal + 2) continue; const [w, h] = size(shape); if (w > o.c || h > o.r) continue;

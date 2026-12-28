@@ -13,7 +13,7 @@ export function rules() {
   // how hard: slides that don't end in a bite, and the share of simulated players that win at the first try
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length, all = [...levels.keys()], slides = (k, from) => mean(all.filter(l => l >= from && hard(l) === k && (k || l % 10)).map(l => ways[l].filter(m => !m[3]).length));
   assert(slides(0, 100) > 3 && slides(0, 100) < 4 && slides(1, 100) > 7 && slides(2, 100) > slides(1, 100) + 2, 'slides');
-  for (const [k, few, many, some] of [[0, .8, 1, [33, 104, 317, 555, 742, 931]], [1, .4, .68, [29, 119, 309, 529, 759, 989]], [2, .25, .48, [49, 199, 449, 749, 999]]]) {
+  for (const [k, few, many, some] of [[0, .8, 1, [33, 104, 317, 555, 742, 931, 1104, 1333, 1672, 1958]], [1, .4, .68, [29, 119, 309, 529, 759, 989, 1129, 1389, 1719, 1989]], [2, .25, .48, [49, 199, 449, 749, 999, 1249, 1499, 1849, 1999]]]) {
     const won = mean(some.map(l => { const s = parse(levels[l]); assert.equal(hard(l), k); return times(s, l + 5000, 40).filter(t => t <= s.secs).length / 40 })); assert(won >= few && won <= many, `first tries won, ${k}: ${won}`);
   }
   const s = parse('4x4;;a5@1,1| b0@0,0*1 b0@3,3;t03a l01b;60'); // the rules themselves
