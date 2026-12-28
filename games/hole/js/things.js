@@ -346,7 +346,6 @@ const make={
   freeze:m=>{for(let i=0;i<3;i++)m.q('#9be4ff',0,-.05,0,.2,1.7,.2,{rot:[0,0,i*Math.PI/3]});R(6,a=>m.s('#e9fbff',Math.sin(a)*.8,.8+Math.cos(a)*.8,0,.16))},
   frenzy:m=>{m.c('#ff7a29',0,.35,0,.6,1.25,0).s('#ff7a29',0,.5,0,.62,.5,.62).c('#ffd23f',0,.3,.12,.38,.85,0).s('#ffd23f',0,.4,.2,.4,.34,.45);eyes(m,.16,.5,.62,.07)},
   double:m=>{R(5,a=>m.c('#ff86c8',Math.sin(a)*.42,.75+Math.cos(a)*.42-.35,0,.3,.7,0,{n:4,rot:[0,0,-a]}));m.s('#ff86c8',0,.75,0,.42,.42,.22);eyes(m,.14,.8,.2,.06)},
-  portal:m=>{m.t('#9d8bff',0,.12,0,.86,.13).t('#ffffff',0,.16,0,.62,.05).t('#4de0c5',0,.14,0,.4,.07);R(6,a=>m.s('#ffe066',Math.cos(a)*.86,.28,Math.sin(a)*.86,.1))},
   bomb:m=>{m.s('#2a2733',0,.7,0,.7).c('#4a4658',0,1.3,0,.2,.2).c('#d9b36c',.1,1.45,0,.05,.4,1,{n:6,rot:[0,0,-.4]}).s('#ff7a29',.24,1.9,0,.16).s('#ffe066',.24,1.92,0,.1);for(const s of [-1,1])m.s(W,s*.24,.85,.6,.13).s(K,s*.22,.85,.7,.07);m.q(W,-.24,1.0,.66,.3,.07,.08,{rot:[0,0,-.4]}).q(W,.24,1.0,.66,.3,.07,.08,{rot:[0,0,.4]})},
 };
 // little balls that fly about, one per colour
@@ -369,5 +368,5 @@ export function bit(name){
   const c=Object.keys(n).sort((a,b)=>n[b]-n[a])[0].split(',');let best=0,bd=9;BITS.forEach((b,i)=>{const h=hex(b),d=Math.hypot(...h.map((v,j)=>v-c[j]));if(d<bd){bd=d;best=i}});return hue[name]=best;
 }
 // everything that can end up in the collection
-const EXTRA=new Set("bomb crown portal magnet giant speed clock freeze frenzy double".split(" "));
+const EXTRA=new Set("bomb crown magnet giant speed clock freeze frenzy double".split(" "));
 export const FOOD=KINDS.filter(k=>!EXTRA.has(k)&&!k.startsWith("bit"));

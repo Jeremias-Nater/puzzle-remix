@@ -121,7 +121,10 @@ export function renderer(cv){
       const keep=lists.map(l=>l.splice(0));add(k,0,0,0,1,.5,0,0,gold,0);upload();things(view(eye,[0,h/2,0],.41,1),eye,new Float32Array(16),1,0);keep.forEach((l,i)=>lists[i].push(...l));
       const px=new Uint8Array(S*S*4);g.readPixels(0,0,S,S,g.RGBA,g.UNSIGNED_BYTE,px);g.bindFramebuffer(g.FRAMEBUFFER,null);g.deleteFramebuffer(fb);g.deleteRenderbuffer(t);g.deleteRenderbuffer(d);
       const a=document.createElement('canvas');a.width=a.height=S;const im=new ImageData(S,S);for(let y=0;y<S;y++)im.data.set(px.subarray((S-1-y)*S*4,(S-y)*S*4),y*S*4);a.getContext('2d').putImageData(im,0,0);
-      const b=document.createElement('canvas');b.width=b.height=size;const c=b.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(a,0,0,size,size);return b.toDataURL();
+      const b=document.createElement('canvas');b.width=b.height=size;const c=b.getContext('2d');c.imageSmoothingQuality='high';
+      // as big as fits, with a light edge so that dark things show on the dark panels
+      let x0=S,y0=S,x1=0,y1=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(im.data[(y*S+x)*4+3]>40){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+      const q=Math.max(x1-x0,y1-y0,8)*1.14,m=size/q;c.shadowColor='rgba(255,255,255,.6)';c.shadowBlur=size*.035;c.drawImage(a,x0,y0,x1-x0+1,y1-y0+1,(size-(x1-x0+1)*m)/2,(size-(y1-y0+1)*m)/2,(x1-x0+1)*m,(y1-y0+1)*m);return b.toDataURL();
     },
   };
 }

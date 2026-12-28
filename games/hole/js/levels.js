@@ -55,8 +55,8 @@ export const WORLDS=[
 ].map(w=>({...w,t:w.t.map(s=>s.split(' '))}));
 
 export const LAYOUTS=['scatter','rings','spiral','rows','grid','clusters','star','heart','waves','spokes','checker','streets','flower','smiley','squares','zigzag'];
-export const GOALS=['grow','collect','boss','feast','gold','rivals','bonus','order','streak'];
-export const TWISTS=['','lively','bombs','ice','shy','party','stacks','night','wind','portals','shower'];
+export const GOALS=['grow','collect','boss','feast','gold','rivals','bonus'];
+export const TWISTS=['','lively','bombs','shy','party','stacks','night'];
 const MOVERS=new Set('ant ladybird duck crab chicken cat dog sheep pig cow penguin frog bee ghost robot astronaut car taxi police van bus tractor boat ufo sleigh dino elephant fish jelly octopus turtle shark digger mixer skateboard luckycat raptor stego longneck mammoth owl unicorn dragon parrot wagon locomotive wheelchair ambulance snail caterpillar butterfly monkey zebra lion hippo giraffe pirateship'.split(' '));
 
 // a place in the unit disc and the group it belongs to; things of one group look alike
@@ -86,14 +86,12 @@ const FIRST=26; // the worlds of the first version; the dealing must stay as it 
 const later=(n,p)=>{
   if(n<60||p.goal==='bonus')return;
   if(n%4===1)p.world=FIRST+((n-61)/4|0)%(WORLDS.length-FIRST);
-  if(n%9===5)p.twist=['wind','portals','shower'][(n/9|0)%3];
-  if(n%11===3)p.goal=n%2?'order':'streak';
 };
 function planAll(){
   plan=[];const seen=new Set(),deal=(len,salt)=>{ // cards dealt from shuffled decks, no card twice in short order
     const out=[];for(let d=0;out.length<COUNT;d++){let a=shuffle(Array.from({length:len},(_,i)=>i),mix(d,salt));const tail=out.slice(-(len>>1));a=[...a.filter(c=>!tail.includes(c)),...a.filter(c=>tail.includes(c))];out.push(...a)}return out};
   const worlds=deal(FIRST,1),lays=deal(LAYOUTS.length,2);
-  const G=['collect','boss','grow','feast','collect','gold','boss','rivals','collect','feast'],T=['','stacks','lively','night','bombs','','party','stacks','shy','ice','lively','night','stacks'];
+  const G=['collect','boss','grow','feast','collect','gold','boss','rivals','collect','feast'],T=['','stacks','lively','night','bombs','','party','stacks','shy','','lively','night','stacks'];
   for(let n=0;n<COUNT;n++)for(let k=0;;k++){
     const r=mix(n,100+k),p={world:worlds[n],layout:LAYOUTS[lays[n]],goal:G[(n+(n/10|0)*3)%10],twist:T[(n*3+(n/13|0))%13]};
     // the first levels introduce one thing at a time
@@ -149,11 +147,7 @@ export function build(n){
     const late=shuffle([...by].filter(([k,c])=>(k/1000|0)>=N-3&&c>=3),r),c=Math.min(late.length,2+(r()*3|0));
     late.sort((a,b)=>(b[0]/1000|0)-(a[0]/1000|0));const pick=[late[0],...shuffle(late.slice(1),r).slice(0,c-1)].sort((a,b)=>a[0]-b[0]);
     for(const [k,m] of pick)goal.list.push({kind:k%1000,tier:k/1000|0,need:Math.max(2,Math.min(30,Math.round(m*(.35+.3*r())))),got:0});
-  }else if(p.goal==='order'){ // one kind after the other, small ones first
-    const pool=shuffle([...by].filter(([k,c])=>(k/1000|0)>=N-4&&c>=3),r),pick=[];for(const e of pool)if(pick.length<4&&pick.filter(q=>(q[0]/1000|0)===(e[0]/1000|0)).length<2)pick.push(e);pick.sort((a,b)=>a[0]-b[0]);
-    for(const [k,m] of pick)goal.list.push({kind:k%1000,tier:k/1000|0,need:Math.max(2,Math.min(8,Math.round(m*.4))),got:0});
-  }else if(p.goal==='streak')goal.list.push({grow:true,need:N,got:0},{streak:true,need:20+5*(r()*5|0),got:0});
-  else if(p.goal==='boss')goal.list.push({kind:boss.kind,need:1,got:0});
+  }else if(p.goal==='boss')goal.list.push({kind:boss.kind,need:1,got:0});
   else if(p.goal==='feast')goal.list.push({any:true,need:Math.round(items.length*(.5+.12*r())/5)*5,got:0});
   else if(p.goal==='gold'){const c=4+(r()*5|0),pool=shuffle(items.filter(o=>o.tier>=N-3&&!o.on),r);pool.sort((a,b)=>(b.tier===N-1)-(a.tier===N-1));const big=pool.filter(o=>o.tier===N-1).length;[...pool.slice(0,Math.min(big,3)),...pool.slice(big)].slice(0,c).forEach(o=>o.gold=true);goal.list.push({gold:true,need:c,got:0})}
   else if(p.goal==='bonus')goal.list.push({any:true,need:items.length,got:0});
@@ -163,11 +157,9 @@ export function build(n){
   const share=p.twist==='lively'||p.twist==='shy'?.9:.3,names=p.kinds.flat().filter(k=>MOVERS.has(k)).map(k=>KIND[k]);
   for(const o of items)if(!o.boss&&!o.on&&p.twist!=='stacks'&&names.includes(o.kind)&&r()<share)o.walk=(.5+r()*.7)*(p.twist==='shy'?1.4:1);
   if(p.twist==='bombs')for(let k=1;k<N;k++)for(let i=0,c=0;i<60&&c<4+(n/250|0);i++){const [u,v]=spot.scatter(r),q=rad(k)*.85,x=C[k][0]+u*D[k],z=C[k][1]+v*D[k];if(inside(x,z,q)&&Math.hypot(x-start.x,z-start.z)>q*3+3&&free(x,z,q,1.05)){put({x,z,r:q,tier:k,kind:KIND.bomb,yaw:0,bomb:true});c++}}
-  // two gates that lead to each other
-  const portals=[];if(p.twist==='portals'){const a=r()*6.283;for(const s of [-1,1])portals.push({x:Math.cos(a)*hw*.58*s,z:Math.sin(a)*hh*.58*s})}
   const par=PAR[n]||60,slack=n<10?2.6:2.2-.3*Math.min(n,100)/100;
   const hard=rank(n),easy=n>=20&&n%10===0;
-  return{n,...p,arena,start,items,need,goal,portals,r0:.5,time:p.goal==='bonus'?20:hard&&HARD[n]?limitAt(HARD[n],SHARE[hard]):Math.max(n<10?60:40,Math.ceil(par*slack*(easy?1.25:1)/5)*5+5,SLOW[n]||0),hard,seed:n};
+  return{n,...p,arena,start,items,need,goal,r0:.5,time:p.goal==='bonus'?20:hard&&HARD[n]?limitAt(HARD[n],SHARE[hard]):Math.max(n<10?60:40,Math.ceil(par*slack*(easy?1.25:1)/5)*5+5,SLOW[n]||0),hard,seed:n};
 }
 // distance to the edge of the ground (a rectangle with round corners), negative inside
 export function edge({hw,hh,c},x,z){const a=Math.abs(x)-hw+c,b=Math.abs(z)-hh+c;return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-c}
