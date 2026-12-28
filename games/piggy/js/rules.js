@@ -3,7 +3,7 @@
 //   queues: a10b20/c15 are two queues; the first pig of each is in front. A capital letter: the colour shows only once the pig is in front.
 //   solution: a digit is a tap on that queue, a letter on that waiting place (a is the first), each after the pig before has finished its lap.
 // Made by tools/make-levels.mjs. Players' progress goes by level number, so never insert, remove or move levels that are out.
-export const COUNT = 400, PLACES = 5, BELT = 5; // places to wait, pigs on the belt at once
+export const COUNT = 1000, PLACES = 5, BELT = 5; // places to wait, pigs on the belt at once
 // Puzzle Remix's rule for all games. l counts from 0. 0: normal, 1: hard (20, 30, 40 ...), 2: super hard (every 50th)
 export const grade = l => (l + 1) % 50 === 0 ? 2 : l > 10 && (l + 1) % 10 === 0 ? 1 : 0;
 export function parse(line) {
