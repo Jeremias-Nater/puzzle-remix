@@ -1,5 +1,5 @@
 // Snake Escape: tap a snake and it crawls out the way it looks. Rules, levels and drawing come from the Snake Escape project.
-import {play, now, tone, buzz, calm} from './kit.js';
+import {play, now, tone, buzz} from './kit.js';
 
 const COUNT = 1000, PER_FILE = 250, files = new Map();
 function levelText(l) {
@@ -181,7 +181,8 @@ function frame() {
     const dt = (n - s.t0) / 1000; let o, flash = false;
     if (s.mode === 3) { // the wand: it turns into sparks
       if (dt > .6) { flying.delete(s); s.mode = 9; continue } more = true; g.fillStyle = COLORS[s.col]; g.globalAlpha = 1 - dt / .6; g.beginPath(); s.pts.forEach(([x, y], i) => { for (let k = 0; k < 3; k++) { const a = i * 2.4 + k * 2.1, d = dt * 2.2, r = .16 * (1 - dt); g.moveTo(x + Math.cos(a) * d + r, y + Math.sin(a) * d); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r, 0, 7) } }); g.fill(); g.globalAlpha = 1; continue }
-    if (s.mode === 1) { o = calm ? 1e9 : 9 * dt + 34 * dt * dt; if (o >= s.end) { flying.delete(s); s.mode = 9; continue } }
+    if (s.mode === 1) { o = 9 * dt + 34 * dt * dt; // also with reduced motion: without it a snake would just vanish
+      if (o >= s.end) { flying.delete(s); s.mode = 9; continue } }
     else { // bump into the one in the way and crawl back
       const out = .09 + s.reach * .022, back = out * 1.6;
       if (dt < out) o = s.reach * Math.pow(dt / out, 1.5);
