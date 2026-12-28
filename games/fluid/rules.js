@@ -1,40 +1,41 @@
-// The rules without any drawing: levels, moves and a solver. tools/test.mjs runs this too.
-export const COUNT = 1000, CAP = 4;
-const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
-
-// a tube is a list of colour numbers from bottom to top
-export const top = t => t[t.length - 1];
-export const run = t => { let n = 0; while (n < t.length && t[t.length - 1 - n] === top(t)) n++; return n };
-export const full = t => t.length === CAP && run(t) === CAP;
-export const amount = (a, b) => !a.length || b.length === CAP || b.length && top(b) !== top(a) ? 0 : Math.min(run(a), CAP - b.length);
-export const solved = ts => ts.every(t => !t.length || full(t));
-export const pour = (ts, i, j) => { const n = amount(ts[i], ts[j]); if (i === j || !n) return 0; ts[j].push(...ts[i].splice(-n)); return n };
-// moves worth making: never from a finished tube, never one colour from tube to empty tube
-export function moves(ts) {
-  const out = [], hole = ts.findIndex(t => !t.length);
-  ts.forEach((a, i) => { if (!a.length || full(a)) return; const r = run(a);
-    ts.forEach((b, j) => { if (i === j || !b.length && (j !== hole || r === a.length)) return; const n = amount(a, b); if (n) out.push({i, j, n, w: (b.length ? 4 : 0) + (r === a.length ? 3 : 0) + (n === r ? 2 : -5) + (b.length && run(b) === b.length ? 2 : 0)}) }) });
-  return out.sort((p, q) => q.w - p.w);
+// Rules, level format and solver, without any drawing. test.mjs runs this too.
+// A tube is a string of colour letters from bottom to top.
+// levels.txt: one level per line: a digit for the empty tubes, the full tubes with 4 letters each, a space, the moves of a known solution.
+// Made by make-levels.mjs. Players' progress goes by level number, so don't change levels that are out.
+export const COUNT = 5000, CAP = 4;
+export function parse(line) {
+  const [s, par] = line.split(' '), tubes = [];
+  for (let i = 1; i < s.length; i += CAP) tubes.push(s.slice(i, i + CAP));
+  for (let i = 0; i < +s[0]; i++) tubes.push('');
+  return {tubes, par: +par};
 }
-// depth first with memory; returns the moves [i, j] or null. Gives up after `limit` positions
-export function solve(start, limit = 20000) {
-  const seen = new Set(), path = []; let count = 0;
-  const go = ts => {
-    if (solved(ts)) return true; const key = ts.map(t => t.join('.')).sort().join('|'); if (seen.has(key) || ++count > limit) return false; seen.add(key);
-    for (const {i, j} of moves(ts)) { const next = ts.map(t => [...t]); pour(next, i, j); path.push([i, j]); if (go(next)) return true; path.pop() }
+export const uniform = s => { for (let i = 1; i < s.length; i++) if (s[i] !== s[0]) return false; return true };
+export const isDone = s => s.length === CAP && uniform(s);
+export const solved = t => t.every(s => !s || isDone(s));
+export const run = s => { let n = 1; while (n < s.length && s[s.length - 1 - n] === s[s.length - 1]) n++; return s ? n : 0 }; // same colour on top
+// how many units go from tube a to tube b; 0: not allowed
+export const amount = (a, b) => !a || isDone(a) || b.length >= CAP || b && b[b.length - 1] !== a[a.length - 1] ? 0 : Math.min(run(a), CAP - b.length);
+export function move(t, i, j, n) { const r = t.slice(); r[j] += t[i].slice(t[i].length - n); r[i] = t[i].slice(0, t[i].length - n); return r }
+export const pour = (t, i, j) => move(t, i, j, amount(t[i], t[j]));
+// all moves that change something: not one colour into an empty tube, and only one of several empty tubes
+export function moves(t) {
+  const m = [], e = t.indexOf('');
+  t.forEach((a, i) => { if (a) t.forEach((b, j) => { if (i !== j && (b || j === e && !uniform(a)) && amount(a, b)) m.push([i, j]) }) });
+  return m;
+}
+const key = t => t.slice().sort().join();
+// depth first; returns the moves, null when there is no solution, undefined when it gave up
+export function solve(start, max = 60000) {
+  const seen = new Set(), path = []; let gaveUp = false;
+  const go = t => {
+    if (solved(t)) return true;
+    const k = key(t); if (seen.has(k)) return false;
+    if (seen.size >= max) { gaveUp = true; return false } seen.add(k);
+    const rank = ([i, j]) => t[j] ? (run(t[i]) <= CAP - t[j].length ? 0 : 2) : 1;
+    for (const m of moves(t).sort((a, b) => rank(a) - rank(b))) { path.push(m); if (go(pour(t, ...m))) return true; path.pop(); if (gaveUp) return false }
     return false;
   };
-  return go(start.map(t => [...t])) ? path : null;
+  return go(start) ? path : gaveUp ? undefined : null;
 }
-// The same number always gives the same level. Colours rise from 2 to 12 and go up and down a little, so hard ones are followed by easy ones
-export function build(n) {
-  const wave = [0, 1, 0, 2, 1, 3, 1, 2, 0, 4][n % 10], colors = n < 2 ? 2 + n : Math.min(12, 3 + Math.floor(Math.sqrt(n) * .3) + (n < 6 ? n >> 1 : wave)), hidden = n > 10 && n % 7 === 4, hard = n > 5 && n % 10 === 9;
-  for (let k = 0; ; k++) {
-    const r = rng(n * 7919 + k * 104729 + 13), all = []; for (let c = 0; c < colors; c++) for (let i = 0; i < CAP; i++) all.push(c);
-    for (let i = all.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [all[i], all[j]] = [all[j], all[i]] }
-    const palette = Array.from({length: 12}, (_, i) => i); for (let i = 11; i > 0; i--) { const j = r() * (i + 1) | 0; [palette[i], palette[j]] = [palette[j], palette[i]] }
-    const tubes = []; for (let c = 0; c < colors; c++) tubes.push(all.slice(c * CAP, c * CAP + CAP).map(v => palette[v]));
-    tubes.push([]); if (colors > 2) tubes.push([]);
-    if (tubes.some(full)) continue; const way = solve(tubes); if (way) return {tubes, par: way.length, hidden, hard};
-  }
-}
+// true when only a handful of positions can still be reached and none of them is solved
+export const deadEnd = t => solve(t, 60) === null;
