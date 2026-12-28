@@ -4,10 +4,10 @@
 //   game -> remix  hello {hard} | spend {n} | skip {hard} | rest {n} | won {stars, coins, hard, level} | next {same} | other | home
 //   remix -> game  start {coins, number, sound, vib, insets, others, city, prices} | after {name, others, coins, bonus}
 //                  hard: how hard the game's next level is (0, 1, 2), so that hard ones don't come one after the other
-//                  level: the level that was won, counted from 0
+//                  level: the level that was won, as start() got it, counted from 0
 //                  city: after `won` show no card with buttons, Puzzle Remix takes the level away and goes on
 //                  pause {on, coins, number, sound, vib, prices} | insets {insets}
-export const KIT = 8, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
+export const KIT = 9, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
 
 // German or English, as in Swellrider: the first of the browser's languages that there is (every German is the same one, also
 // Swiss German), else English. ?lang=de or ?lang=en forces one; Puzzle Remix hands it on
@@ -33,6 +33,8 @@ const T = {
 /* ---------- small helpers ---------- */
 export const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.innerHTML = html; return e };
 export const now = () => performance.now();
+// which of a game's n levels is played as number l, both from 0. After the last one it goes on at level 101, so the easy start doesn't come back
+export const played = (l, n) => l < n ? l : n < 200 ? l % n : 100 + (l - n) % (n - 100);
 // "Reduce motion", which many iPhones have on, only takes away what shakes, flashes or rains down (quiet). Movements that show what
 // happens in the game always play, so calm, which games used to skip them with, is always false.
 export const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches, calm = false;
@@ -102,7 +104,7 @@ export function play(game) {
   const tell = (type, more) => { if (inside) parent.postMessage({remix: 1, type, id: game.id, ...more}, '*') };
   let level = +load(key + 'level', 0) || 0, number = 0, coins = 0, playing = false, revived = false, hard = 0, busy = null, run = 0, others = true, city = false, prices = {}; // prices: what the first prices have grown to
   let tries = +load(key + 'tries', 0) || 0, since = 0, counted = false; // failed tries on this level; one try counts once, and only from 10 s, so that nobody fails on purpose to skip
-  const rank = () => game.hard?.(level % game.levels) || 0, cost = p => prices[p.price] ?? p.price, price = () => tries >= TRIES ? 0 : prices.skip ?? SKIP;
+  const rank = () => game.hard?.(played(level, game.levels)) || 0, cost = p => prices[p.price] ?? p.price, price = () => tries >= TRIES ? 0 : prices.skip ?? SKIP;
   const failed = () => { if (!counted && now() - since > 1e4) { counted = true; save(key + 'tries', ++tries) } }, passed = () => { level++; save(key + 'level', level); save(key + 'tries', tries = 0) };
   let asking = false, away = false; // the question about skipping is open; the player is in the menu
   let seen = '', laid = ''; const size = () => [innerWidth, innerHeight, devicePixelRatio, Math.round(top.getBoundingClientRect().width)].join(), fit = () => { if (innerWidth && innerHeight) { seen = laid = size(); game.resize?.() } };
@@ -155,7 +157,7 @@ export function play(game) {
   async function begin() {
     const own = ++run; asking = false; pause(); if (busy) { game.cancel?.(); busy = null } cover(false); bits = null; fx.hidden = mark.hidden = true; hint(''); revived = false; playing = true;
     since = now(); counted = false; hard = rank(); showLevel(); drawPowers();
-    const info = await game.start(level % game.levels); if (own !== run) return; if (!game.hard && info?.hard) { hard = 1; showLevel() } // games from before hard(level)
+    const info = await game.start(played(level, game.levels)); if (own !== run) return; if (!game.hard && info?.hard) { hard = 1; showLevel() } // games from before hard(level)
     since = now(); if (hard) announce(own);
   }
   function showLevel() { $('k-level').className = hard ? 'h' + hard : ''; $('k-level').innerHTML = `<span>${say(T.level)} ${number || level + 1}</span>` + (hard ? `<small>${say(T.hard)[hard]}</small>` : '') }
@@ -166,7 +168,7 @@ export function play(game) {
   function win(stars) {
     if (!playing) return; playing = false; if (asking) { asking = false; pause() } cover(false); const own = run; if (busy) { game.cancel?.(); busy = null }
     stars = Math.max(1, Math.min(3, stars)); const was = level; passed(); mark.hidden = true;
-    const gain = 10 + stars * 10 + EXTRA[hard]; after = null; tell('won', {stars, coins: gain, hard: rank(), level: was}); hint('');
+    const gain = 10 + stars * 10 + EXTRA[hard]; after = null; tell('won', {stars, coins: gain, hard: rank(), level: played(was, game.levels)}); hint('');
     chime.win(); buzz([15, 60, 15, 60, 50]);
     setTimeout(() => { if (own === run) confetti(fx, stars) }, 200);
     const rating = `<div id="stars" role="img" aria-label="${stars} ${say(T.stars)}">${[0, 1, 2].map(i => STAR(i >= stars)).join('')}</div><h2>${say(T.praise)[stars - 1]}</h2>`, pop = () => [...$('stars').children].forEach((s, i) => s.style.animationDelay = (city ? .05 : .2) + i * .15 + 's');
