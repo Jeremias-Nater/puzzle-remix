@@ -1,5 +1,6 @@
 // node tools/test.mjs [screenshot folder]               everything: rules, the menu with small stand-in games, every game
 // node tools/test.mjs --game <id> [screenshot folder]   one game (quick)
+import {availableParallelism} from 'node:os';
 import assert from 'node:assert'; import {readFileSync, readdirSync, existsSync, mkdirSync} from 'node:fs'; import {createServer} from 'node:http'; import {createRequire} from 'node:module'; import {extname} from 'node:path';
 import * as M from '../mix.js'; import * as S from '../skyline/rules.js';
 const root = new URL('..', import.meta.url).pathname, args = process.argv.slice(2), only = args[0] === '--game' ? args.splice(0, 2)[1] : null, shots = args[0]; if (shots) mkdirSync(shots, {recursive: true});
@@ -91,5 +92,7 @@ async function menu(city) {
   names.push('broken'); await p.reload(); await visit(); await p.tap('.g[data-id="broken"]'); await wait(800); await shot('loading'); f = await frame(); assert((await st()).current !== 'broken'); await shot('broken');
   console.log('menu ok, ' + (city ? 'with' : 'without') + ' skyline'); await ctx.close(); close();
 }
-try { await Promise.all([...(only ? [] : [menu(0), menu(1)]), ...ids.map(game)]) } finally { await b.close() }
+// a few at a time: every page draws with the processor here, and with all games at once the tests run out of time
+const jobs = [...(only ? [] : [() => menu(1), () => menu(0)]), ...ids.map(id => () => game(id))], work = async () => { while (jobs.length) await jobs.shift()() };
+try { await Promise.all(Array.from({length: Math.max(2, Math.min(4, availableParallelism() - 1))}, work)) } finally { await b.close() }
 process.exit();
