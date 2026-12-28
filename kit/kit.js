@@ -1,13 +1,14 @@
 // The kit: everything around the board, so that a game is only its rules and its drawing.
 // A game folder holds its own copy, needs nothing from outside and runs alone: open its index.html.
 // Inside Puzzle Remix the only things that cross the border are messages (see AGENTS.md):
-//   game -> remix  hello {hard} | spend {n} | skip {hard} | rest {n} | won {stars, hard, level} | next {same} | other | home
-//   remix -> game  start {coins, number, sound, vib, insets, others, city, prices} | after {name, others, coins, bonus}
+//   game -> remix  hello {hard, tough} | spend {n} | skip {hard, tough} | rest {n} | won {stars, hard, tough, level, challenge} | calm {} | next {same} | other | home
+//   remix -> game  start {coins, number, sound, vib, insets, others, city, prices, challenge} | after {name, others, coins, bonus}
 //                  hard: how hard the game's next level is (0, 1, 2), so that hard ones don't come one after the other
-//                  level: the level that was won, as start() got it, counted from 0
+//                  tough: the same for its next challenge level, 0 if it has none   calm: the challenge of this game is over
+//                  level: the level that was won, as start() got it, counted from 0; challenge: it was one of the challenge levels
 //                  city: after `won` show no card with buttons, Puzzle Remix takes the level away and goes on
 //                  pause {on, coins, number, sound, vib, prices} | insets {insets}
-export const KIT = 11, SKIP = 60, REST = 100, TRIES = 3, TIMES = [1, 1.5, 2], ALONE = 10; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. TIMES: how much more the shops of Puzzle Remix pay for hard and super hard levels. ALONE: what a win pays when the game runs by itself, without shops
+export const KIT = 12, SKIP = 60, REST = 100, STAY = 40, TRIES = 3, TIMES = [1, 1.5, 2], TOUGH = [1, 2, 3], ALONE = 10; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. STAY: to stay in the challenge after a lost level, first price. TIMES: how much more the shops of Puzzle Remix pay for hard and super hard levels, TOUGH: the same in a challenge. ALONE: what a win pays when the game runs by itself, without shops
 
 // German or English, as in Swellrider: the first of the browser's languages that there is (every German is the same one, also
 // Swiss German), else English. ?lang=de or ?lang=en forces one; Puzzle Remix hands it on
@@ -24,6 +25,8 @@ const T = {
   retry: {en: 'Try again', de: 'Nochmal'}, other: {en: 'Another game', de: 'Anderes Spiel'}, stars: {en: 'of 3 stars', de: 'von 3 Sternen'},
   skip: {en: 'Skip this level', de: 'Dieses Level überspringen'}, skipShort: {en: 'Skip', de: 'Überspringen'}, keep: {en: 'Keep playing', de: 'Weiterspielen'}, back: {en: 'Back', de: 'Zurück'},
   rest: {en: 'Not this game for now', de: 'Dieses Spiel erstmal nicht'},
+  stay: {en: 'Stay in and try again', de: 'Dranbleiben und nochmal'}, end: {en: 'End the challenge', de: 'Challenge beenden'},
+  ends: {en: 'The challenge ends here, unless you stay in.', de: 'Die Challenge endet hier, ausser du bleibst dran.'}, anew: {en: 'Restart the level?', de: 'Level neu starten?'},
   hard: {en: ['', 'Hard', 'Super hard'], de: ['', 'Schwer', 'Superschwer']}, free: {en: 'free', de: 'gratis'},
   sure: {en: 'Tap again to restart the level.', de: 'Tippe nochmal, um das Level neu zu starten.'},
   poor: {en: 'Not enough coins. Finish levels to earn more.', de: 'Zu wenig Münzen. Schaffe Level, um mehr zu verdienen.'},
@@ -43,6 +46,7 @@ const COIN = '<svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1
 const I = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 const ICON = {
   home: I('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'), again: I('<path d="M5 12a7 7 0 1 0 2.5-5.4M7 3v4h4"/>'),
+  fire: '<svg class="fire" viewBox="0 0 24 24"><path d="M13 1.500c.6 4.200 6.500 6.500 6.500 13a7.500 7.500 0 0 1-15 0c0-3 1.500-5 3-6.500.2 1.700.9 2.700 2 3.200C9.300 7.500 10.500 4 13 1.500z" fill="#ffb020"/><path d="M12.300 11.500c.3 2 3 3 3 5.600a3.300 3.300 0 0 1-6.600 0c0-2.300 2.300-3.200 3.600-5.600z" fill="#fff3c4"/></svg>',
   skip: I('<path d="M6 6l7 6-7 6zM18 6v12"/>'),
   snd: I('<path d="M4 10v4h4l5 4V6l-5 4zM16.500 9a4 4 0 0 1 0 6"/>'), mute: I('<path d="M4 10v4h4l5 4V6l-5 4zM17 10l4 4M21 10l-4 4"/>'),
 };
@@ -91,6 +95,8 @@ function confetti(fx, stars) {
 //   id, name {en, de}, levels (how many)
 //   start(level)            build and show a level, counted from 0. May be async
 //   hard(level)             0 normal, 1 hard, 2 super hard (optional; when, is in AGENTS.md). The kit marks the level and pays more
+//   challenge               how many challenge levels (optional): a second set, all of them hard. Then start(level, true) shows one of
+//                           those, also counted from 0. Every 10th is super hard. To try them alone: ?challenge
 //   resize()                the screen changed (optional)
 //   pause(on)               the app went to the background or came back (optional)
 //   powers [{id, name, icon (html), price}] and power(id): do it. Return false if it can't be used now: then it costs nothing.
@@ -102,10 +108,14 @@ export function play(game) {
   const inside = parent !== window, key = 'game-' + game.id + '-';
   const load = (k, d) => { try { return localStorage.getItem(k) ?? d } catch (e) { return d } }, save = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
   const tell = (type, more) => { if (inside) parent.postMessage({remix: 1, type, id: game.id, ...more}, '*') };
-  let level = +load(key + 'level', 0) || 0, number = 0, coins = 0, playing = false, revived = false, hard = 0, busy = null, run = 0, others = true, city = false, prices = {}; // prices: what the first prices have grown to
-  let tries = +load(key + 'tries', 0) || 0, since = 0, counted = false; // failed tries on this level; one try counts once, and only from 10 s, so that nobody fails on purpose to skip
-  const rank = () => game.hard?.(played(level, game.levels)) || 0, cost = p => prices[p.price] ?? p.price, price = () => tries >= TRIES ? 0 : prices.skip ?? SKIP;
-  const failed = () => { if (!counted && now() - since > 1e4) { counted = true; save(key + 'tries', ++tries) } }, passed = () => { level++; save(key + 'level', level); save(key + 'tries', tries = 0) };
+  // the normal levels and the challenge levels: each with its own place and its own failed tries on it
+  const sets = ['', 'challenge-'].map(s => ({key: key + s, level: +load(key + s + 'level', 0) || 0, tries: +load(key + s + 'tries', 0) || 0})); let challenge = false, at = sets[0];
+  const enter = on => { challenge = !!(on && game.challenge); at = sets[+challenge] };
+  let number = 0, coins = 0, playing = false, revived = false, hard = 0, busy = null, run = 0, others = true, city = false, prices = {}; // prices: what the first prices have grown to
+  let since = 0, counted = false; // one try counts once, and only from 10 s, so that nobody fails on purpose to skip
+  const rank = () => challenge ? tough() : normal(), normal = () => game.hard?.(played(sets[0].level, game.levels)) || 0, tough = () => game.challenge ? sets[1].level % 10 === 9 ? 2 : 1 : 0, ranks = () => ({hard: normal(), tough: tough()}), times = () => (challenge ? TOUGH : TIMES)[hard];
+  const place = l => challenge ? l % game.challenge : played(l, game.levels), cost = p => prices[p.price] ?? p.price, price = () => at.tries >= TRIES ? 0 : prices.skip ?? SKIP;
+  const failed = () => { if (!counted && now() - since > 1e4) { counted = true; save(at.key + 'tries', ++at.tries) } }, passed = () => { save(at.key + 'level', ++at.level); save(at.key + 'tries', at.tries = 0) };
   let asking = false, away = false; // the question about skipping is open; the player is in the menu
   let seen = '', laid = ''; const size = () => [innerWidth, innerHeight, devicePixelRatio, Math.round(top.getBoundingClientRect().width)].join(), fit = () => { if (innerWidth && innerHeight) { seen = laid = size(); game.resize?.() } };
   const pause = () => game.pause?.(document.hidden || asking || away);
@@ -133,7 +143,7 @@ export function play(game) {
   $('powers').onclick = async e => {
     const b = e.target.closest('button'); audio(); if (!b || !playing) return;
     if (b.id === 'k-again') { // one tap too many next to the power-ups must not cost the level
-      if (b.className) { failed(); return begin() }
+      if (b.className) { if (challenge && now() - since > 1e4) return askStay(); failed(); return begin() } // in a challenge that is a lost level, except right at the start
       b.className = 'on'; hint(T.sure, 2500); const own = run; return setTimeout(() => own === run && drawPowers(), 2500);
     }
     if (b.id === 'k-skip') return askSkip();
@@ -148,27 +158,37 @@ export function play(game) {
   // skip this level or send the whole game away for a while; back: draws the card that was there before (after a lost level)
   function askSkip(back) {
     if (busy) game.cancel?.(); asking = true; pause(); const some = inside && others, close = () => { asking = false; back ? back() : cover(false) }, fee = price(), leave = prices.rest ?? REST, row = (id, name, n, go) => `<button class="btn${go}" id="${id}"${coins < n ? ' disabled' : ''}><span>${say(name)}</span><i>${n ? COIN + n : say(T.free)}</i></button>`;
-    card.innerHTML = `<div class="lost ask"><h2>${say(game.name)}</h2>${coins < fee ? `<p>${say(T.poor)}</p>` : ''}${row('k-doskip', T.skip, fee, ' go')}${some ? row('k-rest', T.rest, leave, '') : ''}<button class="btn" id="k-keep">${say(back ? T.back : T.keep)}</button></div>`; cover(true);
-    $('k-keep').onclick = () => { close(); pause() };
-    $('k-doskip').onclick = () => { if (!asking) return; audio(); run++; playing = false; busy = null; passed(); if (fee) spend(fee); asking = false; pause(); inside ? tell('skip', {hard: rank()}) : begin() };
+    card.innerHTML = `<div class="lost ask"><h2>${say(game.name)}</h2>${coins < fee ? `<p>${say(T.poor)}</p>` : ''}${row('k-doskip', T.skip, fee, ' go')}${some ? row('k-rest', T.rest, leave, '') : ''}${challenge ? `<button class="btn" id="k-end">${say(T.end)}</button>` : ''}<button class="btn" id="k-keep">${say(back ? T.back : T.keep)}</button></div>`; cover(true);
+    $('k-keep').onclick = () => { close(); pause() }; if (challenge) $('k-end').onclick = end;
+    $('k-doskip').onclick = () => { if (!asking) return; audio(); run++; playing = false; busy = null; passed(); if (fee) spend(fee); asking = false; pause(); inside ? tell('skip', ranks()) : begin() };
     if (some) $('k-rest').onclick = () => { if (!asking) return; audio(); away = true; close(); pause(); spend(leave); tell('rest', {n: leave}) }; // the level waits as it is, for an undo
+  }
+
+  // a challenge goes on after a lost level for coins, otherwise it is over and the normal levels go on where they were
+  const stayFee = () => cost({price: STAY}), stayRow = () => `<button class="btn" id="k-stay"${coins < stayFee() ? ' disabled' : ''}><span>${say(T.stay)}</span>${COIN}${stayFee()}</button><button class="btn" id="k-end">${say(T.end)}</button>`;
+  function end() { audio(); enter(false); tell('calm'); begin() }
+  function onStay() { $('k-stay').onclick = () => { audio(); failed(); spend(stayFee()); begin() }; $('k-end').onclick = end }
+  function askStay() {
+    if (busy) game.cancel?.(); asking = true; pause(); drawPowers();
+    card.innerHTML = `<div class="lost"><div><h2>${say(T.anew)}</h2><p>${say(T.ends)}</p></div>${stayRow()}<button class="btn go" id="k-keep">${say(T.keep)}</button></div>`; cover(true); onStay();
+    $('k-keep').onclick = () => { asking = false; cover(false); pause() };
   }
 
   async function begin() {
     const own = ++run; asking = false; pause(); if (busy) { game.cancel?.(); busy = null } cover(false); bits = null; fx.hidden = mark.hidden = true; hint(''); revived = false; playing = true;
     since = now(); counted = false; hard = rank(); showLevel(); drawPowers();
-    const info = await game.start(played(level, game.levels)); if (own !== run) return; if (!game.hard && info?.hard) { hard = 1; showLevel() } // games from before hard(level)
+    const info = await game.start(place(at.level), challenge); if (own !== run) return; if (!game.hard && info?.hard) { hard = 1; showLevel() } // games from before hard(level)
     since = now(); if (hard) announce(own);
   }
-  function showLevel() { $('k-level').className = hard ? 'h' + hard : ''; $('k-level').innerHTML = `<span>${say(T.level)} ${number || level + 1}</span>` + (hard ? `<small>${say(T.hard)[hard]}</small>` : '') }
+  function showLevel() { $('k-level').className = hard ? 'h' + hard : ''; $('k-level').innerHTML = `<span>${challenge ? ICON.fire : ''}${say(T.level)} ${number || at.level + 1}</span>` + (hard ? `<small>${say(T.hard)[hard]}</small>` : '') }
   // says it once, over the board and without stopping the game; with the skyline the level has to open first
   function announce(own) {
-    setTimeout(() => { if (own !== run || !playing) return; mark.className = 'h' + hard; mark.innerHTML = `<b>${say(T.hard)[hard]}</b><span>${COIN}×${TIMES[hard]}</span>`; mark.hidden = false; setTimeout(() => { if (own === run) mark.hidden = true }, 1800) }, city ? 900 : 300);
+    setTimeout(() => { if (own !== run || !playing) return; mark.className = 'h' + hard; mark.innerHTML = `<b>${say(T.hard)[hard]}</b><span>${COIN}×${times()}</span>`; mark.hidden = false; setTimeout(() => { if (own === run) mark.hidden = true }, 1800) }, city ? 900 : 300);
   }
   function win(stars) {
     if (!playing) return; playing = false; if (asking) { asking = false; pause() } cover(false); const own = run; if (busy) { game.cancel?.(); busy = null }
-    stars = Math.max(1, Math.min(3, stars)); const was = level; passed(); mark.hidden = true;
-    const gain = ALONE * TIMES[hard]; after = null; tell('won', {stars, hard: rank(), level: played(was, game.levels)}); hint('');
+    stars = Math.max(1, Math.min(3, stars)); const was = place(at.level); passed(); mark.hidden = true;
+    const gain = ALONE * times(); after = null; tell('won', {stars, ...ranks(), level: was, challenge}); hint('');
     chime.win(); buzz([15, 60, 15, 60, 50]);
     setTimeout(() => { if (own === run) confetti(fx, stars) }, 200);
     const rating = `<div id="stars" role="img" aria-label="${stars} ${say(T.stars)}">${[0, 1, 2].map(i => STAR(i >= stars)).join('')}</div><h2>${say(T.praise)[stars - 1]}</h2>`, pop = () => [...$('stars').children].forEach((s, i) => s.style.animationDelay = (city ? .05 : .2) + i * .15 + 's');
@@ -188,14 +208,19 @@ export function play(game) {
     $('k-next').querySelector('small').textContent = say(T.up) + ': ' + after.name;
     $('k-same').hidden = after.others === false; if (after.bonus) { $('gain').lastChild.data = `+${after.gain}`; showCoins(after.coins) } $('k-same').textContent = text('same', name);
   }
+  function onRevive(r) { $('k-revive').firstChild.textContent = say(r.name); $('k-revive').disabled = coins < cost(r); $('k-revive').onclick = () => { audio(); revived = true; playing = true; cover(false); spend(cost(r)); chime.power(); game.revive.go() } }
   function lose(title, text) {
     if (!playing) return; playing = false; failed(); mark.hidden = true; drawPowers(); if (asking) { asking = false; pause() } cover(false); const own = run, r = revived ? null : game.revive; if (busy) { game.cancel?.(); busy = null } hint(''); chime.lost();
     setTimeout(() => {
       if (own !== run) return;
+      if (challenge) {
+        card.innerHTML = `<div class="lost"><div><h2></h2><p>${say(T.ends)}</p></div>${r ? `<button class="btn go" id="k-revive"><span></span>${COIN}${cost(r)}</button>` : ''}${stayRow()}</div>`;
+        card.querySelector('h2').textContent = say(title); cover(true); if (r) onRevive(r); else $('k-stay').classList.add('go'); return onStay();
+      }
       (function draw() {
       card.innerHTML = `<div class="lost"><div><h2></h2><p></p></div>${r ? `<button class="btn go" id="k-revive"><span></span>${COIN}${cost(r)}</button>` : ''}<button class="btn${r ? '' : ' go'}" id="k-retry">${say(T.retry)}</button><div class="pair"><button class="btn" id="k-ask">${say(T.skipShort)}${price() ? '' : ' · ' + say(T.free)}</button>${inside && others ? `<button class="btn" id="k-other">${say(T.other)}</button>` : ''}</div></div>`;
       card.querySelector('h2').textContent = say(title); card.querySelector('p').textContent = say(text || ''); cover(true);
-      if (r) { $('k-revive').firstChild.textContent = say(r.name); $('k-revive').disabled = coins < cost(r); $('k-revive').onclick = () => { audio(); revived = true; playing = true; cover(false); spend(cost(r)); chime.power(); game.revive.go() } }
+      if (r) onRevive(r);
       $('k-ask').onclick = () => askSkip(draw); $('k-retry').onclick = () => { audio(); begin() }; if (inside && others) $('k-other').onclick = () => tell('other');
       })();
     }, 600);
@@ -217,7 +242,7 @@ export function play(game) {
   if (inside) {
     addEventListener('message', e => {
       const m = e.data; if (e.source !== parent || !m || m.remix !== 1) return;
-      if (m.type === 'start') { coins = 1e9; sound = m.sound; vib = m.vib; number = m.number; others = m.others !== false; city = !!m.city; away = false; prices = m.prices || {}; inset(m.insets); showCoins(m.coins); ready(() => { fit(); begin() }) }
+      if (m.type === 'start') { coins = 1e9; sound = m.sound; vib = m.vib; number = m.number; others = m.others !== false; city = !!m.city; away = false; prices = m.prices || {}; enter(m.challenge); inset(m.insets); showCoins(m.coins); ready(() => { fit(); begin() }) }
       else if (m.type === 'after') { after = m; showAfter() }
       else if (m.type === 'insets') { inset(m.insets); fit() }
       else if (m.type === 'pause') {
@@ -225,9 +250,9 @@ export function play(game) {
         if (m.coins !== undefined) { prices = m.prices || {}; showCoins(m.coins); others = m.others !== false; number = m.number; showLevel() }
       }
     });
-  } else { sound = load('remix-sound', '1') === '1'; icon(); showCoins(+load(key + 'coins', 100)) }
+  } else { sound = load('remix-sound', '1') === '1'; icon(); enter(/[?&]challenge\b/.test(location.search)); showCoins(+load(key + 'coins', 100)) }
   // the game registers its canvas first, then it is started
-  setTimeout(() => inside ? tell('hello', {hard: rank()}) : ready(() => { fit(); begin() }));
+  setTimeout(() => inside ? tell('hello', ranks()) : ready(() => { fit(); begin() }));
 
   return {
     canvas, slot, hint, win, lose, get playing() { return playing },
