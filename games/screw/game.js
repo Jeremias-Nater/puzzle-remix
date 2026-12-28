@@ -1,8 +1,8 @@
 // Wood Screws: take the screws out, put them into free holes, until every plank has fallen off the board.
 import {play, now, tone, buzz, calm, rng} from './kit.js';
-import {CELL, HALF, parse, begin, isLocked, isFree, move, smash, drill, drillSpot, covers, won, solve, pinOf} from './rules.js';
+import {CELL, HALF, parse, begin, isFree, move, smash, drill, drillSpot, covers, won, search, pinOf} from './rules.js';
 import {COUNT, FILE, PRICE, grade, stars} from './plan.js';
-import {drawBoard, drawHole, drawScrew, drawLock, plankPicture, GOLD, LOCKS, CHIPS} from './draw.js';
+import {drawBoard, drawHole, drawScrew, plankPicture, GOLD, CHIPS} from './draw.js';
 
 const ICON = {
   undo: '<svg viewBox="0 0 40 40"><path d="M14 6L5 15l9 9M6 15h17a10 10 0 0 1 0 19h-6" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -14,7 +14,7 @@ const TXT = {
   stuck: {en: 'No way on from here. Undo, drill a hole or start again.', de: 'Hier geht es nicht weiter. Geh zurück, bohr ein Loch oder fang neu an.'},
   room: {en: 'There is no room for another hole right now.', de: 'Gerade ist kein Platz für noch ein Loch.'},
   take: {en: 'Tap a screw.', de: 'Tippe auf eine Schraube.'}, put: {en: 'Now tap a free hole.', de: 'Tippe jetzt auf ein freies Loch.'}, off: {en: 'Get all planks off the board.', de: 'Alle Bretter müssen runter.'},
-  lock: {en: 'This screw is locked until the plank with the key falls.', de: 'Diese Schraube ist zu, bis das Brett mit dem Schlüssel fällt.'}, net: {en: 'Waiting for the internet …', de: 'Warte auf Internet …'},
+  net: {en: 'Waiting for the internet …', de: 'Warte auf Internet …'},
 };
 
 const kit = play({
@@ -44,7 +44,7 @@ async function start(l) {
   for (;;) { try { text = await levelText(l); break } catch (e) { kit.hint(TXT.net); await new Promise(r => setTimeout(r, 2000)) } if (own !== round) return }
   if (own !== round) return;
   lv = l; L = parse(text); s = begin(L); past = []; count = 0; sel = -1; over = false; picking = null; stuck = false; shown = null; bits = []; idle = now(); clearTimeout(asked);
-  screws = s.at.map((h, i) => ({i, h, t: -1e9, from: null, up: 0, upT: -1e9, no: -1e9, open: -1e9})); holes = L.holes.map(() => ({t: -1e9}));
+  screws = s.at.map((h, i) => ({i, h, t: -1e9, from: null, up: 0, upT: -1e9, no: -1e9})); holes = L.holes.map(() => ({t: -1e9}));
   const r = rng(l * 31 + 7), order = [0, 1, 2, 3, 4, 5, 6]; for (let i = 6; i; i--) { const j = r() * (i + 1) | 0; [order[i], order[j]] = [order[j], order[i]] }
   planks = L.planks.map((P, i) => ({P, i, tone: order[i % 7], seed: l * 40 + i, pose: s.p[i], from: null, t: -1e9, gone: null, pic: null}));
   help(); layout();
@@ -77,13 +77,14 @@ const turnBy = p => { let d = p.pose.a - p.from.a; if (d > 360) d -= 720; if (d 
 function put(hole) {
   const t = now(), i = sel, was = s; past.push(s); s = move(L, s, i, hole); count++; sel = -1;
   show(t); sfx.out(); setTimeout(() => sfx.into(), 200); buzz(8); idle = t;
-  was.p.forEach((q, k) => { if (q && !s.p[k]) { setTimeout(() => { sfx.fall(); buzz(20) }, 260); L.locks.forEach(([a, p]) => { if (p === k) { screws[a].open = t + 350; setTimeout(sfx.open, 380) } }) } else if (q && q !== s.p[k]) setTimeout(sfx.swing, 200) });
+  was.p.forEach((q, k) => { if (q && !s.p[k]) { setTimeout(() => { sfx.fall(); buzz(20) }, 260) } else if (q && q !== s.p[k]) setTimeout(sfx.swing, 200) });
   after();
 }
 function after() {
   stuck = false; clearTimeout(asked); dirty();
   if (won(s)) { over = true; help(); const own = round, n = stars(count, L.par); setTimeout(() => { if (own === round) kit.win(n) }, 750); return }
-  help(); const own = round, at = s; asked = setTimeout(() => { if (own !== round || at !== s || over) return; if (solve(L, s, 700) === null) { stuck = true; help() } }, 800); // null: tried everything
+  help(); const own = round, at = s, it = search(L, s, 4000);
+  const think = () => { if (own !== round || at !== s || over) return; const end = now() + 5; for (let r; now() < end;) if ((r = it.next()).done) { if (r.value === null) { stuck = true; help() } return } asked = setTimeout(think, 12) }; asked = setTimeout(think, 600); // null: tried everything
 }
 function undo() { if (!past.length) return false; stopPicking(false); select(-1); s = past.pop(); count = Math.max(0, count - 1); show(now(), true); after(); return true }
 function drillHole() {
@@ -94,7 +95,7 @@ function stopPicking(ok) { const f = picking; picking = null; if (f) { help(); d
 function hit(x, y) { for (let i = planks.length - 1; i >= 0; i--) if (s.p[i] && covers(L.planks[i], s.p[i], x, y, HALF + 60)) return i; return -1 }
 function strike(i) {
   const t = now(); past = []; s = smash(s, i); const p = planks[i], q = p.pose; for (const [a, b, c, d] of p.P.segs) for (let k = 0; k <= 4; k++) { const u = a + (c - a) * k / 4, v = b + (d - b) * k / 4, w = q.a * Math.PI / 360; chips(q.x + u * Math.cos(w) - v * Math.sin(w), q.y + u * Math.sin(w) + v * Math.cos(w), p.tone, 5) }
-  p.gone = {t: -1e9, spin: 0, vx: 0}; L.locks.forEach(([a, k]) => { if (k === i) screws[a].open = t }); sfx.smash(); buzz([20, 30, 40]); stopPicking(true); after();
+  p.gone = {t: -1e9, spin: 0, vx: 0}; sfx.smash(); buzz([20, 30, 40]); stopPicking(true); after();
 }
 function tap(px, py) {
   if (!kit.playing || !L || over) return; const x = (px - g.x) / g.u * CELL, y = (py - g.y) / g.u * CELL; idle = now();
@@ -102,7 +103,7 @@ function tap(px, py) {
   let best = -1, d = (.62 * CELL) ** 2; L.holes.forEach((h, i) => { const taken = s.at.includes(i), free = isFree(L, s, i); if (!taken && !free && sel < 0) return; const e = ((h[0] - x) ** 2 + (h[1] - y) ** 2) * (taken || free ? 1 : 2.5); if (e < d) { d = e; best = i } });
   if (best < 0) { if (sel >= 0) { select(-1); sfx.down() } }
   else { const i = s.at.indexOf(best);
-    if (i >= 0) { if (i === sel) { select(-1); sfx.down() } else if (isLocked(L, s, i)) { screws[i].no = now(); sfx.no(); kit.hint(TXT.lock, 2600); dirty(); return } else { select(i); sfx.up(); buzz(6) } }
+    if (i >= 0) { if (i === sel) { select(-1); sfx.down() } else { select(i); sfx.up(); buzz(6) } }
     else if (sel >= 0) { if (isFree(L, s, best)) return put(best); screws[sel].no = now(); sfx.no() } }
   help(); dirty();
 }
@@ -112,7 +113,7 @@ kit.canvas.addEventListener('pointerdown', e => tap(e.clientX, e.clientY));
 const sfx = {
   up() { for (let i = 0; i < 4; i++) tone(900 + i * 130, 800 + i * 130, i * .035, .03, .05, 'square') }, down() { tone(500, 380, 0, .08, .1, 'triangle') }, out() { tone(700, 1100, 0, .09, .06, 'triangle') },
   into() { for (let i = 0; i < 4; i++) tone(1200 - i * 130, 1080 - i * 130, i * .035, .03, .05, 'square'); tone(260, 160, .15, .09, .2, 'triangle') }, swing() { tone(190, 130, 0, .18, .12, 'triangle') },
-  fall() { tone(420, 90, 0, .4, .1, 'triangle'); tone(150, 70, .36, .14, .28, 'triangle'); tone(230, 120, .38, .08, .15, 'triangle') }, no() { tone(200, 150, 0, .12, .14, 'triangle') }, open() { tone(1300, 1320, 0, .07, .09); tone(1760, 1780, .08, .2, .09) },
+  fall() { tone(420, 90, 0, .4, .1, 'triangle'); tone(150, 70, .36, .14, .28, 'triangle'); tone(230, 120, .38, .08, .15, 'triangle') }, no() { tone(200, 150, 0, .12, .14, 'triangle') },
   smash() { for (const [f, t] of [[180, 0], [320, .03], [240, .07], [150, .1]]) tone(f, f * .5, t, .12, .22, 'sawtooth') },
 };
 
@@ -146,7 +147,7 @@ function frame() {
     const no = (t - o.no) / 300; if (no < 1) { live = true; X += Math.sin(no * 19) * u * .07 * (1 - no) }
     late.push([up, X, Y, turn, o]);
   }
-  late.sort((a, b) => a[0] - b[0]); for (const [up, X, Y, turn, o] of late) { drawScrew(c, X, Y, u, up, turn); const n = L.locks.findIndex(k => k[0] === o.i); if (n >= 0) { const shut = isLocked(L, s, o.i), k = (t - o.open) / 450; if (shut || k < 0) drawLock(c, X, Y, u, LOCKS[n], 0); else if (k < 1 && !calm) { live = true; drawLock(c, X, Y, u, LOCKS[n], k) } if (k < 0) live = true } }
+  late.sort((a, b) => a[0] - b[0]); for (const [up, X, Y, turn, o] of late) { drawScrew(c, X, Y, u, up, turn) }
   for (const [p, k] of front) { const q = p.from ? p.from : p.pose, e = Math.max(0, k), w = p.gone; paint(c, p, {x: q.x + w.vx * e * 300, y: q.y + (14 * e * e + (e > 0 ? -1.2 * e : 0)) * CELL, a: q.a + w.spin * e * 260}, 1 + Math.min(.12, e * .5), 1) }
   bits = bits.filter(b => t - b.t < 1300); if (calm) bits = []; for (const b of bits) { live = true; const e = (t - b.t) / 1000; c.save(); c.translate(sx(b.x) + b.vx * e * u, sy(b.y) + (b.vy * e + 11 * e * e) * u); c.rotate(b.r + b.vr * e); c.fillStyle = CHIPS[b.tone]; c.fillRect(-b.l * u / 2, -b.w * u / 2, b.l * u, b.w * u); c.restore() }
   // the very first level points at what to tap
@@ -156,7 +157,7 @@ function frame() {
 }
 function place(c, q, k) { c.translate(sx(q.x), sy(q.y)); c.rotate(q.a * D); c.scale(k, k) }
 function paint(c, p, q, k, alpha) {
-  if (!p.pic) p.pic = plankPicture(p.P, g.u, p.tone, p.seed, L.locks.map(([, b], n) => b === p.i ? LOCKS[n] : 0).find(x => x)); const {img, shade, dx, dy, w, h} = p.pic; c.globalAlpha = alpha;
+  if (!p.pic) p.pic = plankPicture(p.P, g.u, p.tone, p.seed); const {img, shade, dx, dy, w, h} = p.pic; c.globalAlpha = alpha;
   c.save(); c.translate(g.u * (.05 + (k - 1)), g.u * (.09 + (k - 1) * 2)); place(c, q, k); c.drawImage(shade, -dx, -dy, w, h); c.restore(); c.save(); place(c, q, k); c.drawImage(img, -dx, -dy, w, h); c.restore(); c.globalAlpha = 1;
 }
 function glow(c, p) { c.save(); place(c, p.pose, 1); c.strokeStyle = c.fillStyle; c.lineWidth = HALF * 2 / CELL * g.u; c.lineCap = c.lineJoin = 'round'; c.beginPath(); for (const w of p.P.paths) w.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x / CELL * g.u, y / CELL * g.u)); c.stroke(); c.restore() }
