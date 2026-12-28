@@ -1,62 +1,43 @@
-// The pictures. Everything is drawn around 0, 0 in a cell of size 1.
-export const COLORS = [ // body, dark, light
-  ['#ee3b46', '#a81a2b', '#ff7d7d'], ['#ffcb1f', '#c48300', '#ffe983'], ['#2f7bf0', '#1748a8', '#7db4ff'], ['#4fc23a', '#25801f', '#9bea7c'], ['#9350ea', '#5a27a6', '#c69bff'],
-  ['#ff8424', '#b94c00', '#ffb776'], ['#ff74bd', '#c03482', '#ffb5dd'], ['#22c9cf', '#0b7f8c', '#8df3f1'], ['#f3f5fa', '#98a2b8', '#ffffff'],
-];
-const INK = '#26304a';
-const box = (c, x, y, w, h, r, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill() };
-const dot = (c, x, y, r, fill) => { c.fillStyle = fill; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill() };
-const poly = (c, p) => { c.beginPath(); p.forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); c.fill() };
-// every colour also has its own sign on the roof, so that nobody has to tell colours apart
-const SIGN = [
-  c => { const p = []; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? .065 : .145; p.push([Math.cos(a) * r, Math.sin(a) * r]) } poly(c, p) },
-  c => { for (const y of [-.1, .035]) c.fillRect(-.13, y, .26, .07) },
-  c => { c.beginPath(); c.arc(0, 0, .12, 0, 7); c.fill() },
-  c => poly(c, [[0, -.14], [.14, .1], [-.14, .1]]),
-  c => poly(c, [[0, -.15], [.13, 0], [0, .15], [-.13, 0]]),
-  c => { c.fillRect(-.045, -.14, .09, .28); c.fillRect(-.14, -.045, .28, .09) },
-  c => { c.beginPath(); c.moveTo(0, .13); c.bezierCurveTo(-.24, -.04, -.1, -.2, 0, -.07); c.bezierCurveTo(.1, -.2, .24, -.04, 0, .13); c.fill() },
-  c => { c.beginPath(); c.arc(0, 0, .135, 0, 7); c.arc(0, 0, .07, 0, 7, true); c.fill() },
-  c => c.fillRect(-.11, -.11, .22, .22),
-];
-export function car(c, k) { // seen from above, the front is at the bottom
-  const [body, dark, light] = COLORS[k], wide = k % 3 === 1 ? .035 : 0;
-  for (const x of [-1, 1]) for (const y of [-.25, .24]) box(c, x * (.33 + wide) - .06, y - .1, .12, .2, .04, '#171c2b');
-  box(c, -.34 - wide, -.44, .68 + 2 * wide, .9, k % 3 === 2 ? .27 : .19, dark);
-  box(c, -.34 - wide, -.46, .68 + 2 * wide, .87, k % 3 === 2 ? .27 : .19, body);
-  box(c, -.25, .2, .5, .15, .07, light + '66'); // bonnet
-  for (const x of [-1, 1]) { box(c, x * .22 - .075, .335, .15, .085, .04, '#fff6c9'); box(c, x * .22 - .07, -.455, .14, .05, .02, '#c91f2f'); box(c, x * (.38 + wide) - .045, .06, .09, .07, .03, dark) }
-  c.fillStyle = INK; poly(c, [[-.25, .06], [.25, .06], [.28, .22], [-.28, .22]]); // windscreen
-  c.fillStyle = '#ffffff40'; poly(c, [[-.18, .07], [-.06, .07], [-.12, .21], [-.23, .21]]);
-  box(c, -.22, -.38, .44, .1, .04, INK);
-  box(c, -.26, -.29, .52, .37, .1, light); box(c, -.26, -.27, .52, .35, .1, body);
-  if (k % 3 === 0) box(c, -.36, -.5, .72, .08, .035, dark); // spoiler
-  c.save(); c.translate(0, -.1); c.fillStyle = k === 1 || k === 8 ? INK : '#fff'; SIGN[k](c); c.restore();
+// The pictures: sheets rendered from 3D models (make-art.mjs, models.mjs), and the ground, which is painted for the screen size.
+import {rng} from './rules.js';
+// per picture: width and height in cells, how far down (0..1) the thing stands, and how many columns and rows the sheet has
+export const SHEETS = {cars: [1.7, 1.7, .68, 9, 2], drive: [1.7, 1.7, .68, 9, 9], things: [1.6, 2, .7, 7, 1], props: [1.6, 2, .8, 5, 1], train: [1.8, 1.6, .75, 9, 2], town: [8, 4.6, .77, 1, 1]};
+const im = {}; let all = null;
+export const pics = () => all ||= Promise.all(Object.keys(SHEETS).map(k => new Promise((ok, no) => { const i = im[k] = new Image(); i.onload = ok; i.onerror = no; i.src = `pics/${k}.webp` }))).catch(e => { all = null; throw e });
+export function cut(sheet, col, row, px) { // one picture at the size it is needed, so that the screen gets it without scaling
+  const [w, h, , cols, rows] = SHEETS[sheet], i = im[sheet], cw = i.width / cols, ch = i.height / rows, o = new OffscreenCanvas(Math.ceil(w * px), Math.ceil(h * px)), x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, col * cw, row * ch, cw, ch, 0, 0, o.width, o.height);
+  if (sheet === 'cars' && row) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(28,36,84,.14)'; x.fillRect(0, 0, o.width, o.height) } return o; // sleeping cars are a little darker
 }
-export const blocked = c => { c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(38,46,72,.38)'; c.fillRect(-1, -1, 2, 2); c.globalCompositeOperation = 'source-over' };
-export function parcel(c) {
-  box(c, -.44, -.42, .88, .88, .1, '#8a5528'); box(c, -.44, -.46, .88, .86, .1, '#dda15e'); box(c, -.39, -.41, .78, .76, .07, '#e9b777'); box(c, -.44, -.11, .88, .16, 0, '#cf8d49');
-  dot(c, 0, -.03, .27, '#fff8e8'); c.fillStyle = '#a4561c'; c.font = '700 .46px Fredoka,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, -.01);
-}
-export function tree(c, seed) {
-  box(c, -.45, -.43, .9, .9, .16, '#1f2638'); box(c, -.45, -.46, .9, .88, .16, '#c9b594'); box(c, -.37, -.38, .74, .72, .11, '#6b4a2f');
-  const a = seed * 1.7; for (const [d, r, col] of [[.2, .23, '#1f7a3a'], [.16, .2, '#2f9b48'], [.1, .15, '#52bd5c']]) for (let i = 0; i < 6; i++) dot(c, Math.cos(a + i * 1.047) * d, Math.sin(a + i * 1.047) * d - .03 - (.23 - r) * .7, r, col);
-  dot(c, -.07, -.16, .06, '#8fdc83');
-}
-export function tunnel(c, d) { // d: 0 up, 1 right, 2 down, 3 left
-  c.save(); c.rotate((d - 2) * Math.PI / 2);
-  box(c, -.47, -.47, .94, .97, .12, '#8f98ad'); box(c, -.47, -.47, .94, .9, .12, '#c3cad9');
-  c.beginPath(); c.moveTo(-.35, .5); c.lineTo(-.35, -.04); c.arc(0, -.04, .35, Math.PI, 0); c.lineTo(.35, .5); c.closePath();
-  const g = c.createLinearGradient(0, -.35, 0, .5); g.addColorStop(0, '#080b14'); g.addColorStop(.55, '#161c2e'); g.addColorStop(1, '#4a5168'); c.fillStyle = g; c.fill();
-  c.fillStyle = '#ffd23f'; for (const y of [.12, .3]) poly(c, [[-.12, y], [0, y + .08], [.12, y], [.12, y + .06], [0, y + .14], [-.12, y + .06]]);
-  c.restore();
-}
-export function badge(c, text, fill = '#ffd23f', ink = '#2b2200') { const w = Math.max(.44, .2 + String(text).length * .2); box(c, -w / 2, -.2, w, .44, .2, '#0005'); box(c, -w / 2, -.23, w, .44, .2, fill); c.fillStyle = ink; c.font = '700 .36px Fredoka,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 0, .01) }
-export function gate(c) {
-  for (const x of [-1, 1]) { box(c, x * .36 - .07, -.24, .14, .62, .04, '#1f2638'); box(c, x * .36 - .07, -.28, .14, .6, .04, '#7b849b') }
-  for (const y of [-.2, .1]) { box(c, -.48, y + .03, .96, .2, .06, '#7d1420'); c.save(); c.beginPath(); c.roundRect(-.48, y, .96, .19, .06); c.clip(); c.fillStyle = '#fff'; c.fillRect(-.5, y, 1, .2); c.fillStyle = '#e8343f'; for (let x = -.6; x < .6; x += .3) poly(c, [[x, y + .2], [x + .15, y + .2], [x + .25, y], [x + .1, y]]); c.restore() }
-}
-export function wagon(c, k) { const [body, dark] = COLORS[k]; box(c, -.47, -.3, .94, .66, .1, dark); box(c, -.47, -.34, .94, .64, .1, body); box(c, -.39, -.26, .78, .48, .06, '#ffffff38'); box(c, -.56, -.05, .12, .08, .02, '#1b2133') }
-export function engine(c, k) { // drives to the right
-  const [body, dark, light] = COLORS[k]; box(c, -.47, -.3, 1.08, .66, .12, dark); box(c, -.47, -.34, 1.06, .64, .12, body); box(c, -.42, -.29, .36, .54, .07, '#26304a'); box(c, -.38, -.25, .28, .46, .05, light); box(c, 0, -.2, .5, .36, .16, light); dot(c, .33, -.02, .12, '#26304a'); dot(c, .33, -.04, .07, '#596483'); box(c, .55, -.27, .08, .14, .03, '#fff6c9'); box(c, .55, .09, .08, .14, .03, '#fff6c9');
+export function ground({c, W, H, U, S, gx, gy, lane, sy, ty, s, slotX, free}) {
+  const q = c.getTransform().a, o = new OffscreenCanvas(Math.ceil(W * q), Math.ceil(H * q)), b = o.getContext('2d'), r = rng(s.w * 31 + s.h); b.scale(q, q); b.imageSmoothingQuality = 'high';
+  const fill = (y0, y1, ...cs) => { const g = b.createLinearGradient(0, y0, 0, y1); cs.forEach((k, i) => g.addColorStop(i / (cs.length - 1), k)); return g }, rect = (x, y, w, h, rad, f) => { b.fillStyle = f; b.beginPath(); b.roundRect(x, y, w, h, rad); b.fill() };
+  const speck = (x, y, w, h, n, light, dark) => { for (let i = 0; i < n; i++) { b.fillStyle = i % 2 ? light : dark; b.fillRect(x + r() * w, y + r() * h, 1 + r(), 1 + r()) } };
+  const prop = (sheet, col, row, x, y, k) => { const [w, h, base] = SHEETS[sheet], z = k; b.drawImage(cut(sheet, col, row, z * q), x - w * z / 2, y - h * base * z, w * z, h * z) };
+  // paving
+  b.fillStyle = '#d3a878'; b.fillRect(0, 0, W, H); const tw = 34, th = 24; for (let y = 0, k = 0; y < H; y += th, k++) for (let x = -tw * (k % 2) / 2; x < W; x += tw) { const l = 74 + r() * 5; rect(x + .8, y + .8, tw - 1.6, th - 1.6, 4, `hsl(${30 + r() * 6} 62% ${l}%)`); b.fillStyle = 'rgba(255,255,255,.22)'; b.fillRect(x + 4, y + 1.5, tw - 8, 1.2) }
+  const w = s.w * U, h = s.h * U, x = gx, y = gy, top = lane - U * .36, end = sy + S * .72, edge = Math.max(9, U * .2);
+  // the town stands behind the lot
+  const street = y - edge - U * .3, [tws, ths, tb] = SHEETS.town, unit = Math.max(46, Math.min(66, W / 7.6)), full = tws * unit; b.fillStyle = fill(0, street, '#8ed2ff', '#d9f1ff'); b.fillRect(0, 0, W, Math.max(0, street - unit * 1.9)); for (let k = -Math.ceil((W / 2 + full) / full); k <= Math.ceil(W / full); k++) { const X = W / 2 - full / 2 + k * full; if (X < W && X + full > 0) b.drawImage(im.town, X, street - ths * unit + unit * .22, full, ths * unit) }
+  // the road with kerbs
+  const kerb = (y, up) => { rect(-9, y - 4, W + 18, 12, 0, '#a9793f'); rect(-9, y - 5, W + 18, 10, 0, fill(y - 5, y + 5, '#fff0d2', '#e7bf85')); b.fillStyle = 'rgba(130,84,36,.45)'; for (let X = 12; X < W; X += 46) b.fillRect(X, y - 5, 1.5, 10); if (up) { b.fillStyle = fill(y + 7, y + 20, 'rgba(14,18,52,.42)', 'rgba(14,18,52,0)'); b.fillRect(0, y + 7, W, 13) } };
+  b.fillStyle = fill(top, end, '#56639a', '#535f95'); b.fillRect(0, top, W, end - top); speck(0, top, W, end - top, W * (end - top) / 45, 'rgba(255,255,255,.07)', 'rgba(10,14,50,.10)'); kerb(top - 2, true);
+  // the lot: a kerb around it with depth, open at the bottom
+  rect(x - edge, y - edge + 5, w + 2 * edge, h + edge + U * .12, edge * 1.1, 'rgba(70,38,8,.35)'); rect(x - edge, y - edge, w + 2 * edge, h + edge + U * .1, edge * 1.1, fill(y - edge, y + h, '#b98a4e', '#a9793f')); rect(x - edge, y - edge - 3, w + 2 * edge, h + edge + U * .08, edge * 1.1, fill(y - edge, y + h, '#fff3da', '#edc78e')); rect(x - edge + 2.5, y - edge - .5, w + 2 * edge - 5, h + edge + U * .05, edge * .9, fill(y - edge, y + h, '#f9deb0', '#e9bf82'));
+  b.save(); b.beginPath(); b.roundRect(x - 3, y - 4, w + 6, h + U * .7, 9); b.clip(); b.fillStyle = fill(y, y + h + U * .4, '#6674ac', '#56639a'); b.fillRect(x - 3, y - 4, w + 6, h + U * .62); speck(x, y, w, h + U * .4, w * h / 45, 'rgba(255,255,255,.07)', 'rgba(10,14,50,.10)');
+  b.fillStyle = fill(y - 4, y + 14, 'rgba(14,18,52,.5)', 'rgba(14,18,52,0)'); b.fillRect(x - 3, y - 4, w + 6, 18); for (const [X, k] of [[x - 3, 1], [x + w + 3, -1]]) { const g = b.createLinearGradient(X, 0, X + 11 * k, 0); g.addColorStop(0, 'rgba(14,18,52,.4)'); g.addColorStop(1, 'rgba(14,18,52,0)'); b.fillStyle = g; b.fillRect(k > 0 ? X : X - 11, y, 11, h) } b.restore();
+  b.lineCap = 'round'; b.strokeStyle = 'rgba(214,224,255,.34)'; b.lineWidth = Math.max(1.5, U * .035); b.beginPath(); for (let i = 1; i < s.w; i++) for (let j = 0; j < s.h; j++) { b.moveTo(x + i * U, y + (j + .3) * U); b.lineTo(x + i * U, y + (j + .7) * U) } b.stroke();
+  // the spaces
+  const hw = s.spaces * S, hx = W / 2 - hw / 2, hy = sy - S * .56, hh = S * 1.16; rect(hx - 6, hy - 2, hw + 12, hh + 11, 14, 'rgba(12,16,50,.45)'); rect(hx - 5, hy - 5, hw + 10, hh + 11, 13, '#a9b8e2'); rect(hx - 5, hy - 5, hw + 10, hh + 7, 13, fill(hy, hy + hh, '#ffffff', '#dce5fb'));
+  for (let i = 0; i < s.spaces; i++) { const X = slotX(i) - S / 2 + 1.5, star = i > 4 && i < 7, z = S - 3; rect(X, hy, z, hh - 3, 8, star ? fill(hy, hy + hh, '#a85f10', '#e89a22') : fill(hy, hy + hh, '#27336b', '#3d4c8f')); rect(X, hy, z, 7, [8, 8, 0, 0], 'rgba(8,10,40,.3)');
+    if (star) for (const [d, f] of [[2, 'rgba(90,40,0,.55)'], [0, fill(sy - S * .3, sy + S * .3, '#fff3a0', '#ffbe1a')]]) { b.fillStyle = b.strokeStyle = f; b.lineJoin = 'round'; b.lineWidth = 3; b.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, m = S * (k % 2 ? .13 : .27); b.lineTo(X + z / 2 + Math.cos(a) * m, sy + S * .03 + d + Math.sin(a) * m) } b.closePath(); b.fill(); b.stroke() }
+    else { b.fillStyle = 'rgba(190,206,255,.2)'; b.font = `700 ${S * .5}px Fredoka,sans-serif`; b.textAlign = 'center'; b.textBaseline = 'middle'; b.fillText('P', X + z / 2, sy + S * .05) } }
+  kerb(end, false);
+  // the railway on gravel
+  const g0 = ty - S * .3, g1 = ty + S * .52; b.fillStyle = fill(g0, g1, '#a58c78', '#8b725f'); b.fillRect(0, g0, W, g1 - g0); speck(0, g0, W, g1 - g0, W * (g1 - g0) / 14, 'rgba(255,240,220,.35)', 'rgba(60,34,20,.3)');
+  for (let X = -4; X < W + 20; X += S * .46) { rect(X, ty - S * .2, S * .2, S * .66, 3, '#5a3218'); rect(X, ty - S * .22, S * .2, S * .63, 3, fill(ty - S * .2, ty + S * .4, '#b9713a', '#8f4f24')) }
+  for (const Y of [-.08, .26]) { b.fillStyle = 'rgba(40,20,10,.4)'; b.fillRect(0, ty + Y * S + 5, W, 3); b.fillStyle = fill(ty + Y * S - 1, ty + Y * S + 5, '#ffffff', '#aebad8', '#66729a'); b.fillRect(0, ty + Y * S - 1, W, 6) }
+  // a promenade below
+  const p0 = g1 + S * .95; if (p0 + 6 < free) { kerb(g1 + 2, false); const n = Math.ceil(W / 78); for (let i = 0; i < n; i++) prop('props', [2, 1, 0, 3, 1][i % 5], 0, (i + .5) * W / n, p0, 40) }
+  if (gx > 110) for (const X of [gx - 60, W - gx + 60]) for (let Y = gy + 60, k = 0; Y < top - 10; Y += 84, k++) prop(...(k % 3 === 1 ? ['props', 0, 0] : k % 3 ? ['props', 2, 0] : ['things', 1, 0]), X, Y, 46);
+  return o;
 }
