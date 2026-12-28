@@ -10,7 +10,7 @@ export function rules() {
     for (const i of ways[l]) { assert(!lost(s) && free(s).includes(i), 'way ' + l); assert(go(s, i)) } assert(won(s) && !waiting(s), 'not won ' + l);
   });
   // how hard: few games per level, so only the means are checked. All of it: node make-levels.mjs --check
-  for (const [h, least, most] of [[0, .8, 1], [1, .42, .58], [2, .25, .4]]) { const l = LEVELS.map((_, l) => l).filter(l => hard(l) === h && (h || l % 12 === 0)), m = l.reduce((a, l) => a + rate(LEVELS[l], 40, 9).share, 0) / l.length; assert(m >= least && m <= most, 'hard ' + h + ': ' + m) }
+  for (const [h, least, most] of [[0, .8, 1], [1, .42, .58], [2, .25, .4]]) { const all = LEVELS.map((_, l) => l).filter(l => hard(l) === h), l = all.filter((_, i) => i % Math.ceil(all.length / 25) === 0), m = l.reduce((a, l) => a + rate(LEVELS[l], 40, 9).share, 0) / l.length; assert(m >= least && m <= most, 'hard ' + h + ': ' + m) }
   // the rules themselves
   let s = parse('abb/Baa;ab;'); assert.deepEqual(free(s), [0, 1, 2]); assert(s.hidden[3]); assert.deepEqual(go(s, 1), [{who: 1, slot: 0}]); assert(free(s).includes(4) && s.hidden[3]); go(s, 0); assert(!s.hidden[3]); go(s, 4); const t = clone(s);
   assert.deepEqual(go(s, 5), [{who: 5, bus: 0}, {leave: 0}, {who: 1, bus: 1}]); assert.equal(waiting(t), 1); assert.equal(atStop(s), 1); for (const i of free(s)) go(s, i); assert(won(s) && atStop(s) === -1);
