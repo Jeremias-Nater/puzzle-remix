@@ -2,7 +2,7 @@
 // The first 30 pictures are formulas, simple enough for small boards. All others are drawings in pictures.json, in the order of the
 // levels: name, rows, and the cells as run lengths (empty first), 27 in a row. Where they come from: pictures-license.txt
 import {readFileSync} from 'node:fs';
-import {ABC} from './levels-lib.mjs';
+import {ABC,COUNT} from './levels-lib.mjs';
 // u and v run from -1 to 1 across the board
 const SHAPES={
   circle:(u,v)=>u*u+v*v<=1.03,
@@ -41,8 +41,9 @@ Object.assign(SHAPES,{
 const NEW=15,names=Object.keys(SHAPES),FORMULAS=[...names.slice(NEW),...names.slice(0,NEW)].map((_,i,a)=>({name:a[i*7%a.length],tall:1.12,at:SHAPES[a[i*7%a.length]]}));
 const WIDE=27,DRAWINGS=JSON.parse(readFileSync(new URL('pictures.json',import.meta.url),'utf8')).map(([name,h,runs])=>{let v=1,fine='';for(const x of runs){v=1-v;fine+=String(v).repeat(ABC.indexOf(x))}return{name,h,tall:h/WIDE,fine}});
 export const PICTURES=[...FORMULAS,...DRAWINGS];
-// half the levels are pictures, from level 10 on, and no picture comes twice
-export const pictureNumber=n=>n>=10&&(n%5<2||n%10===3)?((n/10|0)-1)*5+[0,1,3,5,6].indexOf(n%10):-1;
+// half the levels are pictures, from level 10 on, and a quarter of the challenge levels. No picture comes twice
+const NORMAL=996,AT=[2,6,13,16,19];
+export const pictureNumber=n=>n>COUNT?AT.includes((n-COUNT)%20)?NORMAL+((n-COUNT)/20|0)*5+AT.indexOf((n-COUNT)%20):-1:n>=10&&(n%5<2||n%10===3)?((n/10|0)-1)*5+[0,1,3,5,6].indexOf(n%10):-1;
 export const picture=n=>PICTURES[pictureNumber(n)]??null;
 // the cells of a board that belong to the picture
 export function maskOf(p,c,r){
