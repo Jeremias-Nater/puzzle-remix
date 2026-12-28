@@ -39,7 +39,7 @@ totalEmissiveRadiance+=diffuseColor.rgb*(gum*(.04+rim*.9)+glow+vW*pulse)+vec3(1.
 // pixels wide, and how much of it is there already (0 to 1)
 const picC=document.createElement('canvas');picC.width=picC.height=1024;const picT=new THREE.CanvasTexture(picC);picT.flipY=false;picT.colorSpace=THREE.SRGBColorSpace;picT.magFilter=1003;picT.anisotropy=4;
 const albums={};let fields=0,show=1;const pic=(k,last)=>{const a=albums[seq[k]];if(!a?.length)return null;const[f,w]=a[lvl[k]%a.length];return new THREE.Color(f,w,last?show:1)};
-const album=async a=>{if(!PICS[a]||albums[a])return;albums[a]=[];try{const list=await PICS[a](),x=picC.getContext('2d'),out=[];for(const{w,cells,colors}of list){if(fields>1023)break;const h=cells.length/w,n=Math.max(w,h),f=fields++,dx=f%32*32+(n-w>>1),dy=(f>>5)*32+(n-h>>1);for(let i=0;i<cells.length;i++)if(colors[cells[i]]){x.fillStyle=colors[cells[i]];x.fillRect(dx+i%w,dy+(i/w|0),1,1)}out.push([f,n])}albums[a]=out;picT.needsUpdate=true;for(const T of towers)refresh(T)}catch(e){delete albums[a]}};
+const album=async a=>{if(!PICS[a]||albums[a])return;albums[a]=[];try{const list=await PICS[a](),x=picC.getContext('2d',{willReadFrequently:true}),all=x.getImageData(0,0,1024,1024),picD=new Uint32Array(all.data.buffer),out=[],rgba={},hex=c=>rgba[c]??=(C.set(c).getHex()>>16&255|C.getHex()&65280|(C.getHex()&255)<<16|255<<24)>>>0;for(const{w,cells,colors}of list){if(fields>1023)break;const h=cells.length/w,n=Math.max(w,h),f=fields++,dx=f%32*32+(n-w>>1),dy=(f>>5)*32+(n-h>>1);for(let i=0;i<cells.length;i++)if(colors[cells[i]])picD[(dy+(i/w|0))*1024+dx+i%w]=hex(colors[cells[i]]);out.push([f,n])}x.putImageData(all,0,0);albums[a]=out;picT.needsUpdate=true;for(const T of towers)refresh(T)}catch(e){delete albums[a]}};
 const framed=mf=>{const m=make();m.userData={...mf.userData,gum:{value:0},glow:{value:.3}};m.roughness=.45;const was=m.onBeforeCompile;m.onBeforeCompile=s=>{was(s);s.uniforms.pics={value:picT};
  s.vertexShader='varying vec3 vP;varying vec2 vU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=instanceColor;vU=vec2(uv.x,1.-uv.y);');
  s.fragmentShader='uniform sampler2D pics;varying vec3 vP;varying vec2 vU;\n'+s.fragmentShader.replace('#include <color_fragment>',`float field=floor(vP.r+.5);vec2 at=vU*floor(vP.g+.5),rest=fract(at),wide=fwidth(at);vec4 dot4=texture2D(pics,(vec2(mod(field,32.),floor(field/32.))*32.+at)/1024.);
@@ -64,7 +64,7 @@ const build=(T,n,{dy=0,sq=1,fall=false,pop=1}={})=>{const{t,I}=T;T.n=n;const nig
  for(let l=0;l<n;){const a=seq[o+l];let e=l;while(e+1<n&&seq[o+e+1]===a)e++;if(e<T.lo||l>T.hi){l=e+1;continue}
   figures({put,T,C,a,l,e,n,o,t,pop,white:night1,steel,pic});
   l=e+1}
- for(let l=Math.max(0,T.lo);l<n&&l<=T.hi;l++)if(opens(o+l+1)){const z=BASE+l*RISE,w=wide(t,z+.7),p=l===n-1?Math.max(.001,pop):1,k=shops(o+l+1)-1;put(T,'awnC',l*STEP,0,z+.72,w,AWN[k%AWN.length],p);put(T,'awnW',l*STEP,0,z+.72,w,'#fff8ee',p);if(!low)put(T,'sign'+k%SIGNS,(l-.38)*STEP,R*w+.27,z+.47,p*1.15,'#fff')}
+ for(let l=Math.max(0,T.lo);l<n&&l<=T.hi;l++)if(opens(o+l+1)){const z=BASE+l*RISE,w=wide(t,z+.7),p=l===n-1?Math.max(.001,pop):1,k=shops(o+l+1)-1;put(T,'awnC',l*STEP,0,z+.8,w,AWN[k%AWN.length],p);put(T,'awnW',l*STEP,0,z+.8,w,'#fff8ee',p);if(!low)put(T,'sign'+k%SIGNS,(l-.42)*STEP,R*w+.2,z+.45,p*.95,'#fff')}
  // the open top is a roof terrace
  if(n<PER)for(let l=Math.max(0,n-RING+1);l<n;l++){const z=BASE+l*RISE,w=wide(t,z);put(T,'deck',l*STEP,0,z+(l===n-1?FH*(sq-1):0),w,DECK,1);if(rnd(o+l+77)<.34&&l<n-1)put(T,'pot',(l+.3)*STEP,R*w*.62,z+FH+.02,1.15,'#fff')}
  for(const k in I){I[k].instanceMatrix.needsUpdate=true;I[k].instanceColor.needsUpdate=true}
@@ -111,6 +111,17 @@ const folk=t=>{body.count=headM.count=hairM.count=brolly.count=armM.count=0;cons
  let live=false;guests=guests.filter(g=>{const k=t-g.at;if(k<0)return live=true;if(!g.in&&(k>=g.dur||still)){g.in=true;g.f?.()}const[x,y,z,a]=topSpot(g.T,g.l,g.da,g.r);if(k<g.dur&&!still){live=true;const u=1-k/g.dur,h=u*g.h,sx=Math.sin(k*2.4+g.id)*.32*u;stand(g.id,x+sx,y+h,z,a+Math.sin(k*2)*.5,1.2,1,1,Math.sin(k*9)*.3);FM.compose(FP.set(x+sx,y+h+.12,z),FQ.setFromAxisAngle(UP,k),FS.setScalar(1.2*Math.min(1,k*5)));brolly.setMatrixAt(brolly.count,FM);brolly.setColorAt(brolly.count,C.set(WEAR[g.id%8]));brolly.count++}else{const j=k-g.dur,s=1.2*(g.gone?Math.max(0,Math.min(1,1-(t-g.gone)/.35)):1);live||=j<1.5||!!g.gone;stand(g.id,x,y+Math.abs(Math.sin(j*8))*.22*Math.max(0,1-j/1.3),z,a+Math.sin(j*3)*.3*Math.exp(-j)+Math.sin(t*.6+g.id)*.3,s,1-.35*Math.exp(-9*j)*Math.cos(j*26),Math.max(0,1-j/1.2))}return!g.gone||t<g.gone+.4});
  for(const m of[body,headM,hairM,brolly,armM]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.material.emissive.set('#8a70ff').multiplyScalar(.28*nf)}return live||joy||t-hitAt<.9};
 
+/* ---- sharpness ---- */
+// As sharp as the screen whenever nothing moves. While something moves: a step down after a second of slow frames, first fewer pixels, then no
+// shadows and no glow, and up again after a while of fast ones. A step that was too slow is not tried again until the skyline is opened anew
+const most=Math.min(3,devicePixelRatio||1),steps=[most,...[2.5,2,1.5].filter(x=>x<most)].map(r=>({r}));steps.push({r:Math.min(1.5,most),light:true},{r:1,light:true});
+let level=0,best=0,sharp=false,frames=0,spent=0,fast=0,skip=60,calm=0,moves=0;const ratio=()=>sharp?most:steps[level].r;
+const redo=()=>{const p={...P};resize();Object.assign(P,p);skip=8;frames=spent=0};
+const setLevel=i=>{level=i;const l=!!steps[i].light;if(l!==light){light=l;ren.shadowMap.enabled=sun.castShadow=!l;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});ren.shadowMap.needsUpdate=true}redo()};
+const measure=(busy,dt)=>{if(!busy){moves=0;calm+=dt;if(calm>.6&&!sharp&&level){sharp=true;redo();dirty=true}return}
+ if(++moves<3)return;calm=0;if(sharp){sharp=false;redo()}if(skip>0){skip--;return}if(dt>.4)return;frames++;spent+=dt;if(spent<1||frames<6)return;const mean=spent/frames;frames=spent=0;
+ if(mean>.024){fast=0;if(level<steps.length-1){best=level+1;setLevel(mean>.05?Math.min(steps.length-1,level+2):level+1)}}else if(mean<.0185&&level>best&&++fast>4){fast=0;setLevel(level-1)}};
+
 /* ---- camera ---- */
 let view='menu',focus=0,vw=1,vh=1,dirty=true;const P={x:0,y:0,z:0,d:60,p:.1},Q={...P};
 const topY=T=>BASE+T.n*RISE+FH;
@@ -127,8 +138,8 @@ let high=0;const place=()=>{const d=P.d;{const hh=d*Math.tan(cam.fov*Math.PI/360
  cam.position.set(P.x,P.y+Math.sin(P.p)*d,P.z+Math.cos(P.p)*d);cam.lookAt(P.x,P.y,P.z);const s=Math.min(40,Math.max(7,d*.36)),k=sun.shadow.camera;
  scene.fog.near=d+5-high*2;scene.fog.far=d+(view==='room'?62:95)-high*34;scene.fog.color.set(L.fog).lerp(C.set(L.sky[1]).lerp(new THREE.Color(L.sky[0]),.35),high*.9);puffs.position.set(P.x,P.y,P.z);puffs.visible=high>.02;puffs.material.opacity=high*lerp(.95,.5,nf);
  if(k.top!==s){k.left=k.bottom=-s;k.right=k.top=s;k.near=1;k.far=160;k.updateProjectionMatrix()}sun.target.position.set(P.x,P.y,P.z);sun.position.set(P.x,P.y,P.z).add(sunDir)};
-const resize=()=>{vw=innerWidth;vh=innerHeight;const r=Math.min(light?1:2,devicePixelRatio||1);ren.setPixelRatio(r);ren.setSize(vw,vh,false);cam.aspect=vw/vh;const off=(pads[1]-pads[0])/2;cam.setViewOffset(vw,vh,0,off,vw,vh);cam.updateProjectionMatrix();
- if(!composer){const rt=new THREE.WebGLRenderTarget(vw*r,vh*r,{type:THREE.HalfFloatType,samples:4});composer=new EffectComposer(ren,rt);composer.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new THREE.Vector2(vw/2,vh/2),.34,.5,.8);composer.addPass(bloom);composer.addPass(new OutputPass());bloom.strength=.34*nf}composer.setPixelRatio(r);composer.setSize(vw,vh);bloom.setSize(vw*r/2,vh*r/2);aim();if(!act)Object.assign(P,Q)};
+const resize=()=>{vw=innerWidth;vh=innerHeight;const r=ratio();ren.setPixelRatio(r);ren.setSize(vw,vh,false);cam.aspect=vw/vh;const off=(pads[1]-pads[0])/2;cam.setViewOffset(vw,vh,0,off,vw,vh);cam.updateProjectionMatrix();
+ if(!composer){const rt=new THREE.WebGLRenderTarget(vw*r,vh*r,{type:THREE.HalfFloatType,samples:most>2?2:4});composer=new EffectComposer(ren,rt);composer.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new THREE.Vector2(vw/2,vh/2),.34,.5,.8);composer.addPass(bloom);composer.addPass(new OutputPass());bloom.strength=.34*nf}composer.setPixelRatio(r);composer.setSize(vw,vh);bloom.setSize(vw*r/2,vh*r/2);aim();if(!act)Object.assign(P,Q)};
 
 /* ---- sound ---- */
 let ac,combo=0;const NOTE=[0,2,4,7,9,12,14,16,19,21,24];
@@ -181,9 +192,8 @@ const step=(t,dt)=>{if(act){const e=Math.max(0,t-act.at);if(!act.hit&&t>=act.at+
  const re=(t-ringAt)/.5;ring.visible=re<1&&!still;if(ring.visible){const s=R*1.02+re*1.7;ring.scale.set(s,1,s);ring.material.opacity=(1-re)*(look==='night'?1:.7);ring.material.color.set(look==='night'?'#ffb3f0':'#fff')}
  return act||crown||bits.length||ring.visible||towers.some(T=>T.mb.userData.wt.value<2)};
 let lt=now(),lp=0,slow=0,running=0;const draw=()=>{place();if(nf>.02&&!light)composer.render();else ren.render(scene,cam)};
-const loop=id=>{if(id!==running)return;requestAnimationFrame(()=>loop(id));const t=now(),dt=Math.min(.04,t-lt);lt=t;const crowd=folk(t),flowing=flowStep(t),busy=step(t,dt)||flowing||crowd;if(id!==running)return;
- // slow phone: fewer pixels, no shadows, no glow
- if(busy&&!light&&dt>=.039&&++slow>24){light=true;ren.shadowMap.enabled=false;sun.castShadow=false;const p={...P};resize();Object.assign(P,p)}if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty||!still&&t-lp>.05){draw();lp=t;dirty=false}};
+const loop=id=>{if(id!==running)return;requestAnimationFrame(()=>loop(id));const t=now(),real=t-lt,dt=Math.min(.04,real);lt=t;const crowd=folk(t),flowing=flowStep(t),busy=step(t,dt)||flowing||crowd;if(id!==running)return;
+ measure(busy||dirty,real);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty||!still&&t-lp>.05){draw();lp=t;dirty=false}};
 
 /* ---- hands: a sideways drag turns the tower, a tap goes close to its top and back ---- */
 const ptr=new Map();let moved=0;
@@ -196,7 +206,7 @@ hands.addEventListener('pointerup',e=>{if(!ptr.delete(e.pointerId)||moved>5||hov
 /* ---- what the menu uses ---- */
 let clock=0,first=true;const sync=()=>{if(now()-clock>30&&!morph&&!act){clock=now();setTime(clockNow())}};setInterval(()=>running&&sync(),5000);setInterval(()=>running&&!document.hidden&&sized(),500);
 const sized=()=>{if(innerWidth&&(vw!==innerWidth||vh!==innerHeight)){resize();return true}};addEventListener('resize',()=>{if(running)sized()});
-const start=()=>{sized();sync();if(!running){running=now()+1;lt=now();dirty=true;loop(running)}},stop=()=>{running=0};
+const start=()=>{sized();sync();if(!running){running=now()+1;lt=now();skip=60;best=0;dirty=true;loop(running)}},stop=()=>{running=0};
 const pad=(top,bottom)=>{if(pads[0]===top&&pads[1]===bottom)return;pads=[top,bottom];const p={...P};resize();Object.assign(P,p)};
 const api={
  // the rooms in the order they were won, as game ids; known: see levels() in rules.js
@@ -213,6 +223,6 @@ const api={
  open(el){el.style.visibility='';return new Promise(ok=>go(el,false,.46,()=>{shape(el,0);ok()}))},
  stop,wake,tone:tone2,get running(){return!!running},get won(){return won},
  // for tests and demo.html
- setTime(h){clock=1e9;setTime(h)},T:{towers,P,Q,ren,scene,get light(){return light},get view(){return view}},
+ setTime(h){clock=1e9;setTime(h)},T:{towers,P,Q,ren,scene,get light(){return light},get sharp(){return[level,ratio()]},get view(){return view}},
 };
 Tower(0);resize();setTime(clockNow());clock=now();return api}
