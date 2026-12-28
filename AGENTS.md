@@ -6,7 +6,7 @@ No build step, no dependencies. German or English, by the phone's language.
 |---|---|
 | `index.html`, `remix.js`, `base.js` | Menu, coins, and the frames the games run in. |
 | `install.js`, `manifest.webmanifest`, `sw.js` | Install as an app (same steps as Swellrider) and offline play. The service worker finds the files of every game by following their links; files a game names only in code go in its `game.json`: `"offline": ["levels/0.json"]`. |
-| `tools/icon.svg`, `tools/make-icons.mjs` | App icons. |
+| `tools/make-icons.mjs` | App icons: a photo of the skyline. |
 | `move.js` | Takes saves along from the old address to the new one. |
 | `mix.js` | Which game comes next (rules without a screen). |
 | `skyline/` | The 3D city behind the menu and between levels. `rules.js`: shops, residents, saving (no drawing). `rooms.js`: every shape and colour. `skyline.js`: scene, camera, movement; the menu uses only what `createSkyline()` returns. `demo.html`: the skyline alone. `three.js`: the parts of three.js 0.170 listed in `tools/three-parts.js`, bundled with esbuild. |
@@ -20,10 +20,10 @@ No build step, no dependencies. German or English, by the phone's language.
 ## Owner's decisions
 
 - The games are technically independent of each other; only the coins are shared. So: a frame per game, own storage keys (`game-<id>-*`), own kit copy.
-- Levels alternate between the games. The player can go on with the same game at any time: one button after a win ("Another Snake Escape", no choice of how many), or a tap on the game in the menu. In the menu the games last chosen or extended by hand come first (`mix.js`).
+- One view for the start and after every level: the tower and two ways on. The big button plays more of the game played last, the one above it another game. Each time the player chooses more of the same, the next other game is offered there (`alt` in `remix.js`), so all come round; a small button beside it goes through all games. No list of games. After a skipped level or a lost one ("Another game") the mix chooses (`mix.js`).
 - The skyline (`skyline/`): every level won is a room, 300 rooms are a tower, then the next one starts beside it. A won level shrinks to a block and lands; the player picks another of the same game or the next; its block comes and opens. The look follows the clock: clay by day, lights at night. Residents move in after every win; shops open and each adds 1 coin to every win, forever. Prices of power-ups never grow, nothing is paid while away, a skipped level builds and pays nothing. Coins may pile up.
 - While a level is played the skyline draws nothing. Without WebGL (try `/#flat`) the kit shows a card after a win instead.
-- Skip asks: only this level (60, free after 3 failed tries), or not this game for now (100). Undo right after gives the coins back and leads back into the level. In the background the game stays away for 30 levels and then just turns up again; sent away again without a win of it in between, for 60, then 120 (`rest` in `mix.js`). The player is not told about this. In the menu the game is greyed out, a tap plays it and ends the break. The last game left can't be sent away.
+- Skip asks: only this level (60, free after 3 failed tries), or not this game for now (100). Undo right after gives the coins back and leads back into the level. In the background the game stays away for 30 levels and then just turns up again; sent away again without a win of it in between, for 60, then 120 (`rest` in `mix.js`). The player is not told about this. It isn't offered in the menu by itself, only by the button that goes through all games; playing it there ends the break. The last game left can't be sent away.
 - Leaving a level for the menu keeps it open; it goes on where it was, also after a level of another game (the last few open levels are kept).
 - Two addresses, both straight from this repo, nothing to deploy (`tools/site-worker.js`, a Cloudflare Worker):
   - https://dev.puzzle-remix.nater-web.ch is `main`, about half a minute after a push. Game projects push finished steps to `main` often and without asking the owner, as long as `node tools/test.mjs --game <id>` passes.
@@ -96,6 +96,6 @@ A game has power-ups if well-known games of its kind have them: at most three, p
 All have `remix: 1` and `type`. A game that doesn't use the kit only has to speak these.
 
 - game to remix: `hello {hard}`; `spend {n}`; `won {stars, coins, hard}`; `skip {hard}` (`hard`: 0, 1 or 2 for the game's next level); `rest {n}` (not this game for now, n coins were paid); `next {same}` (same: another level of this game); `other`; `home`
-- remix to game: `start {coins, number, sound, vib, insets: [top, right, bottom, left], others, city}` (also starts the next level in the same frame; `city`: after `won` show the stars, but no card with buttons, because 1.5 s later the menu takes the level away); `after {name, others, coins, bonus, gain}` (only without `city`) what comes next, whether another game is active, and the coins with the shops' share; `pause {on, sound, vib, coins, number, others}` the player is in the menu, or back (then with the current coins and level number); `insets {insets}`
+- remix to game: `start {coins, number, sound, vib, insets: [top, right, bottom, left], others, city}` (also starts the next level in the same frame; `city`: after `won` show the stars, but no card with buttons, because 1.5 s later the menu takes the level away); `pause {on, sound, vib, coins, number, others}` the player is in the menu, or back (then with the current coins and level number); `insets {insets}`
 
 Every game is kept by its own project: snake by Snake Escape, hole by Black Hole, fluid by Fluid Sort.
