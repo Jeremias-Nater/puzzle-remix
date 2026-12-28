@@ -1,13 +1,13 @@
 // The kit: everything around the board, so that a game is only its rules and its drawing.
 // A game folder holds its own copy, needs nothing from outside and runs alone: open its index.html.
 // Inside Puzzle Remix the only things that cross the border are messages (see AGENTS.md):
-//   game -> remix  hello {hard} | spend {n} | skip {hard} | rest {n} | won {stars, coins, hard, level} | next {same} | other | home
+//   game -> remix  hello {hard} | spend {n} | skip {hard} | rest {n} | won {stars, hard, level} | next {same} | other | home
 //   remix -> game  start {coins, number, sound, vib, insets, others, city, prices} | after {name, others, coins, bonus}
 //                  hard: how hard the game's next level is (0, 1, 2), so that hard ones don't come one after the other
 //                  level: the level that was won, as start() got it, counted from 0
 //                  city: after `won` show no card with buttons, Puzzle Remix takes the level away and goes on
 //                  pause {on, coins, number, sound, vib, prices} | insets {insets}
-export const KIT = 10, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
+export const KIT = 11, SKIP = 60, REST = 100, TRIES = 3, TIMES = [1, 1.5, 2], ALONE = 10; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. TIMES: how much more the shops of Puzzle Remix pay for hard and super hard levels. ALONE: what a win pays when the game runs by itself, without shops
 
 // German or English, as in Swellrider: the first of the browser's languages that there is (every German is the same one, also
 // Swiss German), else English. ?lang=de or ?lang=en forces one; Puzzle Remix hands it on
@@ -119,7 +119,7 @@ export function play(game) {
 
   function showCoins(n) {
     const box = $('k-coins'); if (n > coins) { box.className = ''; void box.offsetWidth; box.className = 'bump' }
-    coins = n; box.lastElementChild.textContent = n; if (!inside) save('remix-coins', n); drawPowers();
+    coins = n; box.lastElementChild.textContent = n; if (!inside) save(key + 'coins', n); drawPowers();
   }
   function spend(n) { showCoins(coins - n); tell('spend', {n}) }
   let hintTimer = 0, lasting = ''; // a text with a time gives way to the lasting one again
@@ -163,12 +163,12 @@ export function play(game) {
   function showLevel() { $('k-level').className = hard ? 'h' + hard : ''; $('k-level').innerHTML = `<span>${say(T.level)} ${number || level + 1}</span>` + (hard ? `<small>${say(T.hard)[hard]}</small>` : '') }
   // says it once, over the board and without stopping the game; with the skyline the level has to open first
   function announce(own) {
-    setTimeout(() => { if (own !== run || !playing) return; mark.className = 'h' + hard; mark.innerHTML = `<b>${say(T.hard)[hard]}</b><span>${COIN}+${EXTRA[hard]}</span>`; mark.hidden = false; setTimeout(() => { if (own === run) mark.hidden = true }, 1800) }, city ? 900 : 300);
+    setTimeout(() => { if (own !== run || !playing) return; mark.className = 'h' + hard; mark.innerHTML = `<b>${say(T.hard)[hard]}</b><span>${COIN}×${TIMES[hard]}</span>`; mark.hidden = false; setTimeout(() => { if (own === run) mark.hidden = true }, 1800) }, city ? 900 : 300);
   }
   function win(stars) {
     if (!playing) return; playing = false; if (asking) { asking = false; pause() } cover(false); const own = run; if (busy) { game.cancel?.(); busy = null }
     stars = Math.max(1, Math.min(3, stars)); const was = level; passed(); mark.hidden = true;
-    const gain = 10 + stars * 10 + EXTRA[hard]; after = null; tell('won', {stars, coins: gain, hard: rank(), level: played(was, game.levels)}); hint('');
+    const gain = ALONE * TIMES[hard]; after = null; tell('won', {stars, hard: rank(), level: played(was, game.levels)}); hint('');
     chime.win(); buzz([15, 60, 15, 60, 50]);
     setTimeout(() => { if (own === run) confetti(fx, stars) }, 200);
     const rating = `<div id="stars" role="img" aria-label="${stars} ${say(T.stars)}">${[0, 1, 2].map(i => STAR(i >= stars)).join('')}</div><h2>${say(T.praise)[stars - 1]}</h2>`, pop = () => [...$('stars').children].forEach((s, i) => s.style.animationDelay = (city ? .05 : .2) + i * .15 + 's');
@@ -225,7 +225,7 @@ export function play(game) {
         if (m.coins !== undefined) { prices = m.prices || {}; showCoins(m.coins); others = m.others !== false; number = m.number; showLevel() }
       }
     });
-  } else { sound = load('remix-sound', '1') === '1'; icon(); showCoins(+load('remix-coins', 100)) }
+  } else { sound = load('remix-sound', '1') === '1'; icon(); showCoins(+load(key + 'coins', 100)) }
   // the game registers its canvas first, then it is started
   setTimeout(() => inside ? tell('hello', {hard: rank()}) : ready(() => { fit(); begin() }));
 

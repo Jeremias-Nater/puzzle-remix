@@ -22,16 +22,16 @@ No build step, no dependencies. German and English, by the phone's language.
 
 - The games are technically independent of each other; only the coins are shared. So: a frame per game, own storage keys (`game-<id>-*`), own kit copy.
 - One view for the start and after every level: the tower and two ways on. The big button plays more of the game played last, the one above it another game. After every level won or skipped the next other game is offered there (`alt` in `remix.js`), so all come round. No list of games and no button to change the offer. After a skipped level or a lost one ("Another game") the mix chooses (`mix.js`).
-- The skyline (`skyline/`): every level won is a room, 500 rooms are a tower, then the next one starts beside it. A won level shrinks to a block and lands; the player picks another of the same game or the next; its block comes and opens. The look follows the clock: clay by day, lights at night. Residents move in after every win; shops open and each adds 1 coin to every win, forever. Prices of power-ups never grow, nothing is paid while away, a skipped level builds and pays nothing. Coins may pile up.
+- The skyline (`skyline/`): every level won is a room, 500 rooms are a tower, then the next one starts beside it. A won level shrinks to a block and lands; the player picks another of the same game or the next; its block comes and opens. The look follows the clock: clay by day, lights at night. Residents move in after every win; shops open and each pays 1 coin on every win, forever (`pay` in `rules.js`). Nothing is paid while away, a skipped level builds and pays nothing. Coins may pile up.
 - While a level is played the skyline draws nothing. Without WebGL (try `/#flat`) the kit shows a card after a win instead.
-- Skip asks: only this level (60 at first, free after 3 failed tries), or not this game for now (40 more than a skip). Undo right after gives the coins back and leads back into the level. In the background the game stays away for 30 levels and then just turns up again; sent away again without a win of it in between, for 60, then 120 (`rest` in `mix.js`). The player is not told about this. It isn't offered in the menu meanwhile. The last game left can't be sent away.
+- Skip asks: only this level (60 at first, free after 3 failed tries), or not this game for now (40 more than a skip at first). Undo right after gives the coins back and leads back into the level. In the background the game stays away for 30 levels and then just turns up again; sent away again without a win of it in between, for 60, then 120 (`rest` in `mix.js`). The player is not told about this. It isn't offered in the menu meanwhile. The last game left can't be sent away.
 - Leaving a level for the menu keeps it open; it goes on where it was, also after a level of another game (the last few open levels are kept).
 - Two addresses, both straight from this repo, nothing to deploy (`tools/site-worker.js`, a Cloudflare Worker):
   - https://dev.puzzle-remix.nater-web.ch is `main`, about half a minute after a push. Game projects push finished steps to `main` often and without asking the owner, as long as `node tools/test.mjs --game <id>` passes.
   - https://puzzle-remix.nater-web.ch is `stable`, for players. Only the Puzzle Remix project moves it, to a commit of `main` that passed `node tools/test.mjs`: `git push origin <commit>:stable`. Back to an older state: a revert on `main`, then the same.
   - Both keep their own saves. The old address (GitHub Pages) sends browsers to the stable one and hands their saves over (`move.js`).
 - Simple comes first: few buttons, few words.
-- Power-ups cost coins, winning pays coins (20 to 40, hard levels 20 more, super hard ones 50). A level can be skipped for coins, and for free after 3 failed tries. Prices grow slowly in even steps (`prices.js`).
+- Coins come only from the shops of the tower: a win pays 1 coin per open shop, 1.5 times as much on a hard level (rounded up), twice on a super hard one. Stars pay nothing. Everybody starts with 100. Power-ups cost coins. A level can be skipped for coins, and for free after 3 failed tries. From 100 wins on prices grow in step with the shops (`prices.js`), so that things always cost about the same number of wins.
 - Nobody gets stuck in a game: see "How hard levels are".
 - More games will follow.
 
@@ -79,9 +79,9 @@ The same in every game, so that nobody gets stuck because a game becomes too har
 
 | | Which | Won at the first try by an attentive player | Coins |
 |---|---|---|---|
-| normal | all others | 80 % or more | 20 to 40 |
-| hard | every 10th from level 20 (20, 30, 40, 60 ...) | about 50 % | + 20 |
-| super hard | every 50th instead (50, 100, 150 ...) | about 30 %, never under 25 % | + 50 |
+| normal | all others | 80 % or more | 1 per shop |
+| hard | every 10th from level 20 (20, 30, 40, 60 ...) | about 50 % | × 1.5 |
+| super hard | every 50th instead (50, 100, 150 ...) | about 30 %, never under 25 % | × 2 |
 
 - Normal levels get harder slowly until about level 100 and then stay as they are. Later levels bring new things and variety, but are not harder or longer. The level after a hard one is an easy one.
 - The game tells the kit: `hard: level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1` (counted from 0). The kit does the rest: the note at the start, the coloured level number, the coins.
@@ -96,17 +96,18 @@ A game has power-ups if well-known games of its kind have them: at most three, p
 
 A game names only the first price (`price: 40`). Puzzle Remix makes it grow with the levels won and tells the game (`prices` in `start` and `pause`); the kit shows and charges it. Never write a number of coins into a text or a picture.
 
-| First price | 5 more every | After 300 wins | After 1,000 | Help | Examples |
-|---|---|---|---|---|---|
-| 5 | 500 wins | 5 | 15 | Take back the last move | undo |
-| 15 | 300 wins | 20 | 30 | A tip or another choice, the board stays as it is | show a move, three new stacks |
-| 25 | 200 wins | 30 | 50 | Help for a moment, or another order | stop the clock, magnet, mix the colours, move a stack, send any pig |
-| 40 | 100 wins | 55 | 90 | One piece less or one place more | magic wand, eat a gummy, extra tube, extra hole |
-| 40 | 100 wins | 55 | 90 | Go on after a lost level, once per level: enough time, lives or room for a real chance | 30 more seconds, 2 more lives |
-| 50 | 100 wins | 65 | 100 | Clears a lot at once | fetch three cars, a pig fires everything at once |
+| First price, up to 100 wins | After 1,000 | After 4,000 | Help | Examples |
+|---|---|---|---|---|
+| 5 | 25 | 85 | Take back the last move | undo |
+| 15 | 70 | 260 | A tip or another choice, the board stays as it is | show a move, three new stacks |
+| 25 | 120 | 430 | Help for a moment, or another order | stop the clock, magnet, mix the colours, move a stack, send any pig |
+| 40 | 190 | 690 | One piece less or one place more | magic wand, eat a gummy, extra tube, extra hole |
+| 40 | 190 | 690 | Go on after a lost level, once per level: enough time, lives or room for a real chance | 30 more seconds, 2 more lives |
+| 50 | 240 | 865 | Clears a lot at once | fetch three cars, a pig fires everything at once |
 
-- Skipping a level costs 60, and 10 more every 100 wins (90 after 300, 160 after 1,000). Every power-up stays below that.
-- The coins of a win grow a little faster, from about 30 to 67 after 300 wins and 125 after 1,000, so everything gets easier to pay with time. A skip goes from 2 wins to about 1.3.
+- Skipping a level costs 60 at first, 70 after 100 wins, 335 after 1,000 and 1,210 after 4,000. Every power-up stays below that. A new shop makes things 5 or 10 dearer at most.
+- A win pays 10 coins after 30 wins, 20 after 100, 37 after 300 and 95 after 1,000. A skip costs 6 wins after 30, and about 3.5 from 100 on.
+- A game that runs by itself, outside Puzzle Remix, has no shops: it pays 10 coins (15, 20) and keeps them in its own purse, `game-<id>-coins`.
 - A power-up that changes nothing costs nothing (`power()` returns false). One that needs a target can be called off for free.
 - Difficulty is measured without power-ups. No level may be built so that it needs one.
 - A new kind of help takes the price of the row it fits best. If none fits, ask the Puzzle Remix project.
@@ -115,7 +116,7 @@ A game names only the first price (`price: 40`). Puzzle Remix makes it grow with
 
 All have `remix: 1` and `type`. A game that doesn't use the kit only has to speak these.
 
-- game to remix: `hello {hard}`; `spend {n}`; `won {stars, coins, hard, level}`; `skip {hard}` (`hard`: 0, 1 or 2 for the game's next level; `level`: the one that was won, counted from 0); `rest {n}` (not this game for now, n coins were paid); `next {same}` (same: another level of this game); `other`; `home`
+- game to remix: `hello {hard}`; `spend {n}`; `won {stars, hard, level}`; `skip {hard}` (`hard`: 0, 1 or 2 for the game's next level; `level`: the one that was won, counted from 0); `rest {n}` (not this game for now, n coins were paid); `next {same}` (same: another level of this game); `other`; `home`
 - remix to game: `start {coins, number, sound, vib, insets: [top, right, bottom, left], others, city, prices}` (`prices`: `{5, 15, 25, 40, 50, skip, rest}`, what the first prices have grown to; also starts the next level in the same frame; `city`: after `won` show the stars, but no card with buttons, because 1.5 s later the menu takes the level away); `pause {on, sound, vib, coins, number, others, prices}` the player is in the menu, or back (then with the current coins, prices and level number); `insets {insets}`
 
 Every game is kept by its own project: snake by Snake Escape, hole by Black Hole, fluid by Fluid Sort.

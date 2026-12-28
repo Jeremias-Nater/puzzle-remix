@@ -4,7 +4,7 @@ import {fresh, isPaused, active, rest, goTo, pick, following, other, advance} fr
 import {isDE, say, load, save, $} from './base.js';
 import {prices} from './prices.js';
 import {setupInstall} from './install.js';
-import {shops, people, rank, rooms, pack, unpack, isNight} from './skyline/rules.js';
+import {shops, pay, TIMES, people, rank, rooms, pack, unpack, isNight} from './skyline/rules.js';
 document.body.classList.toggle('night', isNight()); // the plain sky until the skyline is there
 const T = {
   play: {en: 'Play', de: 'Spielen'}, resume: {en: 'Continue', de: 'Weiterspielen'}, level: {en: 'Level {0}', de: 'Level {0}'},
@@ -20,10 +20,12 @@ const t = (k, a) => say(T[k]).replaceAll('{0}', a), num = n => n.toLocaleString(
 const games = (await Promise.all((await (await fetch('games.json')).json()).map(async path => { try { return {...await (await fetch(path + '/game.json')).json(), path} } catch (e) { return null } }))).filter(Boolean);
 const ids = games.map(g => g.id), byId = id => games.find(g => g.id === id);
 let state = fresh(); try { state = Object.assign(state, JSON.parse(load('state', '{}'))) } catch (e) {}
-let coins = +load('coins', 100), sound = load('sound', '1') === '1', vib = load('vib', '1') === '1';
+// the purse was called `coins` while every win paid by itself. Under its new name everybody started again with 100, once; an old
+// version that is still open, or a save from the old address, only knows the old name and can't bring those coins back
+save('coins', null); let coins = +load('purse', 100), sound = load('sound', '1') === '1', vib = load('vib', '1') === '1';
 let tower = rooms(unpack(load('tower', '')), state.wins); // one room for every level won, as game ids
 let known = {}; try { known = JSON.parse(load('levels', '{}')) || {} } catch (e) {} // per game the levels that were won, for the pictures in the rooms
-const store = () => { save('levels', JSON.stringify(known)); save('state', JSON.stringify(state)); save('coins', coins); save('tower', pack(tower)) };
+const store = () => { save('levels', JSON.stringify(known)); save('state', JSON.stringify(state)); save('purse', coins); save('tower', pack(tower)) };
 state.played ??= Object.keys(state.last).sort((a, b) => state.last[b] - state.last[a])[0]; // saves from before `played`
 if (!ids.includes(state.current) || isPaused(state, state.current)) goTo(state, other(state, ids));
 
@@ -58,14 +60,21 @@ function note(text, undo) { // with undo it stays longer and has a button
 let sky = null, due = 0; // due: coins still flying
 const each = (s, f) => document.querySelectorAll(s).forEach(f), pause = ms => new Promise(r => setTimeout(r, ms));
 const COIN = document.querySelector('.coins svg').outerHTML, purseAt = document.querySelector('.coins');
-function purse(n) { each('.coins b', b => b.textContent = num(n)) }
+function purse(n) { each('.coins > b', b => b.textContent = num(n)) }
 // a new rank, in big letters over the skyline
 function promoted(name, n) {
   const e = $('rank'); e.firstChild.textContent = say(name); e.lastChild.textContent = num(n) + ' ' + t('folk');
   e.animate([{opacity: 0, transform: 'scale(.3)'}, {opacity: 1, transform: 'scale(1.12)', offset: .1}, {opacity: 1, transform: 'none', offset: .2}, {opacity: 1, transform: 'none', offset: .84}, {opacity: 0, transform: 'translateY(-30px)'}], 2600);
 }
 function folk(n) { each('.folk b', b => b.textContent = num(n)); each('.folk span', b => b.textContent = t('folk') + ' · ' + say(rank(tower.length))) }
+// under the purse: what the shops paid for this win, and how many times as much on a hard level
+function paid({pay, hard}) {
+  if (!pay) return; const e = $('gain'); e.innerHTML = `<b>+${num(pay)}</b>` + (hard ? `<i class="h${hard}">×${TIMES[hard]}</i>` : '');
+  e.getAnimations().forEach(a => a.cancel()); e.animate([{opacity: 0, transform: 'scale(.4)'}, {opacity: 1, transform: 'scale(1.1)', offset: .07}, {opacity: 1, transform: 'none', offset: .12}, {opacity: 1, transform: 'none', offset: .9}, {opacity: 0, transform: 'none'}], 3600);
+}
+let gain = null; // of the win that is being shown
 function flyCoin(x, y, value, i) {
+  if (!i && gain) paid(gain);
   let done = false; const own = turn, land = () => { if (done) return; done = true; e.remove(); if (own !== turn && !due) return; due = Math.max(0, due - value); purse(coins - due); const c = purseAt; c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); sky.tone(1250 + i * 60, 1250 + i * 60, .09, .05, 'triangle') };
   const e = document.createElement('div'), to = purseAt.getBoundingClientRect(); e.className = 'fly'; e.innerHTML = COIN; document.body.append(e);
   e.animate([{transform: `translate(${x - 14}px,${y - 14}px) scale(0)`}, {transform: `translate(${x - 14 + (Math.random() - .5) * 60}px,${y - 50 - Math.random() * 50}px) scale(1.15)`, offset: .35, easing: 'cubic-bezier(.6,0,.8,.5)'}, {transform: `translate(${to.left + 9}px,${to.top + 9}px) scale(.9)`}], {duration: 900, delay: i * 75, easing: 'cubic-bezier(.2,.8,.4,1)', fill: 'both'}).onfinish = land;
@@ -141,11 +150,12 @@ async function showInCity(id) {
   f.el.className = ''; f.el.focus(); sky.stop(); $('sky').hidden = true;
 }
 // a level was won: it becomes a room of the tower, the residents move in, the coins fly, then the player goes on
-async function build(f, gain) {
+async function build(f, win) {
+  gain = win;
   const n = turn; await pause(1500); if (n !== turn) return;
-  if (!sky || gone) return home();
-  due = coins - gain.before; drawHome(); purse(gain.before); folk(people(tower.length - 1)); drawShops(tower.length - 1); $('next').className = 'off'; $('home').hidden = false; $('sky').hidden = false; f.el.className = 'moving';
-  await sky.land(f.el, f.id, gain.level, ...PADS, gain.at); if (n !== turn) return;
+  if (!sky || gone) { home(); return paid(win) }
+  due = win.pay; drawHome(); purse(win.before); folk(people(tower.length - 1)); drawShops(tower.length - 1); $('next').className = 'off'; $('home').hidden = false; $('sky').hidden = false; f.el.className = 'moving';
+  await sky.land(f.el, f.id, win.pay, ...PADS, win.at); if (n !== turn) return;
   f.el.className = 'wait'; f.el.style.cssText = ''; drawShops(tower.length); $('next').className = ''; if (state.alt) open(state.alt);
 }
 function home() {
@@ -166,8 +176,8 @@ addEventListener('message', e => {
   if (m.type === 'spend') { coins = Math.max(0, coins - n(m.n)); store() }
   else if (m.type === 'won' && f.on) {
     const at = Number.isInteger(m.level) && m.level >= 0 ? m.level : tower.filter(id => id === f.id).length; (known[f.id] = Array.isArray(known[f.id]) ? known[f.id] : []).push(at);
-    tower.push(f.id); const before = coins, bonus = shops(tower.length); coins += n(m.coins) + bonus; f.on = false; advance(state, ids, true, undefined, rank); state.alt = nextAlt(f.id); store(); if (menu) { tidy(null); sky?.set(tower, known); drawHome(); return cityMenu() }
-    build(f, {before, level: n(m.coins), at});
+    tower.push(f.id); const before = coins, hard = state.hard[f.id] || 0, sum = pay(tower.length, hard); coins += sum; f.on = false; advance(state, ids, true, undefined, rank); state.alt = nextAlt(f.id); store(); if (menu) { tidy(null); sky?.set(tower, known); drawHome(); return cityMenu() }
+    build(f, {before, pay: sum, hard, at});
   }
   else if (menu) return;
   else if (m.type === 'rest' && f.on) { // the level stays open behind the scenes, so undo leads right back into it

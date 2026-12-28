@@ -52,10 +52,12 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.45}
 .pair{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.pair .btn{flex-wrap:wrap;gap:2px 5px;padding-inline:8px;font-size:16px}.pair .coin{width:20px;height:20px}
-.ask .btn:not(#k-keep){justify-content:space-between;text-align:left}.ask i{display:flex;align-items:center;gap:6px;font-style:normal;font-size:20px}
+.ask .btn:not(#k-keep){justify-content:space-between;text-align:left}.ask i{flex:none;display:flex;align-items:center;gap:6px;font-style:normal;font-size:20px}
 .btn.go{background:var(--go);color:var(--goink)}
 .btn small{display:block;font-size:14px;font-weight:500;opacity:.8}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 @keyframes bump{50%{transform:scale(1.15)}}
 @keyframes nope{25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
 @media (max-height:520px) and (min-width:600px){#card>div{width:min(560px,100%);padding:14px 18px;gap:8px}#stars svg{width:40px;height:40px}#bottom{justify-items:end}}
+/* narrow phones: long level numbers, coins and prices next to each other */
+@media (max-width:359px){#top{gap:6px;padding-inline:calc(var(--l) + 8px) calc(var(--r) + 8px)}#k-level{padding:0 10px;font-size:18px}#k-coins{padding:0 10px 0 6px;font-size:18px;gap:5px}#k-coins .coin{width:22px;height:22px}#card>div{padding:20px 16px}.btn{padding-inline:14px;font-size:17px}.ask i{font-size:18px;gap:4px}}

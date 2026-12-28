@@ -167,9 +167,9 @@ const impact=()=>{const{T,l}=act;act.hit=true;won=seq.length;welcome();act.hitAt
  else{crown={T,at:now()+.25};aim('room',T.t);build(T,PER);T.roof.visible=false}};
 const finish=()=>{const{T}=act;show=1;build(T,T.n);act=null};
 // payday: a golden wave runs through the towers and the shops pay
-const payday=()=>{const n=seq.length,b=shops(n);if(b)for(const X of towers)for(const m of[X.mb,X.mf]){const u=m.userData;u.wy.value=topY(X);u.wt.value=0;u.gold.value=lerp(.5,.16,nf);u.pulse.value=lerp(.12,.5,nf)}on.coin(vw/2,vh*.42,gain,0);
+const payday=()=>{const n=seq.length,b=shops(n);if(b)for(const X of towers)for(const m of[X.mb,X.mf]){const u=m.userData;u.wy.value=topY(X);u.wt.value=0;u.gold.value=lerp(.5,.16,nf);u.pulse.value=lerp(.12,.5,nf)}
  const seen=[];for(const X of towers)for(let l=X.n-1;l>=0;l--)if(opens(X.t*PER+l+1)){const a=l*STEP+X.spin;if(Math.cos(a)<.15)continue;const y=BASE+l*RISE+.6,v=new THREE.Vector3(X.g.position.x+Math.sin(a)*2.4,y,X.g.position.z+Math.cos(a)*2.4).project(cam);const x=(v.x+1)/2*vw,q=(1-v.y)/2*vh;if(x>0&&x<vw&&q>pads[0]&&q<vh-pads[1])seen.push([x,q])}
- const c=Math.min(b,12);for(let i=0;i<c;i++){const v=Math.floor(b*(i+1)/c)-Math.floor(b*i/c),p=seen.length?seen[i%seen.length]:[vw/2+(rnd(i+n)-.5)*120,vh-pads[1]-20];on.coin(p[0],p[1],v,i+1);if(i%2===0)ping(i%8+2,.1+i*.075)}};
+ const c=b?Math.min(gain,12):0;for(let i=0;i<c;i++){const v=Math.floor(gain*(i+1)/c)-Math.floor(gain*i/c),p=seen.length?seen[i%seen.length]:[vw/2+(rnd(i+n)-.5)*120,vh-pads[1]-20];on.coin(p[0],p[1],v,i);if(i%2===0)ping(i%8+2,.1+i*.075)}};
 // a new rank: confetti, and the page shows its name in big letters
 const promote=n=>{on.rank?on.rank(rank(n),people(n)):on.say(rank(n));cheer=now();const T=towers[curT()];if(!quiet)for(let i=0;i<120;i++){const a=rnd(i+n)*6.28,q=1+rnd(i+50)*3.4;bits.push({p:[T.g.position.x,topY(T)+.2,T.g.position.z],v:[Math.sin(a)*q,4+rnd(i+90)*5,Math.cos(a)*q],g:8,s:.05+rnd(i)*.06,l:1.8+rnd(i+7),m:2.4,c:CONFETTI[i%5]})}[0,2,4,5,7,9].forEach((k,i)=>ping(k,i*.09))};
 const welcome=()=>{const n=seq.length,T=towers[curT()],l=(n-1)%PER,m=Math.min(8,3+Math.floor(shops(n)/7)),from=people(n-1),to=people(n),t=now();guests=[];if(l<PER-1)for(let i=0;i<m;i++)guests.push({T,l:Math.max(0,l-[0,1,0,2][i%4]),id:n*9+i,da:((i*.37)%1-.5)*.75,r:1.3+(i%2)*.36,h:1.5+rnd(n+i)*.9,at:t+.25+i*.09,dur:1.05+rnd(n*3+i)*.45,f:()=>{count(Math.max(shown,Math.round(from+(to-from)*(i+1)/m)));ping(i%6+3)}});
@@ -218,7 +218,7 @@ const api={
  set(list,known){seq=list.map(kindOf);lvl=levels(list,known);won=seq.length;reset();new Set(seq).forEach(album);const T=towers[curT()];slotSpin(T,Math.max(0,T.n-1));T.spin=T.want;T.g.rotation.y=T.spin;T.top.rotation.y=-T.spin},
  // the view between two levels: close to the top of the tower. A tap shows everything built. top and bottom: how many pixels of the screen the menu covers there
  menu(top,bottom){if(hover||act||crown||morph||later.length)reset();const v=won?'room':'menu';aim(v,curT());pad(top,bottom);aim(v,curT());if(first){first=false;Object.assign(P,Q)}start()},
- // level won: el, the level's element, shrinks to a block and lands. coins: what the level paid; level: its number, from 0. Resolves when the player can choose
+ // level won: el, the level's element, shrinks to a block and lands. coins: what the shops pay for it; level: its number, from 0. Resolves when the player can choose
  land(el,id,coins,top,bottom,level){gain=coins;ahead(kindOf(id),0,level);pad(top,bottom);wake();start();return new Promise(ok=>{done=ok;go(el,true,.52,()=>{const{T,l}=hover;hover=null;act={T,l,at:now()+.1,fall:still?0:.3,hit:false};after(.07,()=>el.style.visibility='hidden')})})},
  // level left without a win: it shrinks and flies off
  toss(el,top,bottom){ahead(seq[won]??seq[won-1]??0,0);pad(top,bottom);start();return new Promise(ok=>go(el,true,.36,()=>{el.style.visibility='hidden';if(hover){hover.away=true;hover.at=now()}after(.37,ok)}))},

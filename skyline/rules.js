@@ -1,7 +1,8 @@
 // The rules of the skyline, without any drawing, so tools/test.mjs can check them. n = levels won in total (skipped ones don't count).
 export const PER = 500, RING = 12; // rooms in a tower, rooms in one turn
-// Shops come in groups of 5. The groups take 10, 20, 30, 40, 50, then always 60 wins. Every shop adds 1 coin to every win, forever.
+// Shops come in groups of 5. The groups take 10, 20, 30, 40, 50, then always 60 wins. Every shop pays 1 coin on every win, forever; nothing else pays coins.
 export const shops = n => { let k = 0, m = n, z; while (m > (z = Math.min(60, 10 * (k + 1)))) { m -= z; k++ } return k * 5 + Math.floor(m / (z / 5)) };
+export const TIMES = [1, 1.5, 2], pay = (n, hard = 0) => Math.ceil(shops(n) * TIMES[hard]); // what win n pays: 1.5 times as much on a hard level, twice on a super hard one
 export const opens = n => n > 0 && shops(n) > shops(n - 1); // win n brings a shop
 const POP = [0];
 export const people = n => { while (POP.length <= n) POP.push(POP[POP.length - 1] + 3 + shops(POP.length)); return POP[n] };
