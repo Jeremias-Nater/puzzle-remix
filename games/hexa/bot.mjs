@@ -7,7 +7,7 @@ function worth(L, s) {
     if (!a) { if (isFree(L, s, i)) v += 2.5; return }
     for (let k = 1; k < a.length; k++) if (a[k] !== a[k - 1]) v -= 2.2;
     const n = run(a); v += n * n * .06; if (n < a.length) { const c = a[a.length - n - 1]; if (L.near[i].some(j => face(s, j) === c)) v += 1.5 }
-    if (n > 4) for (const j of L.near[i]) if (s.wax[j] || s.seal[j] || L.cells[j].c === 'f') v += 1;
+    if (n > 4) for (const j of L.near[i]) if (s.wax[j] && (!L.want[j] || L.want[j] === top(a)) || s.seal[j] || L.cells[j].c === 'f') v += 1;
   });
   return v;
 }
