@@ -226,7 +226,7 @@ function draw() {
     });
     if (drag?.to?.b === a) { const p = spot(a, drag.to.j, 0); c.globalAlpha = .38; sprite(drag.g, p.x, p.y); c.globalAlpha = 1 }
     if (rise < 1) { const e = ease(rise), y = y0 - e * h; c.drawImage(pics.shutter, x0 - BOARD, y - BOARD, PW + BOARD, PH + BOARD);
-      const cx = x0 + w / 2, cy = y0 + h * .5; if (closed) { c.drawImage(pics.padlock, cx - .62, cy - .85, 1.24, 1.49); c.font = '700 .5px Fredoka,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#6b3a00'; c.fillText(q.lock - s.sets, cx, cy + .27) } }
+      const cx = x0 + w / 2, cy = y0 + h * .5; if (closed) { c.drawImage(pics.padlock, cx - .62, cy - .85, 1.24, 1.49); c.save(); c.translate(cx, cy + .25); c.scale(.01, .01); c.font = '700 50px Fredoka,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#6b3a00'; c.fillText(q.lock - s.sets, 0, 0); c.restore() } }
     c.restore();
     if (rise >= 1 && things[a].length > 2) { const m = things[a].length - 2, y = (q.y + 1) * PH + BOARD / 2; for (let i = 0; i < m; i++) { c.fillStyle = '#00000040'; c.beginPath(); c.arc(x0 + w / 2 + (i - (m - 1) / 2) * .17, y + .012, .05, 0, 7); c.fill(); c.fillStyle = '#ffffffd9'; c.beginPath(); c.arc(x0 + w / 2 + (i - (m - 1) / 2) * .17, y, .042, 0, 7); c.fill() } } // so many more layers than one can see
   });

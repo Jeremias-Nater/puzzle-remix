@@ -10,7 +10,7 @@ No build step, no dependencies. German and English, by the phone's language.
 | `move.js` | Takes saves along from the old address to the new one. |
 | `mix.js` | Which game comes next (rules without a screen). |
 | `prices.js` | What power-ups and skipping cost, by levels won. |
-| `skyline/` | The 3D city behind the menu and between levels. `rules.js`: shops, residents, saving (no drawing). `rooms.js`: every shape and colour, `kinds.js`: the rooms of five games. `skyline.js`: scene, camera, movement; the menu uses only what `createSkyline()` returns. `demo.html`: the skyline alone. `three.js`: the parts of three.js 0.170 listed in `tools/three-parts.js`, bundled with esbuild. |
+| `skyline/` | The 3D city behind the menu and between levels. `rules.js`: shops, residents, saving (no drawing). `rooms.js`: every shape and colour, `kinds.js`: the rooms of five games. `square.js`: lobby and square at the foot, crane, flags, trees. `skyline.js`: scene, camera, movement; the menu uses only what `createSkyline()` returns. `demo.html`: the skyline alone. `three.js`: the parts of three.js 0.170 listed in `tools/three-parts.js`, bundled with esbuild. |
 | `games.json` | The list of game folders. |
 | `games/<id>/` | One complete game: `game.json`, `cover.svg` (3:4), `index.html`, `game.js`, its own copy of the kit. Must not load anything from outside its folder. |
 | `kit/` | The master copy of the kit and the template for new games. |
