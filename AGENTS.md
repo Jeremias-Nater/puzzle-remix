@@ -46,7 +46,7 @@ No build step, no dependencies. German or English, by the phone's language.
 
 1. `game.json`: `id`, `name {en, de}`, `color`, `cover`. The cover is a 3:4 picture without text.
 2. `index.html` that starts on its own, touch first, portrait from 360 px wide, German and English.
-3. The messages below. With the kit that is one call, `play({...})`, explained in `kit/kit.js`: `levels`, `start(level)`, `kit.win(1 to 3 stars)`, `kit.lose(...)`, `powers` with a price, `power(id)`. The kit draws coins, power-ups, restart, skip and the end of a level, and keeps the level number, so a game has no menu, level list or install card of its own.
+3. The messages below. With the kit that is one call, `play({...})`, explained in `kit/kit.js`: `levels`, `start(level)`, `kit.win(1 to 3 stars)`, `kit.lose(...)`, `powers` with a price from "Power-ups and prices", `power(id)`. The kit draws coins, power-ups, restart, skip and the end of a level, and keeps the level number, so a game has no menu, level list or install card of its own.
 4. At least 100 levels, about 30 seconds to 2 minutes each, as hard as described in "How hard levels are". Every level must be possible without power-ups. Don't reorder levels that are out: progress goes by number.
 5. A room in the skyline: `room.js` in the game's folder and `"room": "room.js"` in `game.json`. It exports one function that gets building tools (`TOOLS` in `skyline/rooms.js`) and returns `{figure, wall, decor, low, roof, row}`. Only `figure` is needed: one merged geometry with painted colours, about 0.5 wide, standing on y = 0, facing +z, under 600 triangles. `wall` is the colour of the back wall, `decor` fixed furniture, `low` the figure with under 60 triangles for the view from afar, `roof` a big figure (about 4 high) for a finished tower, `row` a list of `{figure, low}` for the rooms before the last one when several levels of the game are in a row, so that they form one picture (e.g. gummies queueing up for a monster). Without a room the game gets an arcade machine in its `color`. The games in `KINDS` and `ALIAS` in `skyline/rooms.js` (snake, hole, fluid, car, parking, screw) have their room there. Example: `export default ({at, paint, sph, mergeGeometries}) => ({wall: '#ffd9a0', figure: mergeGeometries([paint(at(sph(.2), 0, .2, 0), '#f0a01e')])})`.
 6. `test.mjs`: `rules()` checks the levels, `solve(page, frame, level)` wins the level on the screen.
@@ -67,6 +67,24 @@ The same in every game, so that nobody gets stuck because a game becomes too har
 - After 3 failed tries (lost, or restarted; only tries of 10 seconds or more count) skipping the level is free. That is the kit's job.
 - The mix keeps hard levels of different games at least 3 levels apart, unless the player picks the game or no other game has a normal level next.
 - Levels that are out keep their number, but what is in a number may change: replace a level that is too hard by an easier one in the same place. Never insert, remove or move levels.
+
+## Power-ups and prices
+
+A game has power-ups if well-known games of its kind have them: at most three, plus one offer after a lost level (`revive`). The price goes by how much it helps, so the same help costs the same in every game. No other prices, never growing, never different on hard levels.
+
+| Coins | Help | Examples |
+|---|---|---|
+| 5 | Take back the last move | undo |
+| 15 | A tip or another choice, the board stays as it is | show a move, three new stacks |
+| 25 | Help for a moment, or another order | stop the clock, magnet, mix the colours, move a stack, send any pig |
+| 40 | One piece less or one place more | magic wand, eat a gummy, extra tube, extra hole |
+| 40 | Go on after a lost level, once per level: enough time, lives or room for a real chance | 30 more seconds, 2 more lives |
+| 50 | Clears a lot at once | fetch three cars, a pig fires everything at once |
+
+- Everything stays below the 60 coins for skipping a level. A normal win pays 20 to 40 coins and more with shops, so one win pays for a small help and two at the most for a big one.
+- A power-up that changes nothing costs nothing (`power()` returns false). One that needs a target can be called off for free.
+- Difficulty is measured without power-ups. No level may be built so that it needs one.
+- A new kind of help takes the price of the row it fits best. If none fits, ask the Puzzle Remix project.
 
 ## Messages
 
