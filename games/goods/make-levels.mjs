@@ -1,4 +1,4 @@
-// node make-levels.mjs            makes levels.txt and solutions.txt (some minutes)
+// node make-levels.mjs            makes levels.txt and solutions.txt (a quarter of an hour)
 // node make-levels.mjs --check    plays all levels with the simulated player and prints the shares won
 // node make-levels.mjs --times    only sets the clocks of the hard levels again, more precisely
 import {readFileSync, writeFileSync} from 'node:fs'; import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads'; import {availableParallelism} from 'node:os'; import {fileURLToPath} from 'node:url';
