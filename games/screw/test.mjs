@@ -1,10 +1,10 @@
 import assert from 'node:assert'; import {readFileSync, readdirSync} from 'node:fs';
-import {ABC, parse, begin, settle, isFree, move, won, drillSpot} from './rules.js'; import {COUNT, FILE} from './plan.js';
+import {ABC, parse, begin, settle, isFree, move, won, drillSpot} from './rules.js'; import {COUNT, CHALLENGE, FILE} from './plan.js';
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8').trim().split('\n'), way = l => read('solutions.txt')[l].match(/../g).map(([a, h]) => [ABC.indexOf(a), ABC.indexOf(h)]);
 // plays the known solution of every level by the rules, without power-ups
 export function rules() {
   const levels = readdirSync(new URL('levels', import.meta.url)).sort((a, b) => parseInt(a) - parseInt(b)).flatMap(f => { const a = read('levels/' + f); assert.equal(a.length, FILE); return a }), ways = read('solutions.txt');
-  assert.equal(levels.length, COUNT); assert.equal(ways.length, COUNT); assert.equal(new Set(levels.map(l => l.slice(l.indexOf('|')))).size, COUNT);
+  assert.equal(levels.length, COUNT + CHALLENGE); assert.equal(ways.length, levels.length); assert.equal(new Set(levels.map(l => l.slice(l.indexOf('|')))).size, levels.length);
   levels.forEach((line, l) => {
     assert(/^\d+\|[5-7][6-9]\|\w+\|\w+\|[\w,:.]+$/.test(line), 'format ' + l); const L = parse(line); let s = begin(L);
     assert(L.holes.length <= 26 && new Set(s.at).size === s.at.length && !s.at.includes(-1), 'holes ' + l); assert(s.p.every((q, i) => q && !(q.cover & s.occ) && settle(L, s, i) === q), 'a plank moves by itself or lies on a screw ' + l);
@@ -14,4 +14,4 @@ export function rules() {
     assert(won(s), 'no solution ' + l);
   });
 }
-export async function solve(page, frame, level) { for (const [i, h] of way(level)) for (const q of [['at', i], ['hole', h]]) { const p = await frame.evaluate(([k, n]) => self.test.hole(k === 'at' ? self.test.at(n) : n), q); await page.touchscreen.tap(p[0], p[1]); await page.waitForTimeout(60) } } // win the level on the screen
+export async function solve(page, frame, level, challenge) { for (const [i, h] of way(challenge ? COUNT + level : level)) for (const q of [['at', i], ['hole', h]]) { const p = await frame.evaluate(([k, n]) => self.test.hole(k === 'at' ? self.test.at(n) : n), q); await page.touchscreen.tap(p[0], p[1]); await page.waitForTimeout(60) } } // win the level on the screen
