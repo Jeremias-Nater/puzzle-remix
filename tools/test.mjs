@@ -10,10 +10,10 @@ assert(ids.length, 'no such game: ' + only);
 { const ids = ['a', 'b', 'c'], s = M.fresh(); M.goTo(s, 'a'); const seen = []; for (let i = 0; i < 30; i++) { seen.push(s.current); M.advance(s, ids, true) }
   for (let i = 1; i < 30; i++) assert(seen[i] !== seen[i - 1]); assert(ids.every(i => seen.filter(x => x === i).length === 10));
   for (let i = 0; i < 4; i++) { M.pick(s, 'a'); assert.equal(s.current, 'a'); M.advance(s, ids, true); assert(s.current !== 'a') } // the same game again, by hand
-  M.pick(s, 'c'); assert.deepEqual(M.order(s, ids), ['c', 'a', 'b']); M.advance(s, ids, true);
+  assert.equal(M.following(s, ids, 'a', 'b'), 'c'); assert.equal(M.following(s, ids, 'c', 'a'), 'b'); assert.equal(M.following(s, ['a'], 'a', 'a'), null); M.pick(s, 'c'); M.advance(s, ids, true);
   // a break: 30 levels, longer when it is sent away again without a win, back to 30 after a win
   const away = () => { let n = 0; while (M.isPaused(s, 'a')) { assert(s.current !== 'a'); M.advance(s, ids, true); n++ } return n };
-  M.pick(s, 'a'); const undo = M.rest(s, ids, 'a'); assert.equal(M.order(s, ids)[2], 'a'); undo(); assert(!M.isPaused(s, 'a') && !s.breaks.a);
+  M.pick(s, 'a'); const undo = M.rest(s, ids, 'a'); assert.equal(M.following(s, ids, 'c', 'b'), 'a'); assert.equal(M.following(s, ids, 'a', 'x'), 'b'); undo(); assert(!M.isPaused(s, 'a') && !s.breaks.a);
   for (const n of [30, 60, 120, 120]) { M.goTo(s, 'a'); assert(M.rest(s, ids, 'a')); assert.equal(away(), n) }
   M.pick(s, 'a'); M.advance(s, ids, false); assert(M.rest(s, ids, 'a')); M.pick(s, 'a'); assert(!M.isPaused(s, 'a')); M.advance(s, ids, true); assert(M.rest(s, ids, 'a')); assert.equal(away(), 30);
   assert(M.rest(s, ids, 'a') && M.rest(s, ids, 'b')); assert(!M.rest(s, ids, 'c')) }
@@ -41,66 +41,68 @@ const {chromium} = createRequire(import.meta.url)('playwright'), b = await chrom
 async function player(name, more) {
   const ctx = await b.newContext({...more, viewport: {width: 390, height: 844}, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'de-CH'}), p = await ctx.newPage(), errors = []; let k = 0;
   p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text() + ' ' + m.location().url));
-  return {ctx, p, errors, wait: ms => p.waitForTimeout(ms), shot: async n => shots && p.screenshot({path: `${shots}/${name}-${String(++k).padStart(2, '0')}-${n}.png`}), coins: () => p.evaluate(() => +localStorage['remix-coins']), st: () => p.evaluate(() => JSON.parse(localStorage['remix-state'])),
-    frame: async () => { await p.waitForFunction(() => document.querySelector('#home').hidden && document.querySelector('#after').hidden && !document.querySelector('#wipe.on') && [...document.querySelectorAll('#stage iframe')].some(f => !f.className), null, {timeout: 25000}); await p.waitForTimeout(150); return (await p.$('#stage iframe:not(.wait):not(.park):not(.moving)')).contentFrame() }};
+  // plays this game from the menu: the big button, or the button beside the other one until it is shown there
+  const choose = async id => { for (let i = 0; i < 20; i++) for (const b of ['#play', '#other']) { if (await p.getAttribute(b, 'data-id') === id) return p.tap(b); if (b === '#other') await p.tap('#b-mix') } assert.fail('not in the menu: ' + id) };
+  return {ctx, p, errors, choose, wait: ms => p.waitForTimeout(ms), shot: async n => shots && p.screenshot({path: `${shots}/${name}-${String(++k).padStart(2, '0')}-${n}.png`}), coins: () => p.evaluate(() => +localStorage['remix-coins']), st: () => p.evaluate(() => JSON.parse(localStorage['remix-state'])),
+    frame: async () => { await p.waitForFunction(() => document.querySelector('#home').hidden && !document.querySelector('#wipe.on') && [...document.querySelectorAll('#stage iframe')].some(f => !f.className), null, {timeout: 25000}); await p.waitForTimeout(150); return (await p.$('#stage iframe:not(.wait):not(.park):not(.moving)')).contentFrame() }};
 }
 
 // one game: alone, at a late level, then in the mix with a power-up
 async function game(id) {
-  const {url, close} = await serve(), {ctx, p, errors, wait, shot, coins, st, frame} = await player(id);
+  const {url, close} = await serve(), {ctx, p, errors, wait, shot, coins, st, frame, choose} = await player(id);
   await p.goto(url + 'games/' + id + '/'); await wait(1200); await shot('start'); for (const x of await p.$$eval('#powers [data-p] span', l => l.map(e => +e.textContent))) assert(BASE.includes(x), 'a first price from the table: ' + x); await solve[id](p, p.mainFrame(), 0); await p.waitForSelector('#k-next', {timeout: 90000}); await wait(700); await shot('won'); assert(await coins() >= 120);
   await p.evaluate(id => { localStorage['game-' + id + '-level'] = 59 }, id); await p.reload(); await wait(1500); await shot('level-60'); await p.evaluate(id => { localStorage['game-' + id + '-level'] = 1 }, id);
-  await p.goto(url); await p.waitForFunction(() => self.skyline, null, {timeout: 30000}); await p.tap(`.g[data-id="${id}"]`); const f = await frame(); await wait(500); assert.equal((await st()).current, id); const before = await coins();
+  await p.goto(url); await p.waitForFunction(() => self.skyline, null, {timeout: 30000}); await choose(id); const f = await frame(); await wait(500); assert.equal((await st()).current, id); const before = await coins();
   const list = await f.$$eval('#powers [data-p]', l => l.map(b => b.dataset.p)); for (const x of list) { if (await coins() < before) break; await f.tap(`#powers [data-p="${x}"]`); await wait(400) } if (list.length) assert(await coins() < before, 'power costs'); await shot('power');
   assert.deepEqual(errors, []); console.log(id + ' ok'); await ctx.close(); close();
 }
 
 // the menu and the kit: city with the skyline, otherwise as on a device without WebGL
 async function menu(city) {
-  const names = ['one', 'two', 'three'], {url, close} = await serve(names), {ctx, p, errors, wait, shot, coins, st, frame} = await player(city ? 'city' : 'flat', {reducedMotion: city === 2 ? 'reduce' : 'no-preference'}); let f, wins = 0;
-  const visit = async () => { await p.goto(url + (city ? '' : '#flat')); await p.waitForSelector('.g'); if (city) await p.waitForFunction(() => self.skyline, null, {timeout: 30000}) };
-  const pop = async () => { for (;;) { const s = await f.evaluate(() => self.test.next()); if (!s) break; await p.touchscreen.tap(s[0], s[1]) } }, win = async () => { await pop(); wins++; if (city) await p.waitForSelector('#next:not(.off)', {timeout: 40000}); else await f.waitForSelector('#k-next'); await wait(500) };
-  const next = async () => { if (city) await p.tap('#go'); else await f.tap('#k-next'); await wait(300); f = await frame() }, same = async () => { if (city) await p.tap('#same'); else await f.tap('#k-same'); await wait(300); f = await frame() }, toMenu = () => city ? p.tap('#b-home') : f.tap('#k-home');
+  const names = ['one', 'two', 'three'], {url, close} = await serve(names), {ctx, p, errors, wait, shot, coins, st, frame, choose} = await player(city ? 'city' : 'flat', {reducedMotion: city === 2 ? 'reduce' : 'no-preference'}); let f, wins = 0;
+  const visit = async () => { await p.goto(url + (city ? '' : '#flat')); await p.waitForSelector('#play[data-id]'); if (city) await p.waitForFunction(() => self.skyline, null, {timeout: 30000}) };
+  const pop = async () => { for (;;) { const s = await f.evaluate(() => self.test.next()); if (!s) break; await p.touchscreen.tap(s[0], s[1]) } }, win = async () => { await pop(); wins++; await p.waitForSelector('#home:not([hidden]) #next:not(.off)', {timeout: 40000}); await wait(500) };
+  const next = async () => { await p.tap('#other'); await wait(300); f = await frame() }, same = async () => { await p.tap('#play'); await wait(300); f = await frame() };
   const visible = () => p.isVisible('#home'), menuTap = async s => { await wait(400); await p.tap(s) };
-  await visit(); await shot('first'); await p.tap('.g[data-id="two"]'); f = await frame(); assert.equal((await st()).current, 'two'); assert.equal((await st()).picked[0], 'two');
+  await visit(); await shot('first'); await choose('two'); f = await frame(); assert.equal((await st()).current, 'two');
   // a power-up, the win, and more of the same
   await f.tap('#powers [data-p]'); await wait(100); assert.equal(await coins(), 50); await win(); assert.equal(await coins(), 90); await shot('won'); 
-  for (let i = 0; i < 3; i++) { await same(); assert.equal((await st()).current, 'two'); await win() } const asked = await st(); assert(asked.current !== 'two' && asked.number === 4); await next();
+  let offered = ''; for (let i = 0; i < 3; i++) { const o = await p.getAttribute('#other', 'data-id'); assert(o !== 'two' && o !== offered, 'the other game changes'); offered = o; assert.equal(await p.textContent('#play span'), 'Nochmal Game two'); await same(); assert.equal((await st()).current, 'two'); await win() } const asked = await st(); assert(asked.current !== 'two' && asked.number === 4); await next();
   // skip: asked first, paid once, even when tapped twice; and not at all after a win
   let c = await coins(), n = (await st()).number; await f.tap('#k-skip'); await shot('skip'); await f.evaluate(() => { const b = document.getElementById('k-doskip'); b.click(); b.click() }); await wait(700); f = await frame(); assert.equal(await coins(), c - 60); assert.equal((await st()).number, n + 1);
   c = await coins(); await pop(); await f.evaluate(() => { document.getElementById('k-skip')?.click(); document.getElementById('k-doskip')?.click() }); await win(); assert.equal(await coins(), c + 40 + S.shops(wins)); assert.equal((await st()).number, n + 2);
-  // to the menu from the win card; levels stay open, also when another game is played in between
-  await toMenu(); await wait(300); assert(await visible()); await menuTap('.g[data-id="one"]'); f = await frame(); await f.evaluate(() => self.mark = 1);
-  await f.evaluate(() => { const b = document.getElementById('k-home'); b.click(); b.click() }); await wait(300); assert(await visible(), 'double tap stays here'); await shot('open'); await menuTap('.g[data-id="three"]'); f = await frame(); assert(!await f.evaluate(() => self.mark)); c = await coins(); await win();
-  await p.goBack(); await wait(200); assert(await visible(), 'back button'); await menuTap('.g[data-id="one"]'); f = await frame(); assert.equal(await f.evaluate(() => self.mark), 1); assert.equal(await f.textContent('#k-coins b'), String(c + 40 + S.shops(wins))); await win();
+  // levels stay open, also when another game is played in between
+  assert(await visible()); await choose('one'); f = await frame(); await f.evaluate(() => self.mark = 1);
+  await f.evaluate(() => { const b = document.getElementById('k-home'); b.click(); b.click() }); await wait(300); assert(await visible(), 'double tap stays here'); await shot('open'); await choose('three'); f = await frame(); assert(!await f.evaluate(() => self.mark)); c = await coins(); await win();
+  await p.goBack(); await wait(200); assert(await visible(), 'back button'); await choose('one'); f = await frame(); assert.equal(await f.evaluate(() => self.mark), 1); assert.equal(await f.textContent('#k-coins b'), String(c + 40 + S.shops(wins))); await win();
   // home while the win is still being shown
   await next(); c = await coins(); await pop(); wins++; await f.tap('#k-home'); await wait(300); assert.equal(await p.textContent('.coins b'), String(c + 40 + S.shops(wins)));
-  assert.equal(S.unpack(await p.evaluate(() => localStorage['remix-tower'])).length, wins); assert.equal((await p.textContent('#folk b')).replace(/\D/g, ''), String(S.people(wins))); if (city) assert.equal(await p.evaluate(() => skyline.won), wins); assert.equal(await p.textContent('#play span'), 'Spielen');
+  assert.equal(S.unpack(await p.evaluate(() => localStorage['remix-tower'])).length, wins); assert.equal((await p.textContent('#folk b')).replace(/\D/g, ''), String(S.people(wins))); if (city) assert.equal(await p.evaluate(() => skyline.won), wins); assert.match(await p.textContent('#play span'), /^Nochmal/);
   // restart needs two taps
   await menuTap('#play'); f = await frame(); const s = await f.evaluate(() => self.test.next()); await p.touchscreen.tap(...s); const left = () => f.evaluate(() => self.test.left()), rest = await left(); await f.tap('#k-again'); assert.equal(await left(), rest); await f.tap('#k-again'); assert.equal(await left(), rest + 1); await p.goBack(); await wait(400);
   // a hard level is marked and pays more; three failed tries make skipping free, also without coins; quick restarts don't count
-  await p.evaluate(() => { localStorage['game-two-level'] = 19; localStorage['remix-coins'] = 5 }); await p.reload(); await visit(); await menuTap('.g[data-id="two"]'); f = await frame(); assert.equal(await f.textContent('#k-level small'), 'Schwer'); await f.waitForSelector('#k-mark:not([hidden])'); await shot('hard');
+  await p.evaluate(() => { localStorage['game-two-level'] = 19; localStorage['remix-coins'] = 5 }); await p.reload(); await visit(); await choose('two'); f = await frame(); assert.equal(await f.textContent('#k-level small'), 'Schwer'); await f.waitForSelector('#k-mark:not([hidden])'); await shot('hard');
   const again = async () => { await f.tap('#k-again'); await f.tap('#k-again'); await wait(100) }; await again(); assert.equal(await f.evaluate(() => localStorage['game-two-tries'] || '0'), '0');
   for (let i = 0; i < 3; i++) { await f.evaluate(() => { const t = performance.now.bind(performance); performance.now = () => t() + 11000 }); await again() } await f.tap('#k-skip'); await wait(400); await shot('free'); n = (await st()).number; await f.tap('#k-doskip'); await wait(700); f = await frame(); assert.equal(await coins(), 5); assert.equal((await st()).number, n + 1); assert.equal(await p.evaluate(() => localStorage['game-two-tries']), '0');
   // not this game for now: undo leads back into the same level, a tap in the menu ends the break, the last game can't be sent away
-  await p.evaluate(() => localStorage['remix-coins'] = 500); await p.reload(); await visit(); await p.tap('.g[data-id="one"]'); f = await frame(); await f.evaluate(() => self.mark = 2); const send = async () => { await f.tap('#k-skip'); await f.evaluate(() => { const b = document.getElementById('k-rest'); b.click(); b.click() }); await wait(500) };
+  await p.evaluate(() => localStorage['remix-coins'] = 500); await p.reload(); await visit(); await choose('one'); f = await frame(); await f.evaluate(() => self.mark = 2); const send = async () => { await f.tap('#k-skip'); await f.evaluate(() => { const b = document.getElementById('k-rest'); b.click(); b.click() }); await wait(500) };
   await send(); assert.equal(await coins(), 400); assert((await st()).current !== 'one'); await frame(); await shot('rest'); await p.tap('#note button'); await wait(300); f = await frame(); assert.equal(await f.evaluate(() => self.mark), 2); assert.equal(await coins(), 500); assert.equal(await f.textContent('#k-coins b'), '500'); assert.deepEqual((await st()).breaks, {});
-  await send(); await frame(); await p.goBack(); await wait(400); await p.evaluate(() => document.getElementById('home').scrollTo(0, 9999)); await shot('break'); assert(await p.isVisible('.g.off[data-id="one"]')); await p.tap('.g[data-id="one"]'); f = await frame(); assert.deepEqual((await st()).paused, {}); assert.equal(await f.evaluate(() => self.mark), 2);
-  for (let i = 0; i < 2; i++) { await send(); f = await frame() } await f.tap('#k-skip'); assert(!await f.isVisible('#k-rest')); await f.tap('#k-keep'); await win(); assert(!await (city ? p : f).isVisible(city ? '#same' : '#k-same')); await toMenu(); await wait(400);
+  await send(); await frame(); await p.goBack(); await wait(400); while (await p.getAttribute('#other', 'data-id') !== 'one') await p.tap('#b-mix'); assert.match(await p.textContent('#other'), /Macht Pause/); await shot('break'); await choose('one'); f = await frame(); assert.deepEqual((await st()).paused, {}); assert.equal(await f.evaluate(() => self.mark), 2);
+  for (let i = 0; i < 2; i++) { await send(); f = await frame() } await f.tap('#k-skip'); assert(!await f.isVisible('#k-rest')); await f.tap('#k-keep'); await win(); assert.match(await p.textContent('#other'), /Macht Pause/);
   // prices grow with the wins, for power-ups, skipping and sending away; also in a level that was left open
   if (!city) {
-    const list = () => f.evaluate(() => [document.querySelector('[data-p] span').textContent, document.getElementById('k-skip').getAttribute('aria-label').match(/\d+/)[0]].map(Number)), won = async n => { await p.evaluate(n => { localStorage['remix-state'] = JSON.stringify({...JSON.parse(localStorage['remix-state']), current: 'two', wins: {two: n}, paused: {}, breaks: {}}); localStorage.removeItem('remix-tower'); localStorage['remix-coins'] = 500 }, n); await p.reload(); await visit(); await p.tap('.g[data-id="two"]'); f = await frame() };
+    const list = () => f.evaluate(() => [document.querySelector('[data-p] span').textContent, document.getElementById('k-skip').getAttribute('aria-label').match(/\d+/)[0]].map(Number)), won = async n => { await p.evaluate(n => { localStorage['remix-state'] = JSON.stringify({...JSON.parse(localStorage['remix-state']), current: 'two', wins: {two: n}, paused: {}, breaks: {}}); localStorage.removeItem('remix-tower'); localStorage['remix-coins'] = 500 }, n); await p.reload(); await visit(); await choose('two'); f = await frame() };
     await won(299); assert.deepEqual(await list(), [60, 80]); await win(); await same(); assert.deepEqual(await list(), [65, 90]); c = await coins(); await f.tap('#powers [data-p]'); await wait(100); assert.equal(await coins(), c - 65);
     await f.tap('#k-skip'); await wait(400); await shot('prices'); assert.equal(await f.textContent('#k-doskip i'), '90'); assert.equal(await f.textContent('#k-rest i'), '130'); await f.tap('#k-rest'); await wait(500); assert.equal(await coins(), c - 195); await p.tap('#note button'); await wait(300); f = await frame(); assert.equal(await coins(), c - 65); assert.deepEqual(await list(), [65, 90]);
     await f.tap('#k-skip'); await f.tap('#k-doskip'); await wait(700); f = await frame(); assert.equal(await coins(), c - 155);
-    await toMenu(); await wait(400);
+    await p.goBack(); await wait(400);
   }
   // saved by the first version
   await p.evaluate(() => localStorage['remix-state'] = '{"number":7,"current":"two","run":2,"want":{"two":3},"wins":{"two":4},"paused":{},"last":{}}'); await p.evaluate(() => localStorage.removeItem('remix-tower')); await p.reload(); await visit(); assert.equal((await p.textContent('#folk b')).trim(), String(S.people(4))); assert.match(await p.textContent('#play'), /Level 8/); await p.tap('#play'); f = await frame(); await win(); await p.goBack();
   assert.deepEqual(errors, []);
   // offline, with a game that was added after the first visit; then a game that doesn't start
-  names.push('four'); await p.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === 'activated'); await p.reload(); await wait(2500); await ctx.setOffline(true); await p.reload(); await visit(); await p.tap('.g[data-id="four"]'); f = await frame(); assert.equal((await st()).current, 'four'); await win(); await ctx.setOffline(false);
-  names.push('broken'); await p.reload(); await visit(); await p.tap('.g[data-id="broken"]'); await wait(800); await shot('loading'); f = await frame(); assert((await st()).current !== 'broken'); await shot('broken');
+  names.push('four'); await p.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === 'activated'); await p.reload(); await wait(2500); await ctx.setOffline(true); await p.reload(); await visit(); await choose('four'); f = await frame(); assert.equal((await st()).current, 'four'); await win(); await ctx.setOffline(false);
+  names.push('broken'); await p.reload(); await visit(); await choose('broken'); await wait(800); await shot('loading'); f = await frame(); assert((await st()).current !== 'broken'); await shot('broken');
   console.log('menu ok, ' + (city ? 'with' : 'without') + ' skyline'); await ctx.close(); close();
 }
 // a few at a time: every page draws with the processor here, and with all games at once the tests run out of time
