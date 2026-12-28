@@ -6,6 +6,8 @@
 <link rel="stylesheet" href="kit.css">
 <style>
 :root{--bg:#f7c98a;--muted:#f3dcc6;--panel:#7a4326;--btn:#a0623c;--line:#c08457}
+/* WebKit stretches the kit's note about a hard level over the whole height */
+#k-mark{inset:50% auto auto 50%;translate:-50% -50%;margin:0}
 #powers{max-width:100%}#powers #k-again,#powers #k-skip{flex:none}
 /* a phone held sideways: the board has the whole height on the left (see layout() in game.js) */
 @media (max-height:520px) and (min-width:600px){#top{grid-template-columns:1fr auto auto}#slot{justify-items:end}#k-hint{max-width:346px}}
