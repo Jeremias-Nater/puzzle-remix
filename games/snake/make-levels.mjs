@@ -3,7 +3,7 @@
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {Worker,isMainThread,parentPort} from 'node:worker_threads';
 import {availableParallelism} from 'node:os';
-import {COUNT,DIRS,PER_FILE,decode,encode,fits,kind,plan,ray,rng,solve,wins} from './levels-lib.mjs';
+import {ALL,DIRS,PER_FILE,decode,encode,fits,kind,plan,ray,rng,solve,wins} from './levels-lib.mjs';
 import {maskOf,picture,shown} from './pictures.mjs';
 let rnd;
 const pick=a=>a[rnd()*a.length|0];
@@ -111,12 +111,12 @@ function make(n){
 if(!isMainThread)parentPort.on('message',n=>parentPort.postMessage([n,make(n)]));
 else{
   const file=f=>new URL(`levels/${f}.json`,import.meta.url),levels=[];
-  for(let f=0;f<COUNT/PER_FILE;f++)levels.push(...(existsSync(file(f))?JSON.parse(readFileSync(file(f),'utf8')):Array(PER_FILE).fill('')));
+  for(let f=0;f<ALL/PER_FILE;f++)levels.push(...(existsSync(file(f))?JSON.parse(readFileSync(file(f),'utf8')):Array(PER_FILE).fill('')));
   const todo=levels.flatMap((s,i)=>s&&fits(i+1,decode(s))&&shown(i+1,decode(s))?[]:[i+1]),all=todo.length,failed=[];console.log(all,'levels to replace');
   await Promise.all(Array.from({length:availableParallelism()},()=>new Promise((done,bad)=>{
     const w=new Worker(new URL(import.meta.url)),next=()=>{if(todo.length)w.postMessage(todo.shift());else{w.terminate();done()}};
     w.on('error',bad);w.on('message',([n,s])=>{if(s)levels[n-1]=s;else failed.push(n);next()});next();
   })));
-  for(let f=0;f<COUNT/PER_FILE;f++)writeFileSync(file(f),'['+levels.slice(f*PER_FILE,(f+1)*PER_FILE).map(s=>JSON.stringify(s)).join(',\n')+']');
+  for(let f=0;f<ALL/PER_FILE;f++)writeFileSync(file(f),'['+levels.slice(f*PER_FILE,(f+1)*PER_FILE).map(s=>JSON.stringify(s)).join(',\n')+']');
   console.log(all-failed.length,'replaced',failed.length?'nothing found for '+failed:'');if(failed.length)process.exitCode=1;
 }
