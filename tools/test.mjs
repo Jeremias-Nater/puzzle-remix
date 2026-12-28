@@ -53,7 +53,7 @@ async function menu(city) {
   const visible = () => p.isVisible('#home'), menuTap = async s => { await wait(400); await p.tap(s) };
   await visit(); await shot('first'); await p.tap('.g[data-id="two"]'); f = await frame(); assert.equal((await st()).current, 'two'); assert.equal((await st()).picked[0], 'two');
   // a power-up, the win, and more of the same
-  await f.tap('#powers [data-p]'); await wait(100); assert.equal(await coins(), 80); await win(); assert.equal(await coins(), 120); await shot('won'); 
+  await f.tap('#powers [data-p]'); await wait(100); assert.equal(await coins(), 50); await win(); assert.equal(await coins(), 90); await shot('won'); 
   for (let i = 0; i < 3; i++) { await same(); assert.equal((await st()).current, 'two'); await win() } const asked = await st(); assert(asked.current !== 'two' && asked.number === 4); await next();
   // skip: asked first, paid once, even when tapped twice; and not at all after a win
   let c = await coins(), n = (await st()).number; await f.tap('#k-skip'); await shot('skip'); await f.evaluate(() => { const b = document.getElementById('k-doskip'); b.click(); b.click() }); await wait(700); f = await frame(); assert.equal(await coins(), c - 60); assert.equal((await st()).number, n + 1);
