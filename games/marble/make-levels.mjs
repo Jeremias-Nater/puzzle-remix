@@ -1,7 +1,7 @@
 // Makes levels.js, and solutions.txt for the tests. Usage: node make-levels.mjs [level ...]
 // With level numbers (from 0) it makes only those again; levels that are out keep their places. node make-levels.mjs --check: how hard they are
 import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads'; import {readFileSync, writeFileSync} from 'node:fs'; import {cpus} from 'node:os';
-import {COUNT, QUEUES, DIRS, parse, free, clone, go, won} from './rules.js'; import {rng, rate, simple} from './bot.mjs';
+import {COUNT, QUEUES, DIRS, parse, free, clone, go, won, pull} from './rules.js'; import {rng, rate, simple} from './bot.mjs';
 export const hard = l => l < 15 || l % 10 < 9 ? 0 : l % 50 === 49 ? 2 : 1;
 const STEPS = [[1, 3, 1, 3, 3], [2, 3, 2, 5, 3], [4, 3, 3, 8, 4], [8, 4, 3, 10, 4], [15, 4, 3, 12, 5], [25, 4, 4, 14, 6], [45, 5, 4, 16, 6], [70, 5, 4, 18, 7], [COUNT + 1, 5, 5, 20, 8]]; // up to level, columns, rows, boxes, colours
 export const NEW = {block: 6, hidden: 15, chute: 30, twice: 45, ice: 65}; // the first level of each new thing
@@ -44,7 +44,7 @@ const LEAST = [.81, .44, .28], MOST = [1, .58, .38], sure = (l, line) => { const
 function make(l, salt = 0) {
   const p = plan(l, salt), r = rng(l * 7919 + 5 + salt * 1e7); let best = null, noise = hard(l) ? 4 : 2;
   for (let t = 0; t < 900; t++) {
-    const line = build(p, r, noise * (.7 + r() * .6)); if (!line) continue;
+    const line = build(p, r, noise * (.7 + r() * .6)); if (!line || l === 1 && !pull(parse(line))) continue; // level 2 is where the tests of Puzzle Remix try the power-ups
     const a = rate(line, 40, t + 1).share; noise = Math.max(.3, Math.min(14, noise * (a > p.target ? 1.06 : .94))); if (Math.abs(a - p.target) > .12) continue;
     const m = rate(line, 400, 77), off = Math.abs(m.share - p.target); if (off < p.tol + (t > 500 ? .03 : 0) && !sure(l, line)) continue; if (m.way && (!best || off < best.off)) best = {line, off, noise, ...m}; if (off < p.tol + (t > 500 ? .03 : 0)) break;
   }

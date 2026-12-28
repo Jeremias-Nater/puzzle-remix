@@ -1,7 +1,7 @@
 // made by make-levels.mjs, one level per line; how to read them: rules.js
 export default `
 cge;ce/ccg/eg/eg;
-ff./dda;daaf/dfff/ddff/dda;
+cdc/d.e;ccdc/dcc/eeddd/ecd;
 dcc/ed./ddg;eeccdg/eddddgg/ddccd/ddccdd;
 e.f/fdf/bdd;dddfedf/dbdfdf/ffbed/bdfeff;
 abbd/b..d/ffaf;fabbbad/fafddafd/fadbabbb/fbbfffd;

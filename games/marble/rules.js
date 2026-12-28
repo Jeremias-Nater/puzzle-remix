@@ -61,15 +61,15 @@ export function sweep(s, keep) {
   while (s.n > keep) { let c = 0; for (let k = 1; k < 10; k++) if (s.belt[k] > s.belt[c]) c = k; s.belt[c]--; s.n--; drop(c) }
   const log = []; flow(s, 0, 0, log); return {gone, trays, flow: log};
 }
-// Deals the trays anew: first those for the marbles on the belt, then those for the boxes that can be opened, then the rest as they were.
-// Returns {deal: per queue the old places [queue, place] of its trays, flow}, or null if they stand like that already
-export function mix(s) {
-  const all = []; s.queue.forEach((q, i) => { for (let k = s.pos[i]; k < q.length; k++) all.push({c: q[k], q: i, k: k - s.pos[i], rank: 2}) }); all.sort((a, b) => a.k - b.k || a.q - b.q);
-  const want = (c, n, rank) => { for (const t of all) if (n && t.c === c && t.rank === 2) { t.rank = rank; n-- } }; s.belt.forEach((n, c) => want(c, n, 0)); for (const i of free(s)) want(s.color[i], s.size[i], 1);
-  const list = [0, 1, 2].flatMap(r => all.filter(t => t.rank === r)), room = s.queue.map((q, i) => q.length - s.pos[i]), deal = s.queue.map(() => []);
-  for (let k = 0; list.length; k++) for (let i = 0; i < QUEUES; i++) if (k < room[i]) deal[i].push(list.shift());
-  if (deal.every((l, i) => l.every((t, k) => t.q === i && t.k === k))) return null;
-  s.queue = deal.map(l => l.map(t => t.c)); s.pos = Array(QUEUES).fill(0); const log = []; flow(s, 0, 0, log); return {deal: deal.map(l => l.map(t => [t.q, t.k])), flow: log};
+// In every queue the first tray that can be seen and is needed moves to the front: needed for marbles on the belt, or else for a box that
+// can be opened. Returns {deal: per queue the old places of its trays, flow}, or null if nothing would move
+export function pull(s) {
+  const have = s.belt.slice(), open = new Int8Array(10); for (const i of free(s)) open[s.color[i]] += s.size[i]; let moved = false;
+  const deal = s.queue.map((q, i) => q.slice(s.pos[i]).map((_, k) => k)), seen = i => s.queue[i].slice(s.pos[i], s.pos[i] + SHOW), fixed = s.queue.map(() => false);
+  for (const want of [have, open]) s.queue.forEach((q, i) => { if (fixed[i]) return; const k = seen(i).findIndex(c => want[c] > 0); if (k < 0) return; want[seen(i)[k]]--; fixed[i] = true; if (k) { moved = true; deal[i].splice(k, 1); deal[i].unshift(k) } });
+  if (!moved) return null; s.queue = s.queue.map((q, i) => deal[i].map(k => q[s.pos[i] + k])); s.pos = Array(QUEUES).fill(0); const log = []; flow(s, 0, 0, log); return {deal: deal.map((l, i) => l.map(k => [i, k])), flow: log};
 }
+// The shut-in boxes that would help now: at least three of their marbles find a tray at once
+export const useful = s => { const f = free(s); return s.color.map((_, i) => i).filter(i => s.at[i] >= 0 && !s.hidden[i] && !f.includes(i) && go(clone(s), i, true)?.flow.some(e => e !== 'in')) };
 export const won = s => s.queue.every((q, i) => s.pos[i] >= q.length);
 export const lost = s => s.n >= CAP;

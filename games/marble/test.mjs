@@ -1,5 +1,5 @@
 import assert from 'node:assert'; import {readFileSync} from 'node:fs'; import LEVELS from './levels.js';
-import {COUNT, QUEUES, CAP, parse, clone, free, go, sweep, mix, won, lost} from './rules.js'; import {rate} from './bot.mjs'; import {KINDS, play} from './play-test.mjs'; import {ABC, hard} from './make-levels.mjs';
+import {COUNT, QUEUES, CAP, parse, clone, free, go, sweep, pull, useful, won, lost} from './rules.js'; import {rate} from './bot.mjs'; import {KINDS, play} from './play-test.mjs'; import {ABC, hard} from './make-levels.mjs';
 const ways = readFileSync(new URL('solutions.txt', import.meta.url), 'utf8').trim().split('\n').map(l => [...l].map(q => ABC.indexOf(q)));
 // plays every level to the end by the rules of the game, without power-ups
 export function rules() {
@@ -16,7 +16,8 @@ export function rules() {
   // the rules themselves
   let s = parse('aB/bc;ab/bc/aa/bbc;'); assert(s.hidden[1]); assert.deepEqual(free(s).sort(), [2, 3]); assert.equal(go(s, 0), null); assert.deepEqual(go(s, 2).flow, ['in', 1, 'in', 3, 'in', 3]); const t = clone(s); assert.deepEqual(go(s, 0).flow, ['in', 0, 'in', 2, 'in', 2]); assert(s.hidden[1] === false && t.at[0] === 0 && !s.n);
   s = parse('a/a/a/b;baaaaaaaaa/b/b/;'); s.cell[3] = 0; s.at[3] = -1; for (let k = 0; k < 3; k++) go(s, 2 - k); assert.equal(s.n, 9); assert(!lost(s)); const m = sweep(s, 5); assert.equal(m.gone.length, 4); assert.equal(s.n, 5); assert.equal(s.queue[0].length, 6);
-  s = parse('ab;ccccc/dddd/aba/bab;'); s.belt[3] = 1; s.n = 1; const d = mix(s); assert.deepEqual(d.flow, [0]); assert.deepEqual(s.queue.flat().sort().join(''), '000111222223333'); assert.equal(mix(parse('a;a/a/a/b;')), null);
+  s = parse('ab;ccccc/ddcda/ccba/cbad;'); s.belt[3] = 1; s.n = 1; s.queue[1][0] = 2; const d = pull(s); assert.deepEqual(d.deal.map(l => l[0][1]), [0, 1, 2, 1]); assert.deepEqual(d.flow, [1]); assert.equal(pull(parse('a;a/a/a/b;')), null); // the belt first, then the open boxes; a queue without anything needed stays
+  s = parse('a/b;a/ab/a/b;'); assert.deepEqual(useful(s), [0]); s = parse('a/b;b/b/b/aaa;'); s.queue[3].unshift(2); assert.deepEqual(useful(s), []);
   s = parse('a2*1/b;aaa/aaa/bb/b;'); assert.equal(free(s).length, 1); go(s, 1); assert.deepEqual(free(s), [0]); go(s, 0); assert(won(s)); s = parse('#./a.;b/ab/a/a;0,0,r,b'); assert(s.at[1] === 1); go(s, 1); assert.equal(s.n, 2);
 }
 export async function solve(page, frame, level) { // taps the way that is known to win

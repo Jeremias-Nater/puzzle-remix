@@ -2,10 +2,10 @@
 // This file ties them together. A tap counts at once; what is seen follows by a timetable: every passenger and bus has a list of trips with a start and an end.
 import {play, tone, buzz, el, now, calm} from './kit.js';
 import LEVELS from './levels.js';
-import {SLOTS, DIRS, parse, clone, go, path, free, waiting, won, lost} from './rules.js';
+import {SLOTS, DIRS, parse, go, path, free, waiting, won, lost} from './rules.js';
 import {createScene, ROAD, WAIT, CURB} from './scene.js'; import {CABIN, COLOR, seat} from './models.js';
 
-const MORE = 2, STEP = .07, RIDE = .45, GAP = CABIN + .24, STOP = 1.82; // places the second time; seconds per cell; seconds for the buses to move up; from bus to bus; where the first one stops
+const MORE = 2, STEP = .07, RIDE = .45, GAP = CABIN + .24, STOP = 1.82; // places more by the power-up and after a loss; seconds per cell; seconds for the buses to move up; from bus to bus; where the first one stops
 const TIPS = {
   0: {en: 'Tap the passengers who match the bus.', de: 'Tippe auf die Passagiere, die zum Bus passen.'},
   1: {en: 'Everyone else waits below the bus. Don’t let all places fill up.', de: 'Alle anderen warten unter dem Bus. Es dürfen nicht alle Plätze voll werden.'},
@@ -15,19 +15,18 @@ const TIPS = {
 };
 const svg = p => `<svg viewBox="0 0 38 38" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const POWERS = [
-  {id: 'undo', name: {en: 'Take back', de: 'Zurücknehmen'}, price: 5, icon: svg('<path d="M12 8l-6 6 6 6M7 14h15a8 8 0 0 1 0 16h-8"/>')},
   {id: 'lift', name: {en: 'Pick anyone', de: 'Beliebige Person holen'}, price: 25, icon: svg('<path d="M4 16a15 13 0 0 1 30 0z" fill="#ff7ac6" stroke="#fff"/><path d="M19 16v14M5 17l14 13 14-13"/>')},
-  {id: 'place', name: {en: 'One more place', de: 'Ein Platz mehr'}, price: 40, icon: svg('<rect x="5" y="5" width="28" height="28" rx="8" stroke-dasharray="7 5"/><path d="M19 13v12M13 19h12"/>')},
+  {id: 'place', name: {en: 'Two more places', de: 'Zwei Plätze mehr'}, price: 40, icon: svg('<rect x="3" y="11" width="15" height="16" rx="4" stroke-dasharray="5 4"/><rect x="21" y="11" width="15" height="16" rx="4" stroke-dasharray="5 4"/>')},
 ];
 
-let s = null, own = 0, level = 0, history = [], used = false, placed = false, picking = null, ending = false, paused = false;
+let s = null, own = 0, level = 0, taps = 0, tight = false, used = false, placed = false, picking = null, ending = false, paused = false;
 let men = [], buses = [], freeAt = [], shiftEnd = 0, until = 0, frame = 0, last = 0, skip = 0, slow = 0, shake = {}, hops = {}, open = new Set(), events = [], built = '';
 const sec = () => now() / 1000;
 
 const left = el('div', {id: 'left'}, '<svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="6" r="4.300"/><path d="M4 22v-4a8 7 0 0 1 16 0v4z"/></svg><b></b>');
 const kit = play({
   id: 'bus', name: {en: 'All Aboard', de: 'Alle einsteigen'}, levels: LEVELS.length, hard: level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1,
-  start(l) { level = l; own++; s = parse(LEVELS[l]); history = []; used = placed = ending = false; built = ''; settle(); if (TIPS[l]) kit.hint(TIPS[l]); layout(); wake(.1) },
+  start(l) { level = l; own++; s = parse(LEVELS[l]); taps = 0; tight = used = placed = ending = false; built = ''; settle(); if (TIPS[l]) kit.hint(TIPS[l]); layout(); wake(.1) },
   resize() { if (s) { layout(); wake(.1) } },
   pause(on) { paused = on; if (!on) wake(.1) },
   powers: POWERS, power, cancel() { if (picking) { const p = picking; picking = null; kit.hint(''); p(false); layout(); wake(.1) } },
@@ -37,8 +36,7 @@ kit.slot.append(left); const view = createScene(kit.canvas);
 
 function power(id) {
   if (ending) return false;
-  if (id === 'undo') { if (!history.length) return false; const n = s.slots.length; s = history.pop(); while (s.slots.length < n) s.slots.push(-1); settle(); wake(.1); return true }
-  if (id === 'place') { if (placed) { kit.hint({en: 'Only once per level.', de: 'Nur einmal pro Level.'}, 2200); return false } used = placed = true; s.slots.push(-1); wake(.1); return true }
+  if (id === 'place') { if (placed) { kit.hint({en: 'Only once per level.', de: 'Nur einmal pro Level.'}, 2200); return false } used = placed = true; s.slots.push(...Array(MORE).fill(-1)); wake(.1); return true }
   kit.hint({en: 'Tap anyone, even in the middle of the crowd.', de: 'Tippe auf eine beliebige Person, auch mitten in der Menge.'}); return new Promise(ok => { picking = ok; layout(); wake(.1) });
 }
 
@@ -58,9 +56,8 @@ const stopX = rank => view.w.ox + STOP - rank * GAP, AWAY = 11;
 
 // everybody stands where the rules say, no trips
 function settle() {
-  const seats = {}; men = s.color.map(() => ({home: null, trips: [], end: 0, yaw: 0})); s.at.forEach((n, i) => { if (n >= 0) men[i].home = {cell: n} }); s.slots.forEach((i, k) => { if (i >= 0) men[i].home = {slot: k} });
-  let rank = 0; buses = s.buses.map(b => ({gone: b.on === b.seats, rank: b.on === b.seats ? -1 : rank++, moves: [], ready: 0, last: 0, got: [], full: 0})); s.riders ||= {};
-  for (const i in s.riders) { const b = s.riders[i]; if (!buses[b].gone) { const k = seats[b] = (seats[b] ?? -1) + 1; men[i].home = {bus: b, seat: k}; buses[b].got.push(0) } }
+  men = s.color.map(() => ({home: null, trips: [], end: 0, yaw: 0})); s.at.forEach((n, i) => { if (n >= 0) men[i].home = {cell: n} }); s.slots.forEach((i, k) => { if (i >= 0) men[i].home = {slot: k} });
+  let rank = 0; buses = s.buses.map(b => ({gone: b.on === b.seats, rank: b.on === b.seats ? -1 : rank++, moves: [], ready: 0, last: 0, got: [], full: 0}));
   freeAt = []; events = []; shiftEnd = until = 0; shake = {}; hops = {}; open = new Set(free(s)); count();
 }
 const count = () => { left.lastElementChild.textContent = s.color.length - s.out };
@@ -99,7 +96,7 @@ function show(log, way, lifted) {
       if (B) { const go = Math.max(m.end, B.ready, B.last - .2); m.trips.push({t0: go, t1: go + .32, pts: [pts[pts.length - 1], home], hop: 1.15, fly: .8}); m.end = go + .32 }
     }
     m.home = home; end = Math.max(end, m.end);
-    if (B) { s.riders[e.who] = e.bus; B.last = Math.max(B.last, m.end); const n = B.got.push(m.end); later(m.end, () => tone(460 + n * 90, 640 + n * 90, 0, .1, .12)) } else later(m.end, () => { tone(300, 240, 0, .09, .1, 'triangle'); const [x, y, z] = spot(home, t); view.burst(x, y + .05, z, 5, '#ffffff', {v: .9, up: .5, g: 1, r: .06, life: .35}) });
+    if (B) { B.last = Math.max(B.last, m.end); const n = B.got.push(m.end); later(m.end, () => tone(460 + n * 90, 640 + n * 90, 0, .1, .12)) } else later(m.end, () => { tone(300, 240, 0, .09, .1, 'triangle'); const [x, y, z] = spot(home, t); view.burst(x, y + .05, z, 5, '#ffffff', {v: .9, up: .5, g: 1, r: .06, life: .35}) });
   }
   return end;
 }
@@ -108,17 +105,16 @@ const later = (t, f) => events.push({t, f, own});
 function tap(i) {
   if (!kit.playing || ending || !s) return; const lift = !!picking, way = {who: i, path: path(s, i)};
   if (!lift && !way.path) return no(i);
-  const before = clone(s); before.riders = {...s.riders}; const hid = s.hidden.slice(), log = go(s, i); if (!log) return no(i);
-  history.push(before); const was = open, t = sec(); open = new Set(free(s)); if (TIPS[level] && history.length > 2) kit.hint(''); tone(620, 760, 0, .06, .08); buzz(8); count();
+  const hid = s.hidden.slice(), log = go(s, i); if (!log) return no(i);
+  taps++; tight ||= !s.slots.includes(-1); const was = open, t = sec(); open = new Set(free(s)); if (TIPS[level] && taps > 2) kit.hint(''); tone(620, 760, 0, .06, .08); buzz(8); count();
   const end = show(log, way, lift); for (const q of open) if (!was.has(q) && !men[q].trips.length) hops[q] = t + .05 + Math.random() * .1;
   s.at.forEach((n, k) => { if (n < 0) return; const [x, , z] = cellAt(n); if (hid[k] && !s.hidden[k]) view.burst(x, .7, z, 9, ['#8a94ad', '#c3cadb'], {v: 1.3, up: 1.6, g: 3, r: .1, life: .45}); });
   if (lift) { const ok = picking; picking = null; kit.hint(''); layout(); ok(true) }
-  if (won(s)) { ending = true; const n = used ? 1 : fullest() ? 2 : 3; later(end, () => kit.win(n)) }
+  if (won(s)) { ending = true; const n = used ? 1 : tight ? 2 : 3; later(end, () => kit.win(n)) }
   else if (lost(s)) { ending = true; later(end + .25, () => kit.lose({en: 'All places are taken', de: 'Alle Plätze sind besetzt'}, {en: 'Nobody who can get out fits the bus.', de: 'Niemand mit freiem Weg passt zum Bus.'})) }
   wake(end - sec() + .4);
 }
 // stars: 3 if a waiting place always stayed free, 2 if not, 1 with more places than the level gives
-const fullest = () => history.some(h => !h.slots.includes(-1));
 function no(i) { shake[i] = sec(); tone(210, 160, 0, .1, .12, 'triangle'); buzz([8, 30, 8]); wake(.4) }
 
 /* ---------- moving pictures ---------- */
