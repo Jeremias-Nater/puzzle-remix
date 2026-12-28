@@ -47,9 +47,6 @@ export const bees = s => s.wax.filter(w => w).length;
 export const left = (L, s, k) => Math.max(0, L.goals[k] - (k === 'n' ? s.cleared : s.got[k] || 0));
 export const won = (L, s) => !bees(s) && Object.keys(L.goals).every(k => !left(L, s, k));
 export const full = (L, s) => !s.st.some((_, i) => isFree(L, s, i));
-// the n stacks that are most in the way: many colours, then many tiles
-export const messy = (s, n) => s.st.map((t, i) => [t && beneath(t) * 10 + t.length + 1, i]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
-export function remove(s, i) { s.st[i] = ''; s.seal[i] = false }
 export function deal(L, s) { s.tray = [0, 1, 2].map(i => stackAt(L, s.drawn + i)); s.drawn += 3 }
 
 // lets everything slide that can, beginning at cell i. Changes s; steps gets what happened, in order

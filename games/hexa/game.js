@@ -1,6 +1,6 @@
 // Hexa Hive: put stacks on the comb, equal colours slide together, ten of a colour are cleared. The rules are in rules.js.
 import {play, now, tone, buzz, calm, isDE} from './kit.js';
-import {NEED, parse, begin, copy, place, settle, deal, messy, remove, isFree, bees, left, won, full, run, top, face} from './rules.js';
+import {NEED, parse, begin, copy, place, settle, deal, isFree, isOpen, bees, left, won, full, run, top, face} from './rules.js';
 import {LEVELS} from './levels.js';
 
 /* ---------- pictures ---------- */
@@ -39,9 +39,11 @@ const kit = play({
   },
   cancel: () => endMode(false),
   revive: {name: {en: 'Clear 3 stacks', de: '3 Stapel wegräumen'}, price: 40, go() {
-    for (const i of messy(s, 3)) puff(i, s.st[i]), remove(s, i); over = false; look = copy(s); dirty();
+    const far = s.st.map((t, i) => [colours(t) * 10 + t.length, i]).filter(x => s.st[x[1]]).sort((a, b) => b[0] - a[0]).slice(0, 3);
+    for (const [, i] of far) puff(i, s.st[i]), s.st[i] = '', s.seal[i] = false; over = false; look = copy(s); dirty();
   }},
 });
+const colours = t => [...t].filter((c, i) => c !== t[i - 1]).length;
 function endMode(ok) { if (!mode) return; mode = ''; taken = -1; kit.hint(''); const f = answer; answer = null; f?.(ok); dirty() }
 
 /* ---------- the level ---------- */
@@ -52,7 +54,7 @@ let held = -1, drag = null; // the chosen stack of the tray; where the finger is
 let bits = [], fliers = [], words = [], back = null, chain = 0, clears = 0, chips = [];
 const paint = c => COLORS[(c.charCodeAt(0) - 97 + lv * 3) % 8]; // other colours in every level
 function start(l) {
-  lv = l; L = parse(LEVELS[l]); s = begin(L); look = copy(s); moves = 0; over = false; helps = Math.min(2, lost() - 1); todo = []; act = null; mode = ''; taken = -1; answer = null; drop(); bits = []; fliers = []; words = []; back = null; trayT = now();
+  lv = l; L = parse(LEVELS[l]); s = begin(L); look = copy(s); moves = 0; over = false; todo = []; act = null; mode = ''; taken = -1; answer = null; drop(); bits = []; fliers = []; words = []; back = null; trayT = now();
   kit.slot.innerHTML = '<div id="goals"></div>'; const box = kit.slot.firstChild;
   chips = [...Object.keys(L.goals).map(k => [k, k === 'n' ? dropIcon : k === 'z' ? svg(FLOWER) : tileIcon(paint(k))]), ...(bees(s) ? [['bee', svg(BEE)]] : [])].map(([k, icon]) => { const e = document.createElement('div'); e.innerHTML = icon + (k === 'n' ? '<i><u></u><b></b></i>' : '<b></b>'); box.append(e); return {k, e, n: -1} });
   goals(); teach(); return {hard: l > 15 && l % 10 === 9};
@@ -86,20 +88,13 @@ function put(slot, i, from) {
   finish(); drop(); back = null; const steps = [], was = s.drawn; look = copy(s); moves++; place(L, s, slot, i, steps); steps[0].at0 = from; todo = steps; chain = clears = 0;
   look.tray = s.tray.slice(); if (s.drawn > was) trayT = now(); buzz(8); check(); teach();
 }
-// whoever has lost a level twice gets help from a bee the next time the comb is full: it takes two stacks away. After three losses it comes twice
-const LOST = 'game-hexa-lost'; let helps = 0;
-function lost(more) { let l = [-1, 0]; try { l = JSON.parse(localStorage.getItem(LOST)) || l } catch (e) {} const n = l[0] === lv ? l[1] : 0; if (more) try { localStorage.setItem(LOST, JSON.stringify([lv, n + 1])) } catch (e) {} return n }
-function check() {
-  if (won(L, s)) over = 'won';
-  else if (full(L, s)) { if (helps > 0) { helps--; for (const i of messy(s, 2)) { remove(s, i); todo.push({k: 'help', at: i}) } } else over = 'full' }
-  if (calm) finish(); dirty();
-}
+function check() { if (won(L, s)) over = 'won'; else if (full(L, s)) over = 'full'; if (calm) finish(); dirty() }
 // shows the end of everything that is still moving
 function finish() { while (act || todo.length) { if (!act) act = {...todo.shift(), t: 0}; land(act); act = null } }
 function shown() { // the screen has caught up
   look = copy(s);
   if (over === 'won') { const par = L.way.length; over = 'told'; kit.win(moves <= par * 1.3 + 2 ? 3 : moves <= par * 1.7 + 4 ? 2 : 1) }
-  if (over === 'full') { over = 'told'; lost(true); kit.lose({en: 'No room left', de: 'Kein Platz mehr'}, {en: 'Every cell is taken.', de: 'Alle Felder sind belegt.'}) }
+  if (over === 'full') { over = 'told'; kit.lose({en: 'No room left', de: 'Kein Platz mehr'}, {en: 'Every cell is taken.', de: 'Alle Felder sind belegt.'}) }
 }
 
 /* ---------- where everything is ---------- */
@@ -132,7 +127,7 @@ kit.canvas.addEventListener('pointerdown', e => {
   if (e.button || !kit.playing || over || !L || drag) return; const x = e.clientX, y = e.clientY;
   if (mode) {
     finish(); if (!mode) return;
-    if (mode === 'clear') { const i = stackAt(x, y); if (i < 0) return; puff(i, s.st[i]); remove(s, i); look = copy(s); sfx('pop'); return endMode(true) }
+    if (mode === 'clear') { const i = stackAt(x, y); if (i < 0) return; puff(i, s.st[i]); s.st[i] = ''; s.seal[i] = false; look = copy(s); sfx('pop'); return endMode(true) }
     if (taken < 0) { const i = stackAt(x, y); if (i < 0 || s.seal[i]) return sfx('no'); taken = i; sfx('up'); kit.hint({en: 'And where to?', de: 'Und wohin?'}); return dirty() }
     const to = nearest(x, y, i => isFree(L, s, i)); if (to < 0) { const i = stackAt(x, y); if (i >= 0 && !s.seal[i]) { taken = i === taken ? -1 : i; sfx('up'); dirty() } return }
     const steps = []; look.st[taken] = ''; const t = s.st[taken]; s.st[taken] = ''; s.st[to] = t; steps.push({k: 'place', to, stack: t}); settle(L, s, to, steps); todo = steps; chain = clears = 0; endMode(true); return check();
@@ -151,11 +146,10 @@ kit.canvas.addEventListener('pointercancel', e => { if (drag && e.pointerId === 
 
 /* ---------- what happens, step by step ---------- */
 const FLY = 270, GAP = 52, POP = 36, quick = () => Math.max(.55, 1 - chain * .05); // long chains get faster
-const length = a => a.k === 'place' ? 130 : a.k === 'help' ? 650 : a.k === 'move' ? (FLY + (a.n - 1) * GAP) * a.q : (190 + a.n * POP) * a.q;
+const length = a => a.k === 'place' ? 130 : a.k === 'move' ? (FLY + (a.n - 1) * GAP) * a.q : (190 + a.n * POP) * a.q;
 function land(a) { // look after the step
   if (a.k === 'place') look.st[a.to] = a.stack;
   if (a.k === 'move') { look.st[a.from] = look.st[a.from].slice(0, -a.n); look.st[a.to] += a.c.repeat(a.n) }
-  if (a.k === 'help') { puff(a.at, look.st[a.at]); remove(look, a.at); sfx('pop') }
   if (a.k === 'clear') {
     const was = look.cleared; look.st[a.at] = look.st[a.at].slice(0, -a.n); look.cleared += a.n; look.got[a.c] = (look.got[a.c] || 0) + a.n;
     for (const j of a.wax) { look.wax[j]--; crumbs(j); if (!look.wax[j]) free(j) }
@@ -165,7 +159,7 @@ function land(a) { // look after the step
 }
 function advance(n) {
   if (act && n - act.t >= length(act)) { land(act); if (act.k === 'clear') buzz([10, 30, 20]); act = null; chain++; if (!todo.length) shown() }
-  if (!act && todo.length) { act = {...todo.shift(), t: n, q: quick(), told: 0}; if (act.k === 'place') sfx('down'); if (act.k === 'clear') praise(act, n); if (act.k === 'help') { sfx('bee'); kit.hint({en: 'A bee makes room for you.', de: 'Eine Biene macht dir Platz.'}, 2500) } }
+  if (!act && todo.length) { act = {...todo.shift(), t: n, q: quick(), told: 0}; if (act.k === 'place') sfx('down'); if (act.k === 'clear') praise(act, n) }
   else if (!act && over && over !== 'told') shown();
 }
 // the number that was cleared, and a word when one move clears more than once
@@ -264,7 +258,6 @@ function frame() {
     while (a.told < a.n && k > a.told * GAP + FLY * .8) sfx('tick', a.told++);
     for (let j = a.n - 1; j >= 0; j--) { const d = (k - j * GAP) / FLY; if (d > 0 && d < 1) flip(a.c, y0 - (f.length - j) * tf, y1 - (t.length + j + 1) * thick(t.length + j + 1), d) }
   }
-  if (a?.k === 'help' && bee.complete) { const d = ease(k / 600), [x1, y1] = spots[a.at], x0 = W + R, y0 = spots[0][1] - R * 2, b = R * 1.7; g.drawImage(bee, x0 + (x1 - x0) * d - b / 2, y0 + (y1 - look.st[a.at].length * thick(look.st[a.at].length) - y0) * d + Math.sin(d * 16) * R * .3 - b * .7, b, b) }
   // the tray
   const inT = calm ? 2 : (n - trayT) / 260;
   slots.forEach(([x, y], i) => {
