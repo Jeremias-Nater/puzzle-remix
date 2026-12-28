@@ -7,7 +7,7 @@
 //                  level: the level that was won, as start() got it, counted from 0
 //                  city: after `won` show no card with buttons, Puzzle Remix takes the level away and goes on
 //                  pause {on, coins, number, sound, vib, prices} | insets {insets}
-export const KIT = 9, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
+export const KIT = 10, SKIP = 60, REST = 100, TRIES = 3, EXTRA = [0, 20, 50]; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. EXTRA: coins for hard and super hard levels
 
 // German or English, as in Swellrider: the first of the browser's languages that there is (every German is the same one, also
 // Swiss German), else English. ?lang=de or ?lang=en forces one; Puzzle Remix hands it on

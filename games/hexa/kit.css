@@ -15,7 +15,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 .ic{width:46px;height:46px;border-radius:14px;background:var(--panel);display:grid;place-items:center;flex:none}
 #k-level{height:46px;padding:0 16px;display:grid;place-items:center;border-radius:14px;background:var(--panel);font-size:20px;font-weight:600;text-align:center;white-space:nowrap}
 #k-level small{display:block;font-size:13px;line-height:1;margin-top:-8px}#k-level.h1{background:#7a3fd0;color:#fff}#k-level.h2{background:#d2304a;color:#fff}
-#k-mark{position:fixed;inset:0;z-index:4;margin:auto;width:max-content;height:max-content;max-width:90%;padding:16px 30px;border-radius:24px;display:grid;justify-items:center;gap:4px;pointer-events:none;background:#7a3fd0;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.35);animation:pop .38s cubic-bezier(.2,1.5,.4,1)}#k-mark.h2{background:#d2304a}
+#k-mark{position:fixed;inset:0;z-index:4;margin:auto;width:max-content;height:max-content;max-width:90%;padding:16px 30px;border-radius:24px;display:grid;align-content:start;justify-items:center;gap:4px;pointer-events:none;background:#7a3fd0;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.35);animation:pop .38s cubic-bezier(.2,1.5,.4,1)}#k-mark.h2{background:#d2304a}
 #k-mark b{font-size:38px;line-height:1.1;font-weight:700}#k-mark span{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:600}
 #k-coins{justify-self:end;display:flex;align-items:center;gap:6px;height:46px;padding:0 14px 0 8px;border-radius:14px;background:var(--panel);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
 .coin{width:26px;height:26px;flex:none;display:block}
