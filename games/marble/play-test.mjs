@@ -12,7 +12,7 @@ export function play(l, [pace, dt], wild = false) {
     const s = parse(LEVELS[l]), view = {Quaternion, Vector3, burst: nothing, begin: nothing, put: nothing, label: nothing, turned: nothing, turnOf: () => 0, cellAt: (x, z) => [(x - (s.c - 1) / 2) * CELL, (z - s.r + .5) * CELL]};
     const show = createShow(view, {clink: nothing, land: nothing, full: nothing, crack: nothing}), seen = new Set; show.reset(s); let t = 0, next = .2, last = 0, k = 0, far = 0;
     for (;;) {
-      show.advance(dt); show.draw(new Set, false, 0); t += dt; for (const m of show.marbles()) if (m.st === 'enter' && !seen.has(m)) { seen.add(m); if (m.z0 < FUNNEL.gate - .3) far++ }
+      show.advance(dt); show.draw(new Set, null, 0); t += dt; for (const m of show.marbles()) if (m.st === 'enter' && !seen.has(m)) { seen.add(m); if (m.z0 < FUNNEL.gate - .3) far++ }
       const over = won(s) || lost(s); if (!over && t >= next) { const f = free(s), i = wild ? f[r() * f.length | 0] : ways[l][k++]; show.pour(i, go(s, i)); next = t + pace; last = t; continue }
       if (over && (won(s) ? show.idle() : show.stuck())) return {end: t - last, far}; if (t - last > LIMIT) return {end: Infinity, far};
     }

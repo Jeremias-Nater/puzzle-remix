@@ -12,8 +12,13 @@ export function rules() {
     const mean = k => share[k].reduce((a, b) => a + b) / share[k].length; assert(mean('normal') > .8 && mean('easy') > .9, 'normal levels too hard'); assert(mean('hard') > .4 && mean('hard') < .6, 'hard levels'); assert(mean('super') > .25 && mean('super') < .42, 'super hard levels');
   }
   for (let n = 0; n < R.COUNT; n += 37) { // power-ups never lose or add a car, and the magnet alone can empty every lot
-    const s = level(n), r = R.rng(n), cars = R.left(s); R.shuffle(s, r); assert.equal(R.left(s), cars); for (let i = 0; i < 4; i++) R.park(s, R.leave(s, R.choose(s, r)));
+    const s = level(n), r = R.rng(n), cars = R.left(s); const all = s => [...s.grid.filter(v => R.isCar(v) || R.isBox(v)).map(v => R.isBox(v) ? v - R.BOX : v - R.CAR), ...s.tunnels.flatMap((t, k) => t.q.slice(s.next[k]))].sort().join(), was = all(s); R.shuffle(s, r); assert.equal(R.left(s), cars); assert.equal(all(s), was, 'mix ' + n); for (let i = 0; i < 4; i++) R.park(s, R.leave(s, R.choose(s, r)));
     while (!R.won(s)) { const before = R.left(s) + s.hold.length, out = R.magnet(s); assert(out.length === 3 && new Set(out.map(x => x.id)).size === 3, 'magnet ' + n); assert.equal(R.left(s) + s.hold.length, before - 3) }
+  }
+  { // one space left: with six different cars parked no mix helps, so it must not take effect. With a pair among them it does
+    const parked = pair => { const s = level(99), seen = {}; for (const [i, v] of s.grid.entries()) if (R.isCar(v) && s.hold.length < 6) { const c = v - R.CAR, n = seen[c] || 0; if (n === 0 && s.hold.length < (pair ? 5 : 6) || n === 1 && pair) { if (n) pair = false; seen[c] = n + 1; s.hold.push({c, id: s.id[i]}); s.grid[i] = R.FREE; s.id[i] = -1 } } assert.equal(s.hold.length, 6); return s };
+    const no = parked(false), text = JSON.stringify(no); assert.equal(R.shuffle(no, R.rng(1)), false); assert.equal(JSON.stringify(no), text);
+    const yes = parked(true); assert.equal(R.shuffle(yes, R.rng(1)), true); assert(R.open(yes).some(i => yes.hold.filter(x => x.c === yes.grid[i] - R.CAR).length === 2), 'mix with a pair');
   }
 }
 export async function solve(page, frame, n) { for (const i of R.solve(level(n))) { const [x, y] = await frame.evaluate(i => self.test.spot(i), i); await page.touchscreen.tap(x, y); await page.waitForTimeout(140) } }
