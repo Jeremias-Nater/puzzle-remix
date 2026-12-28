@@ -3,7 +3,7 @@
 // While a level is played nothing here runs: stop() ends the drawing.
 import * as THREE from './three.js';
 import {mergeGeometries,RoomEnvironment,EffectComposer,RenderPass,UnrealBloomPass,OutputPass} from './three.js';
-import {PER,RING,shops,opens,people,rank,shopName} from './rules.js';
+import {PER,RING,shops,opens,people,rank,shopName,sunTimes} from './rules.js';
 import {rnd,FH,STEP,R,RISE,HT,BASE,wide,LOOK,paint,at,sph,cyl,tor,rbox,sector,G,LOW,CAP,CAST,ROOF,ROOM,FIG,KINDS,ALIAS,RUN,addRoom,arcade,TOOLS,figures,WEAR,SKIN,HAIR,PERSON,AWN,SIGNS} from './rooms.js';
 
 // canvas; hands: the element that is touched to turn the towers; games: [{id, name, color, room, path}]; sound() and vib(): switched on?
@@ -72,8 +72,6 @@ const bitsM=new THREE.InstancedMesh(paint(sph(1,8,6),'#fff'),new THREE.MeshStand
 const ring=new THREE.Mesh(tor(1,.035,8,60).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));ring.visible=false;scene.add(ring);let ringAt=-9;
 const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const skyT=new THREE.CanvasTexture(skyC);skyT.colorSpace=THREE.SRGBColorSpace;scene.background=skyT;scene.environment=env;
 const lerp=(a,b,k)=>a+(b-a)*k,blend=(a,b,k)=>{const o={};for(const i in a){const x=a[i],y=b[i];o[i]=typeof x==='number'?lerp(x,y,k):Array.isArray(x)?Object.values(blend({...x},{...y},k)):'#'+new THREE.Color(x).lerp(new THREE.Color(y),k).getHexString()}return o};
-// sunrise and sunset for today, for central Europe
-const sunTimes=()=>{const d=new Date(),y=d.getFullYear(),n=(d-new Date(y,0,0))/864e5,dec=-.409*Math.cos(2*Math.PI*(n+10)/365),h=Math.acos(-Math.tan(.822)*Math.tan(dec))*12/Math.PI,off=m=>new Date(y,m,1).getTimezoneOffset(),noon=12.45+(d.getTimezoneOffset()<Math.max(off(0),off(6))?1:0);return[noon-h,noon+h]};
 const sunDir=new THREE.Vector3(-26,42,40);let hour=12,busyT=()=>false;
 const refresh=T=>{if(!busyT(T))build(T,T.n)};
 const setTime=h=>{hour=h;const[a,b]=sunTimes();const q=Math.min(h-a,b-h),k=q>=1.4?0:q>=0?1-q/1.4:0,n=q<0?Math.min(1,-q/1.1):0,e=x=>x*x*(3-2*x);nf=e(n);L=q>=0?blend(LOOK.clay,LOOK.dusk,e(k)):blend(LOOK.dusk,LOOK.night,nf);look=nf>.5?'night':'clay';on.night(look==='night');
