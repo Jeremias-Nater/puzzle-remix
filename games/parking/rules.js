@@ -2,40 +2,42 @@
 // The parking lot is a grid that is open at the bottom. A car can leave when free cells lead from it to the bottom edge. It takes one
 // of the spaces; three of one colour are picked up by a train. When every space is taken, the level is lost.
 export const COUNT = 5000, CHUNK = 500, SPACES = 7;
-// what is in a cell: FREE, TREE, CAR + colour, BOX + colour, TUNNEL + number, GATE + number
-export const FREE = 0, TREE = 1, CAR = 10, BOX = 30, TUNNEL = 50, GATE = 80;
-export const isCar = v => v >= CAR && v < BOX, isBox = v => v >= BOX && v < TUNNEL, isTunnel = v => v >= TUNNEL && v < GATE, isGate = v => v >= GATE;
+// what is in a cell: FREE, TREE, WALL (a barrier, stands in the way like a tree), CAR + colour, BOX + colour, TUNNEL + number
+export const FREE = 0, TREE = 1, WALL = 2, CAR = 10, BOX = 30, TUNNEL = 50;
+export const isCar = v => v >= CAR && v < BOX, isBox = v => v >= BOX && v < TUNNEL, isTunnel = v => v >= TUNNEL;
 export const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
 export const mix = (list, r) => { for (let i = list.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [list[i], list[j]] = [list[j], list[i]] } return list };
 
 /* ---------- levels as text ---------- */
-// "7 <cells> <tunnels> <gates> [h]": width; one letter per cell; the cars in each tunnel; how many cars must leave before each gate opens; h for hard
-// cells: . free, # tree, a-i car, A-I box with a car inside, ^ > v < tunnel and where it leads, = gate. An empty list is -
+// "7 <cells> <tunnels> [h]": width; one letter per cell; the cars in each tunnel; h for hard
+// cells: . free, # tree, a-i car, A-I box with a car inside, ^ > v < tunnel and where it leads, = barrier. An empty list is -
 export const DIRS = '^>v<', STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const colour = ch => ch.charCodeAt(0) - 97;
 export function read(text) {
-  const [w, cells, ts, gs, h] = text.split(' '), W = +w, queues = ts === '-' ? [] : ts.split(','), gates = gs === '-' ? [] : gs.split(',').map(Number), tunnels = []; let g = 0;
+  const [w, cells, ts, h] = text.split(' '), W = +w, queues = ts === '-' ? [] : ts.split(','), tunnels = [];
   const grid = [...cells].map((ch, at) => {
-    if (ch === '.') return FREE; if (ch === '#') return TREE; if (ch === '=') return GATE + g++;
+    if (ch === '.') return FREE; if (ch === '#') return TREE; if (ch === '=') return WALL;
     const d = DIRS.indexOf(ch); if (d >= 0) { tunnels.push({at, d, front: at + STEP[d][0] + STEP[d][1] * W, q: [...queues[tunnels.length]].map(colour)}); return TUNNEL + tunnels.length - 1 }
     return ch < 'a' ? BOX + colour(ch.toLowerCase()) : CAR + colour(ch);
   });
   // id: every car keeps its number, so that the drawing can follow it. next: how many cars each tunnel has sent out. hold: the spaces
-  return {w: W, h: grid.length / W, grid, id: grid.map((v, i) => isCar(v) || isBox(v) ? i : -1), tunnels, next: tunnels.map(() => 0), gates, gone: 0, hold: [], spaces: SPACES, hard: h === 'h'};
+  return {w: W, h: grid.length / W, grid, id: grid.map((v, i) => isCar(v) || isBox(v) ? i : -1), tunnels, next: tunnels.map(() => 0), hold: [], spaces: SPACES, hard: h === 'h'};
 }
 export function write(s) {
-  const cells = s.grid.map(v => v === FREE ? '.' : v === TREE ? '#' : isGate(v) ? '=' : isTunnel(v) ? DIRS[s.tunnels[v - TUNNEL].d] : isBox(v) ? String.fromCharCode(65 + v - BOX) : String.fromCharCode(97 + v - CAR)).join('');
-  return [s.w, cells, s.tunnels.map(t => t.q.map(c => String.fromCharCode(97 + c)).join('')).join(',') || '-', s.gates.join(',') || '-', ...(s.hard ? ['h'] : [])].join(' ');
+  const cells = s.grid.map(v => v === FREE ? '.' : v === TREE ? '#' : v === WALL ? '=' : isTunnel(v) ? DIRS[s.tunnels[v - TUNNEL].d] : isBox(v) ? String.fromCharCode(65 + v - BOX) : String.fromCharCode(97 + v - CAR)).join('');
+  return [s.w, cells, s.tunnels.map(t => t.q.map(c => String.fromCharCode(97 + c)).join('')).join(',') || '-', ...(s.hard ? ['h'] : [])].join(' ');
 }
-export const copy = s => ({...s, grid: [...s.grid], id: [...s.id], next: [...s.next], hold: s.hold.map(x => ({...x}))}); // tunnels and gates never change
+export const copy = s => ({...s, grid: [...s.grid], id: [...s.id], next: [...s.next], hold: s.hold.map(x => ({...x}))}); // tunnels never change
 
 /* ---------- playing ---------- */
-export function around(s, i) { const x = i % s.w, out = []; if (i + s.w < s.grid.length) out.push(i + s.w); if (x) out.push(i - 1); if (x < s.w - 1) out.push(i + 1); if (i >= s.w) out.push(i - s.w); return out }
+const NEXT = {}; // the neighbours of every cell, kept per size of the lot
+const next = (w, n) => NEXT[w * 1000 + n] ||= Array.from({length: n}, (_, i) => { const x = i % w, out = []; if (i + w < n) out.push(i + w); if (x) out.push(i - 1); if (x < w - 1) out.push(i + 1); if (i >= w) out.push(i - w); return out });
+export const around = (s, i) => next(s.w, s.grid.length)[i];
 // for every free cell the number of steps to the exit, 0 if there is no way
 export function roads(s) {
-  const dist = new Array(s.grid.length).fill(0), todo = [];
-  for (let i = s.grid.length - s.w; i < s.grid.length; i++) if (s.grid[i] === FREE) { dist[i] = 1; todo.push(i) }
-  for (let k = 0; k < todo.length; k++) for (const j of around(s, todo[k])) if (s.grid[j] === FREE && !dist[j]) { dist[j] = dist[todo[k]] + 1; todo.push(j) }
+  const N = s.grid.length, near = next(s.w, N), dist = new Int16Array(N), todo = [];
+  for (let i = N - s.w; i < N; i++) if (s.grid[i] === FREE) { dist[i] = 1; todo.push(i) }
+  for (let k = 0; k < todo.length; k++) for (const j of near[todo[k]]) if (s.grid[j] === FREE && !dist[j]) { dist[j] = dist[todo[k]] + 1; todo.push(j) }
   return dist;
 }
 export const canGo = (s, i, dist = roads(s)) => isCar(s.grid[i]) && (i >= s.grid.length - s.w || around(s, i).some(j => dist[j]));
@@ -45,11 +47,10 @@ export function route(s, i) {
   const dist = roads(s), way = [i]; if (i >= s.grid.length - s.w) return way;
   for (let at = i, d = Infinity; ;) { let best = -1; for (const j of around(s, at)) if (dist[j] && dist[j] < d) { d = dist[j]; best = j } if (best < 0) return way; way.push(best); at = best }
 }
-// takes a car out of the lot: boxes next to it open, a tunnel sends the next car, gates count down
+// takes a car out of the lot: boxes next to it open, a tunnel sends the next car
 export function leave(s, i) {
-  const car = {c: s.grid[i] - CAR, id: s.id[i]}; s.grid[i] = FREE; s.id[i] = -1; s.gone++;
+  const car = {c: s.grid[i] - CAR, id: s.id[i]}; s.grid[i] = FREE; s.id[i] = -1;
   for (const j of around(s, i)) if (isBox(s.grid[j])) s.grid[j] += CAR - BOX;
-  for (let g = 0; g < s.gates.length; g++) if (s.gone >= s.gates[g]) { const j = s.grid.indexOf(GATE + g); if (j >= 0) s.grid[j] = FREE }
   s.tunnels.forEach((t, k) => { if (s.grid[t.front] === FREE && s.next[k] < t.q.length) { s.grid[t.front] = CAR + t.q[s.next[k]]; s.id[t.front] = 1000 * (k + 1) + s.next[k]++ } });
   return car;
 }
@@ -97,9 +98,7 @@ export function magnet(s) {
     if (i >= 0) { out.push(leave(s, i)); continue }
     // still in a tunnel: swap it to the front of the queue, as the tunnel's list is shared the tunnel is copied first
     const k = s.tunnels.findIndex((t, k) => t.q.indexOf(c, s.next[k]) >= 0), t = s.tunnels[k], q = [...t.q], j = q.indexOf(c, s.next[k]);
-    q.splice(j, 1); s.tunnels = s.tunnels.map((x, m) => m === k ? {...x, q} : x); s.gone++; out.push({c, id: 1000 * (k + 1) + 500 + q.length, from: t.at});
+    q.splice(j, 1); s.tunnels = s.tunnels.map((x, m) => m === k ? {...x, q} : x); out.push({c, id: 1000 * (k + 1) + 500 + q.length, from: t.at});
   }
-  // cars that left from the middle may have been the last ones a gate was waiting for
-  for (let g = 0; g < s.gates.length; g++) if (s.gone >= s.gates[g]) { const j = s.grid.indexOf(GATE + g); if (j >= 0) s.grid[j] = FREE }
   return out;
 }

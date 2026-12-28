@@ -3,7 +3,7 @@ import {play, now, tone, buzz, calm} from './kit.js';
 import * as R from './rules.js';
 import * as A from './art.js';
 
-// what the help costs, in coins
+// what the help costs at first, in coins; the kit raises it with the wins
 const PRICE = {undo: 5, mix: 25, magnet: 50, spaces: 40};
 const svg = p => `<svg viewBox="0 0 40 40">${p}</svg>`;
 const ICON = {
@@ -13,6 +13,7 @@ const ICON = {
 };
 const kit = play({
   id: 'parking', name: {en: 'Car Parking Jam', de: 'Car Parking Jam'}, levels: R.COUNT, start,
+  hard: level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1, // the rule all games share, see AGENTS.md; the levels are made for it
   resize() { c = kit.fit2d(); if (s) layout(); draw() },
   pause(on) { asleep = on; if (!on) draw() },
   powers: [
@@ -32,23 +33,22 @@ const kit = play({
   revive: {name: {en: 'Two more spaces', de: 'Zwei Plätze mehr'}, price: PRICE.spaces, go() { s.spaces += 2; over = false; past = []; layout(); draw() }},
 });
 
-let s = null, past = [], over = false; // the level (s.most: the most spaces used so far), earlier states, no more taps
+let s = null, past = [], over = false; // the level, earlier states, no more taps
 let cars = new Map(), row = [], jobs = [], fades = []; // drawings of the cars, who stands in the spaces from left to right, trains, things that disappear
-let c = null, back = null, stamps = new Map(), puffs = [], U = 40, S = 40, gx = 0, gy = 0, lane = 0, sy = 0, ty = 0, W = 0, H = 0, queued = false, last = 0, turn = 0, asleep = false;
+let c = null, back = null, stamps = new Map(), puffs = [], U = 40, S = 40, gx = 0, gy = 0, lane = 0, sy = 0, ty = 0, W = 0, H = 0, queued = false, last = 0, turn = 0, asleep = false, rail = 1; // rail: the clock of the trains, twice as fast while others wait
 const chunks = {}, load = k => chunks[k] ||= fetch(`levels/${k}.json`).then(r => r.json()).catch(e => { delete chunks[k]; throw e });
 const TIPS = {
   0: {en: 'Tap a car that can drive out at the bottom. Three of one colour take the train.', de: 'Tippe auf ein Auto, das unten hinausfahren kann. Drei gleiche nehmen den Zug.'},
-  1: {en: 'When all the spaces are full, you lose. Stay off the star spaces to keep your stars.', de: 'Sind alle Plätze voll, hast du verloren. Lass die Sternplätze frei, um die Sterne zu behalten.'},
+  1: {en: 'When all the spaces are full, you lose.', de: 'Sind alle Plätze voll, hast du verloren.'},
   5: {en: 'A box opens when a car next to it leaves.', de: 'Eine Kiste geht auf, wenn ein Auto daneben wegfährt.'},
   10: {en: 'More cars wait in the tunnel. The number says how many.', de: 'Im Tunnel warten weitere Autos. Die Zahl sagt, wie viele.'},
-  18: {en: 'A barrier opens after that many cars have left.', de: 'Eine Schranke öffnet, wenn so viele Autos weg sind.'},
 };
 
 async function start(n) {
   const mine = ++turn; s = null; over = true; cars.clear(); puffs = []; row = []; jobs = []; fades = []; past = []; draw();
   let list; for (let wait = 500; !list; wait = Math.min(8000, wait * 2)) try { [list] = await Promise.all([load(n / R.CHUNK | 0), A.pics()]) } catch (e) { if (mine !== turn) return; kit.hint({en: 'Loading the level …', de: 'Level wird geladen …'}); await new Promise(r => setTimeout(r, wait)) }
   if (mine !== turn) return;
-  s = R.read(list[n % R.CHUNK]); over = false; s.most = 0; kit.hint(TIPS[n] || ''); layout(); draw(); return {hard: s.hard};
+  s = R.read(list[n % R.CHUNK]); over = false; kit.hint(TIPS[n] || ''); layout(); draw(); return {hard: s.hard};
 }
 
 /* ---------- where things are ---------- */
@@ -80,7 +80,7 @@ function sync(jump) {
   else s.grid.forEach((v, i) => {
     if (!R.isCar(v) && !R.isBox(v)) return; const id = s.id[i]; let k = cars.get(id);
     if (!k) { const from = spotOf(s.tunnels[(id / 1000 | 0) - 1].at), to = spotOf(i); k = sprite({c: v - R.CAR}, from.x, from.y); k.home = to; k.born = t + 120; k.a = Math.atan2(to.y - from.y, to.x - from.x) - Math.PI / 2; k.size = 0; cars.set(id, k) }
-    if (k.box && R.isCar(v)) { k.box = false; k.c = k.old = v - R.CAR; k.pop = t; fades.push({kind: 'box', ...spotOf(i), t}); planks(spotOf(i)); k.hop = t + 60; tone(420, 700, .05, .12, .09, 'triangle') }
+    if (k.box && R.isCar(v)) { k.box = false; k.c = k.old = v - R.CAR; k.pop = t; fades.push({...spotOf(i), t}); planks(spotOf(i)); k.hop = t + 60; tone(420, 700, .05, .12, .09, 'triangle') }
   });
   const dist = R.roads(s); s.grid.forEach((v, i) => { if (R.isCar(v)) { const k = cars.get(s.id[i]); const was = k.free; k.free = R.canGo(s, i, dist); if (was === false && k.free && !jump) k.hop = t + 90 + Math.random() * 120; if (jump) k.dim = k.free ? 0 : 1 } });
 }
@@ -93,12 +93,11 @@ kit.canvas.addEventListener('pointerdown', e => {
 });
 function drive(i) {
   past.push(R.copy(s)); if (past.length > 60) past.shift(); kit.hint('');
-  const id = s.id[i], k = cars.get(id), gates = s.grid.map((v, j) => R.isGate(v) ? j : -1).filter(j => j >= 0), way = R.route(s, i).map(spotOf);
+  const id = s.id[i], k = cars.get(id), way = R.route(s, i).map(spotOf);
   k.way = curve([way[0], ...way.slice(1), {x: way[way.length - 1].x, y: lane}]); k.v = 0; k.mode = 'drive'; k.free = true;
-  const car = R.leave(s, i); s.most = Math.max(s.most, s.hold.length + 1); const three = R.park(s, car);
+  const car = R.leave(s, i); const three = R.park(s, car);
   // next to its colour among the ones still standing there
   let at = row.length; while (at && cars.get(row[at - 1]).c !== car.c) at--; row.splice(at || row.length, 0, id);
-  for (const j of gates) if (s.grid[j] === R.FREE) { fades.push({kind: 'gate', ...spotOf(j), t: now()}); tone(300, 600, .1, .2, .08) }
   tone(130, 210, 0, .22, .1, 'sawtooth'); tone(700, 760, 0, .05, .05); buzz(8); puff(k.x, k.y - U * .3, U * .2, 4);
   if (three) trio(three); else if (R.lost(s)) over = true;
   sync(); draw();
@@ -118,14 +117,15 @@ function stars(x, y) { if (!calm) for (let i = 0; i < 6; i++) { const a = i * Ma
 const draw = () => { if (!queued) { queued = true; requestAnimationFrame(frame) } }, clamp = t => Math.max(0, Math.min(1, t)), ease = t => t * t * (3 - 2 * t);
 const IN = 480, STAY = 180, OUT = 520, HOP = 260; // a train: comes in, waits, leaves; a car jumping on
 function frame() {
-  queued = false; if (!c) return; const t = now(), dt = Math.min(.04, (t - last) / 1000 || .016); last = t; let more = false;
+  queued = false; if (!c) return; const t = now(), step = t - last || 16, dt = Math.min(.04, step / 1000); last = t; let more = false;
   if (!s || !back) { c.clearRect(0, 0, W || innerWidth, H || innerHeight); return }
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(back, 0, 0); c.restore();
   const near = (k, x, y, f) => { const e = calm ? 1 : 1 - Math.exp(-dt * f); k.x += (x - k.x) * e; k.y += (y - k.y) * e; if (Math.abs(k.x - x) + Math.abs(k.y - y) > .4) more = true; else { k.x = x; k.y = y } };
   // the trains. A train starts when its three cars have arrived
+  rail += Math.min(100, step) * (jobs.length > 1 ? 2 : 1);
   const wx = i => W / 2 + (i - 1) * S * 1.12 - S * .3; let free = 0;
   for (const j of jobs) {
-    if (!j.t && j.ids.every(id => ['park', 'lift'].includes(cars.get(id).mode)) && t >= free) { j.t = t; row = row.filter(id => !j.ids.includes(id)); j.ids.forEach(id => { const k = cars.get(id); k.mode = 'lift'; k.fx = k.x; k.fy = k.y }); [523, 659, 784].forEach((f, i) => tone(f, f, i * .06, .16, .1, 'triangle')); tone(880, 880, .3, .16, .05, 'square'); tone(1100, 1100, .3, .16, .04, 'square'); buzz(20) }
+    if (!j.t && j.ids.every(id => ['park', 'lift'].includes(cars.get(id).mode)) && rail >= free) { j.t = rail; row = row.filter(id => !j.ids.includes(id)); j.ids.forEach(id => { const k = cars.get(id); k.mode = 'lift'; k.fx = k.x; k.fy = k.y }); [523, 659, 784].forEach((f, i) => tone(f, f, i * .06, .16, .1, 'triangle')); tone(880, 880, .3, .16, .05, 'square'); tone(1100, 1100, .3, .16, .04, 'square'); buzz(20) }
     free = j.t ? j.t + IN + STAY + 200 : Infinity;
   }
   // cars
@@ -161,13 +161,13 @@ function frame() {
   s.grid.forEach((v, i) => {
     if (v === R.FREE || R.isCar(v) || R.isBox(v)) return; const p = spotOf(i), y = p.y + U * .1;
     if (v === R.TREE) list.push([p.y, () => stamp('things', 1 + i % 2, 0, U, p.x, y)]);
-    else if (R.isGate(v)) list.push([p.y, () => { stamp('things', 6, 0, U, p.x, y + U * .12); badge(p.x, y - U * .2, s.gates[v - R.GATE] - s.gone, ['#ffffff', '#dfe5f5'], '#b3121f', '#b3121f') }]);
+    else if (v === R.WALL) list.push([p.y, () => stamp('things', 6, 0, U, p.x, y + U * .12)]);
     else { const k = v - R.TUNNEL, n = s.tunnels[k].q.length - s.next[k], d = s.tunnels[k].d; list.push([p.y - 1, () => { stamp('things', 2 + d, 0, U, p.x, y); const bx = p.x - (d === 1 ? .27 : d === 3 ? -.27 : 0) * U, by = y - (d === 2 ? .72 : .4) * U; if (n) badge(bx, by, n, ['#ffe45c', '#ffb400'], '#7a4300', '#4a2600'); else badge(bx, by, '0', ['#c8d0e6', '#9aa6c8'], '#5d6a94', '#4b567c') }]) }
   });
-  fades = fades.filter(f => t - f.t < 320); for (const f of fades) { more = true; const e = (t - f.t) / 320; list.push([f.y + 1, () => stamp('things', f.kind === 'box' ? 0 : 6, 0, U, f.x, f.y + U * .1 - e * U * .45, 1 + e * .3, 1, 1 - e)]) }
+  fades = fades.filter(f => t - f.t < 320); for (const f of fades) { more = true; const e = (t - f.t) / 320; list.push([f.y + 1, () => stamp('things', 0, 0, U, f.x, f.y + U * .1 - e * U * .45, 1 + e * .3, 1, 1 - e)]) }
   list.sort((a, b) => a[0] - b[0]); for (const [, f] of list) f();
   for (const j of jobs) {
-    more = true; if (!j.t) { for (const id of j.ids) { const k = cars.get(id); if (k.mode === 'lift') paint(k) } continue } const e = t - j.t, far = W / 2 + S * 3.4, go = clamp((e - IN - STAY) / OUT), at = e => e < IN ? -far * 1.15 * (1 - e / IN) ** 2.200 : far * 1.4 * clamp((e - IN - STAY) / OUT) ** 2.200, off = at(e), moving = !calm && (e < IN * .9 || go > 0), bob = i => moving ? Math.sin(off / S * 5 + i * 1.9) * S * .022 : 0;
+    more = true; if (!j.t) { for (const id of j.ids) { const k = cars.get(id); if (k.mode === 'lift') paint(k) } continue } const e = rail - j.t, far = W / 2 + S * 3.4, go = clamp((e - IN - STAY) / OUT), at = e => e < IN ? -far * 1.15 * (1 - e / IN) ** 2.200 : far * 1.4 * clamp((e - IN - STAY) / OUT) ** 2.200, off = at(e), moving = !calm && (e < IN * .9 || go > 0), bob = i => moving ? Math.sin(off / S * 5 + i * 1.9) * S * .022 : 0;
     const base = ty + S * .22, engine = wx(3) + off + S * .12; const wheel = (x, r) => { const y = base - S * (r * .825 - .27), a = (x + off * 1.2) / (r * S); c.save(); c.translate(x, y); c.scale(1, .83); c.rotate(a); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = S * .028; c.beginPath(); for (let i = 0; i < 3; i++) { const q = i * Math.PI / 3, m = r * S * .55; c.moveTo(Math.cos(q) * m, Math.sin(q) * m); c.lineTo(-Math.cos(q) * m, -Math.sin(q) * m) } c.stroke(); c.restore(); return [x + Math.cos(a) * r * S * .4, y + Math.sin(a) * r * S * .35] };
     stamp('train', j.c, 1, S, engine, base + bob(3), 1, 1, 1, 1, go > 0 && go < .4 ? -.025 : 0); { const [x, y] = wheel(engine - S * .42, .2); wheel(engine + S * .02, .14); const [X, Y] = wheel(engine + S * .34, .14); c.strokeStyle = '#dfe6f5'; c.lineWidth = S * .05; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(X, Y); c.stroke() }
     for (let i = 0; i < 3; i++) { stamp('train', j.c, 0, S, wx(i) + off, base + bob(i)) }
@@ -177,11 +177,11 @@ function frame() {
   }
   // smoke and stars
   puffs = puffs.filter(p => t - p.t < p.life); for (const p of puffs) { more = true; const e = (t - p.t) / p.life, x = p.x + p.vx * e, y = p.y + p.vy * e + (p.wood ? U * 1.6 * e * e : 0); if (p.wood) { c.save(); c.globalAlpha = 1 - e ** 3; c.translate(x, y); c.rotate(p.a + e * p.spin); c.fillStyle = '#7a3a0e'; c.fillRect(-p.r, -p.r * .32, p.r * 2, p.r * .8); c.fillStyle = p.wood; c.fillRect(-p.r, -p.r * .4, p.r * 2, p.r * .66); c.restore(); continue } c.globalAlpha = (1 - e) * (p.star ? 1 : .55); c.fillStyle = p.star ? '#ffe45c' : '#fff'; c.beginPath(); if (p.star) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + e * 2, m = p.r * (1 - e * .6) * (i % 2 ? .38 : 1); c.lineTo(x + Math.cos(a) * m, y + Math.sin(a) * m) } else c.arc(x, y, p.r * (.5 + e), 0, 7); c.fill() } c.globalAlpha = 1;
-  for (const j of jobs) if (j.t && t - j.t > IN + STAY + OUT) { j.done = true; for (const id of j.ids) cars.delete(id) }
+  for (const j of jobs) if (j.t && rail - j.t > IN + STAY + OUT) { j.done = true; for (const id of j.ids) cars.delete(id) }
   jobs = jobs.filter(j => !j.done);
   if (!jobs.length && kit.playing && ![...cars.values()].some(k => k.mode === 'drive')) {
-    if (R.won(s)) { over = true; kit.win(s.most >= 7 ? 1 : s.most === 6 ? 2 : 3) }
-    else if (over && R.lost(s)) kit.lose({en: 'No space left', de: 'Alles voll'}, {en: 'Two more spaces keep you going.', de: 'Mit zwei Plätzen mehr geht es weiter.'});
+    if (R.won(s)) { over = true; kit.win(3) }
+    else if (over && R.lost(s)) kit.lose({en: 'No space left', de: 'Alles voll'}, s.spaces > R.SPACES ? '' : {en: 'Two more spaces keep you going.', de: 'Mit zwei Plätzen mehr geht es weiter.'});
   }
   if (more) draw();
 }

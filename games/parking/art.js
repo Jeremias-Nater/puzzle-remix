@@ -28,9 +28,8 @@ export function ground({c, W, H, U, S, gx, gy, lane, sy, ty, s, slotX, free}) {
   b.lineCap = 'round'; b.strokeStyle = 'rgba(214,224,255,.34)'; b.lineWidth = Math.max(1.5, U * .035); b.beginPath(); for (let i = 1; i < s.w; i++) for (let j = 0; j < s.h; j++) { b.moveTo(x + i * U, y + (j + .3) * U); b.lineTo(x + i * U, y + (j + .7) * U) } b.stroke();
   // the spaces
   const hw = s.spaces * S, hx = W / 2 - hw / 2, hy = sy - S * .56, hh = S * 1.16; rect(hx - 6, hy - 2, hw + 12, hh + 11, 14, 'rgba(12,16,50,.45)'); rect(hx - 5, hy - 5, hw + 10, hh + 11, 13, '#a9b8e2'); rect(hx - 5, hy - 5, hw + 10, hh + 7, 13, fill(hy, hy + hh, '#ffffff', '#dce5fb'));
-  for (let i = 0; i < s.spaces; i++) { const X = slotX(i) - S / 2 + 1.5, star = i > 4 && i < 7, z = S - 3; rect(X, hy, z, hh - 3, 8, star ? fill(hy, hy + hh, '#a85f10', '#e89a22') : fill(hy, hy + hh, '#27336b', '#3d4c8f')); rect(X, hy, z, 7, [8, 8, 0, 0], 'rgba(8,10,40,.3)');
-    if (star) for (const [d, f] of [[2, 'rgba(90,40,0,.55)'], [0, fill(sy - S * .3, sy + S * .3, '#fff3a0', '#ffbe1a')]]) { b.fillStyle = b.strokeStyle = f; b.lineJoin = 'round'; b.lineWidth = 3; b.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, m = S * (k % 2 ? .13 : .27); b.lineTo(X + z / 2 + Math.cos(a) * m, sy + S * .03 + d + Math.sin(a) * m) } b.closePath(); b.fill(); b.stroke() }
-    else { b.fillStyle = 'rgba(190,206,255,.2)'; b.font = `700 ${S * .5}px Fredoka,sans-serif`; b.textAlign = 'center'; b.textBaseline = 'middle'; b.fillText('P', X + z / 2, sy + S * .05) } }
+  for (let i = 0; i < s.spaces; i++) { const X = slotX(i) - S / 2 + 1.5, z = S - 3; rect(X, hy, z, hh - 3, 8, fill(hy, hy + hh, '#27336b', '#3d4c8f')); rect(X, hy, z, 7, [8, 8, 0, 0], 'rgba(8,10,40,.3)');
+    b.fillStyle = 'rgba(190,206,255,.2)'; b.font = `700 ${S * .5}px Fredoka,sans-serif`; b.textAlign = 'center'; b.textBaseline = 'middle'; b.fillText('P', X + z / 2, sy + S * .05) }
   kerb(end, false);
   // the railway on gravel
   const g0 = ty - S * .3, g1 = ty + S * .52; b.fillStyle = fill(g0, g1, '#a58c78', '#8b725f'); b.fillRect(0, g0, W, g1 - g0); speck(0, g0, W, g1 - g0, W * (g1 - g0) / 14, 'rgba(255,240,220,.35)', 'rgba(60,34,20,.3)');
