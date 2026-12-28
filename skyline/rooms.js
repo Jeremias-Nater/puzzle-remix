@@ -2,7 +2,7 @@
 // Rooms are drawn as instances: one geometry (G, or LOW when the tower is small on the screen) for all rooms of a tower.
 import * as THREE from './three.js';
 import {mergeGeometries,toCreasedNormals,RoundedBoxGeometry} from './three.js';
-import {PER,RING} from './rules.js';
+import {PER,RING,opens} from './rules.js';
 export const rnd=n=>{let x=Math.imul(n+11,2654435761)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;return((x^x>>>13)>>>0)/2**32};
 export const FH=.86,STEP=Math.PI*2/RING,R=2,RISE=FH/RING,HT=PER*RISE+FH,BASE=1.08;
 const SHAPE=[h=>1.12-.3*h,h=>1+.13*Math.cos(h*Math.PI*2),h=>.86+.3*Math.sin(h*Math.PI*.92+.15),h=>1.02,h=>1.18-.42*h*h];
@@ -70,13 +70,15 @@ export const G={
  vial:mergeGeometries([paint(at(new THREE.CapsuleGeometry(.185,.2,6,16),0,-.06,0),'#fff'),paint(at(cyl(.186,.186,.14,18),0,.13,0),'#f2fbff'),paint(at(tor(.18,.035,7,20),0,.215,0,Math.PI/2),'#fff'),...[-1,1].flatMap(q=>[dome(q*.07,-.02,.172,.034,'#241335'),dome(q*.07+.01,-.005,.2,.011,'#fff')]),paint(at(new THREE.TorusGeometry(.036,.011,5,8,Math.PI),0,-.065,.18,0,0,Math.PI),'#241335')]),
  cork:paint(at(cyl(.14,.12,.13,14),0,.27,0),'#d9a066'),
  car:carG,
+ // a pixel picture on its board; the plane takes its picture from skyline.js
+ board:mergeGeometries([paint(at(rbox(.62,.62,.06,.03),0,0,-.035),'#fff'),paint(at(new THREE.BoxGeometry(.565,.565,.01),0,0,-.002),'#17112e')]),pic:(()=>{const g=new THREE.PlaneGeometry(.54,.54).toNonIndexed(),uv=g.attributes.uv.clone();return at(paint(g,'#fff').setAttribute('uv',uv),0,0,.006)})(),
  // shops: an awning in the shop's colour with white stripes, and a round sign at the side
  awnC:mergeGeometries([-2,0,2].map(q=>strip(q))),awnW:mergeGeometries([-1,1].map(q=>strip(q))),deck:sec(1.2,1.84,STEP/2-.03,.03,FH-.015,'#fff',0,4),
  pot:mergeGeometries([paint(at(cyl(.11,.085,.13,10),0,.065,0),'#f3e3cf'),dome(0,.2,0,.125,'#58b866'),dome(.07,.25,.03,.07,'#74cf74'),dome(-.05,.28,.03,.035,'#ff8fb8'),dome(.05,.3,-.02,.03,'#ffd34f')]),
  ...Object.fromEntries(SIGN.map((g,i)=>['sign'+i,mergeGeometries([stick(0,.13,-.02,.012,.1,'#5b4a68'),paint(at(cyl(.15,.15,.035,22),0,0,-.03,Math.PI/2),'#fffaf0'),paint(at(tor(.15,.018,6,24),0,0,-.015),'#5b4a68'),...g])]))};
 // the same pieces with few triangles, for when the tower is small on the screen
 const bx=(x,y,z,w,h,d,c)=>paint(at(new THREE.BoxGeometry(w,h,d),x,y,z),c),sl=(a,b,h,y,c)=>sec(a,b,FULL,h,y,c,0,2);
-export const LOW={frame:mergeGeometries([sl(1.05,R,FLOOR,0,'#dcdcdc'),sl(1.05,R+.05,.17,FH-.18,'#fff')]),bead:paint(sph(1,5,4),'#fff'),postL:post(-1,0,1),postR:post(1,0,1),wall:shade(sl(1.4,1.52,FH-.24,.1,'#fff')),
+export const LOW={board:bx(0,0,-.035,.62,.62,.06,'#fff'),frame:mergeGeometries([sl(1.05,R,FLOOR,0,'#dcdcdc'),sl(1.05,R+.05,.17,FH-.18,'#fff')]),bead:paint(sph(1,5,4),'#fff'),postL:post(-1,0,1),postR:post(1,0,1),wall:shade(sl(1.4,1.52,FH-.24,.1,'#fff')),
  dec0:mergeGeometries([sl(1.45,1.92,.09,FLOOR-.03,'#5dbb63'),sl(1.45,1.85,.06,.62,'#5dbb63')]),dec1:sl(1.45,R+.35,.1,FLOOR-.04,'#8ed376'),dec2:sl(1.45,R+.07,.08,FLOOR-.02,'#fdf6ff'),dec3:mergeGeometries([sl(1.45,R+.31,.1,FLOOR-.04,'#565d78'),sl(R+.31,R+.35,.1,FLOOR-.04,'#c3cada')]),dec4:sl(1.45,R-.03,.57,.12,'#dd9b58'),
  gate:bx(.4,.45,R+.2,.06,.5,.06,'#ff9db0'),head:mergeGeometries([paint(at(sph(.27,9,6),0,0,0,0,0,0,[1.12,.96,.9]),'#fff'),bx(-.08,.07,.25,.08,.1,.06,'#1d1430'),bx(.17,.07,.23,.08,.1,.06,'#1d1430')]),
  pipe:(()=>{const g=new THREE.TorusGeometry(R+.02,.06,4,2,STEP);g.rotateX(Math.PI/2);g.rotateY(Math.PI/2-STEP/2);const p=g.attributes.position;let x=0,z=0;for(let i=0;i<p.count;i++){x+=p.getX(i);z+=p.getZ(i)}return slope(paint(g.rotateY(-Math.atan2(x,z)),'#fff'))})(),
@@ -88,7 +90,7 @@ export const LOW={frame:mergeGeometries([sl(1.05,R,FLOOR,0,'#dcdcdc'),sl(1.05,R+
  car:mergeGeometries([bx(0,.2,0,.74,.19,.36,'#fff'),bx(-.04,.35,0,.4,.14,.3,'#3d4f72'),bx(-.04,.44,0,.36,.05,.29,'#fff'),bx(0,.09,0,.58,.12,.38,'#2a2235')])};
 export const CAST=/^(frame|bead|head|house|tree|car|hole|dec1|dec3|fig\w+)$/;
 export const SIGNS=SIGN.length,AWN=['#f0506e','#3fa7e0','#ffb52e','#46b98a','#9a6fe0','#ff7f4d','#e868a8'];
-export const CAP={awnC:60,awnW:60,deck:RING,pot:RING,plankA:PER,plankB:PER,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,postR:PER+1,wall:PER+1,dec0:PER+1,dec1:PER+1,dec2:PER+1,dec3:PER+1,dec4:PER+1,gate:PER,bead:PER*14,head:PER,pipe:PER,screw:PER,hole:PER,house:PER,tree:PER,berry:200,vial:PER,cork:200,car:PER};
+export const CAP={board:PER,pic:PER,awnC:60,awnW:60,deck:RING,pot:RING,plankA:PER,plankB:PER,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,postR:PER+1,wall:PER+1,dec0:PER+1,dec1:PER+1,dec2:PER+1,dec3:PER+1,dec4:PER+1,gate:PER,bead:PER*14,head:PER,pipe:PER,screw:PER,hole:PER,house:PER,tree:PER,berry:200,vial:PER,cork:200,car:PER};
 // roofs stand on y=0, about 4 high
 const coil=[];for(let i=0;i<70;i++){const u=i/69,a=u*Math.PI*5.2,r=1.35*(1-u*.72);coil.push(paint(at(sph(.42-.1*u,12,9),Math.sin(a)*r,.4+u*2.3,Math.cos(a)*r),i%8<4?'#8fdc4e':'#ffd23f'))}
 {const h=mergeGeometries([paint(sph(.27,18,14),'#8fdc4e'),...eyes(0,.09,.2,1.1,.12)]);coil.push(at(h,0,3.05,.35,0,0,0,2.2))}
@@ -109,7 +111,8 @@ export const ALIAS={parking:'car'}; // games whose id is not the name of their r
 export const RUN=[n=>({en:`Your snake is ${n} levels long`,de:`Deine Schlange ist ${n} Level lang`}),n=>({en:`Your street is ${n} levels long`,de:`Deine Strasse ist ${n} Level lang`}),n=>({en:`${n} tubes on one pipe`,de:`${n} Gläser an einem Rohr`}),n=>({en:`${n} cars in the queue`,de:`${n} Autos in der Schlange`}),n=>({en:`${n} screws in one plank`,de:`${n} Schrauben in einem Brett`})];
 const ROWS={}; // kinds with other figures in the rooms before the last one of a run, and how many
 // A game can bring its own room: {wall, decor, figure, low, roof, row}, see AGENTS.md. Only figure is needed. It returns the room's number
-export const addRoom=({wall:c='#b9a7d6',decor,figure,low,roof,row})=>{const a=ROOM.length;ROOM.push(c);G['dec'+a]=decor||sl(1.45,R+.07,.08,FLOOR-.02,'#f3ecff');LOW['dec'+a]=sl(1.45,R+.07,.08,FLOOR-.02,'#f3ecff');G['fig'+a]=figure;LOW['fig'+a]=low||figure;CAP['dec'+a]=CAP['fig'+a]=PER+1;
+export const PICS={}; // kinds with a picture for every level: how to load them
+export const addRoom=({wall:c='#b9a7d6',decor,figure,low,roof,row,pictures})=>{const a=ROOM.length;if(pictures)PICS[a]=pictures;ROOM.push(c);G['dec'+a]=decor||sl(1.45,R+.07,.08,FLOOR-.02,'#f3ecff');LOW['dec'+a]=sl(1.45,R+.07,.08,FLOOR-.02,'#f3ecff');G['fig'+a]=figure;LOW['fig'+a]=low||figure;CAP['dec'+a]=CAP['fig'+a]=PER+1;
  if(row?.length){ROWS[a]=row.length;row.forEach((x,i)=>{const n='fig'+a+'r'+i;G[n]=x.figure;LOW[n]=x.low||x.figure;CAP[n]=PER})}
 
  ROOF[a]=roof||at(figure.clone(),0,0,0,0,0,0,5);ROOF[a].computeBoundingSphere();return a};
@@ -121,8 +124,8 @@ export const arcade=color=>{const m=(w,h,d,x,y,z,c,b=.03,rx=0)=>paint(at(rbox(w,
 export const TOOLS={THREE,mergeGeometries,paint,at,sph,cyl,tor,rbox,dome,stick,sec,rnd,R,FLOOR,FULL};
 
 /* ---- the figures of a run of rooms ---- */
-// a: the kind; white and steel: these colours as they look at this hour; l to e the first and last room of the run; n rooms stand; o the number of the tower's first room; pop: 0 to 1 while the last one jumps out
-export const figures=({put,T,C,a,l,e,n,o,t,pop,white,steel})=>{const id=o+l;
+// a: the kind; white and steel: these colours as they look at this hour; l to e the first and last room of the run; n rooms stand; pic: the picture of a room, if it has one; o the number of the tower's first room; pop: 0 to 1 while the last one jumps out
+export const figures=({put,T,C,a,l,e,n,o,t,pop,white,steel,pic})=>{const id=o+l;
   if(a===0){const cs=FIG[0].filter((_,i)=>i!==[2,0,9,3,9][t%5]),col=cs[Math.floor(rnd(id)*cs.length)],end=e===n-1?(e===l?l-.3+.52*pop:e-.78+pop):e+.22;const pt=u=>{const y=BASE+u*RISE+FH/2;return[u*STEP,R*wide(t,y)-.02+.09*Math.cos(u*Math.PI*2+rnd(id)*6),y-.015+.1*Math.sin(u*Math.PI*2+rnd(id)*6)]};
    for(let u=l-.33,i=0;u<end;u+=.075,i++){const[g,r,y]=pt(u);put(T,'bead',g,r,y,Math.min(.165,.09+i*.02)*(1+.09*(i%4===0)),i%8<4?col:C.clone().set(col).multiplyScalar(.86))}const[g,r,y]=pt(end);put(T,'head',g,r+.1,y+.02,e===n-1&&e===l?Math.max(.01,Math.min(1.1,pop*1.2)):1.05,col)}
   else for(let q=Math.max(l,T.lo);q<=Math.min(e,T.hi);q++){const z=BASE+q*RISE,w=wide(t,z+.3),r=R*w,g=q*STEP,last=q===n-1,p=last?Math.max(.001,pop):1,k=o+q;
@@ -130,7 +133,9 @@ export const figures=({put,T,C,a,l,e,n,o,t,pop,white,steel})=>{const id=o+l;
    if(a===2){const c=FIG[2][Math.floor(rnd(id)*5)];if(q>l||e>l)put(T,'pipe',g,0,z+.37,w,white,1);put(T,'vial',g,r+.03,z+.44,p*1.02,c);if(q===e)put(T,'cork',g,r+.03,z+.44,p,'#fff')}
    if(a===3){put(T,'car',g,r+.04,z+.19,p*1.02,FIG[3][k%6]);if(q===e)put(T,'gate',g,0,z,w,'#fff',p)}
    if(a===4){put(T,q%2?'plankA':'plankB',g,r-.07+.03*(q%2),z+.4,p,BOARD[(k+id)%5]);put(T,'screw',g,r-.01,z+.4,p*.74,steel)}
-   if(a>4)put(T,'fig'+a+(q<e&&ROWS[a]?'r'+k%ROWS[a]:''),g,r-.12,z+.19,p*1.1,'#fff')}
+   if(a>4){const f='fig'+a+(q<e&&ROWS[a]?'r'+k%ROWS[a]:''),c=pic(k,last);
+    if(c){const shop=opens(k+1),s=shop?.8:1,h=g+(shop?.085:-.045),y=z+(shop?.42:.475);put(T,'board',h,r+.13,y,s,'#efe9ff');put(T,'pic',h,r+.13,y,s,c);if(!shop)put(T,f,g+.185,r+.2,z+.19,p*.5,'#fff')}
+    else put(T,f,g,r-.12,z+.19,p*1.1,'#fff')}}
 };
 
 /* ---- people ---- */
