@@ -4,7 +4,8 @@ import {fresh, isPaused, active, rest, goTo, pick, following, other, advance} fr
 import {isDE, say, load, save, $} from './base.js';
 import {prices} from './prices.js';
 import {setupInstall} from './install.js';
-import {shops, people, rank, rooms, pack, unpack} from './skyline/rules.js';
+import {shops, people, rank, rooms, pack, unpack, isNight} from './skyline/rules.js';
+document.body.classList.toggle('night', isNight()); // the plain sky until the skyline is there
 const T = {
   play: {en: 'Play', de: 'Spielen'}, resume: {en: 'Continue', de: 'Weiterspielen'}, level: {en: 'Level {0}', de: 'Level {0}'},
   resting: {en: 'On a break', de: 'Macht Pause'}, rests: {en: '{0} takes a break.', de: '{0} macht Pause.'}, undo: {en: 'Undo', de: 'Rückgängig'},
@@ -32,14 +33,12 @@ const again = () => ids.includes(state.played) && !isPaused(state, state.played)
 const nextAlt = id => following(state, active(state, ids), state.alt, id) || following(state, ids, id, id);
 function drawNext() {
   const id = again(), name = say(byId(id).name), level = t('level', state.number + 1); let {alt} = state; if (alt === id || !ids.includes(alt) || isPaused(state, alt)) alt = state.alt = nextAlt(id);
-  const plain = live(id) || !state.played; $('play').dataset.id = id; $('play').firstElementChild.textContent = plain ? t(live(id) ? 'resume' : 'play') : t('same', name); $('play').lastElementChild.textContent = plain ? level + ' · ' + name : level;
+  const plain = live(id) || !state.played, big = $('play'); big.dataset.id = id; big.querySelector('img').src = byId(id).path + '/' + byId(id).cover; big.querySelector('b').textContent = plain ? t(live(id) ? 'resume' : 'play') : t('same', name); big.querySelector('small').textContent = plain ? level + ' · ' + name : level;
   $('alt').hidden = !alt; if (!alt) return; const g = byId(alt), line = isPaused(state, alt) ? t('resting') : live(alt) ? t('open') : '';
   $('other').dataset.id = alt; $('other').firstChild.src = g.path + '/' + g.cover; $('other').lastChild.innerHTML = '<small></small><b></b>'; $('other').querySelector('small').textContent = t('change') + (line ? ' · ' + line : ''); $('other').querySelector('b').textContent = say(g.name);
 }
 function drawShops(n) { const k = shops(n); $('t-shops').textContent = k ? k > 1 ? t('shops', k) : t('shop') : '' }
 function drawHome() {
-  const now = again(), rest = active(state, ids).filter(id => id !== now).slice(0, 4), show = [...rest.slice(0, rest.length >> 1), now, ...rest.slice(rest.length >> 1)], mid = show.indexOf(now);
-  $('fan').innerHTML = show.map((id, i) => `<img src="${byId(id).path}/${byId(id).cover}" alt="" style="--k:${i - (show.length === 2 ? .5 : mid)};z-index:${9 - Math.abs(i - mid)}${i === mid ? ';--s:1' : ''}">`).join('');
   purse(coins); folk(people(tower.length)); $('title').className = tower.length ? 'off' : ''; $('folk').hidden = !tower.length; drawShops(tower.length); drawNext();
   $('b-snd').innerHTML = I(sound ? '<path d="M4 10v4h4l5 4V6l-5 4zM16.500 9a4 4 0 0 1 0 6"/>' : '<path d="M4 10v4h4l5 4V6l-5 4zM17 10l4 4M21 10l-4 4"/>'); $('b-snd').ariaLabel = t('sound'); $('b-snd').ariaPressed = sound;
   $('b-vib').hidden = !navigator.vibrate || !navigator.maxTouchPoints; $('b-vib').innerHTML = I('<rect x="8" y="4" width="8" height="16" rx="2"/>' + (vib ? '<path d="M4.500 9v6M19.500 9v6"/>' : '<path d="M4 4l16 16"/>')); $('b-vib').ariaLabel = t('vib'); $('b-vib').ariaPressed = vib;
@@ -54,7 +53,7 @@ function note(text, undo) { // with undo it stays longer and has a button
   if (undo) $('note').lastChild.onclick = () => { noNote(); undo() }; clearTimeout(noteTimer); noteTimer = setTimeout(noNote, undo ? 9000 : 3500);
 }
 
-/* ---------- the skyline behind the menu and between levels (skyline/). Without it, e.g. without WebGL, a card and a wipe do its job ---------- */
+/* ---------- the skyline behind the menu and between levels (skyline/). Until it is there, or without WebGL, the menu shows the plain sky and a wipe leads to the level ---------- */
 let sky = null, due = 0; // due: coins still flying
 const each = (s, f) => document.querySelectorAll(s).forEach(f), pause = ms => new Promise(r => setTimeout(r, ms)), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COIN = document.querySelector('.coins svg').outerHTML, purseAt = document.querySelector('.coins');
@@ -71,7 +70,7 @@ function flyCoin(x, y, value, i) {
   e.animate([{transform: `translate(${x - 14}px,${y - 14}px) scale(0)`}, {transform: `translate(${x - 14 + (Math.random() - .5) * 60}px,${y - 50 - Math.random() * 50}px) scale(1.15)`, offset: .35, easing: 'cubic-bezier(.6,0,.8,.5)'}, {transform: `translate(${to.left + 9}px,${to.top + 9}px) scale(.9)`}], {duration: 900, delay: i * 75, easing: 'cubic-bezier(.2,.8,.4,1)', fill: 'both'}).onfinish = land;
 }
 let sayTimer = 0; const tellCity = x => { if ($('home').hidden) return; $('say').textContent = say(x); $('say').className = 'on'; clearTimeout(sayTimer); sayTimer = setTimeout(() => $('say').className = '', 2800) };
-const PADS = [150, 172]; // what the menu covers of the screen, at the top and at the bottom
+const PADS = [150, 178]; // what the menu covers of the screen, at the top and at the bottom
 const cityMenu = () => { if (sky) { sky.menu(...PADS); $('sky').hidden = false } };
 (async () => {
   try {

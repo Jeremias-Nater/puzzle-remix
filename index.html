@@ -36,12 +36,10 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 #hands{position:absolute;inset:0;width:auto!important;touch-action:none}#home>:where(:not(#hands)){position:relative;pointer-events:none}#home button{pointer-events:auto}
 #next{margin-top:auto!important;display:grid;gap:10px;transition:.3s cubic-bezier(.2,1.4,.4,1)}#next.off{opacity:0;transform:translateY(40px)}#next.off button{pointer-events:none}
 #alt{display:flex;gap:8px}#alt button{min-height:56px;border-radius:20px;background:var(--glass);color:var(--on);font-size:18px;font-weight:600;line-height:1.2}#other{flex:1;display:flex;align-items:center;gap:12px;padding:6px 14px 6px 8px;text-align:left}#other img{width:33px;height:44px;border-radius:9px;object-fit:cover;flex:none}#other small{display:block;font-size:14px;font-weight:500;line-height:1.1}
-.big{display:block;width:100%;min-height:66px;padding:8px 20px;border-radius:22px;background:var(--hot);color:#fff;font-size:clamp(20px,6.2vw,25px);font-weight:700;line-height:1.15}.big small{display:block;font-size:15px;font-weight:500}.big:active,#alt button:active{transform:scale(.98)}
-#say{position:fixed;left:16px;right:16px;bottom:calc(var(--b) + 172px);margin:auto;width:fit-content;max-width:360px;padding:9px 16px;border-radius:16px;background:var(--glass);color:var(--on);font-weight:600;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:4}#say.on{opacity:1}
+.big{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:8px 14px 8px 8px;text-align:left;border-radius:22px;background:var(--hot);color:#fff;font-size:clamp(18px,5.4vw,23px);font-weight:700;line-height:1.15}.big b,.big small{display:block;font-weight:inherit}.big small{font-size:15px;font-weight:500}.big img{width:42px;height:56px;border-radius:12px;object-fit:cover;flex:none}.big:active,#alt button:active{transform:scale(.98)}
+#say{position:fixed;left:16px;right:16px;bottom:calc(var(--b) + 178px);margin:auto;width:fit-content;max-width:360px;padding:9px 16px;border-radius:16px;background:var(--glass);color:var(--on);font-weight:600;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:4}#say.on{opacity:1}
 #home[hidden]~#rank{display:none}#rank{position:fixed;inset:25% 0 auto;text-align:center;pointer-events:none;color:#fff;font-weight:600;opacity:0;z-index:4}#rank b{display:block;font-size:clamp(34px,15vw,64px);line-height:1.05;-webkit-text-stroke:10px #f0386b;paint-order:stroke fill}#rank span{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:14px;background:var(--glass);color:var(--on)}
 #home>h1.off{position:absolute;opacity:0;pointer-events:none}h1{flex:none;color:var(--on);margin:14px auto 0;text-align:center;white-space:nowrap;font-size:clamp(38px,13.2vw,72px);font-weight:700;line-height:.86;letter-spacing:-.01em}
-#fan{position:relative;flex:1;max-height:270px;margin-block:14px}.city #fan{display:none}
-#fan img{position:absolute;left:50%;top:50%;height:88%;aspect-ratio:3/4;border-radius:22px;border:6px solid #fff;transform:translate(-50%,-50%) translate(calc(var(--k)*46%),calc(var(--k)*var(--k)*5%)) rotate(calc(var(--k)*11deg)) scale(var(--s,.9));transition:transform .4s cubic-bezier(.2,1.3,.4,1)}
 h2{margin-block:0;font-size:24px;line-height:1.2;font-weight:700}
 #install button{min-height:50px;border-radius:16px;background:var(--fill);font-weight:600}
 #install{position:fixed;inset:0;z-index:9;display:grid;overflow:auto;padding:calc(var(--t) + 16px) 16px calc(var(--b) + 16px);background:rgba(40,10,55,.6)}
@@ -56,10 +54,9 @@ h2{margin-block:0;font-size:24px;line-height:1.2;font-weight:700}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--ink)}
 #stage{position:absolute;inset:0;pointer-events:none}#stage iframe{pointer-events:auto}iframe.wait{visibility:hidden}iframe.park{display:none}
 #note{position:fixed;inset:auto 16px calc(var(--b) + 20px);margin:auto;width:fit-content;max-width:360px;padding:12px 18px;border-radius:16px;background:var(--ink);color:#fff;text-align:center;z-index:9;display:flex;align-items:center;gap:12px;line-height:1.25}
-#note.up{bottom:calc(var(--b) + 104px)}#note.home{bottom:calc(var(--b) + 164px)}#note button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:#ffd23f;color:var(--ink);font-weight:600}#note:has(button){padding:8px 8px 8px 16px;text-align:left}
+#note.up{bottom:calc(var(--b) + 104px)}#note.home{bottom:calc(var(--b) + 170px)}#note button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:#ffd23f;color:var(--ink);font-weight:600}#note:has(button){padding:8px 8px 8px 16px;text-align:left}
 body:has(#stage iframe.moving) #stage iframe{pointer-events:none}#wipe{position:fixed;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none;background:var(--bg);opacity:0;transition:opacity .16s}
 #wipe.on{opacity:1;pointer-events:auto}#wipe.on img{animation:wait 1s 1.5s ease-in-out infinite alternate}@keyframes wait{to{transform:rotate(4deg) scale(.94)}}#wipe img{height:min(46vh,340px);border-radius:24px;border:6px solid #fff;transform:rotate(-4deg)}
-@media (max-height:520px){#fan{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -69,8 +66,7 @@ body:has(#stage iframe.moving) #stage iframe{pointer-events:none}#wipe{position:
   <div class="bar"><button id="b-snd"></button><button id="b-vib" hidden></button><button id="b-inst" hidden></button><div class="coins"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e39a12"/><circle cx="12" cy="11.300" r="10" fill="#ffd23f"/><circle cx="12" cy="11.300" r="7" fill="none" stroke="#e39a12" stroke-width="1.600"/><path d="M12 7.200l1.300 2.700 2.900.4-2.100 2 .5 2.900-2.600-1.400-2.600 1.400.5-2.900-2.100-2 2.900-.4z" fill="#e39a12"/></svg><b></b></div></div>
   <h1 id="title">Puzzle Remix</h1>
   <div class="folk" id="folk"><b></b><span></span><div id="t-shops"></div></div>
-  <div id="fan" aria-hidden="true"></div>
-  <div id="next"><div id="alt"><button id="other"><img alt=""><span></span></button></div><button id="play" class="big"><span></span><small></small></button></div>
+  <div id="next"><div id="alt"><button id="other"><img alt=""><span></span></button></div><button id="play" class="big"><img alt=""><span><b></b><small></small></span></button></div>
 </main>
 <div id="say" role="status"></div>
 <div id="rank" role="status"><b></b><span></span></div>

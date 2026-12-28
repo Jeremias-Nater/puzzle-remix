@@ -67,7 +67,7 @@ async function menu(city) {
   await visit(); await shot('first'); await choose('two'); f = await frame(); assert.equal((await st()).current, 'two');
   // a power-up, the win, and more of the same
   await f.tap('#powers [data-p]'); await wait(100); assert.equal(await coins(), 50); await win(); assert.equal(await coins(), 90); await shot('won'); 
-  let offered = ''; for (let i = 0; i < 3; i++) { const o = await p.getAttribute('#other', 'data-id'); assert(o !== 'two' && o !== offered, 'the other game changes'); offered = o; assert.equal(await p.textContent('#play span'), 'Nochmal Game two'); await same(); assert.equal((await st()).current, 'two'); await win() } const asked = await st(); assert(asked.current !== 'two' && asked.number === 4); await next();
+  let offered = ''; for (let i = 0; i < 3; i++) { const o = await p.getAttribute('#other', 'data-id'); assert(o !== 'two' && o !== offered, 'the other game changes'); offered = o; assert.equal(await p.textContent('#play b'), 'Nochmal Game two'); await same(); assert.equal((await st()).current, 'two'); await win() } const asked = await st(); assert(asked.current !== 'two' && asked.number === 4); await next();
   // skip: asked first, paid once, even when tapped twice; and not at all after a win
   let c = await coins(), n = (await st()).number; await f.tap('#k-skip'); await shot('skip'); await f.evaluate(() => { const b = document.getElementById('k-doskip'); b.click(); b.click() }); await wait(700); f = await frame(); assert.equal(await coins(), c - 60); assert.equal((await st()).number, n + 1);
   c = await coins(); await pop(); await f.evaluate(() => { document.getElementById('k-skip')?.click(); document.getElementById('k-doskip')?.click() }); await win(); assert.equal(await coins(), c + 40 + S.shops(wins)); assert.equal((await st()).number, n + 2);
@@ -77,7 +77,7 @@ async function menu(city) {
   await p.goBack(); await wait(200); assert(await visible(), 'back button'); await choose('one'); f = await frame(); assert.equal(await f.evaluate(() => self.mark), 1); assert.equal(await f.textContent('#k-coins b'), String(c + 40 + S.shops(wins))); await win();
   // home while the win is still being shown
   await next(); c = await coins(); await pop(); wins++; await f.tap('#k-home'); await wait(300); assert.equal(await p.textContent('.coins b'), String(c + 40 + S.shops(wins)));
-  assert.equal(S.unpack(await p.evaluate(() => localStorage['remix-tower'])).length, wins); assert.equal((await p.textContent('#folk b')).replace(/\D/g, ''), String(S.people(wins))); if (city) assert.equal(await p.evaluate(() => skyline.won), wins); assert.match(await p.textContent('#play span'), /^Nochmal/);
+  assert.equal(S.unpack(await p.evaluate(() => localStorage['remix-tower'])).length, wins); assert.equal((await p.textContent('#folk b')).replace(/\D/g, ''), String(S.people(wins))); if (city) assert.equal(await p.evaluate(() => skyline.won), wins); assert.match(await p.textContent('#play b'), /^Nochmal/);
   // restart needs two taps
   await menuTap('#play'); f = await frame(); const s = await f.evaluate(() => self.test.next()); await p.touchscreen.tap(...s); const left = () => f.evaluate(() => self.test.left()), rest = await left(); await f.tap('#k-again'); assert.equal(await left(), rest); await f.tap('#k-again'); assert.equal(await left(), rest + 1); await p.goBack(); await wait(400);
   // a hard level is marked and pays more; three failed tries make skipping free, also without coins; quick restarts don't count

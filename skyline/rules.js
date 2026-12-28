@@ -19,3 +19,7 @@ export function rooms(list, wins) {
 // saved as {"games": ["snake", "hole"], "rooms": "0101"}: one character per room
 export const pack = list => { const games = [...new Set(list)]; return JSON.stringify({games, rooms: list.map(id => String.fromCharCode(48 + games.indexOf(id))).join('')}) };
 export const unpack = text => { try { const {games, rooms} = JSON.parse(text); return [...rooms].map(c => games[c.charCodeAt(0) - 48]).filter(Boolean) } catch (e) { return [] } };
+// sunrise and sunset for today, for central Europe
+export const sunTimes=()=>{const d=new Date(),y=d.getFullYear(),n=(d-new Date(y,0,0))/864e5,dec=-.409*Math.cos(2*Math.PI*(n+10)/365),h=Math.acos(-Math.tan(.822)*Math.tan(dec))*12/Math.PI,off=m=>new Date(y,m,1).getTimezoneOffset(),noon=12.45+(d.getTimezoneOffset()<Math.max(off(0),off(6))?1:0);return[noon-h,noon+h]};
+// dark enough for the night look, .55 hours after sunset; the menu asks before the skyline is there
+export const isNight = (d = new Date()) => { const h = d.getHours() + d.getMinutes() / 60, [a, b] = sunTimes(); return Math.min(h - a, b - h) < -.55 };
