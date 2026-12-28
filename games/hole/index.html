@@ -14,6 +14,9 @@
 #steps{display:flex;background:var(--panel);border-radius:14px;padding:3px 8px;gap:2px}
 #steps i{width:30px;height:30px;border-radius:10px;opacity:.5;display:block}#steps img{width:100%;height:100%;display:block}
 #steps i.on{opacity:1}#steps i.cur{opacity:1;background:var(--line)}
+#heat{width:150px;height:8px;border-radius:4px;background:var(--panel);overflow:hidden}#heat u{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff7a29);transform:scaleX(0);transform-origin:0 0}
+#wild{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 70px 14px #ff8a1f}#wild.on{opacity:.8}
+#combo{position:fixed;left:0;right:0;top:calc(50% - 128px);text-align:center;font-weight:700;line-height:1;pointer-events:none;opacity:0;-webkit-text-stroke:6px var(--bg);paint-order:stroke fill}#combo.go{animation:combo .8s both}
 #power{position:fixed;left:12px;bottom:calc(var(--b) + 106px);display:grid;gap:8px;pointer-events:none}
 #power div{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:14px;padding:3px 12px 3px 4px}
 #power img{width:36px;height:36px}#power i{display:block;height:8px;width:60px;border-radius:4px;background:var(--line);overflow:hidden}#power u{display:block;height:100%;background:var(--go);transform-origin:0 0}
@@ -22,6 +25,7 @@
 #shout.go{animation:shout 1.25s both}#shout div{display:flex}#shout img{width:66px;height:66px}
 #stick{position:fixed;left:0;top:0;width:104px;height:104px;margin:-52px;border-radius:50%;border:3px solid rgba(255,255,255,.4);background:rgba(20,10,40,.14);pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(255,255,255,.75)}
+@keyframes combo{0%{transform:scale(.6);opacity:1}18%{transform:scale(1.2)}30%{transform:none;opacity:1}100%{opacity:0;transform:translateY(-16px)}}
 @keyframes shout{0%{transform:scale(.3);opacity:0}18%{transform:scale(1.12);opacity:1}28%,75%{transform:none;opacity:1}100%{transform:translateY(-30px);opacity:0}}
 </style>
 </head><body><script type="module" src="game.js"></script></body></html>
