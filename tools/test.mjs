@@ -28,6 +28,9 @@ assert.deepEqual([1, 2, 30, 100, 300, 1000].map(S.shops), [0, 1, 10, 20, 37, 95]
   for (let n = 0; n < 5000; n++) { const p = prices(n), q = prices(n + 1), l = [...BASE.map(x => p[x]), p.skip, p.rest], win = 30 + S.shops(n); assert(l.every((x, i) => x % 5 === 0 && (!i || x > l[i - 1]))); for (const k in p) assert([0, 5, 10].includes(q[k] - p[k])); assert(p.skip / win >= 1 && p.skip / win <= 2.5) } }
 // no game reaches outside its folder
 for (const id of ids) { const p = 'games/' + id; assert(existsSync(root + p + '/kit.js')); for (const f of readdirSync(root + p, {recursive: true})) if (/\.(js|html|css)$/.test(f)) assert(!/(from|src=|href=|fetch\(|url\()\s*["'(]?(\.\.\/\.\.|\/|https?:)/.test(readFileSync(root + p + '/' + f, 'utf8')), p + '/' + f) }
+// German and English: no text without German, no "ß", and only base.js and the kit decide the language
+{ const dirs = ['', 'kit/', 'skyline/', ...ids.map(id => 'games/' + id + '/')], files = dirs.flatMap(d => readdirSync(root + d, {recursive: d.startsWith('games/')}).filter(f => /\.(js|html|json)$/.test(f) && !/three\.js$|levels\//.test(f)).map(f => d + f));
+  for (const f of files) { const s = readFileSync(root + f, 'utf8'), n = r => (s.match(r) || []).length; assert(!s.includes('ß'), 'ß in ' + f); assert.equal(n(/[{ ]"?en"?: ?['"`[]/g), n(/[, ]"?de"?: ?['"`[]/g), 'a text without its other language in ' + f); if (!/(^base|\/kit)\.js$/.test(f)) assert(!/navigator\.lang/.test(s), 'own language check in ' + f) } }
 console.log('rules ok');
 
 const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json'};
@@ -106,7 +109,17 @@ async function menu(city) {
   names.push('broken'); await p.reload(); await visit(); await choose('broken'); await wait(800); await shot('loading'); f = await frame(); assert((await st()).current !== 'broken'); await shot('broken');
   console.log('menu ok, ' + (city ? 'with' : 'without') + ' skyline'); await ctx.close(); close();
 }
+// the language of the menu and of the game in its frame, by the browser's languages or forced
+async function languages() {
+  const {url, close} = await serve(['one', 'two']);
+  for (const [list, query, want] of [[['fr-CH', 'de-AT', 'en'], '', 'de'], [['gsw-CH'], '', 'de'], [['en-GB', 'de-CH'], '', 'en'], [['fr'], '', 'en'], [['en'], '?lang=de', 'de'], [['de'], '?lang=en', 'en']]) {
+    const {ctx, p, errors, frame} = await player('lang'), of = f => f.evaluate(() => document.documentElement.lang); await ctx.addInitScript(l => Object.defineProperty(navigator, 'languages', {get: () => l}), list);
+    await p.goto(url + query + '#flat'); await p.waitForSelector('#play[data-id]'); assert.equal(await of(p), want, list + query); assert.match(await p.textContent('#play'), want === 'de' ? /^\s*Spielen/ : /^\s*Play/); await p.tap('#play'); const f = await frame();
+    assert.equal(await of(f), want, list + query + ' in the game'); assert.match(await f.textContent('#k-hint'), want === 'de' ? /Tippe auf die Punkte/ : /Tap the dots/); assert.deepEqual(errors, []); await ctx.close();
+  }
+  console.log('languages ok'); close();
+}
 // a few at a time: every page draws with the processor here, and with all games at once the tests run out of time
-const jobs = [...(only ? [] : [() => menu(1), () => menu(0)]), ...ids.map(id => () => game(id))], work = async () => { while (jobs.length) await jobs.shift()() };
+const jobs = [...(only ? [] : [() => menu(1), () => menu(0), languages]), ...ids.map(id => () => game(id))], work = async () => { while (jobs.length) await jobs.shift()() };
 try { await Promise.all(Array.from({length: Math.max(2, Math.min(4, availableParallelism() - 1))}, work)) } finally { await b.close() }
 process.exit();
