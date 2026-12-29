@@ -2,14 +2,15 @@
 // node tools/test.mjs --game <id> [screenshot folder]   one game (quick)
 import {availableParallelism} from 'node:os'; import {Worker} from 'node:worker_threads';
 import assert from 'node:assert'; import {readFileSync, readdirSync, existsSync, mkdirSync} from 'node:fs'; import {createServer} from 'node:http'; import {createRequire} from 'node:module'; import {extname} from 'node:path';
-import * as M from '../mix.js'; import * as S from '../skyline/rules.js'; import {clips} from './clips.mjs'; import {prices, BASE} from '../prices.js';
+import * as M from '../mix.js'; import * as S from '../skyline/rules.js'; import {prices, BASE} from '../prices.js';
 const root = new URL('..', import.meta.url).pathname, args = process.argv.slice(2), only = args[0] === '--game' ? args.splice(0, 2)[1] : null, shots = args[0]; if (shots) mkdirSync(shots, {recursive: true});
 const solve = {}, ids = [];
 for (const path of JSON.parse(readFileSync(root + 'games.json'))) { const {id} = JSON.parse(readFileSync(root + path + '/game.json')), T = await import(root + path + '/test.mjs'); if (only && id !== only) continue; ids.push(id); solve[id] = T.solve }
 assert(ids.length, 'no such game: ' + only);
-// the rules of every game only calculate, so each processor takes a game of its own
-{ const left = [...ids], rules = id => new Promise((ok, no) => new Worker(`import('${new URL('../games/' + id + '/test.mjs', import.meta.url)}').then(T => T.rules())`, {eval: true}).on('error', e => { console.error('rules of ' + id); no(e) }).on('exit', c => c ? no(Error('rules of ' + id)) : ok()));
-  await Promise.all(Array.from({length: Math.max(2, availableParallelism())}, async () => { while (left.length) await rules(left.shift()) })) }
+// what only calculates, each processor taking the next part: the rules of every game, and that nothing in the skyline pokes through a wall
+const worker = (name, code) => () => new Promise((ok, no) => new Worker(code, {eval: true}).on('error', e => { console.error(name); no(e) }).on('exit', c => c ? no(Error(name)) : ok())), at = f => JSON.stringify(new URL('../' + f, import.meta.url).href), PARTS = 4;
+{ const left = [...ids.map(id => worker('rules of ' + id, `import(${at('games/' + id + '/test.mjs')}).then(T => T.rules())`)), ...Array.from({length: PARTS}, (_, i) => worker('something pokes through a wall', `import(${at('tools/clips.mjs')}).then(async C => require('node:assert').deepEqual(await C.clips(${JSON.stringify(ids)}, ${i}, ${PARTS}), {}))`))];
+  await Promise.all(Array.from({length: Math.max(2, availableParallelism())}, async () => { while (left.length) await left.shift()() })) }
 { const ids = ['a', 'b', 'c'], s = M.fresh(); M.goTo(s, 'a'); const seen = []; for (let i = 0; i < 30; i++) { seen.push(s.current); M.advance(s, ids, true) }
   for (let i = 1; i < 30; i++) assert(seen[i] !== seen[i - 1]); assert(ids.every(i => seen.filter(x => x === i).length === 10));
   for (let i = 0; i < 4; i++) { M.pick(s, 'a'); assert.equal(s.current, 'a'); M.advance(s, ids, true); assert(s.current !== 'a') } // the same game again, by hand
@@ -50,7 +51,7 @@ for (const id of ids) { const p = 'games/' + id; assert(existsSync(root + p + '/
 // German and English: no text without German, no "ß", and only base.js and the kit decide the language
 { const dirs = ['', 'kit/', 'skyline/', ...ids.map(id => 'games/' + id + '/')], files = dirs.flatMap(d => readdirSync(root + d, {recursive: d.startsWith('games/')}).filter(f => /\.(js|html|json)$/.test(f) && !/three\.js$|levels\//.test(f)).map(f => d + f));
   for (const f of files) { const s = readFileSync(root + f, 'utf8'), n = r => (s.match(r) || []).length; assert(!s.includes('ß'), 'ß in ' + f); assert.equal(n(/[{ ]"?en"?: ?['"`[]/g), n(/[, ]"?de"?: ?['"`[]/g), 'a text without its other language in ' + f); if (!/(^base|\/kit)\.js$/.test(f)) assert(!/navigator\.lang/.test(s), 'own language check in ' + f) } }
-assert.deepEqual(await clips(ids), {}, 'nothing in the skyline pokes through a wall'); console.log('rules ok');
+console.log('rules ok', Math.round(performance.now() / 1000) + ' s');
 
 const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json'};
 // serves the folder below /puzzle-remix/ as GitHub Pages does. With `list`, the games are small stand-ins made from the template
