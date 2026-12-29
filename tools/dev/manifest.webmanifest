@@ -1,7 +1,7 @@
 {
   "id": "/puzzle-remix/",
-  "name": "Puzzle Remix Dev",
-  "short_name": "Remix Dev",
+  "name": "Puzzle Tower Dev",
+  "short_name": "Tower Dev",
   "description": "The newest state, for testing.",
   "start_url": "./",
   "scope": "./",

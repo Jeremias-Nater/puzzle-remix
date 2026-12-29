@@ -1,7 +1,7 @@
 {
   "id": "/puzzle-remix/",
-  "name": "Puzzle Remix",
-  "short_name": "Puzzle Remix",
+  "name": "Puzzle Tower",
+  "short_name": "Puzzle Tower",
   "description": "Every level another puzzle.",
   "start_url": "./",
   "scope": "./",

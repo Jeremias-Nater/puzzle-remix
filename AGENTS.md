@@ -32,7 +32,7 @@ No build step, no dependencies. German and English, by the phone's language.
 - Leaving a level for the menu keeps it open; it goes on where it was, also after a level of another game (the last few open levels are kept).
 - Two addresses, both straight from this repo, uploaded by themselves after a push (`.github/workflows/site.yml`):
   - https://dev.puzzle-tower.app is `main`, about a minute after a push; the `x-commit` header names the commit. Game projects push finished steps to `main` often and without asking the owner, as long as `node tools/test.mjs --game <id>` passes.
-  - https://puzzle-tower.app is `stable`, for players. Only the Puzzle Remix project moves it, to a commit of `main` that passed `node tools/test.mjs`: `git push origin <commit>:stable`. Back to an older state: a revert on `main`, then the same.
+  - https://puzzle-tower.app is `stable`, for players. Only the Puzzle Tower project moves it, to a commit of `main` that passed `node tools/test.mjs`: `git push origin <commit>:stable`. Back to an older state: a revert on `main`, then the same.
   - Both keep their own saves. The older addresses (puzzle-remix.nater-web.ch, its dev one, GitHub Pages) show the same files, send browsers to the new ones and hand their saves over; an app installed there shows a card (`move.js`).
 - Every game counts its own levels. The two buttons show the number (read from what the kit saves: `game-<id>-level`, `game-<id>-challenge-level`), and the level itself the same one. The number of rooms stands at the top, with the residents.
 - Simple comes first: few buttons, few words.
@@ -63,8 +63,8 @@ Everything a player reads comes in both, as in Swellrider.
 
 ## Who works where
 
-- A game project works only in its own `games/<id>/`: levels, rules, look, power-ups and their first prices, tests. The exception is that folder's copy of the kit (`kit.js`, `kit.css`), which the Puzzle Remix project updates with `--kit`; don't edit it. No other project touches that folder, and nothing in it may depend on another game.
-- Everything else (menu, coins, mix, `kit/`, `tools/`, `games.json`) belongs to the Puzzle Remix project. If a game needs a change there, ask that project.
+- A game project works only in its own `games/<id>/`: levels, rules, look, power-ups and their first prices, tests. The exception is that folder's copy of the kit (`kit.js`, `kit.css`), which the Puzzle Tower project updates with `--kit`; don't edit it. No other project touches that folder, and nothing in it may depend on another game.
+- Everything else (menu, coins, mix, `kit/`, `tools/`, `games.json`) belongs to the Puzzle Tower project. If a game needs a change there, ask that project.
 - Before pushing: `node tools/test.mjs --game <id>` and `git pull --rebase`. One game per commit.
 
 ## What a game has to provide
@@ -104,20 +104,20 @@ The same in every game, so that nobody gets stuck because a game becomes too har
 
 A second set of levels, all hard, for players who want more. A game without the set works as before and never offers the mode.
 
-- What a game adds: at least 1,000 levels of their own (none of them among the normal ones), `challenge: 1000` (how many) in `play({...})`, and `start(level, challenge)`: with `challenge` true it shows level `level` of this set, counted from 0. That is all. The kit and Puzzle Remix do the rest: the place in each set (the normal levels stay where they are), the mark, coins, prices, the question after a lost level.
+- What a game adds: at least 1,000 levels of their own (none of them among the normal ones), `challenge: 1000` (how many) in `play({...})`, and `start(level, challenge)`: with `challenge` true it shows level `level` of this set, counted from 0. That is all. The kit and Puzzle Tower do the rest: the place in each set (the normal levels stay where they are), the mark, coins, prices, the question after a lost level.
 - How hard: every 10th (level 10, 20, 30 ...) is super hard, all others are hard, by the shares in "How hard levels are" (about 50 % and 30 %, never under 25 %), measured in the same way and without power-ups. The kit doesn't ask `hard(level)` for them.
 - Equally hard from the first to the last; what changes is variety. The mode is offered from about level 20 on, so the first 30 use only what the normal levels up to 20 have shown. Later ones may bring in everything the game has, new things one at a time and with a hint.
 - Not longer than 3 minutes. The other rules for levels hold too: possible without power-ups, never reordered once they are out.
 - Games with a pixel picture per level (`pictures` of the room): `pictures(true)` returns the list for the challenge levels.
 - Files with these levels that are named only in code go into `offline` in `game.json`.
 - To try it alone: `/games/<id>/?challenge`. In `test.mjs`, `rules()` checks this set too, and `solve(page, frame, level, challenge)` gets `true` for it. `tools/test.mjs --game <id>` then wins the first challenge level.
-- What the player sees: after a hard level is won, Puzzle Remix offers the challenge of that game. While it is on, the game shows only these levels, a win pays 2 coins per shop (3 on a super hard one) and builds two rooms (Piggy Pixels: one). It stays on for this game while others are played. A lost level, or a restart after more than 10 seconds, ends it, unless the player pays to stay in (first price 40).
+- What the player sees: after a hard level is won, Puzzle Tower offers the challenge of that game. While it is on, the game shows only these levels, a win pays 2 coins per shop (3 on a super hard one) and builds two rooms (Piggy Pixels: one). It stays on for this game while others are played. A lost level, or a restart after more than 10 seconds, ends it, unless the player pays to stay in (first price 40).
 
 ## Power-ups and prices
 
 A game has power-ups if well-known games of its kind have them: at most three, plus one offer after a lost level (`revive`). The price goes by how much it helps, so the same help costs the same in every game. No other prices, and the same on hard levels.
 
-A game names only the first price (`price: 40`). Puzzle Remix makes it grow with the levels won and tells the game (`prices` in `start` and `pause`); the kit shows and charges it. Never write a number of coins into a text or a picture.
+A game names only the first price (`price: 40`). Puzzle Tower makes it grow with the levels won and tells the game (`prices` in `start` and `pause`); the kit shows and charges it. Never write a number of coins into a text or a picture.
 
 | First price, up to 100 wins | After 1,000 | After 4,000 | Help | Examples |
 |---|---|---|---|---|
@@ -130,10 +130,10 @@ A game names only the first price (`price: 40`). Puzzle Remix makes it grow with
 
 - Skipping a level costs 60 at first, 70 after 100 wins, 335 after 1,000 and 1,210 after 4,000. Every power-up stays below that. A new shop makes things 5 or 10 dearer at most.
 - A win pays 10 coins after 30 wins, 20 after 100, 37 after 300 and 95 after 1,000. A skip costs 6 wins after 30, and about 3.5 from 100 on.
-- A game that runs by itself, outside Puzzle Remix, has no shops: it pays 10 coins (15, 20) and keeps them in its own purse, `game-<id>-coins`.
+- A game that runs by itself, outside Puzzle Tower, has no shops: it pays 10 coins (15, 20) and keeps them in its own purse, `game-<id>-coins`.
 - A power-up that changes nothing costs nothing (`power()` returns false). One that needs a target can be called off for free.
 - Difficulty is measured without power-ups. No level may be built so that it needs one.
-- A new kind of help takes the price of the row it fits best. If none fits, ask the Puzzle Remix project.
+- A new kind of help takes the price of the row it fits best. If none fits, ask the Puzzle Tower project.
 
 ## Messages
 

@@ -1,4 +1,4 @@
-// Puzzle Remix: the menu, the coins and the order of the games. Every game runs in a frame of its own and is only spoken to
+// Puzzle Tower: the menu, the coins and the order of the games. Every game runs in a frame of its own and is only spoken to
 // by messages (list in AGENTS.md). A game that breaks can't take the others with it.
 import {fresh, isPaused, active, rest, goTo, pick, offer, less, other, advance, inMode, hardOf, offers, QUIET} from './mix.js';
 import {isDE, say, load, save, $} from './base.js';
@@ -126,7 +126,7 @@ function resetTower() {
 const HOME = 'https://puzzle-tower.app/';
 $('b-share').innerHTML = I('<circle cx="18" cy="5" r="2.700"/><circle cx="6" cy="12" r="2.700"/><circle cx="18" cy="19" r="2.700"/><path d="M8.400 10.600l7.200-4.200M8.400 13.400l7.200 4.200"/>'); $('b-share').ariaLabel = t('share');
 $('b-share').onclick = async () => {
-  if (navigator.share) try { return await navigator.share({title: 'Puzzle Remix', text: t('shareText'), url: HOME}) } catch (e) { if (e.name === 'AbortError') return } // closed again
+  if (navigator.share) try { return await navigator.share({title: 'Puzzle Tower', text: t('shareText'), url: HOME}) } catch (e) { if (e.name === 'AbortError') return } // closed again
   try { await navigator.clipboard.writeText(HOME); note(t('copied')) } catch (e) { note(HOME) }
 };
 let noteTimer = 0; const noNote = () => { $('note').hidden = true; clearTimeout(noteTimer) };
