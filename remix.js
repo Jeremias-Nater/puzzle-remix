@@ -19,7 +19,11 @@ const T = {
   calm: {en: 'End the challenge', de: 'Challenge beenden'}, calmAsk: {en: 'End the challenge?', de: 'Challenge beenden?'}, calmStay: {en: 'Stay in', de: 'Dranbleiben'}, calmOpen: {en: 'The level in progress ends too.', de: 'Das laufende Level endet auch.'},
   calmText: {en: '{0} goes on with normal levels. You keep your coins and rooms.', de: '{0} geht mit normalen Leveln weiter. Münzen und Zimmer behältst du.'},
   swap: {en: 'Suggest another game', de: 'Anderes Spiel vorschlagen'}, once: {en: 'Skip this time', de: 'Diesmal überspringen'}, less: {en: 'Show less often', de: 'Seltener zeigen'}, rarely: {en: '{0} now shows up less often.', de: '{0} kommt jetzt seltener.'},
-  sound: {en: 'Sound', de: 'Ton'}, vib: {en: 'Vibration', de: 'Vibration'},
+  sound: {en: 'Sound', de: 'Ton'}, vib: {en: 'Vibration', de: 'Vibration'}, set: {en: 'Settings', de: 'Einstellungen'}, close: {en: 'Close', de: 'Schliessen'}, resets: {en: 'Start again', de: 'Von vorne anfangen'}, cancel: {en: 'Cancel', de: 'Abbrechen'},
+  dareAt: {en: 'Challenge {0}', de: 'Challenge {0}'}, reset: {en: 'Reset', de: 'Zurücksetzen'}, resetTower: {en: 'Reset tower', de: 'Turm zurücksetzen'}, openToo: {en: 'The level in progress is lost.', de: 'Das laufende Level geht verloren.'}, final: {en: 'This can’t be undone.', de: 'Das lässt sich nicht rückgängig machen.'},
+  levelAsk: {en: 'Reset {0}?', de: '{0} zurücksetzen?'}, levelText: {en: 'You go back from level {0} to level 1. Your tower, coins and challenge stay.', de: 'Du fängst statt bei Level {0} wieder bei Level 1 an. Turm, Münzen und Challenge bleiben.'},
+  dareAsk: {en: 'Reset the challenge in {0}?', de: 'Challenge in {0} zurücksetzen?'}, dareText: {en: 'You go back from challenge level {0} to challenge level 1. Your tower, coins and normal levels stay.', de: 'Du fängst statt bei Challenge-Level {0} wieder bei Challenge-Level 1 an. Turm, Münzen und normale Level bleiben.'},
+  towerAsk: {en: 'Reset the tower?', de: 'Turm zurücksetzen?'}, towerText: {en: 'All rooms ({0}), shops and residents are lost. Your coins and the levels of the games stay.', de: 'Alle Zimmer ({0}), Läden und Bewohner gehen verloren. Münzen und die Level der Spiele bleiben.'},
   share: {en: 'Share the game', de: 'Spiel teilen'}, shareText: {en: 'Every level another puzzle, and every win builds your tower.', de: 'Jedes Level ein anderes Rätsel, und jeder Sieg baut deinen Turm.'}, copied: {en: 'Link copied', de: 'Link kopiert'},
 };
 const t = (k, a) => say(T[k]).replaceAll('{0}', a), num = n => n.toLocaleString(isDE ? 'de-CH' : 'en');
@@ -42,7 +46,7 @@ const I = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 const again = () => ids.includes(state.played) && !isPaused(state, state.played) ? state.played : state.current;
 const nextAlt = id => offer(state, active(state, ids), state.alt, id) || offer(state, ids, id, id);
 // how far a game is, as its kit saves it: normal and challenge levels are counted apart. On the buttons, and the same number in the level
-const levelOf = id => { try { return (+localStorage[`game-${id}-${inMode(state, id) ? 'challenge-' : ''}level`] || 0) + 1 } catch (e) { return 1 } }, levelText = id => t(inMode(state, id) ? 'tough' : 'level', levelOf(id));
+const levelOf = (id, dare = inMode(state, id)) => { try { return (+localStorage[`game-${id}-${dare ? 'challenge-' : ''}level`] || 0) + 1 } catch (e) { return 1 } }, levelText = id => t(inMode(state, id) ? 'tough' : 'level', levelOf(id));
 function drawNext() {
   const id = again(), name = say(byId(id).name); let {alt} = state; if (alt === id || !ids.includes(alt) || isPaused(state, alt)) alt = state.alt = nextAlt(id);
   const big = $('play'); big.dataset.id = id; big.querySelector('img').src = byId(id).path + '/' + byId(id).cover; big.querySelector('b').textContent = t(live(id) ? 'resume' : state.played ? 'next' : 'play'); big.querySelector('small').innerHTML = '<span></span> · <span></span>'; big.querySelector('small').firstChild.textContent = levelText(id); big.querySelector('small').lastChild.textContent = name; big.classList.toggle('fire', inMode(state, id)); $('calm').hidden = !inMode(state, id);
@@ -53,8 +57,6 @@ function drawNext() {
 function drawShops(n) { const k = shops(n); $('t-rooms').textContent = ' · ' + (n === 1 ? t('room') : t('rooms', num(n))); $('t-shops').textContent = k ? k > 1 ? t('shops', k) : t('shop') : '' }
 function drawHome() {
   purse(coins); folk(people(tower.length)); $('title').className = tower.length ? 'off' : ''; $('folk').hidden = !tower.length; drawShops(tower.length); drawNext();
-  $('b-snd').innerHTML = I(sound ? '<path d="M4 10v4h4l5 4V6l-5 4zM16.500 9a4 4 0 0 1 0 6"/>' : '<path d="M4 10v4h4l5 4V6l-5 4zM17 10l4 4M21 10l-4 4"/>'); $('b-snd').ariaLabel = t('sound'); $('b-snd').ariaPressed = sound;
-  $('b-vib').hidden = !navigator.vibrate || !navigator.maxTouchPoints; $('b-vib').innerHTML = I('<rect x="8" y="4" width="8" height="16" rx="2"/>' + (vib ? '<path d="M4.500 9v6M19.500 9v6"/>' : '<path d="M4 4l16 16"/>')); $('b-vib').ariaLabel = t('vib'); $('b-vib').ariaPressed = vib;
 }
 $('other').onclick = () => { sky?.wake(); pick(state, state.alt); show(state.alt) };
 $('play').onclick = () => { sky?.wake(); show(again()) };
@@ -75,8 +77,47 @@ function calm(id) {
 }
 $('calm').innerHTML = '<b class="flame"></b>' + I('<path d="M5 5l14 14M19 5L5 19"/>'); $('calm').ariaLabel = $('calm2').textContent = t('calm'); $('calm').onclick = () => calm(again()); $('calm2').onclick = () => calm(state.alt);
 addEventListener('pointerdown', e => { if (!e.target.closest?.('#choice,#swap')) choice(false) });
-$('b-snd').onclick = () => { sound = !sound; save('sound', sound ? 1 : 0); drawHome() };
-$('b-vib').onclick = () => { vib = !vib; save('vib', vib ? 1 : 0); drawHome() };
+
+/* ---------- settings: sound, vibration, and starting again ---------- */
+$('b-set').innerHTML = I('<circle cx="12" cy="12" r="3.200"/><path d="M10.300 3h3.400l.5 2.600 1.700 1 2.500-.9 1.700 2.900-2 1.700v2l2 1.700-1.700 2.900-2.500-.9-1.700 1-.5 2.600h-3.400l-.5-2.600-1.700-1-2.500.9-1.700-2.900 2-1.700v-2l-2-1.700 1.700-2.900 2.500.9 1.700-1z"/>'); $('b-set').ariaLabel = t('set');
+$('b-set').onclick = () => { choice(false); sky?.wake(); drawSet(); $('set').hidden = false; $('set').querySelector('.list').scrollTop = 0 };
+$('set').onclick = e => { if (e.target === $('set')) $('set').hidden = true };
+const AGAIN = I('<path d="M5 12a7 7 0 1 0 2.500-5.400M7 3v4h4"/>');
+function drawSet() {
+  const e = $('set'), at = e.querySelector('.list')?.scrollTop || 0, on = (id, icon, name, v) => `<button id="${id}" class="row" role="switch" aria-checked="${v}">${I(icon)}<span>${t(name)}</span><i class="knob"></i></button>`;
+  e.innerHTML = `<div class="card"><div class="head"><h2>${t('set')}</h2><button id="set-x" aria-label="${t('close')}">${I('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div><div class="list">
+    ${on('b-snd', sound ? '<path d="M4 10v4h4l5 4V6l-5 4zM16.500 9a4 4 0 0 1 0 6"/>' : '<path d="M4 10v4h4l5 4V6l-5 4zM17 10l4 4M21 10l-4 4"/>', 'sound', sound)}
+    ${navigator.vibrate && navigator.maxTouchPoints ? on('b-vib', '<rect x="8" y="4" width="8" height="16" rx="2"/>' + (vib ? '<path d="M4.500 9v6M19.500 9v6"/>' : '<path d="M4 4l16 16"/>'), 'vib', vib) : ''}
+    <h3>${t('resets')}</h3>${games.map(g => `<div class="game" data-id="${g.id}"><img alt="" src="${g.path}/${g.cover}"><b></b><div></div></div>`).join('')}
+    <button id="b-tower"${tower.length ? '' : ' disabled'}>${t('resetTower')}</button></div></div>`;
+  for (const g of games) {
+    const row = e.querySelector(`.game[data-id="${g.id}"]`); row.querySelector('b').textContent = say(g.name);
+    for (const dare of [false, true]) { // the challenge only shows once there is something to reset
+      const n = levelOf(g.id, dare); if (dare && n < 2) continue; const b = document.createElement('button'); b.innerHTML = `<span>${t(dare ? 'dareAt' : 'level', n)}</span>` + AGAIN; b.className = dare ? 'dare' : ''; b.disabled = n < 2; b.ariaLabel = `${say(g.name)}, ${t(dare ? 'dareAt' : 'level', n)}: ${t('reset')}`; b.onclick = () => resetLevel(g.id, dare, n); row.lastChild.append(b);
+    }
+  }
+  $('set-x').onclick = () => e.hidden = true; $('b-snd').onclick = () => { sound = !sound; save('sound', sound ? 1 : 0); drawSet() }; if ($('b-vib')) $('b-vib').onclick = () => { vib = !vib; save('vib', vib ? 1 : 0); drawSet() };
+  $('b-tower').onclick = resetTower; e.querySelector('.list').scrollTop = at;
+}
+// the warning before every reset
+function sure(title, text, yes, go) {
+  const e = $('sure'); e.innerHTML = '<div class="card" role="alertdialog" aria-labelledby="sure-t"><h2 id="sure-t"></h2><p></p><button class="go"></button><button></button></div>'; const [ok, no] = e.querySelectorAll('button');
+  e.querySelector('h2').textContent = title; e.querySelector('p').textContent = text + ' ' + t('final'); ok.textContent = yes; no.textContent = t('cancel'); no.onclick = () => e.hidden = true; ok.onclick = () => { e.hidden = true; if ($('next').className) home(); go(); drawSet() }; e.hidden = false; // home(): a win is still being shown
+}
+// a game or its challenge starts again at level 1. The rooms and the coins stay, and a challenge that is on stays on
+function resetLevel(id, dare, n) {
+  sure(t(dare ? 'dareAsk' : 'levelAsk', say(byId(id).name)), t(dare ? 'dareText' : 'levelText', n) + (live(id) ? ' ' + t('openToo') : ''), t('reset'), () => {
+    const f = frames.get(id), key = `game-${id}-${dare ? 'challenge-' : ''}`; if (f) close(f); // a loaded game knows its old level
+    try { for (const k of ['level', 'tries']) localStorage.removeItem(key + k) } catch (e) {}
+    if (!dare) state.hard[id] = 0; else if (state.tough[id]) state.tough[id] = 1; store(); drawNext();
+  });
+}
+// no rooms, shops and residents any more. Prices follow the rooms, so they start again too
+function resetTower() {
+  sure(t('towerAsk'), t('towerText', num(tower.length)), t('resetTower'), () => {
+    tower = []; known = {}; state.wins = {}; save('restarted', 1); store(); sky?.set(tower, known); drawHome(); cityMenu(); // restarted: see move.js
+  });
+}
 // the phone's own share menu, always with the players' address; a browser without one copies the link
 const HOME = 'https://puzzle-remix.nater-web.ch/';
 $('b-share').innerHTML = I('<circle cx="18" cy="5" r="2.700"/><circle cx="6" cy="12" r="2.700"/><circle cx="18" cy="19" r="2.700"/><path d="M8.400 10.600l7.200-4.200M8.400 13.400l7.200 4.200"/>'); $('b-share').ariaLabel = t('share');
@@ -199,14 +240,14 @@ function dare(id, hard) {
   go.onclick = () => { if (early()) return; e.hidden = true; state.mode[id] = 1; pick(state, id); store(); sky?.wake(); show(id) }; no.onclick = () => { if (early()) return; e.hidden = true; state.quiet[id] = QUIET; store() };
 }
 function home() {
-  turn++; $('dare').hidden = true; leaving = false; due = 0; noNote(); $('next').className = ''; $('say').className = ''; if (stage) { stage.el.style.cssText = ''; stage.el.className = '' } if (sky && sky.won !== tower.length) sky.set(tower, known); if (stage?.on) send(stage, 'pause', {on: true}); tidy(stage?.on ? stage : null);
+  turn++; $('dare').hidden = $('set').hidden = $('sure').hidden = true; leaving = false; due = 0; noNote(); $('next').className = ''; $('say').className = ''; if (stage) { stage.el.style.cssText = ''; stage.el.className = '' } if (sky && sky.won !== tower.length) sky.set(tower, known); if (stage?.on) send(stage, 'pause', {on: true}); tidy(stage?.on ? stage : null);
   $('stage').hidden = true; $('wipe').className = ''; $('home').hidden = false; drawHome(); if (fresher()) return; cityMenu();
   $('home').inert = true; setTimeout(() => $('home').inert = false, 350); // the second tap of a double tap is not for the menu
   if (state.number) install.offer();
 }
 // the back button of the phone leads to the menu too
 let leaving = false;
-addEventListener('popstate', () => { if ($('home').hidden) home(); else $('dare').hidden = true });
+addEventListener('popstate', () => { if ($('home').hidden) home(); else $('dare').hidden = $('set').hidden = $('sure').hidden = true });
 function goHome() { if (leaving || !$('home').hidden) return; let back = false; try { back = history.state?.game } catch (e) {} if (back) { leaving = true; history.back() } else home() }
 addEventListener('resize', () => stage && send(stage, 'insets', {insets: insets()}));
 addEventListener('message', e => {

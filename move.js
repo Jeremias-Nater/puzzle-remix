@@ -10,7 +10,7 @@
       location.replace(NEW + '/#move=' + encodeURIComponent(JSON.stringify(s)));
     } else if (location.hash.startsWith('#move=')) {
       const s = JSON.parse(decodeURIComponent(location.hash.slice(6))); history.replaceState(null, '', location.pathname);
-      if (document.referrer !== OLD + '/' || won(s) <= won(localStorage)) return; // never over a game that is further
+      if (document.referrer !== OLD + '/' || localStorage['remix-restarted'] || won(s) <= won(localStorage)) return; // never over a game that is further, or whose tower was reset
       Object.keys(localStorage).filter(k => KEY.test(k)).forEach(k => localStorage.removeItem(k)); // no mix of two games
       for (const k in s) if (KEY.test(k)) localStorage.setItem(k, s[k]);
     }
