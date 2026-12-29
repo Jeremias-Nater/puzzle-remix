@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Gem Jam</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--bg:#1d0d4a;--muted:#d9caff;--panel:#3c1f86;--btn:#5b36b4;--line:#7d58d6}
+#goals{display:flex;align-items:stretch;justify-content:center;gap:8px;max-width:100%}
+#goals>div{background:var(--panel);border-radius:18px;box-shadow:0 3px 0 #0003,inset 0 1px 0 #ffffff2b}
+#moves{min-width:70px;padding:4px 12px 5px;display:grid;justify-items:center;align-content:center}
+#moves b{font-size:30px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}#moves small{font-size:13px;line-height:1.15;color:var(--muted)}
+#moves.few b{color:#ffd23f;animation:few .8s infinite alternate}
+#list{display:flex;align-items:center;gap:10px;padding:5px 14px}
+#list>div{display:grid;grid-auto-flow:column;align-items:center;gap:4px}#list img{width:42px;height:42px;display:block}
+#list b{font-size:21px;font-weight:700;min-width:1.2em;font-variant-numeric:tabular-nums}#list .done b{color:#8dff9a}
+#word{position:fixed;left:0;right:0;z-index:3;text-align:center;font-size:min(13vw,64px);line-height:1;font-weight:700;color:#fff;pointer-events:none;opacity:0;-webkit-text-stroke:.16em #5a1fb0;paint-order:stroke fill;filter:drop-shadow(0 5px 10px #0009)}
+#word.on{animation:word 1.15s cubic-bezier(.2,1.4,.4,1)}
+.duo{position:relative;display:block}.duo img{position:absolute;width:26px;height:26px;object-fit:contain}.duo img:first-child{left:0;top:0}.duo img:last-child{right:0;bottom:0}
+#sorry{position:fixed;inset:40% 20px auto;text-align:center}
+@keyframes got{40%{transform:scale(1.25)}}
+@keyframes few{to{transform:scale(1.14)}}
+@keyframes word{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1)}72%{opacity:1;transform:scale(1.04)}100%{opacity:0;transform:scale(1.15) translateY(-30px)}}
+@media (max-width:359px),(max-height:620px){#list img{width:32px;height:32px}#list b{font-size:18px}#moves b{font-size:24px}#list{gap:7px;padding:3px 10px}}
+@media (max-height:520px) and (min-width:600px){#top{grid-template-columns:1fr auto auto}#goals,#list{flex-direction:column}#goals{position:fixed;left:calc(var(--l) + 12px);top:calc(var(--t) + 62px)}#list{padding:8px 10px;align-items:start}#bottom{left:auto;width:calc(var(--r) + 190px)}#powers{flex-wrap:wrap;justify-content:flex-end;align-items:flex-end;width:166px}#k-hint{font-size:14px;line-height:1.25;padding:8px 12px}}
+</style>
+</head><body><script type="module" src="game.js"></script></body></html>

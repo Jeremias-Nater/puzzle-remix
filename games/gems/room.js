@@ -1,0 +1,25 @@
+// The room of Gem Jam in the skyline: a small cave with crystals on the wall, big cut gems on rocks, and a gloomling that peeps out. See AGENTS.md
+export default ({THREE, mergeGeometries, paint, at, sph, tor, cyl, sec, along, hang, rnd, R, FULL}) => {
+  const COL = ['#f0203f', '#ff8a1c', '#ffd02a', '#1fc850', '#2a8dff', '#ab3cf5'], Y = .155, Z = R - .2;
+  // flat facets, each a little lighter or darker than the next, as in a cut stone
+  const facets = (g, c, seed = 0, deep = .32) => { g = paint(g, c); g.computeVertexNormals(); const a = g.attributes.color, k = new THREE.Color(), white = new THREE.Color('#fff'), base = new THREE.Color(c), dark = base.clone().multiplyScalar(.74); for (let f = 0; f < a.count; f += 3) { const v = rnd((f / 6 | 0) * 13 + seed); k.copy(base).lerp(v > .5 ? white : dark, Math.abs(v - .5) * 2 * deep * (v > .5 ? 1.6 : 1)); for (let i = 0; i < 3; i++) k.toArray(a.array, (f + i) * 3) } return g };
+  // a cut gem that shows its face to the front: n corners, r wide, standing on y = 0
+  const gem = (kind, r = .17, seed = kind) => {
+    const n = [10, 6, 4, 8, 12, 3][kind], c = COL[kind], turn = [0, 0, 0, Math.PI / 8, 0, 0][kind], drop = kind === 4, ring = (k, z) => Array.from({length: n}, (_, i) => { const a = turn + i * 2 * Math.PI / n; return [Math.sin(a) * r * k * (drop ? Math.min(1, .28 + Math.abs(Math.sin((a + Math.PI) / 2)) * .0 + (1 - Math.cos(a)) * .5) : 1), Math.cos(a) * r * k * (drop ? 1.1 : 1), z] });
+    const rows = [ring(.0, -.55 * r), ring(1, -.08 * r), ring(1, .08 * r), ring(.62, .46 * r), ring(0, .46 * r)], P = []; for (let j = 0; j < 4; j++) for (let i = 0; i < n; i++) { const a = rows[j][i], b = rows[j][(i + 1) % n], q = rows[j + 1][(i + 1) % n], d = rows[j + 1][i]; P.push(...a, ...q, ...b, ...a, ...d, ...q) }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.computeVertexNormals(); const h = Math.min(...rows[1].map(p => p[1])); return facets(g, c, seed * 31).translate(0, -h, 0);
+  };
+  const crystal = (h, r, c, seed) => facets(mergeGeometries([cyl(r, r * .82, h * .72, 6).toNonIndexed().translate(0, h * .36, 0), cyl(.001, r, h * .28, 6).toNonIndexed().translate(0, h * .86, 0)]), c, seed, .25), rock = (r, x, y, z, c, seed) => { const g = at(sph(r, 7, 5), 0, 0, 0, seed, seed * 2, 0).scale(1, .55, .8), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, Math.max(0, p.getY(i))); return at(facets(g, c, seed, .22), x, y, z) };
+  const STONE = ['#8d7fb5', '#7d6fa8', '#9a8cc2'];
+  const set = i => ({whole: true, figure: mergeGeometries([
+    along(at(gem(i % 6, .165), -.0, Y + .04, Z, -.12), -.2), along(at(gem((i + 3) % 6, .12), 0, Y + .02, Z - .03, -.12), .16), along(rock(.15, 0, Y, Z - .02, STONE[i % 3], i + 1), -.2), along(rock(.11, 0, Y, Z - .03, STONE[(i + 1) % 3], i + 4), .16),
+    along(at(gem((i + 5) % 6, .055), 0, Y, Z + .1, -.3), -.03), along(at(gem((i + 1) % 6, .045), 0, Y, Z + .11, -.3), .3)])});
+  // the gloomling: a drop with a wisp on top and two bright eyes
+  const body = (() => { const g = sph(.1, 18, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / .1, y = p.getY(i) / .1, z = p.getZ(i) / .1, t = Math.max(0, y), k = 1 - t * t * .45; p.setXYZ(i, (x * k + .2 * t ** 5) * .1, (y * .8 + t ** 3 * .55 + .8) * .1, z * k * .085) } g.computeVertexNormals(); return paint(g, '#4a2a9c') })();
+  const ball = (r, x, y, z, c, s = 1) => paint(at(sph(r, 10, 8), x, y, z, 0, 0, 0, s), c);
+  const gloom = mergeGeometries([body, ...[-1, 1].flatMap(q => [ball(.026, q * .034, .088, .073, '#ffe88a', [.9, 1.15, .5]), ball(.0125, q * .031, .086, .086, '#1a0b33', [1, 1.25, .5]), ball(.004, q * .031 + .005, .093, .092, '#ffffff'), ball(.022, q * .088, .045, .03, '#4a2a9c', [1.1, .7, .9])]), paint(at(tor(.011, .0028, 5, 9, Math.PI), 0, .056, .081, 0, 0, Math.PI), '#ffe88a')]);
+  const draw = ({put, t, q, k, l, e, w}) => { if (q !== e && k % 3 !== 1) return; const x = t * 1.7 + q * 2.1, hop = Math.max(0, Math.sin(x * .5)) ** 6; put(.015 + .012 * Math.sin(x * .37), Y + .035 * hop, Z - .12 + .02 * hop, .28 * Math.sin(x * .45), '#fff', 1.1 * Math.min(1, w), 1.1 * Math.min(1, w) * (1 + .05 * Math.sin(x * 2.1))) };
+  const wall = [[-.285, .22, .28, '#b58bff'], [-.24, .2, .2, '#ff7ad6'], [-.33, .2, .15, '#6fd8ff'], [.26, .24, .28, '#6fd8ff'], [.315, .22, .19, '#b58bff'], [.2, .2, .16, '#ff7ad6'], [0, .34, .16, '#b58bff'], [.05, .33, .11, '#6fd8ff']].map(([x, y, h, c], i) => hang(at(crystal(h, h * .16, c, i * 7), 0, 0, 0, .28, 0, (x < 0 ? .22 : -.22) + (i % 3 - 1) * .24), x, y, .035));
+  const roof = mergeGeometries([at(gem(0, .165), 0, 0, 0, 0, 0, 0, 7), at(gem(4, .12), -1.05, 0, .45, 0, .3, 0, 5.5), at(gem(3, .12), 1.05, 0, .45, 0, -.3, 0, 5.5), at(gem(2, .1), -.4, 0, .95, -.1, 0, 0, 4.5), at(gem(5, .1), .45, 0, .95, -.1, 0, 0, 4.5)].map(g => g.translate(0, .1, 0)));
+  return {wall: '#5b3fa6', solo: set(0), row: [1, 2, 3, 4, 5].map(set), roof, alive: {shape: gloom, most: 1, cast: true, draw}, decor: mergeGeometries([sec(1.45, R - .02, FULL, .03, .125, '#6d5a9e', 0, 6), ...wall])};
+};
