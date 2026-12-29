@@ -1,7 +1,7 @@
 // Shelf Help: three alike on one shelf are sold. The rules are in rules.js; this file holds the finger, the clock and the drawing.
 // The pictures come from art/ (Blender). Lengths on the board are in places: one of the goods is 1 wide.
 import {play, now, tone, buzz, quiet} from './kit.js';
-import {COUNT, ABC, hard, parse, open, move, won, stuck, front, left as goodsLeft, canPut, canTake, fetch3, tidy, room} from './rules.js';
+import {COUNT, CHALLENGE, ABC, hard, tough, parse, open, move, won, stuck, front, left as goodsLeft, canPut, canTake, fetch3, tidy, room} from './rules.js';
 import {SHEET, COLORS} from './goods.js';
 import {gather} from './player.js';
 
@@ -10,7 +10,11 @@ const PW = 3.44, PH = 1.84, BOARD = .14, GAP = 1.08, FLOOR = .117, BEHIND = .165
 const LOOKS = [
   ['oak', ['#f9d59d', '#7a4326', '#a0623c', '#c08457', '#f3dcc6'], ['#ffe9bd', '#fbcf8e', '#ffffff40', '#c98a52', '#fff3dc']], ['mint', ['#c9ede2', '#1f6f64', '#2f8f82', '#55b3a5', '#c6ebe3'], ['#e2f8f0', '#b4e4d6', '#ffffff55', '#8bbfae', '#ffffff']],
   ['berry', ['#ffd6df', '#8a2f58', '#ae4676', '#d2719c', '#f7cfe0'], ['#ffe9ee', '#ffc3d2', '#ffffff55', '#d98ba5', '#fff6f8']], ['sky', ['#cfe6fb', '#24508e', '#3569b3', '#5b8ed4', '#cadffa'], ['#e6f3ff', '#b9dafa', '#ffffff55', '#86aed4', '#ffffff']],
-  ['walnut', ['#f3dcae', '#5a3220', '#7b4830', '#a06a4c', '#ead2bf'], ['#fbeccb', '#edcb91', '#ffffff40', '#b98552', '#fff6e2']], ['plum', ['#e2d6fb', '#4b3390', '#664ab5', '#8c72d6', '#ddd2fa'], ['#f1eaff', '#cfbdf6', '#ffffff55', '#a48bd6', '#ffffff']]];
+  ['walnut', ['#f3dcae', '#5a3220', '#7b4830', '#a06a4c', '#ead2bf'], ['#fbeccb', '#edcb91', '#ffffff40', '#b98552', '#fff6e2']], ['plum', ['#e2d6fb', '#4b3390', '#664ab5', '#8c72d6', '#ddd2fa'], ['#f1eaff', '#cfbdf6', '#ffffff55', '#a48bd6', '#ffffff']],
+  // from level 1,001 on
+  ['cherry', ['#f8dcc4', '#6e2426', '#93363a', '#b85c58', '#f5cfc6'], ['#fff0dc', '#f6cda6', '#ffffff4d', '#b87a55', '#fff8ec']], ['snow', ['#dbe7f6', '#33507f', '#4a6ca3', '#7393c6', '#d5e2f6'], ['#f3f8ff', '#c6d8ef', '#ffffff66', '#93a9c8', '#ffffff']],
+  ['lime', ['#e6f3bd', '#3f6526', '#567f36', '#7da657', '#dcecc4'], ['#f6fbd9', '#d3e79b', '#ffffff55', '#a8b96a', '#fffdf0']], ['night', ['#b9c3ee', '#262d5c', '#3d4786', '#6370b8', '#cdd4f7'], ['#dfe4ff', '#a3aee4', '#ffffff40', '#6f78b4', '#f4f5ff']]];
+const lookOf = (l, ch) => LOOKS[ch ? (l / 30 | 0) % 10 : l < 1000 ? (l / 50 | 0) % 6 : (6 + (l / 50 | 0)) % 10];
 const HINTS = {
   0: {en: 'Put three alike on one shelf.', de: 'Stell drei Gleiche in ein Fach.'}, 1: {en: 'You can put goods on any free place.', de: 'Du kannst die Sachen auf jeden freien Platz stellen.'}, 2: {en: 'More goods wait behind. Empty the front to get them.', de: 'Dahinter steht noch mehr. Räum vorne leer, dann rückt es nach.'},
   3: {en: 'Clear all shelves before the time is up.', de: 'Räum alle Fächer leer, bevor die Zeit um ist.'}};
@@ -18,12 +22,12 @@ const NEW = [['lock', {en: 'The shutter opens after that many sets of three.', d
 
 /* ---------- pictures ---------- */
 const files = {}, picture = n => files[n] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete files[n]; no(Error(n)) }; i.src = `pictures/${n}.webp` });
-let lines = null; const load = () => lines ||= fetch('levels.txt').then(r => { if (!r.ok) throw Error(r.status); return r.text() }).then(t => t.trim().split('\n')).catch(e => { lines = null; throw e });
+const lines = {}, load = f => lines[f] ||= fetch(f).then(r => { if (!r.ok) throw Error(r.status); return r.text() }).then(t => t.trim().split('\n')).catch(e => { delete lines[f]; throw e });
 let pics = {}; // the pictures of this level by name
 const later = ms => new Promise(ok => setTimeout(ok, ms));
-async function fetchAll(l) { // on a bad connection it keeps trying
+async function fetchAll(l, ch) { // on a bad connection it keeps trying
   for (let wait = 500; ; wait = Math.min(8000, wait * 2)) try {
-    const all = await load(), s = parse(all[l]), look = LOOKS[(l / 50 | 0) % LOOKS.length], cols = Math.round((Math.max(...s.shelves.map(q => q.x)) + 1.5) / 3), n = look[0], need = {goods: 'goods', lamp: 'lamp', plant: 'plant', crate: 'crate', shelf: 'shelf-' + n, awning: `awning${cols}-${cols === 1 ? 'oak' : n}`};
+    const all = await load(ch ? 'challenge.txt' : 'levels.txt'), s = parse(all[l]), look = lookOf(l, ch), cols = Math.round((Math.max(...s.shelves.map(q => q.x)) + 1.5) / 3), n = look[0], need = {goods: 'goods', lamp: 'lamp', plant: 'plant', crate: 'crate', shelf: 'shelf-' + n, awning: `awning${cols}-${cols === 1 ? 'oak' : n}`};
     if (s.shelves.some(q => q.kind === 'n')) need.narrow = 'narrow-' + n; if (s.shelves.some(q => q.kind === 'x')) need.door = 'door-' + n; if (s.shelves.some(q => q.lock)) { need.shutter = 'shutter'; need.padlock = 'padlock' }
     const list = await Promise.all(Object.values(need).map(picture)); return {s, look, cols, pics: Object.fromEntries(Object.keys(need).map((k, i) => [k, list[i]]))};
   } catch (e) { await later(wait) }
@@ -31,7 +35,7 @@ async function fetchAll(l) { // on a bad connection it keeps trying
 
 const img = n => `<img src="pictures/${n}.webp" alt="" draggable="false">`;
 const kit = play({
-  id: 'goods', name: {en: 'Shelf Help', de: 'Regal Genial'}, levels: COUNT, hard, start, resize: layout, pause(on) { paused = on; last = now(); if (on) letGo(); else wake() },
+  id: 'goods', name: {en: 'Shelf Help', de: 'Regal Genial'}, levels: COUNT, challenge: CHALLENGE, hard, start, resize: layout, pause(on) { paused = on; last = now(); if (on) letGo(); else wake() },
   powers: [
     {id: 'ice', name: {en: 'Stop the clock for 20 seconds', de: 'Uhr 20 Sekunden anhalten'}, price: 25, icon: img('ice')},
     {id: 'three', name: {en: 'Take away five sets of three', de: 'Fünf Dreier wegnehmen'}, price: 50, icon: img('basket')},
@@ -46,27 +50,27 @@ const kit = play({
 kit.slot.innerHTML = '<div id="clock"><i></i><u></u><u></u><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b></b></div>';
 const box = kit.slot.firstChild;
 
-let c = null, s = null, lv = 0, cols = 2, rows = 1, look = LOOKS[0], U = 40, X = 0, Y = 0, K = 1; // U: pixels per place, X and Y: the upper left corner of the cabinet
+let c = null, s = null, lv = 0, ch = false, rank = 0, cols = 2, rows = 1, look = LOOKS[0], U = 40, X = 0, Y = 0, K = 1; // lv, ch: number of the level, and whether it is one of the challenge levels; rank: 0 to 2, how hard; U: pixels per place, X and Y: the upper left corner of the cabinet
 let things = [], gone = [], sparks = [], shut = {}, still = null; // things[shelf][layer][place], like the shelves in s: what is seen of the goods
 let drag = null, chosen = null, over = false, lostBy = 'time', revived = false, tries = 0, tried = -1, asked = 0, combo = 0, lastSet = -1e9, touched = 0, hand = null;
 let left = 0, frozen = 0, running = false, paused = false, last = now();
 const STARS = [[.36, .15], [.2, .07], [.12, .04]]; // the share of the clock that has to be left for three and for two stars: normal, hard, super hard
 
-async function start(l) {
-  const own = ++asked; s = null; drag = chosen = hand = null; draw(); const got = await fetchAll(l); if (own !== asked) return;
-  s = got.s; look = got.look; pics = got.pics; cols = got.cols; rows = Math.max(...s.shelves.map(q => q.y)) + 1; lv = l; if (tried !== l) { tried = l; tries = 0 }
+async function start(l, challenge = false) {
+  const own = ++asked; s = null; drag = chosen = hand = null; draw(); const got = await fetchAll(l, challenge); if (own !== asked) return;
+  s = got.s; look = got.look; pics = got.pics; cols = got.cols; rows = Math.max(...s.shelves.map(q => q.y)) + 1; lv = l; ch = challenge; rank = (ch ? tough : hard)(l); if (tried !== name()) { tried = name(); tries = 0 }
   s.secs = Math.round(s.secs * (1 + .15 * Math.min(3, tries)) / 5) * 5; // a little more time after every lost try
   left = s.secs; frozen = combo = 0; lastSet = -1e9; running = over = revived = false; gone = []; sparks = []; shut = {}; touched = now();
   const t = now(); things = s.shelves.map((q, a) => q.layers.map((g, d) => g.map((k, i) => k && {k, ...spot(a, i, d), dim: d ? 1 : 0, born: t + (q.x / 3 + q.y) * 45 + i * 25, land: 0, hold: 0})));
-  ['bg', 'panel', 'btn', 'line', 'muted'].forEach((k, i) => document.documentElement.style.setProperty('--' + k, look[1][i])); const st = STARS[hard(l)]; box.querySelectorAll('u').forEach((u, i) => u.style.left = st[i] * 100 + '%');
+  ['bg', 'panel', 'btn', 'line', 'muted'].forEach((k, i) => document.documentElement.style.setProperty('--' + k, look[1][i])); const st = STARS[rank]; box.querySelectorAll('u').forEach((u, i) => u.style.left = st[i] * 100 + '%');
   box.style.visibility = s.secs ? '' : 'hidden'; clock(); tip(); layout();
 }
 function tip() {
-  let text = HINTS[lv]; if (!text) for (const [k, x] of NEW) if (pics[k === 'lock' ? 'shutter' : 'narrow'] && !seen(k)) { text = x; break }
+  let text = !ch && HINTS[lv]; if (!text) for (const [k, x] of NEW) if (pics[k === 'lock' ? 'shutter' : 'narrow'] && !seen(k)) { text = x; break }
   kit.hint(text || '');
 }
 // new things are explained on the first level that has them
-const seen = k => { try { const at = localStorage.getItem('game-goods-new-' + k); if (at === null) localStorage.setItem('game-goods-new-' + k, lv); return at !== null && +at !== lv } catch (e) { return true } };
+const name = () => (ch ? 'c' : '') + lv, seen = k => { try { const at = localStorage.getItem('game-goods-new-' + k); if (at === null) localStorage.setItem('game-goods-new-' + k, name()); return at !== null && at !== name() } catch (e) { return true } };
 
 /* ---------- the clock: runs from the first touch ---------- */
 function clock() {
@@ -75,7 +79,7 @@ function clock() {
 }
 setInterval(() => {
   const t = now(), dt = Math.min(1, (t - last) / 1000); last = t; if (!s || paused || over || !kit.playing) return;
-  if (t - touched > (hard(lv) ? 14000 : 9000) && !drag) { touched = t; nudge() }
+  if (t - touched > (rank ? 14000 : 9000) && !drag) { touched = t; nudge() }
   if (!s.secs || !running) return; if (frozen > 0) { frozen -= dt; if (frozen <= 0) wake(); return clock() }
   const was = Math.ceil(left); left = Math.max(0, left - dt); clock(); if (left <= 10 && Math.ceil(left) < was) tone(900, 880, 0, .05, .06, 'square');
   if (!left) lose('time');
@@ -106,14 +110,14 @@ function follow(log, after = 0) {
     if (e.set !== undefined) {
       const l = things[e.set][0], x = spot(e.set, 1, 0).x; l.forEach((g, i) => gone.push({...g, t: at, x0: g.x, y0: g.y, x1: x + (i - 1) * .62, y1: spot(e.set, 1, 0).y, i})); things[e.set][0] = [null, null, null];
       combo = t - lastSet < 7000 ? Math.min(7, combo + 1) : 0; lastSet = t; const p = 2 ** ([0, 2, 4, 7, 9, 12, 14, 16][combo] / 12), w = (at - t) / 1000; for (const [i, f] of [523, 659, 784].entries()) tone(f * p, f * p, w + .22 + i * .06, .22, .11, 'triangle'); tone(1568 * p, 2093 * p, w + .4, .16, .05); setTimeout(() => buzz([10, 30, 16]), w * 1000 + 250);
-      at += 330; if (lv in HINTS && lv < 2) kit.hint('');
+      at += 330; if (!ch && lv < 2) kit.hint('');
     } else if (e.next !== undefined) { things[e.next].shift(); (things[e.next][0] || []).forEach(g => { if (g) g.hold = at }); tone(180, 260, (at - t) / 1000 + .05, .1, .06) }
     else if (e.open !== undefined) { shut[e.open] = at + 250; tone(120, 300, (at - t) / 1000 + .25, .35, .07, 'sawtooth') }
   }
 }
 function ending() {
   if (over) return;
-  if (won(s)) { over = true; running = false; const p = s.secs ? left / s.secs : 1, [three, two] = STARS[hard(lv)], own = asked; setTimeout(() => { if (own === asked) kit.win(revived ? 1 : p >= three ? 3 : p >= two ? 2 : 1) }, 750) }
+  if (won(s)) { over = true; running = false; const p = s.secs ? left / s.secs : 1, [three, two] = STARS[rank], own = asked; setTimeout(() => { if (own === asked) kit.win(revived ? 1 : p >= three ? 3 : p >= two ? 2 : 1) }, 750) }
   else if (stuck(s)) lose('room');
 }
 function take3(after = 0, row = 2) { // row: 0 to 4, where the three meet, from above
@@ -238,11 +242,11 @@ function draw() {
     const w = SPRITE.w * 1.14 * 1.5, h = SPRITE.h * 1.14 * 1.5; c.drawImage(shade(d.g.k), d.x - w / 2 + .06, d.y + .15 - h * .83 + .2, w, h); sprite(d.g, d.x, d.y, {k: 1.14, rot: d.tilt});
   }
   // the first levels show how it goes
-  if (lv < 1 && !over && !drag && !running && t - touched > 700) { live = true; hand ||= guide(); if (hand) { const v = (t % 2100) / 2100, e = ease((v - .18) / .5), [p, q] = hand, x = p.x + (q.x - p.x) * e, y = p.y - .6 + (q.y - p.y) * e; c.globalAlpha = v > .85 ? (1 - v) / .15 : Math.min(1, v / .1); if (v > .12) sprite({k: hand[2]}, x, y + .5, {k: 1.05}); c.fillStyle = '#ffffffe8'; c.strokeStyle = '#7a4326'; c.lineWidth = .05; c.beginPath(); c.arc(x + .1, y + .15, .24, 0, 7); c.fill(); c.stroke(); c.globalAlpha = 1 } }
+  if (lv < 1 && !ch && !over && !drag && !running && t - touched > 700) { live = true; hand ||= guide(); if (hand) { const v = (t % 2100) / 2100, e = ease((v - .18) / .5), [p, q] = hand, x = p.x + (q.x - p.x) * e, y = p.y - .6 + (q.y - p.y) * e; c.globalAlpha = v > .85 ? (1 - v) / .15 : Math.min(1, v / .1); if (v > .12) sprite({k: hand[2]}, x, y + .5, {k: 1.05}); c.fillStyle = '#ffffffe8'; c.strokeStyle = '#7a4326'; c.lineWidth = .05; c.beginPath(); c.arc(x + .1, y + .15, .24, 0, 7); c.fill(); c.stroke(); c.globalAlpha = 1 } }
   c.restore(); if (frozen > 0) { const g = c.createRadialGradient(innerWidth / 2, innerHeight / 2, Math.min(innerWidth, innerHeight) * .45, innerWidth / 2, innerHeight / 2, Math.max(innerWidth, innerHeight) * .62); g.addColorStop(0, '#bfeaff00'); g.addColorStop(1, '#bfeaff90'); c.fillStyle = g; c.fillRect(0, 0, innerWidth, innerHeight) }
   if (live) wake();
 }
 function guide() { let best = null; for (const k of new Set(front(s).map(p => p[2]))) s.shelves.forEach((q, b) => { if (q.kind !== 'w') return; const g = gather(s, k, b); if (g && (!best || g.way.length < best.length)) best = g.way }); if (!best) return null; const [a, i, b, j] = best[0]; return [spot(a, i, 0), spot(b, j, 0), s.shelves[a].layers[0][i]] }
 document.fonts?.load('700 20px Fredoka').then(wake).catch(() => {});
 // for the tests: the level, and where on the screen a place is
-self.test = {mirror: () => s.shelves.every((q, a) => q.layers.length === things[a].length && q.layers.every((l, d) => l.every((k, i) => (k || null) === (things[a][d][i]?.k || null)))), ready: l => !!s && lv === l && kit.playing, spot: (a, i) => { const p = spot(a, i, 0); return [X + p.x * U, Y + (p.y - .5) * U] }, state: () => s.shelves.map(q => q.layers.map(l => l.map(k => k || '.').join('')).join('/')), left: () => goodsLeft(s), room: () => room(s), clock: n => { left = n; clock() }, info: () => ({U, X, Y, over, frozen, left, stuck: stuck(s)})};
+self.test = {mirror: () => s.shelves.every((q, a) => q.layers.length === things[a].length && q.layers.every((l, d) => l.every((k, i) => (k || null) === (things[a][d][i]?.k || null)))), ready: (l, challenge = false) => !!s && lv === l && ch === challenge && kit.playing, spot: (a, i) => { const p = spot(a, i, 0); return [X + p.x * U, Y + (p.y - .5) * U] }, state: () => s.shelves.map(q => q.layers.map(l => l.map(k => k || '.').join('')).join('/')), left: () => goodsLeft(s), room: () => room(s), clock: n => { left = n; clock() }, info: () => ({U, X, Y, over, frozen, left, stuck: stuck(s)})};
