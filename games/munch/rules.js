@@ -2,9 +2,12 @@
 // Gummies slide freely on the board. A monster on the rim eats a gummy of its colour that is pushed against it, if its mouth is
 // wide enough and nothing is in between. No monster likes cookies: those only lie in the way.
 // Eating only ever makes room and a slide can be taken back, so no level can get stuck.
-export const COUNT = 2000;
+export const COUNT = 2000, CHALLENGE = 1000; // normal levels, and challenge levels: a second set, all of them hard
 // the rule of all games, by level from 0: 0 normal, 1 hard (every 10th from the 20th), 2 super hard (every 50th)
 export const hard = level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1;
+export const tough = level => level % 10 === 9 ? 2 : 1; // the same for the challenge levels: every 10th is super hard
+// the first level of each new thing, in both sets
+export const NEW = {way: 10, ice: 22, wall: 34, inner: 46, sleep: 64, cookie: 84}, LATE = {way: 0, ice: 30, wall: 40, inner: 50, sleep: 60, cookie: 70};
 // the shapes, row by row; a shape's number is its place here
 export const SHAPES = `# ## #/# ### #/#/# ##/## ##/#. ##/.# #./## .#/## #./#./## .#/.#/## ##/#./#. ##/.#/.# ###/#.. ###/..# #../### ..#/###
   ###/.#. .#./### #./##/#. .#/##/.# ##./.## .##/##. #./##/.# .#/##/#. ###/### ##/##/## .#./###/.#. #.#/### ###/#.#`.split(/\s+/)
