@@ -72,12 +72,12 @@ function swing(L, s, i, q, h) {
 }
 // A loose plank. In small steps it goes straight down, and where screws are in the way it slides or tips over them, whatever lowers
 // its middle most. When nothing does, it rests. `way` collects every step for the picture. Only + - * / and roots, so still the same everywhere
-const DOWN = [0, 40], SLIDES = [[20, 35], [-20, 35], [35, 20], [-35, 20], [39, 10], [-39, 10]], SINK = TOUCH - 12, RAD = .00873;
+const DOWN = [0, 40], SLIDES = [[20, 35], [-20, 35], [35, 20], [-35, 20], [39, 10], [-39, 10]], SHIFTS = [2, 4, 7, 11, 16, 22, 30].flatMap(r => [[r, 0], [-r, 0], [0, r], [0, -r], [r * .7, r * .7], [-r * .7, r * .7], [r * .7, r * -.7], [r * -.7, r * -.7]]), LEAST = .5, SINK = TOUCH - 12, RAD = .00873;
 export function fall(L, s, i, q, way) {
   const P = L.planks[i], end = Math.max(...L.holes.map(h => h[1])) + TOUCH, floor = [], now = L.holes.map(() => 0); let x = q.x, y = q.y, a = q.a, swept = 0, last = 0, n = 0, to;
   const measure = (x, y, a, out) => { const p = {x, y, a}; for (let h = 0; h < L.holes.length; h++) { const [u, v] = L.holes[h]; if ((u - x) ** 2 + (v - y) ** 2 > (P.reach + 60) ** 2) { out[h] = 1e6; continue } out[h] = dist(P, ...local(p, u, v)) } };
   const note = () => { for (let h = 0; h < now.length; h++) { if (now[h] < TOUCH + 60) swept |= 1 << h; floor[h] = Math.max(floor[h] ?? 0, Math.min(SINK, now[h])) } };
-  const next = [], can = (u, v, b) => { measure(u, v, b, next); for (let h = 0; h < next.length; h++) if (s.occ >> h & 1 && next[h] < floor[h] - 1) return false; return true };
+  const next = [], can = (u, v, b) => { measure(u, v, b, next); for (let h = 0; h < next.length; h++) if (s.occ >> h & 1 && next[h] < floor[h] - 1 && !(next[h] > now[h] - .5 && next[h] > floor[h] - 30)) return false; return true }; // a turn around a screw keeps its distance only to within some tenths: that must not stop it
   const top = () => { let m = 1e9; for (const [e, f, g, h] of P.segs) m = Math.min(m, y + (e * sin(a) + f * cos(a)) / 16384, y + (g * sin(a) + h * cos(a)) / 16384); return m };
   measure(x, y, a, now); note(); way?.push([x, y, a]);
   for (; n < 1500; n++) {
@@ -92,6 +92,12 @@ export function fall(L, s, i, q, way) {
         const b = (a + d + TURN) % TURN, c = (cos(a) * cos(b) + sin(a) * sin(b)) / 268435456, e = (cos(a) * sin(b) - sin(a) * cos(b)) / 268435456, X = u + (x - u) * c - (y - v) * e, Y = v + (x - u) * e + (y - v) * c;
         if (can(X, Y, b)) { most = gain; best = [X, Y, b]; turned = d }
       }
+    }
+    if (!best) { // held by two screws at once: it can still turn and shift together
+      const mid = (x, y, a) => y + (P.com[0] * sin(a) + P.com[1] * cos(a)) / 16384, my = mid(x, y, a), mx = x + (P.com[0] * cos(a) - P.com[1] * sin(a)) / 16384, around = [[mx, my]]; most = LEAST;
+      for (let h = 0; h < now.length; h++) if (s.occ >> h & 1 && now[h] < TOUCH + 45) around.push(L.holes[h]);
+      for (const d of [1, -1]) { const b = (a + d + TURN) % TURN, c = (cos(a) * cos(b) + sin(a) * sin(b)) / 268435456, e = (cos(a) * sin(b) - sin(a) * cos(b)) / 268435456;
+        for (const [u, v] of around) { const X = u + (x - u) * c - (y - v) * e, Y = v + (x - u) * e + (y - v) * c; for (const [i, j] of SHIFTS) { const gain = mid(X + i, Y + j, b) - my; if (gain > most && can(X + i, Y + j, b)) { most = gain; best = [X + i, Y + j, b]; turned = d } } } }
     }
     if (!best) break; [x, y, a] = best; last = turned || last; measure(x, y, a, now); note(); way?.push([x, y, a]); if (top() > end) { to = null; break }
   }
