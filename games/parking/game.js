@@ -12,7 +12,7 @@ const ICON = {
   magnet: svg('<path d="M9 5v15a11 11 0 0 0 22 0V5" fill="none" stroke="#ff5a66" stroke-width="8"/><path d="M5 5h8v7H5zM27 5h8v7h-8z" fill="#fff"/>'),
 };
 const kit = play({
-  id: 'parking', name: {en: 'Car Parking Jam', de: 'Car Parking Jam'}, levels: R.COUNT, start,
+  id: 'parking', name: {en: 'Car Parking Jam', de: 'Car Parking Jam'}, levels: R.COUNT, challenge: R.CHALLENGE, start,
   hard: level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1, // the rule all games share, see AGENTS.md; the levels are made for it
   resize() { c = kit.fit2d(); if (s) layout(); draw() },
   pause(on) { asleep = on; if (!on) draw() },
@@ -44,7 +44,8 @@ const TIPS = {
   10: {en: 'More cars wait in the tunnel. The number says how many.', de: 'Im Tunnel warten weitere Autos. Die Zahl sagt, wie viele.'},
 };
 
-async function start(n) {
+async function start(level, challenge) {
+  const n = challenge ? R.COUNT + level : level;
   const mine = ++turn; s = null; over = true; cars.clear(); puffs = []; row = []; jobs = []; fades = []; past = []; draw();
   let list; for (let wait = 500; !list; wait = Math.min(8000, wait * 2)) try { [list] = await Promise.all([load(n / R.CHUNK | 0), A.pics()]) } catch (e) { if (mine !== turn) return; kit.hint({en: 'Loading the level …', de: 'Level wird geladen …'}); await new Promise(r => setTimeout(r, wait)) }
   if (mine !== turn) return;

@@ -1,7 +1,7 @@
 // The rules without any drawing. make.mjs, test.mjs and the game all use this.
 // The parking lot is a grid that is open at the bottom. A car can leave when free cells lead from it to the bottom edge. It takes one
 // of the spaces; three of one colour are picked up by a train. When every space is taken, the level is lost.
-export const COUNT = 5000, CHUNK = 500, SPACES = 7;
+export const COUNT = 5000, CHALLENGE = 1000, CHUNK = 500, SPACES = 7; // the challenge levels, all hard, are kept behind the normal ones: number COUNT and up
 // what is in a cell: FREE, TREE, WALL (a barrier, stands in the way like a tree), CAR + colour, BOX + colour, TUNNEL + number
 export const FREE = 0, TREE = 1, WALL = 2, CAR = 10, BOX = 30, TUNNEL = 50;
 export const isCar = v => v >= CAR && v < BOX, isBox = v => v >= BOX && v < TUNNEL, isTunnel = v => v >= TUNNEL;

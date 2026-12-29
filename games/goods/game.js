@@ -10,7 +10,11 @@ const PW = 3.44, PH = 1.84, BOARD = .14, GAP = 1.08, FLOOR = .117, BEHIND = .165
 const LOOKS = [
   ['oak', ['#f9d59d', '#7a4326', '#a0623c', '#c08457', '#f3dcc6'], ['#ffe9bd', '#fbcf8e', '#ffffff40', '#c98a52', '#fff3dc']], ['mint', ['#c9ede2', '#1f6f64', '#2f8f82', '#55b3a5', '#c6ebe3'], ['#e2f8f0', '#b4e4d6', '#ffffff55', '#8bbfae', '#ffffff']],
   ['berry', ['#ffd6df', '#8a2f58', '#ae4676', '#d2719c', '#f7cfe0'], ['#ffe9ee', '#ffc3d2', '#ffffff55', '#d98ba5', '#fff6f8']], ['sky', ['#cfe6fb', '#24508e', '#3569b3', '#5b8ed4', '#cadffa'], ['#e6f3ff', '#b9dafa', '#ffffff55', '#86aed4', '#ffffff']],
-  ['walnut', ['#f3dcae', '#5a3220', '#7b4830', '#a06a4c', '#ead2bf'], ['#fbeccb', '#edcb91', '#ffffff40', '#b98552', '#fff6e2']], ['plum', ['#e2d6fb', '#4b3390', '#664ab5', '#8c72d6', '#ddd2fa'], ['#f1eaff', '#cfbdf6', '#ffffff55', '#a48bd6', '#ffffff']]];
+  ['walnut', ['#f3dcae', '#5a3220', '#7b4830', '#a06a4c', '#ead2bf'], ['#fbeccb', '#edcb91', '#ffffff40', '#b98552', '#fff6e2']], ['plum', ['#e2d6fb', '#4b3390', '#664ab5', '#8c72d6', '#ddd2fa'], ['#f1eaff', '#cfbdf6', '#ffffff55', '#a48bd6', '#ffffff']],
+  // from level 1,001 on
+  ['cherry', ['#f8dcc4', '#6e2426', '#93363a', '#b85c58', '#f5cfc6'], ['#fff0dc', '#f6cda6', '#ffffff4d', '#b87a55', '#fff8ec']], ['snow', ['#dbe7f6', '#33507f', '#4a6ca3', '#7393c6', '#d5e2f6'], ['#f3f8ff', '#c6d8ef', '#ffffff66', '#93a9c8', '#ffffff']],
+  ['lime', ['#e6f3bd', '#3f6526', '#567f36', '#7da657', '#dcecc4'], ['#f6fbd9', '#d3e79b', '#ffffff55', '#a8b96a', '#fffdf0']], ['night', ['#b9c3ee', '#262d5c', '#3d4786', '#6370b8', '#cdd4f7'], ['#dfe4ff', '#a3aee4', '#ffffff40', '#6f78b4', '#f4f5ff']]];
+const lookOf = l => LOOKS[l < 1000 ? (l / 50 | 0) % 6 : (6 + (l / 50 | 0)) % 10];
 const HINTS = {
   0: {en: 'Put three alike on one shelf.', de: 'Stell drei Gleiche in ein Fach.'}, 1: {en: 'You can put goods on any free place.', de: 'Du kannst die Sachen auf jeden freien Platz stellen.'}, 2: {en: 'More goods wait behind. Empty the front to get them.', de: 'Dahinter steht noch mehr. Räum vorne leer, dann rückt es nach.'},
   3: {en: 'Clear all shelves before the time is up.', de: 'Räum alle Fächer leer, bevor die Zeit um ist.'}};
@@ -23,7 +27,7 @@ let pics = {}; // the pictures of this level by name
 const later = ms => new Promise(ok => setTimeout(ok, ms));
 async function fetchAll(l) { // on a bad connection it keeps trying
   for (let wait = 500; ; wait = Math.min(8000, wait * 2)) try {
-    const all = await load(), s = parse(all[l]), look = LOOKS[(l / 50 | 0) % LOOKS.length], cols = Math.round((Math.max(...s.shelves.map(q => q.x)) + 1.5) / 3), n = look[0], need = {goods: 'goods', lamp: 'lamp', plant: 'plant', crate: 'crate', shelf: 'shelf-' + n, awning: `awning${cols}-${cols === 1 ? 'oak' : n}`};
+    const all = await load(), s = parse(all[l]), look = lookOf(l), cols = Math.round((Math.max(...s.shelves.map(q => q.x)) + 1.5) / 3), n = look[0], need = {goods: 'goods', lamp: 'lamp', plant: 'plant', crate: 'crate', shelf: 'shelf-' + n, awning: `awning${cols}-${cols === 1 ? 'oak' : n}`};
     if (s.shelves.some(q => q.kind === 'n')) need.narrow = 'narrow-' + n; if (s.shelves.some(q => q.kind === 'x')) need.door = 'door-' + n; if (s.shelves.some(q => q.lock)) { need.shutter = 'shutter'; need.padlock = 'padlock' }
     const list = await Promise.all(Object.values(need).map(picture)); return {s, look, cols, pics: Object.fromEntries(Object.keys(need).map((k, i) => [k, list[i]]))};
   } catch (e) { await later(wait) }

@@ -1,11 +1,12 @@
 // node make-levels.mjs            makes levels.txt and solutions.txt (a quarter of an hour)
+// node make-levels.mjs --more     keeps the levels there are and makes the missing ones up to COUNT
 // node make-levels.mjs --check    plays all levels with the simulated player and prints the shares won
 // node make-levels.mjs --times    only sets the clocks of the hard levels again, more precisely
 import {readFileSync, writeFileSync} from 'node:fs'; import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads'; import {availableParallelism} from 'node:os'; import {fileURLToPath} from 'node:url';
 import {COUNT, ABC, hard, parse, format, settle, clone, move, won, room, front, alike, stuck} from './rules.js'; import {rng, solve, times} from './player.js';
 const here = f => new URL(f, import.meta.url);
 // goods that look a bit like each other don't meet in small levels. The numbers are places in ABC, the order of GOODS in goods.js
-export const ALIKE = ['fgF', 'GI', 'eihU', 'bck', 'uy', 'BH', 'no', 'ldV', 'pq', 'zA'];
+export const ALIKE = ['fgF', 'GI', 'eihU', 'bck', 'uy', 'BH', 'no', 'ldV', 'pq', 'zA', 'tY', 'CZ', 'x0', 'D3', 'X9', '27'];
 
 // what a level is made of: columns, rows, sets, kinds, free places, goods behind, extras
 export function plan(l, r) {
@@ -29,7 +30,7 @@ export function build(l, r) {
   shape.forEach((c, i) => { const [x, y] = cell(i); if (c === 'n') for (let k = 0; k < 3; k++) shelves.push({x: x * 3 + k, y, kind: 'n', lock: 0, layers: []}); else shelves.push({x: x * 3, y, kind: c, lock: 0, layers: []}) });
   const W = shelves.filter(q => q.kind === 'w'), N = shelves.filter(q => q.kind === 'n'); for (let k = 0; k < (p.lock || 0); k++) { const q = W[r() * W.length | 0]; q.lock = Math.max(q.lock, 2 + (r() * Math.min(6, p.sets / 3) | 0)) }
   // the goods
-  const pool = [...ABC.slice(0, 50)], kinds = []; while (kinds.length < p.kinds) { const c = pool.splice(r() * pool.length | 0, 1)[0], g = ALIKE.find(g => g.includes(c)); if (g && kinds.filter(k => g.includes(k)).length >= (p.kinds > 9 ? 2 : 1) && pool.length > p.kinds) continue; kinds.push(c) }
+  const pool = [...ABC.slice(0, l < 1000 ? 50 : 62)], kinds = []; while (kinds.length < p.kinds) { const c = pool.splice(r() * pool.length | 0, 1)[0], g = ALIKE.find(g => g.includes(c)); if (g && kinds.filter(k => g.includes(k)).length >= (p.kinds > 9 ? 2 : 1) && pool.length > p.kinds) continue; kinds.push(c) }
   const goods = []; for (let k = 0; k < p.sets; k++) { const c = kinds[k < kinds.length ? k : r() * kinds.length | 0]; goods.push(c, c, c) } for (let k = goods.length - 1; k > 0; k--) { const j = r() * (k + 1) | 0; [goods[k], goods[j]] = [goods[j], goods[k]] }
   // front places, then what is behind
   let total = goods.length; const fronts = W.length * 3, deepN = N.length ? Math.min(3, Math.max(2, Math.round(total * .15 / N.length))) : 0; for (const q of N) for (let k = 0; k < deepN; k++) q.layers.push([goods.pop()]); total = goods.length;
@@ -62,5 +63,6 @@ else if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const lines = readFileSync(here('levels.txt'), 'utf8').trim().split('\n');
     if (mode === '--times') { const some = list.filter(hard), t = await each('times', some, lines); for (const l of some) if (t[l] !== null) lines[l] = t[l] + lines[l].slice(lines[l].indexOf(';')); else console.log('level', l, 'does not fit any more'); writeFileSync(here('levels.txt'), lines.join('\n') + '\n') }
     else { const v = await each('check', list, lines); for (const h of only ? [1, 2] : [0, 1, 2]) { const m = list.filter(l => hard(l) === h), w = m.map(l => v[l][0]); console.log(['normal', 'hard', 'super hard'][h], 'mean', (w.reduce((a, b) => a + b, 0) / w.length).toFixed(3), 'least', Math.min(...w), 'most', Math.max(...w), 'median seconds', (m.reduce((a, l) => a + v[l][1], 0) / m.length).toFixed(0)) } console.log('normal under 80 %:', list.filter(l => !hard(l) && v[l][0] < .8).join(' ')) }
+  } else if (mode === '--more') { const old = ['levels.txt', 'solutions.txt'].map(f => readFileSync(here(f), 'utf8').trim().split('\n')), more = list.slice(old[0].length), out = await each('make', more); writeFileSync(here('levels.txt'), [...old[0], ...more.map(l => out[l].line)].join('\n') + '\n'); writeFileSync(here('solutions.txt'), [...old[1], ...more.map(l => out[l].way)].join('\n') + '\n')
   } else { const out = await each('make', list); if (mode === '--some') for (const l of list) console.log(l, out[l].line, out[l].way.length / 4); else { writeFileSync(here('levels.txt'), list.map(l => out[l].line).join('\n') + '\n'); writeFileSync(here('solutions.txt'), list.map(l => out[l].way).join('\n') + '\n') } }
 }

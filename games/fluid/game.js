@@ -1,6 +1,6 @@
 // Fluid Sort: tap a tube, tap another one, until every tube holds one colour. From the Fluid Sort project.
 import {play,now,tone,buzz,calm} from './kit.js';
-import {COUNT,CAP,parse,isDone,amount,move,solved,solve,deadEnd,hard} from './rules.js';
+import {COUNT,CHALLENGE,CAP,parse,isDone,amount,move,solved,solve,deadEnd,hard} from './rules.js';
 
 // the first eight are the easiest to tell apart; small levels only use those
 const COLORS=['#ff7fbf','#3fa9ff','#ffdf3d','#23a455','#9a55f5','#ff8a1f','#f4efe6','#e5303c','#2be0c8','#2f49d1','#a8632f','#b9e84a'];
@@ -11,7 +11,7 @@ const ICON = {
   tube: '<svg viewBox="0 0 40 40"><path d="M12 5v23a8 8 0 0 0 16 0V5" fill="#ffffff30" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/><path d="M14 20h12v8a6 6 0 0 1-12 0z" fill="#ff7fbf"/><path d="M32 6v10M27 11h10" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/></svg>',
 };
 const kit=play({
-  id:'fluid',name:{en:'Fluid Sort',de:'Fluid Sort'},levels:COUNT,start,resize,hard,
+  id:'fluid',name:{en:'Fluid Sort',de:'Fluid Sort'},levels:COUNT,challenge:CHALLENGE,start,resize,hard,
   powers:[
     {id:'undo',name:{en:'Undo',de:'Zurück'},icon:ICON.undo,price:5},
     {id:'hint',name:{en:'Show the next moves',de:'Nächste Züge zeigen'},icon:ICON.hint,price:15},
@@ -32,34 +32,35 @@ function guide(){tip=null;if(guided&&!solved(tubes))tip=solve(tubes,20000)?.[0]|
 const STUCK={en:'No way on from here. Undo, take an extra tube or start again.',de:'Hier geht es nicht weiter. Geh zurück, nimm ein Extra-Glas oder fang neu an.'};
 
 /* ---------- the level ---------- */
-let levels=null;
-function levelText(l){ // all levels are one small file
-  if(!levels){levels=fetch('levels.txt').then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).then(x=>x.trim().split('\n'));levels.catch(()=>{levels=null})}
-  return levels.then(a=>a[l]);
+const sets={};
+function levelText(l,file){ // all levels of a set are one small file
+  if(!sets[file]){sets[file]=fetch(file).then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).then(x=>x.trim().split('\n'));sets[file].catch(()=>{delete sets[file]})}
+  return sets[file].then(a=>a[l]);
 }
+let extra=false; // a challenge level
 let lv=0,par=0,first=0,tubes=[],log=[],sel=-1,tip=null,wonAt=0,round=0,stuck=false; // log: [from, to, how much]
 let pours=[],looks=[],sparks=[]; // what is moving; looks: one per tube
 let shift=0,palette=8;
 const paint=c=>COLORS[(c.charCodeAt(0)-97+shift)%palette]; // other colours in every level
 const look=()=>({y:0,t:0,from:0,happy:-1e9,cork:-1e9,no:-1e9,wave:-1e9});
-async function start(l){
+async function start(l,challenge){
   const own=++round;let text;tubes=[];wonAt=0;
   for(;;){
-    try{text=await levelText(l);break}catch(e){kit.hint({en:'Waiting for the internet …',de:'Warte auf Internet …'});await new Promise(r=>setTimeout(r,2000))}
+    try{text=await levelText(l,challenge?'challenge.txt':'levels.txt');break}catch(e){kit.hint({en:'Waiting for the internet …',de:'Warte auf Internet …'});await new Promise(r=>setTimeout(r,2000))}
     if(own!==round)return;
   }
   if(own!==round)return;
-  lv=l;const d=parse(text);tubes=d.tubes;par=d.par;first=tubes.length;shift=l;palette=Math.max(8,tubes.filter(t=>t).length);
+  lv=l;extra=!!challenge;const d=parse(text);tubes=d.tubes;par=d.par;first=tubes.length;shift=l;palette=Math.max(8,tubes.filter(t=>t).length);
   log=[];sel=-1;tip=null;guided=0;stuck=false;pours=[];sparks=[];looks=tubes.map(look);
   if(fresh)resume(l);else keep();
   fresh=false;help();layout();dirty();
 }
 // the open level survives closing the app: phones often close it while it is in the background
 let fresh=true; // only the first level after opening goes on; every later start is a new try
-const KEY='game-fluid-open';
-function keep(){try{localStorage.setItem(KEY,JSON.stringify({l:lv,extra:tubes.length-first,guided,log:wonAt?[]:log}))}catch(e){}}
+const KEY=()=>'game-fluid-open'+(extra?'-challenge':'');
+function keep(){try{localStorage.setItem(KEY(),JSON.stringify({l:lv,extra:tubes.length-first,guided,log:wonAt?[]:log}))}catch(e){}}
 function resume(l){
-  let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  let s=null;try{s=JSON.parse(localStorage.getItem(KEY()))}catch(e){}
   if(!s||s.l!==l||!Array.isArray(s.log))return;
   for(let i=0;i<Math.min(2,s.extra|0);i++){tubes=[...tubes,''];looks.push(look())}
   for(const [a,b,n] of s.log){if(!(tubes[a]&&tubes[b]!==undefined&&a!==b&&amount(tubes[a],tubes[b])===n))break;const next=move(tubes,a,b,n);if(solved(next))break;tubes=next;log.push([a,b,n])}
@@ -68,8 +69,8 @@ function resume(l){
 function help(){
   const was=stuck;stuck=!wonAt&&deadEnd(tubes);
   if(stuck)kit.hint(STUCK);
-  else if(lv===0)kit.hint(wonAt?'':log.length?{en:'Fill each tube with a single colour.',de:'Fülle jedes Glas mit nur einer Farbe.'}:sel<0?{en:'Tap a tube.',de:'Tippe auf ein Glas.'}:{en:'Now tap where to pour it.',de:'Tippe jetzt auf das Ziel.'});
-  else kit.hint(lv===1&&!wonAt?{en:'You can pour onto the same colour or into an empty tube.',de:'Du kannst auf die gleiche Farbe oder in ein leeres Glas giessen.'}:'');
+  else if(lv===0&&!extra)kit.hint(wonAt?'':log.length?{en:'Fill each tube with a single colour.',de:'Fülle jedes Glas mit nur einer Farbe.'}:sel<0?{en:'Tap a tube.',de:'Tippe auf ein Glas.'}:{en:'Now tap where to pour it.',de:'Tippe jetzt auf das Ziel.'});
+  else kit.hint(lv===1&&!extra&&!wonAt?{en:'You can pour onto the same colour or into an empty tube.',de:'Du kannst auf die gleiche Farbe oder in ein leeres Glas giessen.'}:'');
   if(was!==stuck)layout(); // the hint takes room
 }
 // the game itself never waits for the pictures: a tap counts at once, and an animation it touches jumps to its end
