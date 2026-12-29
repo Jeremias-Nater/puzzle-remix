@@ -60,9 +60,9 @@ export function reporter(env, playedBefore) {
   };
   return self;
 }
-// in the page: only at the two real addresses, and not for our own test robots (?report turns it on for a test)
+// in the page: only at the real addresses, and not for our own test robots (?report turns it on for a test)
 export function pageReporter(playedBefore, load, save) {
-  const test = /[?&]report\b/.test(location.search); if (!test && (!/(^|\.)puzzle-remix\.nater-web\.ch$/.test(location.hostname) || navigator.webdriver)) return {...stub, possible: false};
+  const test = /[?&]report\b/.test(location.search); if (!test && (!/^(dev\.)?(puzzle-remix\.nater-web\.ch|puzzle-tower\.app)$/.test(location.hostname) || navigator.webdriver)) return {...stub, possible: false};
   const real = reporter({
     get: () => load('report', ''), set: v => save('report', v), now: () => Date.now(), random: Math.random, day: () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5),
     post: async text => { const r = await fetch('report', {method: 'POST', body: text, keepalive: true, credentials: 'omit', cache: 'no-store'}); if (!r.ok) throw Error(r.status); return r.json() },

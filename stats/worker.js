@@ -1,15 +1,16 @@
-// The Worker "puzzle-remix-stats": takes the phones' anonymous reports (POST /report on both addresses of the game, by a route
-// that comes before the game's files) and shows the developer's page at https://stats.puzzle-remix.nater-web.ch.
-// Set up once: the database (schema.sql), the two routes, the page's domain, the cron trigger and the secret SETUP. After that
+// The Worker "puzzle-remix-stats": takes the phones' anonymous reports (POST /report on every address of the game, by a route
+// that comes before the game's files) and shows the developer's page at https://reports.puzzle-tower.app.
+// Set up once: the database (schema.sql), the routes, the page's domain, the cron trigger and the secret SETUP. After that
 // .github/workflows/stats.yml uploads changes. No IP address, no browser name and no id of a person or phone is stored.
 import page from './page.html';
-import {pace, EVERY, SOONEST} from './pace.js';
+import {pace, EVERY} from './pace.js';
+import icon180 from './icon-180.png'; import icon192 from './icon-192.png'; import icon512 from './icon-512.png'; import iconMaskable from './icon-maskable.png';
 const json = (x, status = 200) => new Response(typeof x === 'string' ? x : JSON.stringify(x), {status, headers: {'content-type': 'application/json', 'cache-control': 'no-store'}});
-const LIVE = 'puzzle-remix.nater-web.ch', V = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], sums = V.map(i => `sum(coalesce(v${i}, 0)) AS v${i}`).join(', '), vs = V.map(i => 'v' + i).join(', ');
+const LIVE = ['puzzle-tower.app', 'puzzle-remix.nater-web.ch'], GAME = [...LIVE, ...LIVE.map(h => 'dev.' + h)], V = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], sums = V.map(i => `sum(coalesce(v${i}, 0)) AS v${i}`).join(', '), vs = V.map(i => 'v' + i).join(', ');
 // Against floods, from the outside in: 1. a rate limiting rule of the zone (more than 10 requests to /report in 10 s from one address are
 // blocked before they reach the Worker and count), 2. ONE: per address and minute, ALL: everybody together at one Cloudflare location,
 // 3. PER_DAY per address, 4. the daily budget of pace.js: then nothing is written until midnight UTC. A refused phone keeps its results.
-// The game never depends on any of it. To stop reports at once: delete the two /report routes in Cloudflare
+// The game never depends on any of it. To stop reports at once: delete the /report routes in Cloudflare
 const later = s => json({next: s, keep: true});
 async function tooMany(q, env) {
   let ip = q.headers.get('cf-connecting-ip') || ''; if (ip.includes(':')) ip = ip.split(':').slice(0, 4).join(':'); // one connection has a whole block of the new long addresses
@@ -33,7 +34,7 @@ async function report(q, env, url) {
   if (+q.headers.get('content-length') > 6e4) return json({next: 3600});
   const now = Math.floor(Date.now() / 1000), m = clean(await body(q), Math.floor(now / 86400)); if (!m) return json({next: 3600}); // nothing to keep: the phone may forget it
   const [, p] = await env.DB.batch([ // a report that was taken already changes nothing
-    env.DB.prepare('INSERT OR IGNORE INTO reports SELECT ?1, ?2, ?3, ?4 WHERE (SELECT full FROM pace) = 0 AND NOT EXISTS (SELECT 1 FROM seen WHERE hour = ?5 AND instr(ids, ?6))').bind(m.id, now, url.hostname === LIVE ? 'live' : 'dev', JSON.stringify(m.rows), Math.floor(m.id / 2 ** 20 / 3600), `,${m.id},`),
+    env.DB.prepare('INSERT OR IGNORE INTO reports SELECT ?1, ?2, ?3, ?4 WHERE (SELECT full FROM pace) = 0 AND NOT EXISTS (SELECT 1 FROM seen WHERE hour = ?5 AND instr(ids, ?6))').bind(m.id, now, LIVE.includes(url.hostname) ? 'live' : 'dev', JSON.stringify(m.rows), Math.floor(m.id / 2 ** 20 / 3600), `,${m.id},`),
     env.DB.prepare('SELECT next, full FROM pace'),
   ]);
   const {next, full} = p.results[0]; return full ? later(86400 - now % 86400 + 60) : json({next});
@@ -70,16 +71,17 @@ async function setup(q, env) {
   const key = await body(q); if (!env.SETUP || env.SETUP.length < 20 || await hash(bearer(q)) !== await hash(env.SETUP) || !/^[\w-]{32,64}$/.test(key)) return json({error: 'link'}, 401);
   const {meta} = await env.DB.prepare('INSERT OR IGNORE INTO door VALUES (1, ?1)').bind(await hash(key)).run(); return meta.changes ? json({ok: true}) : json({error: 'used'}, 409);
 }
-const APP = JSON.stringify({name: 'Puzzle Remix dashboard', short_name: 'Remix stats', start_url: '/', display: 'standalone', background_color: '#f5f3f6', theme_color: '#f5f3f6', icons: [192, 512].map(n => ({src: `https://${LIVE}/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png'}))});
+const ICONS = {'/icon-180.png': icon180, '/icon-192.png': icon192, '/icon-512.png': icon512, '/icon-maskable.png': iconMaskable}, APP = JSON.stringify({id: '/', name: 'Puzzle reports', short_name: 'Reports', start_url: '/', display: 'standalone', background_color: '#f5f3f6', theme_color: '#f5f3f6', icons: [['192', 'any'], ['512', 'any'], ['maskable', 'maskable']].map(([n, purpose]) => ({src: `/icon-${n}.png`, sizes: n === '192' ? '192x192' : '512x512', type: 'image/png', purpose}))});
 export default {
   async fetch(q, env) {
     const url = new URL(q.url);
     try {
       if (url.pathname === '/report') return q.method === 'POST' ? await report(q, env, url) : json({}, 405);
       if (url.pathname === '/data') return await allowed(q, env) ? await data(env, url) : json({error: 'key'}, 401);
-      if (url.hostname === LIVE || url.hostname === 'dev.' + LIVE) return json({}, 404);
+      if (GAME.includes(url.hostname)) return json({}, 404);
       if (url.pathname === '/setup' && q.method === 'POST') return await setup(q, env);
       if (url.pathname === '/app.webmanifest') return new Response(APP, {headers: {'content-type': 'application/manifest+json'}});
+      if (ICONS[url.pathname]) return new Response(ICONS[url.pathname], {headers: {'content-type': 'image/png', 'cache-control': 'max-age=86400'}});
       if (url.pathname === '/') return new Response(page, {headers: {'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff'}});
       return json({}, 404);
     } catch (e) { console.error(e); return json({error: 'later'}, 503) } // e.g. a daily limit: the phone keeps the report

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Puzzle Remix dashboard</title><meta name="robots" content="noindex">
-<link rel="icon" href="https://puzzle-remix.nater-web.ch/favicon-32.png"><link rel="apple-touch-icon" href="https://puzzle-remix.nater-web.ch/apple-touch-icon.png"><link rel="manifest" href="app.webmanifest"><meta name="apple-mobile-web-app-title" content="Remix stats">
+<title>Puzzle reports</title><meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Reports"><meta name="theme-color" content="#f5f3f6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)">
 <style>
 :root{color-scheme:light;--page:#f5f3f6;--card:#fff;--ink:#191919;--soft:#666;--line:#e4e0e6;--fill:#f0edf2;--one:#257de0;--two:#f47230;--bad:#dc3c3d;--hot:#c81e52}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#101010;--card:#191919;--ink:#efefef;--soft:#a3a3a3;--line:#333;--fill:#262626;--one:#338ced;--two:#e76624;--bad:#eb6263;--hot:#ff6d95}}
@@ -27,10 +27,10 @@ td img{width:27px;height:36px;object-fit:cover;border-radius:6px;vertical-align:
 .more{min-height:44px;border-radius:11px;background:var(--fill);font-weight:600}
 #lock,#first{max-width:340px;margin:18vh auto 0;text-align:center}#lock .more,#first .more{background:var(--hot);color:var(--card)}
 </style></head><body>
-<main id="lock" hidden><h1>Puzzle Remix dashboard</h1><p class="soft" id="why">Paste your key or your link. This device stays signed in.</p><form style="display:grid;gap:10px"><input id="key" type="password" aria-label="Key" autocomplete="current-password"><button class="more">Open</button></form></main>
-<main id="first" hidden><h1>Puzzle Remix dashboard</h1><p class="soft">This makes your key and signs in this device. The link works only once.</p><button class="more" id="go">Set up this device</button><p id="went" role="status"></p></main>
+<main id="lock" hidden><h1>Puzzle reports</h1><p class="soft" id="why">Paste your key or your link. This device stays signed in.</p><form style="display:grid;gap:10px"><input id="key" type="password" aria-label="Key" autocomplete="current-password"><button class="more">Open</button></form></main>
+<main id="first" hidden><h1>Puzzle reports</h1><p class="soft">This makes your key and signs in this device. The link works only once.</p><button class="more" id="go">Set up this device</button><p id="went" role="status"></p></main>
 <main id="all" hidden>
-<header><h1>Puzzle Remix</h1><div class="seg" id="env"><button data-v="live">Players</button><button data-v="dev">Dev</button></div><div class="seg" id="days"><button data-v="1">Today</button><button data-v="7">7 days</button><button data-v="30">30</button><button data-v="90">90</button></div></header>
+<header><h1>Puzzle reports</h1><div class="seg" id="env"><button data-v="live">Players</button><button data-v="dev">Dev</button></div><div class="seg" id="days"><button data-v="1">Today</button><button data-v="7">7 days</button><button data-v="30">30</button><button data-v="90">90</button></div></header>
 <p id="empty" class="card" role="status" hidden></p>
 <section class="tiles" id="tiles"></section>
 <div class="pair"><section class="card"><h2>Players per day</h2><div class="key"><span><i style="background:var(--one)"></i>Came back</span><span><i style="background:var(--two)"></i>New</span></div><div class="plot" id="players"></div></section>
