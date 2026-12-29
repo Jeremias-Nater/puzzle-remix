@@ -1,10 +1,10 @@
 // node tools/test.mjs [screenshot folder]               everything: rules, the menu with small stand-in games, every game
-// node tools/test.mjs --menu [screenshot folder]        the menu alone
+// node tools/test.mjs --menu [screenshot folder]        the menu alone; --games [screenshot folder]: everything but the menu
 // node tools/test.mjs --game <id> [screenshot folder]   one game (quick)
 import {availableParallelism} from 'node:os'; import {Worker} from 'node:worker_threads';
 import assert from 'node:assert'; import {readFileSync, readdirSync, existsSync, mkdirSync} from 'node:fs'; import {createServer} from 'node:http'; import {createRequire} from 'node:module'; import {extname} from 'node:path';
 import * as M from '../mix.js'; import * as S from '../skyline/rules.js'; import {prices, swapPrice, BASE} from '../prices.js';
-const root = new URL('..', import.meta.url).pathname, args = process.argv.slice(2), only = args[0] === '--game' ? args.splice(0, 2)[1] : null, menus = args[0] === '--menu' && args.shift(), shots = args[0]; if (shots) mkdirSync(shots, {recursive: true});
+const root = new URL('..', import.meta.url).pathname, args = process.argv.slice(2), only = args[0] === '--game' ? args.splice(0, 2)[1] : null, menus = args[0] === '--menu' && args.shift(), games = args[0] === '--games' && args.shift(), shots = args[0]; if (shots) mkdirSync(shots, {recursive: true});
 const solve = {}, ids = [];
 for (const path of JSON.parse(readFileSync(root + 'games.json'))) { const {id} = JSON.parse(readFileSync(root + path + '/game.json')), T = await import(root + path + '/test.mjs'); if (only && id !== only) continue; ids.push(id); solve[id] = T.solve }
 assert(ids.length, 'no such game: ' + only);
@@ -189,6 +189,6 @@ async function languages() {
   console.log('languages ok'); close();
 }
 // a few at a time: every page draws with the processor here, and with all games at once the tests run out of time
-const jobs = [...(only ? [] : [() => menu(1, 1), () => menu(1, 2), () => menu(0, 1), () => menu(0, 2), languages]), ...(menus ? [] : ids).map(id => () => game(id))], work = async () => { while (jobs.length) { const t = performance.now(); await jobs.shift()(); console.log('  ' + Math.round((performance.now() - t) / 1000) + ' s') } };
+const jobs = [...(only || games ? [] : [() => menu(1, 1), () => menu(1, 2), () => menu(0, 1), () => menu(0, 2), languages]), ...(menus ? [] : ids).map(id => () => game(id))], work = async () => { while (jobs.length) { const t = performance.now(); await jobs.shift()(); console.log('  ' + Math.round((performance.now() - t) / 1000) + ' s') } };
 try { await Promise.all(Array.from({length: Math.max(2, Math.min(4, availableParallelism() - 1))}, work)) } finally { await b.close() }
 process.exit();
