@@ -12,7 +12,7 @@ const LANDS = [
 const landOf = (l, ch) => LANDS[((l / 10 | 0) + (ch ? 4 : 0)) % LANDS.length];
 const HINTS = {0: {en: 'Tap three alike. They meet in the tray.', de: 'Tippe drei Gleiche an. Sie treffen sich oben.'}, 1: {en: 'Dark tiles are covered. Take away what lies on them.', de: 'Dunkle Steine sind verdeckt. Nimm weg, was darauf liegt.'}, 2: {en: 'The tray holds seven. Don\'t let it fill up.', de: 'Oben ist Platz für sieben. Lass es nicht voll werden.'}};
 const NEW = [['ice', {en: 'The next three alike break the ice.', de: 'Die nächsten drei Gleichen brechen das Eis.'}], ['hidden', {en: 'You see blue tiles when nothing lies on them.', de: 'Blaue Steine drehen sich um, wenn nichts mehr darauf liegt.'}]];
-const RISE = .055, T_IN = 60, FLY = 300; // how much higher each layer seems to lie; milliseconds
+const RISE = .08, T_IN = 60, FLY = 300; // how much higher each layer seems to lie; milliseconds
 
 /* ---------- pictures ---------- */
 const files = {}, picture = n => files[n] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = () => { delete files[n]; no(Error(n)) }; i.src = `pictures/${n}.webp` });
@@ -64,7 +64,7 @@ const note = n => 523 * 2 ** ([0, 2, 4, 5, 7, 9, 11, 12, 14, 16][Math.min(9, n)]
 function pick(i) {
   if (!s || over || !born || !kit.playing || paused) return false; touched = now(); const q = g[i], from = {x: q.x, y: q.y}, side = s.side.includes(i), log = take(s, i); if (!log) return nope(i); const t = now();
   // its place in the row, beside its like that is not leaving yet
-  let at = row.length; for (let j = row.length - 1; j >= 0; j--) if (!row[j].out && s.kind[row[j].i] === s.kind[i]) { at = j + 1; break } row.splice(at, 0, q); order.push(i); q.where = 1; q.side = side; q.fly = {t, ...from, k0: q.k || 1, ms: FLY}; q.wave = 0;
+  let at = row.length; for (let j = row.length - 1; j >= 0; j--) if (!row[j].out && s.kind[row[j].i] === s.kind[i]) { at = j + 1; break } row.splice(at, 0, q); order.push(i); q.where = 1; q.side = side; q.fly = {t, ...from, k0: 1, ms: FLY}; q.wave = 0;
   peak = Math.max(peak, s.tray.length); tone(480, 720, 0, .08, .1); tone(note(s.tray.filter(j => s.kind[j] === s.kind[i]).length * 2), note(2), FLY / 1000 - .03, .07, .07, 'triangle'); buzz(8);
   if (log.set) leave(log.set.map(j => g[j]), t + FLY + 40); melt(log.thaw, t + FLY + 260); if (!ch && lv < 1 && s.sets === 1) kit.hint(''); ending(); wake(); return true;
 }
@@ -88,7 +88,7 @@ function mix() {
   if (s.left < 2) return false; const old = s.kind.slice(); if (!shuffle(s)) return false; order = []; const t = now(); s.t.forEach((q, i) => { if (!s.gone[i]) g[i].turn = {t: t + (q.x + q.y) / E * 22, k: old[i]} }); for (let i = 0; i < 6; i++) tone(400 + i * 90, 520 + i * 90, i * .05, .08, .06, 'triangle'); wake(); return true;
 }
 function wand() {
-  const l = wish(s); if (!l) return false; const t = now(), k = s.kind[l[0]]; const thaw = grant(s, l); l.forEach((i, n) => { const q = g[i], w = q.where; if (w === 1) row.splice(row.indexOf(q), 1); q.where = 2; q.ice = 0; q.up = 1; q.fly = null; q.star = {t: t + n * 70, x: q.x, y: q.y, k: w === 1 ? TU * .9 / U : w ? 1 : q.k || 1, n: n - 1} });
+  const l = wish(s); if (!l) return false; const t = now(), k = s.kind[l[0]]; const thaw = grant(s, l); l.forEach((i, n) => { const q = g[i], w = q.where; if (w === 1) row.splice(row.indexOf(q), 1); q.where = 2; q.ice = 0; q.up = 1; q.fly = null; q.star = {t: t + n * 70, x: q.x, y: q.y, k: w === 1 ? TU * .9 / U : 1, n: n - 1} });
   [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .34 + i * .06, .26, .1, 'triangle')); melt(thaw, t + 700); ending(); wake(); return true;
 }
 function revive() { over = false; revived = true; order = []; const t = now(); for (const i of rescue(s)) { const q = g[i]; row.splice(row.indexOf(q), 1); q.where = 3; q.fly = {t, x: q.x, y: q.y, k0: TU * .9 / U, ms: 420} } touched = t; layout() }
@@ -107,9 +107,7 @@ function under(px, py) { // the uppermost tile there; a finger beside it means t
 kit.canvas.addEventListener('pointerdown', e => { if (!s || over || !kit.playing) return; const i = under(e.clientX, e.clientY); touched = now(); if (i >= 0) pick(i) });
 
 /* ---------- drawing ---------- */
-// A tile that lies exactly on another one would hide it: it is a little smaller, so that the one below shows all around, also between neighbours. deep: how many lie like that below it
-const STEP = [1, .88, .78, .7], deep = i => { let b = -1; for (const j of s.under[i]) if (!s.gone[j] && (b < 0 || s.t[j].z > s.t[b].z)) b = j; return b >= 0 && s.t[b].x === s.t[i].x && s.t[b].y === s.t[i].y ? 1 + deep(b) : 0 }, size = i => STEP[Math.min(3, deep(i))];
-const spot = i => { const q = s.t[i]; return {x: X + (q.x / E + .5) * U, y: Y + (q.y / E + .5 - q.z * RISE - (1 - size(i)) * .2) * U} };
+const spot = i => { const q = s.t[i]; return {x: X + (q.x / E + .5) * U, y: Y + (q.y / E + .5 - q.z * RISE) * U} };
 const seat = n => ({x: TX + n * TU, y: TY}), aside = i => ({x: X + (W / 2) * U + (s.side.indexOf(i) - (s.side.length - 1) / 2) * U * 1.12, y: SY});
 function layout() {
   c = kit.fit2d(); K = Math.min(3, devicePixelRatio || 1); still = null; cut = {}; const r = place.getBoundingClientRect(); TU = r.width / 7.6; TX = r.left + r.width / 2 - 3 * TU; TY = r.top + r.height / 2; if (!s) return wake();
@@ -155,8 +153,7 @@ function draw() {
     if (q.thaw && t >= q.thaw) { q.thaw = 0; q.ice = 0; q.wave = t; burst(q.x, q.y, U, ['#ffffff', '#bfeaff', '#7fd6ff'], 16) } if (q.thaw || q.flip || q.turn) live = true;
     if (q.bump) { const v = (t - q.bump) / 360; if (v < 1) { live = true; q.sx = Math.sin(v * Math.PI * 5) * U * .06 * (1 - v) } else { q.bump = 0; q.sx = 0 } }
     if (q.wave) { const v = (t - q.wave) / 900; if (v < 1) { live = true; rot = Math.sin(v * Math.PI * 5) * .09 * (1 - v); k = 1 + Math.sin(v * Math.PI) * .07; glow = Math.sin(v * Math.PI) } else q.wave = 0 }
-    const m = size(i); if (!q.k || b < 1) q.k = m; else if (Math.abs(m - q.k) > .003) { q.k += (m - q.k) * f; live = true } else q.k = m;
-    tile(q, q.x + (q.sx || 0), q.y + y0, k * q.k, {a, rot, glow, sx, sy, shade: .55});
+    tile(q, q.x + (q.sx || 0), q.y + y0, k, {a, rot, glow, sx, sy, shade: .55});
   }
   for (const q of g) if (q.where === 3 && !q.fly) { go(q, aside(q.i)); let k = 1; if (q.wave) { const v = (t - q.wave) / 900; if (v < 1) { live = true; k += Math.sin(v * Math.PI) * .08 } else q.wave = 0 } q.dim = 0; tile(q, q.x, q.y, k, {glow: .5}) }
   // the tray
@@ -170,7 +167,7 @@ function draw() {
   } if (popped) row = row.filter(q => q.where !== 2);
   // on their way
   for (const q of g) if (q.fly) {
-    const z = q.fly, v = (t - z.t) / z.ms, tray = q.where === 1, p = tray ? seat(row.indexOf(q) * tight) : q.where === 3 ? aside(q.i) : spot(q.i), k1 = tray ? small : q.where === 3 ? 1 : size(q.i); live = true; if (v >= 1) { q.x = p.x; q.y = p.y; q.fly = null; q.land = tray ? t : 0; q.dim = q.where === 0 && s.load[q.i] ? 1 : 0; tile(q, q.x, q.y, k1, {shade: .4}); continue }
+    const z = q.fly, v = (t - z.t) / z.ms, tray = q.where === 1, p = tray ? seat(row.indexOf(q) * tight) : q.where === 3 ? aside(q.i) : spot(q.i), k1 = tray ? small : 1; live = true; if (v >= 1) { q.x = p.x; q.y = p.y; q.fly = null; q.land = tray ? t : 0; q.dim = q.where === 0 && s.load[q.i] ? 1 : 0; tile(q, q.x, q.y, k1, {shade: .4}); continue }
     const e = ease(v), h = Math.sin(v * Math.PI); q.dim = 0; q.up = 1; q.x = z.x + (p.x - z.x) * e; q.y = z.y + (p.y - z.y) * e - h * U * .25; tile(q, q.x, q.y, (z.k0 + (k1 - z.k0) * e) * (1 + h * .2), {rot: h * .07 * Math.sign(p.x - z.x || 1), glow: h * .9, lift: h, shade: .4}); if (v < .02) { z.x = q.x; z.y = q.y }
   }
   for (const q of g) if (q.star) { // the wand: they rise, meet over the pile and burst
