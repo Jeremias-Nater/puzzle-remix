@@ -20,7 +20,7 @@ const T = {
   calm: {en: 'End the challenge', de: 'Challenge beenden'}, calmAsk: {en: 'End the challenge?', de: 'Challenge beenden?'}, calmStay: {en: 'Stay in', de: 'Dranbleiben'}, calmOpen: {en: 'The level in progress ends too.', de: 'Das laufende Level endet auch.'},
   calmText: {en: '{0} goes on with normal levels. You keep your coins and rooms.', de: '{0} geht mit normalen Leveln weiter. Münzen und Zimmer behältst du.'},
   swap: {en: 'Suggest another game', de: 'Anderes Spiel vorschlagen'}, once: {en: 'Skip this time', de: 'Diesmal überspringen'}, less: {en: 'Show less often', de: 'Seltener zeigen'}, rarely: {en: '{0} now shows up less often.', de: '{0} kommt jetzt seltener.'},
-  sound: {en: 'Sound', de: 'Ton'}, vib: {en: 'Vibration', de: 'Vibration'}, set: {en: 'Settings', de: 'Einstellungen'}, close: {en: 'Close', de: 'Schliessen'}, resets: {en: 'Start again', de: 'Von vorne anfangen'}, cancel: {en: 'Cancel', de: 'Abbrechen'}, movedT: {en: 'The game has moved', de: 'Das Spiel ist umgezogen'}, moved: {en: 'It now lives at puzzle-tower.app. Your coins, levels and your tower come along. Install the app again there, then you can delete this one.', de: 'Es wohnt jetzt auf puzzle-tower.app. Deine Münzen, Level und dein Turm kommen mit. Installiere die App dort neu, dann kannst du diese hier löschen.'}, movedGo: {en: 'Take everything along', de: 'Alles mitnehmen'}, later: {en: 'Later', de: 'Später'},
+  sound: {en: 'Sound', de: 'Ton'}, vib: {en: 'Vibration', de: 'Vibration'}, set: {en: 'Settings', de: 'Einstellungen'}, close: {en: 'Close', de: 'Schliessen'}, resets: {en: 'Start again', de: 'Von vorne anfangen'}, cancel: {en: 'Cancel', de: 'Abbrechen'},
   dareAt: {en: 'Challenge {0}', de: 'Challenge {0}'}, reset: {en: 'Reset', de: 'Zurücksetzen'}, resetTower: {en: 'Reset tower', de: 'Turm zurücksetzen'}, openToo: {en: 'The level in progress is lost.', de: 'Das laufende Level geht verloren.'}, final: {en: 'This can’t be undone.', de: 'Das lässt sich nicht rückgängig machen.'},
   levelAsk: {en: 'Reset {0}?', de: '{0} zurücksetzen?'}, levelText: {en: 'You go back from level {0} to level 1. Your tower, coins and challenge stay.', de: 'Du fängst statt bei Level {0} wieder bei Level 1 an. Turm, Münzen und Challenge bleiben.'},
   dareAsk: {en: 'Reset the challenge in {0}?', de: 'Challenge in {0} zurücksetzen?'}, dareText: {en: 'You go back from challenge level {0} to challenge level 1. Your tower, coins and normal levels stay.', de: 'Du fängst statt bei Challenge-Level {0} wieder bei Challenge-Level 1 an. Turm, Münzen und normale Level bleiben.'},
@@ -119,7 +119,7 @@ function resetLevel(id, dare, n) {
 // no rooms, shops and residents any more. Prices follow the rooms, so they start again too
 function resetTower() {
   sure(t('towerAsk'), t('towerText', num(tower.length)), t('resetTower'), () => {
-    tower = []; known = {}; state.wins = {}; save('restarted', Date.now()); store(); sky?.set(tower, known); drawHome(); cityMenu(); // restarted: see move.js
+    tower = []; known = {}; state.wins = {}; store(); sky?.set(tower, known); drawHome(); cityMenu();
   });
 }
 // the phone's own share menu, always with the players' address; a browser without one copies the link
@@ -281,11 +281,6 @@ addEventListener('message', e => {
 });
 function refund(c) { coins += c; store() }
 const install = setupInstall(() => state.number > 0);
-// an app installed from an older address: the way to the new one, once per start (see move.js)
-self.movedTo?.then(link => {
-  if (!link) return; const e = $('sure'); e.innerHTML = '<div class="card" role="alertdialog" aria-labelledby="sure-t"><h2 id="sure-t"></h2><p></p><button class="go"></button><button></button></div>'; const [ok, no] = e.querySelectorAll('button');
-  e.querySelector('h2').textContent = t('movedT'); e.querySelector('p').textContent = t('moved'); ok.textContent = t('movedGo'); no.textContent = t('later'); no.onclick = () => e.hidden = true; ok.onclick = () => location.href = link(); e.hidden = false;
-});
 drawHome();
 self.offer = id => { state.alt = id; drawNext() }; // for tests
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active?.postMessage('more')).catch(() => {});

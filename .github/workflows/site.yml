@@ -1,4 +1,4 @@
-# Serves main at https://dev.puzzle-tower.app and stable at https://puzzle-tower.app; the older addresses (nater-web.ch) show the same files and send players on (move.js)
+# Serves main at https://dev.puzzle-tower.app and stable at https://puzzle-tower.app
 name: Site
 on:
   push:

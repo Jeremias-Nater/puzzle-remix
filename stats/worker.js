@@ -6,7 +6,7 @@ import page from './page.html';
 import {pace, EVERY} from './pace.js';
 import icon180 from './icon-180.png'; import icon192 from './icon-192.png'; import icon512 from './icon-512.png'; import iconMaskable from './icon-maskable.png';
 const json = (x, status = 200) => new Response(typeof x === 'string' ? x : JSON.stringify(x), {status, headers: {'content-type': 'application/json', 'cache-control': 'no-store'}});
-const LIVE = ['puzzle-tower.app', 'puzzle-remix.nater-web.ch'], GAME = [...LIVE, ...LIVE.map(h => 'dev.' + h)], V = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], sums = V.map(i => `sum(coalesce(v${i}, 0)) AS v${i}`).join(', '), vs = V.map(i => 'v' + i).join(', ');
+const LIVE = ['puzzle-tower.app'], GAME = [...LIVE, ...LIVE.map(h => 'dev.' + h)], V = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], sums = V.map(i => `sum(coalesce(v${i}, 0)) AS v${i}`).join(', '), vs = V.map(i => 'v' + i).join(', ');
 // Against floods, from the outside in: 1. a rate limiting rule of the zone (more than 10 requests to /report in 10 s from one address are
 // blocked before they reach the Worker and count), 2. ONE: per address and minute, ALL: everybody together at one Cloudflare location,
 // 3. PER_DAY per address, 4. the daily budget of pace.js: then nothing is written until midnight UTC. A refused phone keeps its results.

@@ -31,7 +31,7 @@ export function setupInstall(played) {
   function show() {
     box.innerHTML = `<div class="card"><div class="app">${PIC}<div><h2>${t('Get the app')}</h2><p>${t('Free, full screen and always on your Home Screen.')}</p></div></div>
       ${event ? '' : `<ol>${steps().map(([i, x, n]) => `<li><i>${i}</i><div>${t(x)}${n ? `<small>${t(n)}</small>` : ''}</div></li>`).join('')}</ol>`}
-      ${IOS && played() && !self.movedAlong ? `<p>${t('The app starts fresh: your coins and levels stay in the browser.')}</p>` : ''}
+      ${IOS && played() ? `<p>${t('The app starts fresh: your coins and levels stay in the browser.')}</p>` : ''}
       ${event ? btn('inst-go', 'Install app', true) + btn('inst-later', 'Not now') : btn('inst-later', 'Got it', true)}${!event && ANDROID && document.fullscreenEnabled && !document.fullscreenElement ? btn('inst-fs', 'Just full screen for now') : ''}${btn('inst-never', "Don't show again")}</div>`;
     box.hidden = false; $('inst-later').onclick = hide; $('inst-never').onclick = () => { save('inst-hint', '0'); hide() };
     if (event) $('inst-go').onclick = () => { const e = event; event = null; hide(); e.prompt().catch(() => {}) }; // the event works only once
