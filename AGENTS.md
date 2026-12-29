@@ -15,7 +15,8 @@ No build step, no dependencies. German and English, by the phone's language.
 | `games/<id>/` | One complete game: `game.json`, `cover.svg` (3:4), `index.html`, `game.js`, its own copy of the kit. Must not load anything from outside its folder. |
 | `kit/` | The master copy of the kit and the template for new games. |
 | `tools/new-game.mjs` | New game: `node tools/new-game.mjs tiles "Tile Match"`. Kit update of one game: `--kit <id>`. |
-| `tools/site-worker.js` | Serves the two addresses. After a change it has to be uploaded to Cloudflare as Worker `puzzle-remix`. |
+| `tools/site-build.mjs`, `.github/workflows/site.yml` | Upload the files of `main` and `stable` to Cloudflare after each push, as static assets: free, without a daily limit. Never put a Worker script in front of the files. |
+| `tools/site-worker.js` | The old way of serving the addresses, kept to go back to. |
 | `tools/test.mjs` | The mix, every game's own `test.mjs`, and with playwright every game in the real page. |
 
 ## Owner's decisions
@@ -26,8 +27,8 @@ No build step, no dependencies. German and English, by the phone's language.
 - While a level is played the skyline draws nothing. Without WebGL (try `/#flat`) the kit shows a card after a win instead.
 - Skip asks: only this level (60 at first, free after 3 failed tries), or not this game for now (40 more than a skip at first). Undo right after gives the coins back and leads back into the level. In the background the game stays away for 30 levels and then just turns up again; sent away again without a win of it in between, for 60, then 120 (`rest` in `mix.js`). The player is not told about this. It isn't offered in the menu meanwhile. The last game left can't be sent away.
 - Leaving a level for the menu keeps it open; it goes on where it was, also after a level of another game (the last few open levels are kept).
-- Two addresses, both straight from this repo, nothing to deploy (`tools/site-worker.js`, a Cloudflare Worker):
-  - https://dev.puzzle-remix.nater-web.ch is `main`, about half a minute after a push. Game projects push finished steps to `main` often and without asking the owner, as long as `node tools/test.mjs --game <id>` passes.
+- Two addresses, both straight from this repo, uploaded by themselves after a push (`.github/workflows/site.yml`):
+  - https://dev.puzzle-remix.nater-web.ch is `main`, about a minute after a push; the `x-commit` header names the commit. Game projects push finished steps to `main` often and without asking the owner, as long as `node tools/test.mjs --game <id>` passes.
   - https://puzzle-remix.nater-web.ch is `stable`, for players. Only the Puzzle Remix project moves it, to a commit of `main` that passed `node tools/test.mjs`: `git push origin <commit>:stable`. Back to an older state: a revert on `main`, then the same.
   - Both keep their own saves. The old address (GitHub Pages) sends browsers to the stable one and hands their saves over (`move.js`).
 - Every game counts its own levels. The two buttons show the number (read from what the kit saves: `game-<id>-level`, `game-<id>-challenge-level`), and the level itself the same one. The number of rooms stands at the top, with the residents.

@@ -1,0 +1,28 @@
+# Serves main at https://dev.puzzle-remix.nater-web.ch and stable at https://puzzle-remix.nater-web.ch
+name: Site
+on:
+  push:
+    branches: [main, stable]
+permissions:
+  contents: read
+concurrency: # one at a time per branch; of several waiting pushes only the newest one is uploaded
+  group: site-${{ github.ref_name }}
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 34a320b60cd62a49ed54899c6f52c249
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: node tools/site-build.mjs "$GITHUB_REF_NAME" "$RUNNER_TEMP/out"
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx --yes wrangler@4.177.0 deploy --config "$RUNNER_TEMP/out/wrangler.json"
