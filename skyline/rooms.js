@@ -106,7 +106,7 @@ export const ROOM=[],PICS={}; // the colours of the back walls; kinds with a pic
 const ROOMS=[]; // what each kind's figures are called and how they are used
 // What a room is made of, see AGENTS.md: {wall, decor, roof, pictures, figure, skin, alive, whole, row, last, solo, first, colours, perRun}.
 // Only figure is needed. It returns the room's number
-export const addRoom=x=>{const a=ROOM.length,K={row:[],colours:x.colours,perRun:x.perRun,any:x.any},own={figure:x.figure,skin:x.skin,whole:x.whole};ROOM.push(x.wall||'#b9a7d6');if(x.pictures)PICS[a]=x.pictures;ALIVE[a]=x.alive;
+export const addRoom=x=>{const a=ROOM.length,K={row:[],colours:x.colours,perRun:x.perRun,any:x.any},own={figure:x.figure,skin:x.skin,whole:x.whole};ROOM.push(x.wall||'#b9a7d6');if(x.pictures)PICS[a]=x.pictures;ALIVE[a]=x.alive&&[x.alive].flat();
  G['dec'+a]=x.decor||sec(1.45,R-.02,FULL,.03,.125,'#f3ecff',0);CAP['dec'+a]=PER+1;
  const add=(name,p)=>{if(!p)return;const f={whole:p.whole};if(p.figure){f.fixed='fig'+a+name;G[f.fixed]=p.figure;CAP[f.fixed]=PER}if(p.skin){f.skin='fig'+a+name+'_skin';G[f.skin]=p.skin;CAP[f.skin]=PER}return f};
  K.solo=add('solo',x.solo||own);K.row=(x.row||[]).map((p,i)=>add('row'+i,p));K.first=add('first',x.first);K.last=add('last',x.last);ROOMS.push(K);
@@ -125,6 +125,8 @@ const boxes={},fit=(f,w)=>{const b=boxes[f]??=(G[f].computeBoundingBox(),G[f].bo
 
 /* ---- the figures of a run of rooms ---- */
 // seen(q): is room q on the side of the camera? a: the kind; l to e the first and last room of the run; n rooms stand; pic: the picture of a room, if it has one; o the number of the tower's first room; pop: 0 to 1 while the last one jumps out
+// the colour that the rooms of a run have, or the one of room k alone
+export const colourOf=(a,first,k)=>{const K=ROOMS[a];return K.colours?.[Math.floor(rnd((K.perRun?first:k)*3+a)*K.colours.length)]||'#fff'};
 export const figures=({put,T,seen=()=>true,a,l,e,n,o,t,pop,pic})=>{const id=o+l,K=ROOMS[a],shade=k=>K.colours?.[Math.floor(rnd(k*3+a)*K.colours.length)],grows=a===0&&e===n-1&&pop<1;
  for(let q=Math.max(l,T.lo);q<=Math.min(e,T.hi);q++){const z=BASE+q*RISE,w=wide(t,z+.3),g=q*STEP,last=q===n-1,p=last?Math.max(.001,Math.min(1.04,pop)):1,k=o+q;if(grows&&q>=e-1||!seen(q))continue;
   const c=pic(k,last),f=pick(K,l,e,q,k);

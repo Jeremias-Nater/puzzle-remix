@@ -4,7 +4,7 @@
 import * as THREE from './three.js';
 import {EffectComposer,RenderPass,UnrealBloomPass,OutputPass} from './three.js';
 import {PER,RING,levels,shops,opens,people,rank,shopName,sunTimes} from './rules.js';
-import {rnd,FH,STEP,R,RISE,HT,BASE,wide,LOOK,paint,at,sph,cyl,tor,rbox,sector,G,CAP,CAST,ROOF,ROOM,CONFETTI,KINDS,ALIAS,RUN,addRoom,arcade,TOOLS,figures,WEAR,SKIN,HAIR,PERSON,AWN,SIGNS,PICS,ALIVE} from './rooms.js';
+import {rnd,FH,STEP,R,RISE,HT,BASE,wide,LOOK,paint,at,sph,cyl,tor,rbox,sector,G,CAP,CAST,ROOF,ROOM,CONFETTI,KINDS,ALIAS,RUN,addRoom,arcade,TOOLS,figures,WEAR,SKIN,HAIR,PERSON,AWN,SIGNS,PICS,ALIVE,colourOf} from './rooms.js';
 import {SQUARE,CRANE,FLAGS,TREE} from './square.js';
 
 // canvas; hands: the element that is touched to turn the towers; games: [{id, name, color, room, path}]; sound() and vib(): switched on?
@@ -63,7 +63,7 @@ const lean=g=>{if(g.index)return g;const A=Object.values(g.attributes),w=A.map(x
 const SIZES=[0,.003,.007,.014,.026,.055],sizes=new Map(),wanted=[];let lod=0,simple=null;
 const family=g=>{lean(g);let s=sizes.get(g);if(!s){sizes.set(g,s=[g]);wanted.push(g)}return s},fitting=(g,more=0)=>{const s=family(g);return s[Math.min(lod+more,s.length-1)]};
 const shrink=(ms=5)=>{if(!simple||!wanted.length)return;const t0=performance.now();do{const g=wanted[0],s=sizes.get(g),A=g.attributes,n=A.position.count;if(s.length===SIZES.length){wanted.shift();continue}
- const c=A.pale||A.color||A.normal,z=c.itemSize,V=new Float32Array(n*6);for(let v=0;v<n;v++)for(let q=0;q<3;q++){V[v*6+q]=A.normal.array[v*3+q];V[v*6+3+q]=c.array[v*z+q%z]}
+ const c=(!g.userData.plain&&A.pale)||A.color||A.normal,z=c.itemSize,V=new Float32Array(n*6);for(let v=0;v<n;v++)for(let q=0;q<3;q++){V[v*6+q]=A.normal.array[v*3+q];V[v*6+3+q]=c.array[v*z+q%z]}
  const last=s.at(-1).index.array,idx=simple.simplifyWithAttributes(Uint32Array.from(last),A.position.array,3,V,6,[.02,.02,.02,.05,.05,.05],null,0,SIZES[s.length]*.8,['ErrorAbsolute','Prune','Permissive'])[0],h=new THREE.BufferGeometry();for(const k in A)h.setAttribute(k,A[k]);
  h.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(idx):idx,1));s.push(h)}while(wanted.length&&performance.now()-t0<ms);if(!wanted.length)reshape()};
 const sized3=(m,g=m.geometry)=>{m.userData.full=g;m.geometry=fitting(g);return m};
@@ -80,7 +80,7 @@ const wallCol=(t,a,l)=>{const lit=nf*(rnd(l+t*700+33)<.45?1:.15)*.5;return new T
 // the angle of tower T as the camera sees it. Rooms on its far side are not drawn; every bit of a turn it is built again
 const facing=T=>T.spin-Math.atan2(cam.position.x-T.g.position.x,cam.position.z-T.g.position.z);
 // builds everything on tower T: n blocks stand, block n is falling at height dy, the last figure is popped out by pop (0 to 1)
-const build=(T,n,{dy=0,sq=1,fall=false,pop=1}={})=>{const{t,I}=T;T.n=n;const turn=T.turn=facing(T),seen=l=>Math.cos(l*STEP+turn)>-.3;const night1=new THREE.Color(1-.55*nf,1-.58*nf,1-.4*nf),NEXT=new THREE.Color('#ffc93c'),DECK=new THREE.Color('#ffeccb').lerp(new THREE.Color(L.tower[t%5]),.25+.35*nf);T.tint=new THREE.Color(L.tower[t%5]);for(const k in I)I[k].count=0;const o=t*PER;
+const build=(T,n,{dy=0,sq=1,fall=false,pop=1}={})=>{const{t,I}=T;T.n=n;T.pop=pop;const turn=T.turn=facing(T),seen=l=>Math.cos(l*STEP+turn)>-.3;const night1=new THREE.Color(1-.55*nf,1-.58*nf,1-.4*nf),NEXT=new THREE.Color('#ffc93c'),DECK=new THREE.Color('#ffeccb').lerp(new THREE.Color(L.tower[t%5]),.25+.35*nf);T.tint=new THREE.Color(L.tower[t%5]);for(const k in I)I[k].count=0;const o=t*PER;
  for(let l=Math.max(0,T.lo);l<n+(fall?1:0)&&l<=T.hi;l++){const y=BASE+l*RISE,w=wide(t,y),f=fall&&l===n;if(!seen(l)&&l<n-RING-1)continue;const s=l===n-1&&!fall?sq:f?1.12:1;const a=seq[o+l],g=l*STEP,Y=y+(f?dy:0),X=w*(1+(1-s)*.13),c=T.tint;put(T,'frame',g,0,Y,X,c,s);if(f||!l||seq[o+l-1]!==a)put(T,'postL',g,0,Y,X,c,s);if(f||l===n-1)put(T,'postR',g,0,Y,X,c,s);if(!seen(l))continue;put(T,'wall',g,0,Y,X,wallCol(t,a,l),s);if(!f&&l>=RING*10&&l%(RING*10)<RING&&(!opens(o+l-RING+1)||l<RING))put(T,'belt',g,0,Y,w,'#fff',s);put(T,'dec'+a,g,0,Y,X,night1,s)}
  for(let l=0;l<n;){const a=seq[o+l];let e=l;while(e+1<n&&seq[o+e+1]===a)e++;if(e<T.lo||l>T.hi){l=e+1;continue}
   figures({put,T,seen,a,l,e,n,o,t,pop,pic});
@@ -135,13 +135,17 @@ const folk=t=>{alive(t-slept);body.count=headM.count=hairM.count=brolly.count=ar
  for(const m of[body,headM,hairM,brolly,armM]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.material.emissive.set('#a07868').multiplyScalar(.22*nf)}return live||joy||t-hitAt<.9};
 
 /* ---- what moves in the rooms, e.g. marbles: few triangles, only in rooms that can be seen from near, drawn together with the people ---- */
-const aliveM={},lively=ALIVE.map((x,a)=>{if(!x)return;const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5});m.onBeforeCompile=s=>{s.uniforms.glow=aliveM.glow??={value:.17};s.vertexShader='attribute float pale;varying float vPale;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPale=pale;');
+const aliveM={},lively=ALIVE.map(list=>list?.map(x=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5});m.onBeforeCompile=s=>{s.uniforms.glow=aliveM.glow??={value:.17};s.vertexShader='attribute float pale;varying float vPale;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPale=pale;');
  s.fragmentShader='uniform float glow;varying float vPale;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),vPale);').replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=diffuseColor.rgb*glow${x.glass?'+vec3(.8)*smoothstep(.955,.975,dot(normal,normalize(vec3(-.4,.62,.68))))':''};`)};
- const q=new THREE.InstancedMesh(fitting(x.shape),m,Math.min(1500,x.most*PER));q.userData.full=x.shape;q.frustumCulled=false;q.count=0;q.setColorAt(0,C.set('#fff'));q.layers.set(1);scene.add(q);return q});
-const alive=t=>{for(const q of lively)if(q)q.count=0;for(const T of towers){if(!T.g.visible)continue;const o=T.t*PER,turn=facing(T),hi=Math.min(T.n-1,T.hi);let l=Math.max(0,T.lo);while(l<=hi){const a=seq[o+l],q=lively[a];let e=l;while(e+1<T.n&&seq[o+e+1]===a)e++;if(q){let s=l;while(s>0&&seq[o+s-1]===a)s--;
-  for(let i=l;i<=Math.min(e,hi);i++){if(Math.cos(i*STEP+turn)<0)continue;const w=wide(T.t,BASE+i*RISE+.3),x=T.g.position.x,z=T.g.position.z;ALIVE[a].draw({t,q:i,l:s,e,born:e===T.n-1?T.born:-1e9,put(u,y,r,roll,c,k=1){const n=q.count;if(n>=q.instanceMatrix.count)return;q.count++;const g=(i+u)*STEP+T.spin,S=Math.sin(g),K=Math.cos(g),A=Math.cos(roll)*k,B=Math.sin(roll)*k,E=spare.elements;
-   E[0]=K*A;E[1]=B;E[2]=-S*A;E[3]=0;E[4]=-K*B;E[5]=A;E[6]=S*B;E[7]=0;E[8]=S*k;E[9]=0;E[10]=K*k;E[11]=0;E[12]=x+S*r*w;E[13]=BASE+(i+u)*RISE+y;E[14]=z+K*r*w;E[15]=1;q.setMatrixAt(n,spare);q.setColorAt(n,C.set(c))}})}}l=e+1}}
- for(const q of lively)if(q?.count){q.instanceMatrix.needsUpdate=true;q.instanceColor.needsUpdate=true}};
+ if(!x.shape.attributes.pale){x.shape.setAttribute('pale',new THREE.BufferAttribute(new Float32Array(x.shape.attributes.position.count),1));x.shape.userData.plain=true}
+ const q=new THREE.InstancedMesh(fitting(x.shape),m,Math.min(1500,x.most*PER));q.userData.full=x.shape;q.frustumCulled=false;q.count=0;q.setColorAt(0,C.set('#fff'));q.layers.set(1);q.receiveShadow=true;q.castShadow=!!x.cast;scene.add(q);return q}));
+const alive=t=>{for(const q of lively.flat())if(q)q.count=0;for(const T of towers){if(!T.g.visible)continue;const o=T.t*PER,turn=facing(T),hi=Math.min(T.n-1,T.hi),x=T.g.position.x,z=T.g.position.z;let l=Math.max(0,T.lo);while(l<=hi){const a=seq[o+l],list=lively[a];let e=l;while(e+1<T.n&&seq[o+e+1]===a)e++;if(list){let s=l;while(s>0&&seq[o+s-1]===a)s--;
+  for(let i=l;i<=Math.min(e,hi);i++){if(Math.cos(i*STEP+turn)<0)continue;const w=wide(T.t,BASE+i*RISE+.3),p=i===T.n-1?Math.max(.001,Math.min(1,T.pop??1)):1;let q;
+   // tall: how high it is compared with its width
+   const put=(u,y,r,roll,c,k=1,tall=1)=>{const n=q.count;if(n>=q.instanceMatrix.count)return;q.count++;k*=p;const g=(i+u)*STEP+T.spin,S=Math.sin(g),K=Math.cos(g),A=Math.cos(roll)*k,B=Math.sin(roll)*k,E=spare.elements;
+    E[0]=K*A;E[1]=B;E[2]=-S*A;E[3]=0;E[4]=-K*B*tall;E[5]=A*tall;E[6]=S*B*tall;E[7]=0;E[8]=S*k;E[9]=0;E[10]=K*k;E[11]=0;E[12]=x+S*r*w;E[13]=BASE+(i+u)*RISE+.155+(y-.155)*p;E[14]=z+K*r*w;E[15]=1;q.setMatrixAt(n,spare);q.setColorAt(n,C.set(c))};
+   const about={t,q:i,k:o+i,l:s,e,w,lod,born:e===T.n-1?T.born:-1e9,colour:colourOf(a,o+s,o+i),put};for(let j=0;j<list.length;j++){q=list[j];ALIVE[a][j].draw(about)}}}l=e+1}}
+ for(const q of lively.flat())if(q?.count){q.instanceMatrix.needsUpdate=true;q.instanceColor.needsUpdate=true}};
 
 /* ---- sharpness ---- */
 // As sharp as the screen whenever nothing moves. While something moves: a step down after a second of slow frames, first fewer pixels, then no
