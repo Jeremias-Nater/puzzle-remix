@@ -1,6 +1,6 @@
 // Piggy Pixels: tap a pig, it rides around the picture once and shoots away the cubes of its colour.
 import {play, now, tone, buzz, calm} from './kit.js';
-import {COUNT, PLACES, BELT, grade, parse, stops, sight} from './js/rules.js';
+import {COUNT, CHALLENGE, PLACES, BELT, grade, parse, stops, sight} from './js/rules.js';
 import {COLORS} from './js/colors.js';
 import {renderer, look, mul} from './js/gl.js';
 import {cube, slab, belt as conveyor, pig, sphere} from './js/meshes.js';
@@ -14,7 +14,7 @@ const ICON = {
   super: mini('#ff8a1c', '<g fill="#ffd23f"><circle cx="6" cy="33" r="3.500"/><circle cx="20" cy="36.500" r="3.500"/><circle cx="34" cy="33" r="3.500"/></g>'),
 };
 const kit = play({
-  id: 'piggy', name: {en: 'Piggy Pixels', de: 'Piggy Pixels'}, levels: COUNT, hard: grade, start, resize,
+  id: 'piggy', name: {en: 'Piggy Pixels', de: 'Piggy Pixels'}, levels: COUNT, hard: l => grade(l), challenge: CHALLENGE, start, resize,
   pause(on) { paused = on; last = 0; dirty() },
   powers: [
     {id: 'place', name: {en: 'Extra place', de: 'Extra Platz'}, icon: ICON.place, price: 40},
@@ -33,22 +33,22 @@ const text = document.createElement('canvas'); text.id = 'text'; kit.canvas.afte
 function choose(done) { const c = choosing; if (!c) return; choosing = null; c.ok(done); kit.hint(''); layout(); dirty() }
 
 /* ---------- the level ---------- */
-let levels = null;
-function levelText(l) { // all levels are one small file
-  if (!levels) { levels = fetch('levels.txt').then(r => { if (!r.ok) throw Error(r.status); return r.text() }).then(x => x.trim().split('\n')); levels.catch(() => { levels = null }) }
-  return levels.then(a => a[l]);
+const files = {};
+function levelText(l, name) { // all levels of a set are one small file
+  if (!files[name]) { files[name] = fetch(name).then(r => { if (!r.ok) throw Error(r.status); return r.text() }).then(x => x.trim().split('\n')); files[name].catch(() => { delete files[name] }) }
+  return files[name].then(a => a[l]);
 }
-let lv = 0, round = 0, w = 0, h = 0, cells = [], shown = [], queues = [], wait = [], belt = [], left = 0; // cells: the rules' picture; shown: what is still to be seen, until the ball arrives
+let secret = false, lv = 0, round = 0, w = 0, h = 0, cells = [], shown = [], queues = [], wait = [], belt = [], left = 0; // cells: the rules' picture; shown: what is still to be seen, until the ball arrives
 let over = false, lost = null, paused = false, choosing = null, rush = false, most = 0, taps = 0; // most: places that were taken at once
 let balls = [], gone = [], bits = [], bump = [], pops = [], slide = [], shake = 0, fresh = 0, born = 0, speed = 1;
-async function start(l) {
+async function start(l, challenge) {
   const own = ++round; let line; w = 0; choosing = null;
   for (;;) {
-    try { line = await levelText(l); break } catch (e) { kit.hint({en: 'Waiting for the internet …', de: 'Warte auf Internet …'}); await new Promise(r => setTimeout(r, 2000)) }
+    try { line = await levelText(l, challenge ? 'challenge.txt' : 'levels.txt'); break } catch (e) { kit.hint({en: 'Waiting for the internet …', de: 'Warte auf Internet …'}); await new Promise(r => setTimeout(r, 2000)) }
     if (own !== round) return;
   }
-  if (own !== round) return; const hard = grade(l) > 0;
-  ({w, h, cells, queues} = parse(line)); shown = [...cells]; lv = l; wait = Array(PLACES).fill(null); belt = []; balls = []; gone = []; bits = []; pops = []; bump = cells.map(() => -1e9); slide = queues.map(() => -1e9); left = cells.filter(c => c !== '.').length;
+  if (own !== round) return; const hard = grade(l, challenge) > 0;
+  ({w, h, cells, queues} = parse(line)); shown = [...cells]; lv = challenge ? -1 : l; secret = l === 43 && queues.some(q => q.some(f => f.hidden)); wait = Array(PLACES).fill(null); belt = []; balls = []; gone = []; bits = []; pops = []; bump = cells.map(() => -1e9); slide = queues.map(() => -1e9); left = cells.filter(c => c !== '.').length;
   over = rush = false; lost = null; most = taps = 0; last = fresh = 0; born = now(); built = ''; help(); dirty(); return {hard};
 }
 function help() {
@@ -56,7 +56,7 @@ function help() {
   kit.hint(lv === 0 ? (!taps ? {en: 'Tap a pig. It shoots cubes of its colour.', de: 'Tippe auf ein Schwein. Es schiesst Würfel in seiner Farbe ab.'} : '')
     : lv === 1 && taps < 3 ? {en: 'A pig with shots left waits. When all 5 places are taken, the next one has no room.', de: 'Wer noch Schüsse hat, wartet. Sind alle 5 Plätze besetzt, ist für den Nächsten kein Platz.'}
     : lv === 2 && taps < 3 ? {en: 'Waiting pigs can go again: tap them.', de: 'Wartende Schweine können nochmal los: Tippe sie an.'}
-    : lv === 43 && taps < 3 ? {en: 'A pig with a ? shows its colour once it is in front.', de: 'Ein Schwein mit ? zeigt seine Farbe, sobald es vorne steht.'} : '');
+    : secret && taps < 3 ? {en: 'A pig with a ? shows its colour once it is in front.', de: 'Ein Schwein mit ? zeigt seine Farbe, sobald es vorne steht.'} : '');
   layout();
 }
 function full() { shake = now(); sfx('no'); buzz([8, 30, 8]); dirty() }

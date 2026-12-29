@@ -1,7 +1,8 @@
 // Adds the levels that levels.txt doesn't have yet, up to COUNT (new batches: see BATCHES in pictures.mjs). Lines that are there stay as they are.
 // Usage: node tools/make-levels.mjs           or, to make single levels again in their place: node tools/make-levels.mjs 75 205
-import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads'; import {readFileSync, writeFileSync} from 'node:fs'; import {cpus} from 'node:os';
-import {COUNT, PLACES, grade, lap, stops} from '../js/rules.js'; import {BATCHES, SCENES, list, subjects, compose, count, tens} from './pictures.mjs';
+// The challenge levels in challenge.txt: node tools/make-levels.mjs challenge [numbers]
+import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads'; import {existsSync, readFileSync, writeFileSync} from 'node:fs'; import {cpus} from 'node:os';
+import {CHALLENGE, COUNT, PLACES, grade, lap, stops} from '../js/rules.js'; import {BATCHES, CHALLENGES, SCENES, list, subjects, compose, count, tens} from './pictures.mjs';
 const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
 const START = [...'❤🍓🐤⭐🍄🐱🍩🚗🐶🎁🦊🍉']; // the first levels
 function first(COUNT) { // [subject, scene] per level of the first batch; every subject comes once before one comes back, then with another scene
@@ -15,8 +16,14 @@ function later(n, subjects, seed) { // the same for a later batch; the kinds are
     out.push(...a.sort((x, y) => x[0] - y[0]).map(([, [e, kind]]) => { const s = SCENES[kind]; start[e] ??= r() * s.length | 0; return [e, s[(start[e] + k) % s.length]] })) }
   return out.slice(0, n);
 }
-const names = BATCHES.flatMap(([n, s], i) => i ? later(n, s, 500 + i) : first(n)); // [subject, scene] per level
-const side = l => l < 3 ? 13 : l < 8 ? 17 : l < 20 ? 20 : l < 50 ? 22 : l % 10 === 5 ? 20 : l < 100 ? 24 : 22 + l % 3 * 2, two = l => names[l][0].includes('+'), size = l => two(l) ? 26 : side(l), inner = l => l < 3 ? 13 : Math.round(size(l) * .77); // pictures of two things need room
+const normal = BATCHES.flatMap(([n, s], i) => i ? later(n, s, 500 + i) : first(n)), TOUGH = isMainThread ? process.argv[2] === 'challenge' : workerData.tough; // [subject, scene] per level; TOUGH: this run makes challenge levels
+function challenges(n) { // every subject once, never in front of the scene it has in the normal levels
+  const r = rng(900), last = BATCHES.at(-1)[1], had = Object.fromEntries(normal), mix = a => a.map(x => [r(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), old = mix(list(last)), pairs = old.filter(([e]) => e.includes('+')), single = old.filter(([e]) => !e.includes('+')), own = list(CHALLENGES);
+  const start = single.splice(0, 30), all = [...start, ...mix([...own, ...pairs, ...single.slice(0, n - 30 - own.length - pairs.length)])]; // pictures of two things are too big for the first 30
+  return all.map(([e, kind]) => { const s = [...new Set(SCENES[kind])].filter(x => x !== had[e]); return [e, s[r() * s.length | 0]] });
+}
+const names = TOUGH ? challenges(CHALLENGE) : normal;
+const side = l => l < 3 ? 13 : l < 8 ? 17 : l < 20 ? 20 : l < 50 ? 22 : l % 10 === 5 ? 20 : l < 100 ? 24 : 22 + l % 3 * 2, two = l => names[l][0].includes('+'), size = l => two(l) ? 26 : side(TOUGH ? l < 30 ? 19 : l + 100 : l), inner = l => l < 3 && !TOUGH ? 13 : Math.round(size(l) * .77); // pictures of two things need room
 // plays the picture forward and invents the pigs on the way: this is the known solution. Returns [pigs in order, taps with ~n for pig n]
 function invent(w, cells, r, unit, waitMost, greed) {
   const b = {w, h: cells.length / w, cells: [...cells]}, left = count(cells), wait = [], pigs = [], way = []; let relaps = 0;
@@ -68,20 +75,21 @@ function gather(pigs, least) {
 // how often the simple player should win: the numbers of the difficulty rule, a little higher because they are measured with few games. Normal levels get harder until level 100, a level after a hard one is easy
 const WANT = {start: 1, normal: .87, after: .95, hard: .5, superHard: .3, least: .83, never: .27}, GAMES = 40;
 function plan(l, r) {
+  if (TOUGH) return {most: l < 30 ? 5 : 6, queues: l < 30 ? 3 : 3 + (r() * 3 | 0), hidden: l >= 40 && l % 4 === 3 ? .25 : 0, want: grade(l, true) === 2 ? WANT.superHard : WANT.hard};
   const g = grade(l), p = Math.min(1, l / 100), easier = l > 0 && grade(l - 1) > 0;
   return {most: l < 3 ? 3 : l < 12 ? 4 : l < 60 || easier ? 5 : 6, queues: l < 3 ? 2 : l < 25 ? 3 : 3 + (r() * 3 | 0), hidden: l >= 40 && l % 4 === 3 ? .15 + .1 * p : 0,
     want: g === 2 ? WANT.superHard : g ? WANT.hard : easier ? WANT.after : WANT.start + (WANT.normal - WANT.start) * p};
 }
 function make(l, P, subject) { // tries again until a second, longer measurement fits too. First with fewer colours, then with other pigs
-  const g = grade(l), [from, to] = g === 2 ? [.28, .36] : g ? [.43, .57] : l && grade(l - 1) ? [.88, 1] : [WANT.least, 1]; let best, miss = 9;
+  const g = grade(l, TOUGH), [from, to] = g === 2 ? [.3, .37] : g ? [.43, .57] : l && grade(l - 1) ? [.88, 1] : [WANT.least, 1]; let best, miss = 9;
   for (let k = 0; k < 16 && miss > 0; k++) { const x = attempt(l, P, subject, k), m = x[1] ? Math.max(from - x[0], x[0] - to, 0) : 9; if (x[1] && m < miss) { best = x; miss = m } }
   if (!best) throw Error('level ' + l); return best;
 }
 function attempt(l, P, [emoji, sceneName], less) {
-  const r = rng(l * 7919 + 5 + less), q = plan(l, r); q.most = Math.max(2, q.most - Math.min(3, less) - (less > 9 ? 1 : 0)); const [w, raw] = compose(P[emoji][inner(l)], size(l), l < 3 ? null : sceneName, q.most + (two(l) && less < 7 ? 2 : 0), r), cells = tens(w, raw);
-  const total = cells.filter(c => c !== '.').length, unit = total > 640 ? 20 : 10, board = {w, h: cells.length / w, cells}, low = Math.max(grade(l) ? WANT.never : WANT.least, q.want - .08); let queues, e = -1, way, tries = 0;
+  const r = rng(l * 7919 + 5 + less + (TOUGH ? 5e7 : 0)), q = plan(l, r); q.most = Math.max(2, q.most - Math.min(3, less) - (less > 9 ? 1 : 0)); const [w, raw] = compose(P[emoji][inner(l)], size(l), l < 3 && !TOUGH ? null : sceneName, q.most + (two(l) && less < 7 ? 2 : 0), r), cells = tens(w, raw);
+  const total = cells.filter(c => c !== '.').length, unit = total > 640 ? 20 : 10, board = {w, h: cells.length / w, cells}, low = Math.max(grade(l, TOUGH) ? WANT.never : WANT.least, q.want - .08); let queues, e = -1, way, tries = 0;
   for (let k = 0; k < 60 && e < low; k++) { // first a level that is easy enough
-    let x; do { if (++tries > 1500) return [-1, '']; x = invent(w, cells, r, unit, l < 8 ? 1 : k > 8 ? 2 : 4, l < 8 ? .15 : k > 8 ? .3 : .8) } while (!x); // too many colours are open at once
+    let x; do { if (++tries > 1500) return [-1, '']; x = invent(w, cells, r, unit, l < 8 && !TOUGH ? 1 : k > 8 ? 2 : 4, l < 8 && !TOUGH ? .15 : k > 8 ? .3 : .8) } while (!x); // too many colours are open at once
     const pigs = gather(x[0], total > 300 ? 20 : 10), t = Array.from({length: q.queues}, () => []); pigs.forEach((f, i) => t[i % q.queues].push(f)); const [f, w2] = easy(board, t, r, GAMES, e); if (w2 && f > e) { queues = t; e = f; way = w2 }
   }
   if (!way) return [-1, ''];
@@ -92,15 +100,16 @@ function attempt(l, P, [emoji, sceneName], less) {
   }
   return [easy(board, queues, rng(l + 4001), 900)[0], [w, cells.join(''), queues.map(a => a.map((f, i) => (i && r() < q.hidden ? f.c.toUpperCase() : f.c) + f.n).join('')).join('/'), way].join(' ')];
 }
-if (names.length !== COUNT) throw Error('COUNT is ' + COUNT + ', the batches have ' + names.length);
+const goal = TOUGH ? CHALLENGE : COUNT; if (names.length !== goal) throw Error(goal + ' levels in js/rules.js, but ' + names.length + ' pictures');
 if (isMainThread) {
-  const file = new URL('../levels.txt', import.meta.url), out = readFileSync(file, 'utf8').trim().split('\n'), again = process.argv.slice(2).map(x => x - 1), todo = again.length ? again : Array.from({length: COUNT - out.length}, (_, i) => out.length + i), info = [], n = cpus().length; let ready = 0;
+  const file = new URL(TOUGH ? '../challenge.txt' : '../levels.txt', import.meta.url), out = existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n') : [], again = process.argv.slice(TOUGH ? 3 : 2).map(x => x - 1), todo = again.length ? again : Array.from({length: goal - out.length}, (_, i) => out.length + i), info = [], n = cpus().length; let ready = 0;
   const save = () => { const gap = Array.from(out).findIndex(x => !x); writeFileSync(file, out.slice(0, gap < 0 ? out.length : gap).join('\n') + '\n') }; // also in between: a new run goes on from there
   if (!todo.length) { console.log('nothing to do'); process.exit() }
   const P = await subjects([...new Set(todo.map(l => names[l][0]))], [...new Set(todo.map(inner))]);
-  await Promise.all(Array.from({length: n}, (_, w) => new Promise((ok, no) => new Worker(new URL(import.meta.url), {workerData: {todo: todo.filter((l, i) => i % n === w), P}}).on('message', ([l, b]) => { out[l] = b[1]; info[l] = b[0]; if (++ready % 50 === 0) { console.log(ready + ' of ' + todo.length); save() } }).on('error', no).on('exit', ok))));
+  await Promise.all(Array.from({length: n}, (_, w) => new Promise((ok, no) => new Worker(new URL(import.meta.url), {workerData: {todo: todo.filter((l, i) => i % n === w), P, tough: TOUGH}}).on('message', ([l, b]) => { out[l] = b[1]; info[l] = b[0]; if (++ready % 50 === 0) { console.log(ready + ' of ' + todo.length); save() } }).on('error', no).on('exit', ok))));
   save();
   const show = (name, f) => { const a = info.filter((x, l) => f(l)); if (a.length) console.log(name, 'levels:', a.length, 'won by the simple player:', (a.reduce((x, y) => x + y) / a.length).toFixed(2), 'lowest', Math.min(...a).toFixed(2)) };
-  show('normal to 100', l => l < 100 && !grade(l)); show('normal after 100', l => l >= 100 && !grade(l)); show('after a hard one', l => l && grade(l - 1)); show('hard', l => grade(l) === 1); show('super hard', l => grade(l) === 2);
+  if (TOUGH) { show('hard', l => grade(l, true) === 1); show('super hard', l => grade(l, true) === 2) } else {
+  show('normal to 100', l => l < 100 && !grade(l)); show('normal after 100', l => l >= 100 && !grade(l)); show('after a hard one', l => l && grade(l - 1)); show('hard', l => grade(l) === 1); show('super hard', l => grade(l) === 2) }
   console.log('pigs, taps:', ...[x => x[2].match(/\d+/g).length, x => x[3].length].map(f => (todo.reduce((s, l) => s + f(out[l].split(' ')), 0) / todo.length).toFixed(0)));
 } else for (const l of workerData.todo) parentPort.postMessage([l, make(l, workerData.P, names[l])]);

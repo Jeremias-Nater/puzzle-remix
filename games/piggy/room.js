@@ -12,6 +12,6 @@ export default ({THREE, at, paint, sph, cyl, rbox, sec, mergeGeometries, R, FLOO
     // a small gallery: a light wall that stands further forward, a wooden floor and a lamp over the picture
     decor: mergeGeometries([sec(1.5, 1.685, FULL, .62, .13, '#f1ecff', 0, 6), sec(1.5, 1.7, FULL, .035, .155, '#b9a8e0', 0, 6), sec(1.45, R - .02, FULL, .03, .125, '#c98f58', 0, 6), ...[1.76, 1.83, 1.9].map(r => sec(r, r + .008, FULL, .0315, .125, '#a87040', 0, 6)),
       box(.012, .012, .1, 0, .715, 1.735, '#d9a441'), paint(at(cyl(.017, .017, .2, 8), 0, .708, 1.785, 0, 0, Math.PI / 2), '#e3ad45')]), lowDecor: '#c98f58',
-    pictures: async () => (await (await fetch(new URL('levels.txt', import.meta.url))).text()).trim().split('\n').map(l => { const [w, cells] = l.split(' '); return {w: +w, cells, colors: COLORS} }),
+    pictures: async challenge => (await (await fetch(new URL(challenge ? 'challenge.txt' : 'levels.txt', import.meta.url))).text()).trim().split('\n').map(l => { const [w, cells] = l.split(' '); return {w: +w, cells, colors: COLORS} }),
   };
 };
