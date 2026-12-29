@@ -3,8 +3,8 @@
 // While a level is played nothing here runs: stop() ends the drawing.
 import * as THREE from './three.js';
 import {EffectComposer,RenderPass,UnrealBloomPass,OutputPass} from './three.js';
-import {PER,RING,levels,shops,opens,people,rank,shopName,sunTimes} from './rules.js';
-import {rnd,FH,STEP,R,RISE,HT,BASE,wide,LOOK,paint,at,sph,cyl,tor,rbox,sector,G,CAP,CAST,ROOF,ROOM,CONFETTI,KINDS,ALIAS,RUN,addRoom,arcade,TOOLS,figures,WEAR,BROLLY,AWN,SIGNS,PICS,ALIVE,colourOf} from './rooms.js';
+import {PER,second,RING,levels,shops,opens,people,rank,shopName,sunTimes} from './rules.js';
+import {rnd,FH,STEP,R,RISE,HT,BASE,wide,LOOK,paint,at,sph,cyl,tor,rbox,sector,G,CAP,CAST,ROOF,ROOM,CONFETTI,KINDS,ALIAS,RUN,addRoom,arcade,TOOLS,figures,WEAR,BROLLY,AWN,SIGNS,PICS,SECOND,ALIVE,colourOf} from './rooms.js';
 import {PARTS,ARM,person} from './people.js';
 import {SQUARE,CRANE,FLAGS,TREE} from './square.js';
 
@@ -39,7 +39,10 @@ totalEmissiveRadiance+=diffuseColor.rgb*(gum*(.04+rim*.9)+glow+vW*pulse)+vec3(1.
 // the pictures of the levels: all in one texture of 32 by 32 fields with 32 by 32 pixels. A room's instance colour says which field, how many
 // pixels wide, and how much of it is there already (0 to 1)
 const picC=document.createElement('canvas');picC.width=picC.height=1024;const picT=new THREE.CanvasTexture(picC);picT.flipY=false;picT.colorSpace=THREE.SRGBColorSpace;picT.magFilter=1003;picT.anisotropy=4;
-const albums={};let fields=0,show=1;const pic=(k,last)=>{const A=albums[seq[k]];if(!A)return null;const s=A.at[lvl[k]]??=hang(seq[k],lvl[k]);return s?new THREE.Color(s[0],s[1],last?show:1):null};
+const albums={};let fields=0,show=1;const pic=(k,last)=>{const t=tones(k);if(t)return{tones:t};const A=albums[seq[k]];if(!A)return null;const s=A.at[lvl[k]]??=hang(seq[k],lvl[k]);return s?new THREE.Color(s[0],s[1],last?show:1):null};
+// the brightest colours of the picture that was won, if k is the second room of that win and its game has something to show there; otherwise null
+const toned={},tones=k=>{const a=seq[k],l=lvl[k];if(!SECOND[a]||!second(seq,lvl,k))return null;const p=albums[a]?.lists[1];if(!p?.length)return PLAIN;return(toned[a]??={})[l]??=(({cells,colors})=>{const n={},h={};for(const x of cells)if(colors[x])n[x]=(n[x]||0)+1;
+ const good=Object.keys(n).filter(x=>{const v=parseInt(colors[x].slice(1),16),lum=((v>>16)*.3+(v>>8&255)*.59+(v&255)*.11)/255;h[x]=(Math.max(v>>16,v>>8&255,v&255)-Math.min(v>>16,v>>8&255,v&255))/255*(.35+lum);return lum>.19&&n[x]>=8}).sort((x,y)=>h[y]-h[x]).map(x=>colors[x]);return good.length?good:PLAIN})(p[(-1-l)%p.length])},PLAIN=['#ff5fae','#58c7f7','#6fd35a'];
 // albums: per kind the lists of its normal and its challenge levels, and the fields of the pictures that hang somewhere. Levels of a challenge are -1, -2 ...
 const album=async(a,tough)=>{const A=albums[a]??={lists:[],at:{}},i=tough?1:0;if(!PICS[a]||A.lists[i])return;A.lists[i]=[];try{A.lists[i]=await PICS[a](!!tough);for(const T of towers)refresh(T)}catch(e){delete A.lists[i]}};
 const hang=(a,level)=>{const tough=level<0,list=albums[a].lists[tough?1:0];if(!list?.length||fields>1023)return null;const{w,cells,colors}=list[(tough?-1-level:level)%list.length],h=cells.length/w,n=Math.max(w,h),f=fields++,D=new ImageData(w,h),c=new THREE.Color(),rgb={};for(let i=0;i<cells.length;i++)if(colors[cells[i]]){const v=rgb[cells[i]]??=c.set(colors[cells[i]]).getHex();D.data.set([v>>16,v>>8&255,v&255,255],i*4)}
@@ -82,7 +85,7 @@ const wallCol=(t,a,l)=>{const lit=nf*(rnd(l+t*700+33)<.45?1:.15)*.5;return new T
 const facing=T=>T.spin-Math.atan2(cam.position.x-T.g.position.x,cam.position.z-T.g.position.z);
 // builds everything on tower T: n blocks stand, block n is falling at height dy, the last figure is popped out by pop (0 to 1)
 const build=(T,n,{dy=0,sq=1,fall=false,pop=1}={})=>{const{t,I}=T;T.n=n;T.pop=pop;const turn=T.turn=facing(T),seen=l=>Math.cos(l*STEP+turn)>-.3;const night1=new THREE.Color(1-.55*nf,1-.58*nf,1-.4*nf),NEXT=new THREE.Color('#ffc93c'),DECK=new THREE.Color('#ffeccb').lerp(new THREE.Color(L.tower[t%5]),.25+.35*nf);T.tint=new THREE.Color(L.tower[t%5]);for(const k in I)I[k].count=0;const o=t*PER;
- for(let l=Math.max(0,T.lo);l<n+(fall?1:0)&&l<=T.hi;l++){const y=BASE+l*RISE,w=wide(t,y),f=fall&&l===n;if(!seen(l)&&l<n-RING-1)continue;const s=l===n-1&&!fall?sq:f?1.12:1;const a=seq[o+l],g=l*STEP,Y=y+(f?dy:0),X=w*(1+(1-s)*.13),c=T.tint;put(T,'frame',g,0,Y,X,c,s);if(f||!l||seq[o+l-1]!==a)put(T,'postL',g,0,Y,X,c,s);if(f||l===n-1)put(T,'postR',g,0,Y,X,c,s);if(!seen(l))continue;put(T,'wall',g,0,Y,X,wallCol(t,a,l),s);if(!f&&l>=RING*10&&l%(RING*10)<RING&&(!opens(o+l-RING+1)||l<RING))put(T,'belt',g,0,Y,w,'#fff',s);put(T,'dec'+a,g,0,Y,X,night1,s)}
+ for(let l=Math.max(0,T.lo);l<n+(fall?1:0)&&l<=T.hi;l++){const y=BASE+l*RISE,w=wide(t,y),f=fall&&l===n;if(!seen(l)&&l<n-RING-1)continue;const s=l===n-1&&!fall?sq:f?1.12:1;const a=seq[o+l],g=l*STEP,Y=y+(f?dy:0),X=w*(1+(1-s)*.13),c=T.tint;put(T,'frame',g,0,Y,X,c,s);if(f||!l||seq[o+l-1]!==a)put(T,'postL',g,0,Y,X,c,s);if(f||l===n-1)put(T,'postR',g,0,Y,X,c,s);if(!seen(l))continue;put(T,'wall',g,0,Y,X,wallCol(t,a,l),s);if(!f&&l>=RING*10&&l%(RING*10)<RING&&(!opens(o+l-RING+1)||l<RING))put(T,'belt',g,0,Y,w,'#fff',s);put(T,'dec'+a+(SECOND[a]&&second(seq,lvl,o+l)?'second':''),g,0,Y,X,night1,s)}
  for(let l=0;l<n;){const a=seq[o+l];let e=l;while(e+1<n&&seq[o+e+1]===a)e++;if(e<T.lo||l>T.hi){l=e+1;continue}
   figures({put,T,seen,a,l,e,n,o,t,pop,pic});
   l=e+1}
@@ -147,7 +150,7 @@ const alive=t=>{for(const q of lively.flat())if(q)q.count=0;for(const T of tower
    // tall: how high it is compared with its width
    const put=(u,y,r,roll,c,k=1,tall=1)=>{const n=q.count;if(n>=q.instanceMatrix.count)return;q.count++;k*=p;const g=(i+u)*STEP+T.spin,S=Math.sin(g),K=Math.cos(g),A=Math.cos(roll)*k,B=Math.sin(roll)*k,E=spare.elements;
     E[0]=K*A;E[1]=B;E[2]=-S*A;E[3]=0;E[4]=-K*B*tall;E[5]=A*tall;E[6]=S*B*tall;E[7]=0;E[8]=S*k;E[9]=0;E[10]=K*k;E[11]=0;E[12]=x+S*r*w;E[13]=BASE+(i+u)*RISE+.155+(y-.155)*p;E[14]=z+K*r*w;E[15]=1;q.setMatrixAt(n,spare);q.setColorAt(n,C.set(c))};
-   const about={t,q:i,k:o+i,l:s,e,w,lod,born:e===T.n-1?T.born:-1e9,colour:colourOf(a,o+s,o+i),pic:!!albums[a]?.at[lvl[o+i]],put};for(let j=0;j<list.length;j++){q=list[j];ALIVE[a][j].draw(about)}}}l=e+1}}
+   const about={t,q:i,k:o+i,l:s,e,w,lod,born:e===T.n-1?T.born:-1e9,colour:colourOf(a,o+s,o+i),pic:!!albums[a]?.at[lvl[o+i]],second:SECOND[a]?tones(o+i):null,put};for(let j=0;j<list.length;j++){q=list[j];ALIVE[a][j].draw(about)}}}l=e+1}}
  for(const q of lively.flat())if(q?.count){q.instanceMatrix.needsUpdate=true;q.instanceColor.needsUpdate=true}};
 
 /* ---- sharpness ---- */

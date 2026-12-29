@@ -33,7 +33,9 @@ assert.deepEqual([[30, 1, true], [30, 2, true]].map(a => S.pay(...a)), [20, 30])
 { const ids = ['a', 'b', 'c', 'd'], s = M.fresh(); M.goTo(s, 'a'); let at = 'b'; const gap = () => { let n = 0; do { at = M.offer(s, ids, at, 'a'); n++ } while (at !== 'b' && n < 99); return n };
   assert.equal(gap(), 3); const undo = M.less(s, 'b'); undo(); assert.equal(gap(), 3); for (const n of [2, 4, 8, 8]) { M.less(s, 'b'); at = 'b'; gap(); assert.equal(gap(), 2 * n + 3) } for (const n of [4, 2, 0]) { M.goTo(s, 'b'); M.advance(s, ids, true); assert.equal(s.less.b?.n || 0, n) }
   M.less(s, 'b'); assert.equal(M.offer(s, ['a', 'b'], 'a', 'a'), 'b'); const n = {}; for (let i = 0; i < 400; i++) { const id = M.advance(s, ids, false); n[id] = (n[id] || 0) + 1 } assert(n.b > 10 && n.b < n.c * .7, JSON.stringify(n)) }
-assert.deepEqual([['snake', true], ['snake', false], ['piggy', true], ['piggy', false]].map(a => S.builds(...a)), [2, 1, 1, 1]);
+assert.deepEqual([true, false].map(S.builds), [2, 1]);
+// the second room of a win: two in a row with the same challenge level. Older wins with one room stay as they are
+{ const g = [...'ppppapppp'], l = [-1, -2, -3, -3, 0, -4, -4, -4, -4]; assert.deepEqual(g.map((_, k) => +S.second(g, l, k)), [0, 0, 0, 1, 0, 0, 1, 0, 1]); assert(!S.second(['p', 'p'], [5, 5], 1)) }
 // the question to share: every 100 wins, from 1,000 on every 200; none twice before all have come, the first ten in their order, then one of the best that are left
 { const at = Array.from({length: 2001}, (_, i) => i).filter(dueAt); assert.deepEqual(at, [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1400, 1600, 1800, 2000]); assert.equal(ASKS.length, 100); assert.equal(new Set(ASKS.map(a => a.id)).size, 100);
   const seen = []; for (let i = 0; i < 100; i++) { const a = pickAsk(seen); assert(!seen.includes(a.id)); assert(i < TOP ? a === ASKS[i] : ASKS.filter(x => !seen.includes(x.id)).indexOf(a) < TOP); seen.push(a.id) } assert.equal(seen.length, 100); assert.equal(pickAsk(seen), ASKS[0]); assert.equal(seen.length, 0); assert.equal(pickAsk([10, 1]), ASKS[1]);

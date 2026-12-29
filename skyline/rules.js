@@ -19,7 +19,9 @@ export function rooms(list, wins) {
   return [...rest.sort((a, b) => a[0] - b[0]).map(x => x[1]), ...list];
 }
 // A win that builds two rooms is noted twice.
-export const builds = (id, tough) => tough && id !== 'piggy' ? 2 : 1; // rooms per win. Piggy Pixels hangs up the picture of the level, and there is only one
+export const builds = tough => tough ? 2 : 1; // rooms per win
+// Is room k the second one of a win? seq: the games of the rooms, lvl: their levels, as noted. Wins from before a game built two are noted once
+export const second = (seq, lvl, k) => { let i = k; if (!(lvl[k] < 0)) return false; while (i && seq[i - 1] === seq[k] && lvl[i - 1] === lvl[k]) i--; return (k - i) % 2 === 1 };
 export const noted = (level, tough) => tough ? -1 - level : level; // challenge levels are noted as -1, -2, -3 ...
 // The level that was won in each room, counted from 0. known: per game the levels of its last wins, {"piggy": [0, 1, 3]}. For wins
 // from before levels were saved: as if none had been skipped

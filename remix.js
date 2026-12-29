@@ -48,7 +48,7 @@ const mail = pageMailer(load, save); // what players write to us, also with the 
 // lost frames, see lag.js: one meter for each game and one for the tower
 const meters = {}, meterOf = id => meters[id] ||= meter(), smooth = () => { for (const id in meters) { const s = meters[id].take(); if (s) report.lag(id, kind(navigator) + (id ? '' : '-' + towerSize(tower.length)), s) } };
 const store = () => { save('levels', JSON.stringify(known)); save('state', JSON.stringify(state)); save('purse', coins); save('tower', pack(tower)) };
-state.won ??= ids.reduce((n, id) => { const l = Array.isArray(known[id]) ? known[id] : [], dare = l.filter(x => x < 0).length; return n + tower.filter(x => x === id).length - dare + dare / builds(id, true) }, 0) | 0; // levels won, never reset. Saves from before it: counted from the rooms
+state.won ??= ids.reduce((n, id) => { const l = Array.isArray(known[id]) ? known[id] : [], dare = l.filter(x => x < 0).length; return n + tower.filter(x => x === id).length - dare + new Set(l.filter(x => x < 0)).size }, 0) | 0; // levels won, never reset. Saves from before it: counted from the rooms
 for (const g of games) if (g.challenge === false) noChallenge(g.id); // the game had challenge levels once and has none any more
 function noChallenge(id) { state.tough[id] = 0; delete state.mode[id] }
 state.played ??= Object.keys(state.last).sort((a, b) => state.last[b] - state.last[a])[0]; // saves from before `played`
@@ -293,7 +293,7 @@ async function build(f, win) {
 }
 // after a hard level: offers the challenge of this game, see "Challenge levels" in AGENTS.md
 function dare(id, hard) {
-  const e = $('dare'), li = (icon, k) => `<li><i>${icon}</i>${t(k)}</li>`; e.innerHTML = `<div class="card"><h2>${say(T.beat)[hard]}</h2><p></p><ul>${li('<b class="flame"></b>', 'dareHard')}${li(COIN, 'dareCoins')}${builds(id, true) < 2 ? '' : li(I('<path d="M4 20V9h7v11M11 20V4h9v16zM7 13h1M15 8h1M15 12h1M15 16h1"/>'), 'dareRooms')}</ul><p>${t('dareEnd')}</p><button class="go">${t('dareGo')}</button><button>${t('dareNo')}</button></div>`;
+  const e = $('dare'), li = (icon, k) => `<li><i>${icon}</i>${t(k)}</li>`; e.innerHTML = `<div class="card"><h2>${say(T.beat)[hard]}</h2><p></p><ul>${li('<b class="flame"></b>', 'dareHard')}${li(COIN, 'dareCoins')}${li(I('<path d="M4 20V9h7v11M11 20V4h9v16zM7 13h1M15 8h1M15 12h1M15 16h1"/>'), 'dareRooms')}</ul><p>${t('dareEnd')}</p><button class="go">${t('dareGo')}</button><button>${t('dareNo')}</button></div>`;
   e.querySelector('p').textContent = t('dare', say(byId(id).name)); e.hidden = false; const [go, no] = e.querySelectorAll('button'), own = performance.now(), early = () => performance.now() - own < 350; // the last tap of the level is not for the card
   go.onclick = () => { if (early()) return; e.hidden = true; state.mode[id] = 1; pick(state, id); store(); sky?.wake(); show(id) }; no.onclick = () => { if (early()) return; e.hidden = true; state.quiet[id] = QUIET; store() };
 }
@@ -317,7 +317,7 @@ addEventListener('message', e => {
   else if (m.type === 'fail') report.fail(!!m.again);
   else if (m.type === 'calm') { delete state.mode[f.id]; store(); if (menu) drawHome() }
   else if (m.type === 'won' && f.on) {
-    const at = Number.isInteger(m.level) && m.level >= 0 ? m.level : tower.filter(id => id === f.id).length, inside = inMode(state, f.id) && !!m.challenge, built = builds(f.id, inside), hard = hardOf(state, f.id), offer = offers(state, f.id), room = noted(at, inside), list = known[f.id] = Array.isArray(known[f.id]) ? known[f.id] : [];
+    const at = Number.isInteger(m.level) && m.level >= 0 ? m.level : tower.filter(id => id === f.id).length, inside = inMode(state, f.id) && !!m.challenge, built = builds(inside), hard = hardOf(state, f.id), offer = offers(state, f.id), room = noted(at, inside), list = known[f.id] = Array.isArray(known[f.id]) ? known[f.id] : [];
     for (let i = 0; i < built; i++) { list.push(room); tower.push(f.id) } const before = coins, sum = pay(tower.length, hard, inside); coins += sum; f.on = false; report.earned(sum); state.won++; wonFrom(); smooth(); if (wishDue(state.won)) { state.wish = state.won; delete state.ask } else if (dueAt(state.won)) state.ask = state.won; report.won(); mail.send(); advance(state, ids, true, undefined, rank, tough); state.wins[f.id] += built - 1; state.alt = nextAlt(f.id); store(); if (menu) { tidy(null); sky?.set(tower, known); drawHome(); return cityMenu() }
     build(f, {before, pay: sum, hard, tough: inside, rooms: built, at: room, offer});
   }

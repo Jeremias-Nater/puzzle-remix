@@ -102,6 +102,7 @@ export const ALIAS={parking:'car'}; // games whose id is not the name of their r
 // what the message says when n levels of a game are in a row
 export const RUN=[n=>({en:`Your snake is ${n} levels long`,de:`Deine Schlange ist ${n} Level lang`}),n=>({en:`Your picnic is ${n} levels long`,de:`Dein Picknick ist ${n} Level lang`}),n=>({en:`${n} levels in one rack`,de:`${n} Level in einem Regal`}),n=>({en:`Your car park is ${n} levels long`,de:`Dein Parkplatz ist ${n} Level lang`}),n=>({en:`${n} levels on one strip`,de:`${n} Level an einem Streifen`})];
 export const ALIVE=[]; // what moves in a kind's rooms all the time, see AGENTS.md
+export const SECOND={}; // kinds whose second room of a win looks different
 export const ROOM=[],PICS={}; // the colours of the back walls; kinds with a picture for every level: how to load them
 const ROOMS=[]; // what each kind's figures are called and how they are used
 // What a room is made of, see AGENTS.md: {wall, decor, roof, pictures, figure, skin, alive, whole, row, last, solo, first, colours, perRun}.
@@ -109,7 +110,8 @@ const ROOMS=[]; // what each kind's figures are called and how they are used
 export const addRoom=x=>{const a=ROOM.length,K={row:[],colours:x.colours,perRun:x.perRun,any:x.any},own={figure:x.figure,skin:x.skin,whole:x.whole};ROOM.push(x.wall||'#b9a7d6');if(x.pictures)PICS[a]=x.pictures;ALIVE[a]=x.alive&&[x.alive].flat();
  G['dec'+a]=x.decor||sec(1.45,R-.02,FULL,.03,.125,'#f3ecff',0);CAP['dec'+a]=PER+1;
  const add=(name,p)=>{if(!p)return;const f={whole:p.whole};if(p.figure){f.fixed='fig'+a+name;G[f.fixed]=p.figure;CAP[f.fixed]=PER}if(p.skin){f.skin='fig'+a+name+'_skin';G[f.skin]=p.skin;CAP[f.skin]=PER}return f};
- K.solo=add('solo',x.solo||own);K.row=(x.row||[]).map((p,i)=>add('row'+i,p));K.first=add('first',x.first);K.last=add('last',x.last);ROOMS.push(K);
+ K.solo=add('solo',x.solo||own);K.row=(x.row||[]).map((p,i)=>add('row'+i,p));K.first=add('first',x.first);K.last=add('last',x.last);
+ if(x.second){const p=x.second,f='fig'+a+'second';K.second=[f];G[f]=p.figure;CAP[f]=PER;p.tints.forEach((g,i)=>{G[f+i]=g;CAP[f+i]=PER;K.second.push(f+i)});G['dec'+a+'second']=p.decor||G['dec'+a];CAP['dec'+a+'second']=PER;SECOND[a]=true}ROOMS.push(K);
  ROOF[a]??=x.roof||at(x.figure.clone(),0,0,0,0,0,0,5);ROOF[a].computeBoundingSphere();return a};
 // the figure of room q in a run from l to e
 const pick=(K,l,e,q,k)=>K.row.length&&(e>l||K.any)?q===e&&K.last||q===l&&K.first||(q===e&&!K.any?K.solo:K.row[k%K.row.length]):K.solo;
@@ -130,6 +132,8 @@ export const colourOf=(a,first,k)=>{const K=ROOMS[a];return K.colours?.[Math.flo
 export const figures=({put,T,seen=()=>true,a,l,e,n,o,t,pop,pic})=>{const id=o+l,K=ROOMS[a],shade=k=>K.colours?.[Math.floor(rnd(k*3+a)*K.colours.length)],grows=a===0&&e===n-1&&pop<1;
  for(let q=Math.max(l,T.lo);q<=Math.min(e,T.hi);q++){const z=BASE+q*RISE,w=wide(t,z+.3),g=q*STEP,last=q===n-1,p=last?Math.max(.001,Math.min(1.04,pop)):1,k=o+q;if(grows&&q>=e-1||!seen(q))continue;
   const c=pic(k,last),f=pick(K,l,e,q,k);
+  // the second room of a win with a picture: there is only one picture, so something else in its colours stands here
+  if(c?.tones){K.second.forEach((x,i)=>put(T,x,g,0,z+.155*(1-p),w,i?c.tones[(i-1)%c.tones.length]:'#fff',p));continue}
   // a gallery: the picture hangs on the wall, which stands further forward there, and a small figure looks after it
   if(c){put(T,'board',g,1.725*w,z+.42,.72*Math.min(1,w*1.1),'#fff');put(T,'pic',g,1.725*w,z+.42,.72*Math.min(1,w*1.1),c);if(f.fixed)put(T,f.fixed,g+.19,(R-.13)*w,z+.157+.19/STEP*RISE,p*.36,'#fff');continue}
   const[s,d]=f.whole?[w,0]:fit(f.fixed,w),y=z+(f.whole?.155*(1-p):.157);if(f.skin)put(T,f.skin,g,d,y,s,shade(K.perRun?id:k),p*(f.whole?1:s));if(f.fixed)put(T,f.fixed,g,d,y,s,'#fff',p*(f.whole?1:s))}

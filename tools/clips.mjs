@@ -10,7 +10,7 @@ export async function clips(ids, part = 0, parts = 1, most = .012) {
   const {R, STEP, RISE, BASE, G, FLOOR, TOP, WALL, wide} = S, names = [...S.KINDS], out = {};
   for (const id of ids) { const f = JSON.parse(readFileSync(new URL(`../games/${id}/game.json`, import.meta.url))).room, u = new URL(`../games/${id}/${f}`, import.meta.url); if (/\.js$/.test(f || '') && existsSync(u)) names[S.addRoom((await import(u)).default(S.TOOLS))] = id }
   names[S.addRoom(S.arcade('#888888'))] = 'arcade';
-  names.forEach((name, a) => { if (a % parts === part) for (const picture of S.PICS[a] ? [true, false] : [false]) {
+  names.forEach((name, a) => { if (a % parts === part) for (const picture of S.PICS[a] ? [true, false, ...S.SECOND[a] ? ['second'] : []] : [false]) { const tones = picture === 'second' ? ['#ffffff', '#ff0000', '#0000ff'] : null; // the second room of a win
     const found = {};
     for (let t = 0; t < 5; t++) for (const pop of [1, .3, .7, 1.15]) for (const [l, e, n = e + 3] of [[24, 24], [25, 30], [240, 240], [241, 246], [470, 470], [471, 476], [59, 59], [57, 59], [100, 100, 101], [101, 102, 103], [101, 104, 105]]) {
       const put = (T, k, turn, rad, y, s, c, sy = s, sx = s) => {
@@ -23,12 +23,12 @@ export async function clips(ids, part = 0, parts = 1, most = .012) {
           if (q === l) hit('left wall', (-side - STEP / 2) * r + .003); if (q === e) hit('right wall', (side - STEP / 2) * r + .003);
         }
       };
-      S.figures({put, T: {lo: 0, hi: PER}, a, l, e, n, o: t * PER, t, pop, pic: () => picture ? {} : null});
+      S.figures({put, T: {lo: 0, hi: PER}, a, l, e, n, o: t * PER, t, pop, pic: () => tones ? {tones} : picture ? {} : null});
       // what moves in the rooms (`alive`), at 60 moments
-      if (pop === 1) S.ALIVE[a]?.forEach((x, j) => { const id = 'alive' + j; G[id] = x.shape; for (let q = l; q <= e; q++) { const w = wide(t, BASE + q * RISE + .3); for (let i = 0; i < 60; i++) x.draw({t: 100 + i * .137, q, k: t * PER + q, l, e, w, lod: 0, born: -1e9, colour: '#fff', pic: picture, put: (u, y, r, roll, c, k = 1, tall = 1) => { if (Math.abs(roll) < .2) put(0, id, (q + u) * STEP, r * w, BASE + (q + u) * RISE + y, k, c, k * tall) } }) } delete G[id] });
-      if (pop === 1) put(0, 'dec' + a, l * STEP, 0, BASE + l * RISE, wide(t, BASE + l * RISE + .3), 0, 1);
+      if (pop === 1) S.ALIVE[a]?.forEach((x, j) => { const id = 'alive' + j; G[id] = x.shape; for (let q = l; q <= e; q++) { const w = wide(t, BASE + q * RISE + .3); for (let i = 0; i < 60; i++) x.draw({t: 100 + i * .137, q, k: t * PER + q, l, e, w, lod: 0, born: -1e9, colour: '#fff', pic: !!picture && !tones, second: tones, put: (u, y, r, roll, c, k = 1, tall = 1) => { if (Math.abs(roll) < .2) put(0, id, (q + u) * STEP, r * w, BASE + (q + u) * RISE + y, k, c, k * tall) } }) } delete G[id] });
+      if (pop === 1) put(0, 'dec' + a + (tones ? 'second' : ''), l * STEP, 0, BASE + l * RISE, wide(t, BASE + l * RISE + .3), 0, 1);
     }
-    if (Object.keys(found).length) out[name + (picture ? ' with a picture' : '')] = found;
+    if (Object.keys(found).length) out[name + (tones ? ' second room' : picture ? ' with a picture' : '')] = found;
   } });
   return out;
 }
