@@ -2,6 +2,11 @@
 
 No build step, no dependencies. German and English, by the phone's language.
 
+## First: rules for every game project (the owner's wish)
+
+1. **Only your own game.** A game project handles only what concerns its own game, in `games/<id>/`. Anything else belongs to the Puzzle Tower project: other games, the tower and its rooms, menu, coins and prices, share and feedback dialogs, the dashboard, releases. If the owner asks for such a thing in a game project, don't do it there: hand it to the Puzzle Tower project and tell him so in one line. The `room.js` of your own game stays in your folder and is yours.
+2. **A new game starts with 100 levels.** Well refined and ready for release, so that the owner can play them. Not more at first, and no challenge levels. But build the generator, the checks and the saved format so that they can grow later to 2,000 levels and 1,000 challenge levels, without changing the numbers of levels that are out.
+
 | Path | What it is |
 |---|---|
 | `index.html`, `remix.js`, `base.js` | Menu, coins, and the frames the games run in. |
@@ -61,9 +66,10 @@ Everything a player reads comes in both, as in Swellrider.
 ## Add a game
 
 1. `node tools/new-game.mjs tiles "Tile Match"` makes `games/tiles/`, a small working game, and adds it to `games.json`.
-2. Replace `game.js`, `test.mjs`, `cover.svg` and the colours in `index.html`.
+2. Replace `game.js`, `test.mjs`, `cover.svg` and the colours in `index.html`. Start with 100 levels.
 3. Play it alone: `npx http-server`, then open `/games/tiles/`. Check it: `node tools/test.mjs --game tiles shots`.
-4. Play it in the mix: open `/`. Check everything: `node tools/test.mjs`.
+4. Play it in the mix: open `/`.
+5. Push only `games/<id>/`, not the line in `games.json`, and tell the Puzzle Tower project. It adds the game to `games.json` and the dashboard, runs the whole test and puts it on dev, and later on the players' address.
 
 ## Who works where
 
@@ -76,7 +82,7 @@ Everything a player reads comes in both, as in Swellrider.
 1. `game.json`: `id`, `name {en, de}`, `color`, `cover`. The cover is a 3:4 picture without text.
 2. `index.html` that starts on its own, touch first, portrait from 360 px wide, German and English.
 3. The messages below. With the kit that is one call, `play({...})`, explained in `kit/kit.js`: `levels`, `start(level)`, `kit.win(1 to 3 stars)`, `kit.lose(...)`, `powers` with a `price` step from "Power-ups and prices", `power(id)`. The kit draws coins, power-ups, restart, skip and the end of a level, and keeps the level number, so a game has no menu, level list or install card of its own.
-4. At least 100 levels, about 30 seconds to 2 minutes each, as hard as described in "How hard levels are". Every level must be possible without power-ups. Don't reorder levels that are out: progress goes by number.
+4. 100 levels to start with (2,000 later, see the rules at the top), about 30 seconds to 2 minutes each, as hard as described in "How hard levels are". Every level must be possible without power-ups. Don't reorder levels that are out: progress goes by number. After its last level a game with fewer than 200 starts again at its level 1, with more it goes on at level 101; the number shown goes on counting. When new levels are added, everybody gets them at their own number.
 5. A room in the skyline: `room.js` in the game's folder and `"room": "room.js"` in `game.json`. It exports one function that gets building tools (`TOOLS` in `skyline/rooms.js`) and returns an object. Without a room the game gets an arcade machine in its `color`. The rooms of snake, hole, fluid, parking and screw are in `skyline/kinds.js`; look there for examples. The rules: everything stays inside its room, looks as it does in the game, and is smooth and cute. `tools/clips.mjs` (part of the test) checks that nothing pokes through a wall or reaches out at the front. To look at a room, add the game's id to the list in `skyline/demo.html`.
    - `figure`: the only thing needed. One merged geometry with painted colours, about 0.5 wide, standing on y = 0, facing +z, with up to about 3,000 triangles. It is scaled so that it fits. For smaller sizes on the screen the skyline simplifies every shape by itself (up to five steps, never off by more than about a pixel), so nothing extra is needed for the view from afar; `low`, `skinLow` and `lowDecor` in older rooms are ignored.
    - `skin`: the parts that take one of `colours`, painted white; another colour for every room, or one for all levels in a row with `perRun: true`.
@@ -85,7 +91,7 @@ Everything a player reads comes in both, as in Swellrider.
    - `alive`: small things that move all the time: one or a list of `{shape, most, draw, glass, cast}`. `shape` is one geometry, `most` the largest number per room, `cast` for things that throw a shadow and stay about where they are, `glass` gives a small light spot; a second attribute `pale` (0 to 1) says how white a corner stays when the thing gets a colour. `draw({put, t, q, k, l, e, w, lod, born, colour})` is called 30 times a second for every room that faces the camera: `t` seconds, `q` the room, `k` the same counted over all towers, `l` to `e` the first and last room of the run, `colour` that of the room's `skin`, `pic` whether a picture hangs there, `lod` 0 (near) to 5 (far away): leave out what nobody can see. `put(u, y, r, roll, colour, size, tall)` places one. It must depend only on `t` and be cheap. Examples: marbles in `games/marble/room.js`, a blinking bus in `games/bus/room.js`, a bee in `games/hexa/room.js`. Everything else in the skyline stands still in a kept picture, so nothing else moves by itself.
    - `pictures`, for games with a pixel picture per level: an async function that returns a list with one `{w, cells, colors}` per level (cells: a letter per cube, row by row, `.` is empty; at most 32 by 32). The picture of the level that was won hangs in the room, and the figure stands small beside it. `decor` brings the wall it hangs on, 1.685 from the middle.
 6. `test.mjs`: `rules()` checks the levels, `solve(page, frame, level)` wins the level on the screen.
-7. Challenge levels, if it has a way to be hard: see "Challenge levels". They can come later.
+7. Not for the first release: challenge levels, if the game has a way to be hard. See "Challenge levels".
 
 ## How hard levels are
 
@@ -106,7 +112,7 @@ The same in every game, so that nobody gets stuck because a game becomes too har
 
 ## Challenge levels
 
-A second set of levels, all hard, for players who want more. A game without the set works as before and never offers the mode.
+A second set of levels, all hard, for players who want more. A game without the set never offers the mode; a new game is released without it.
 
 - What a game adds: at least 1,000 levels of their own (none of them among the normal ones), `challenge: 1000` (how many) in `play({...})`, and `start(level, challenge)`: with `challenge` true it shows level `level` of this set, counted from 0. That is all. The kit and Puzzle Tower do the rest: the place in each set (the normal levels stay where they are), the mark, coins, prices, the question after a lost level.
 - How hard: every 10th (level 10, 20, 30 ...) is super hard, all others are hard, by the shares in "How hard levels are" (about 50 % and 30 %, never under 25 %), measured in the same way and without power-ups. The kit doesn't ask `hard(level)` for them.
