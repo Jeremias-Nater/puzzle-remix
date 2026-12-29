@@ -3,9 +3,10 @@ import {build,edge,rng} from './levels.js';
 import {KINDS,height} from './things.js';
 const NONE={gone:true,on:null}; // the ground, for a pile whose lower part is gone
 const {hypot,min,max,exp,cos,sin,atan2,PI}=Math;
-export const POWERS=['magnet','giant','speed','freeze','double'],LASTS={frenzy:5,magnet:9,giant:8,speed:8,freeze:8,double:10};
+export const POWERS=['magnet','giant','freeze','double'],LASTS={frenzy:5,magnet:10,giant:8,freeze:8,double:10};
 const FIT=.92,SPEED=7.2;
 export const HOT=36;
+const FAR=10; // the magnet fetches what is on the list from this many hole sizes away, other things only from close by
 
 export class Sim{
   constructor(n){
@@ -46,7 +47,7 @@ export class Sim{
     this.V+=(Math.pow(me.R,.93)-this.V)*(1-exp(-3*dt));
     if(this.t-(me.last||0)>.8)this.heat=max(0,this.heat-dt*9);
     if(me.stun>0){me.stun-=dt;ix=iz=0}
-    this.move(me,ix,iz,SPEED*this.V*(fx.speed>0?1.55:fx.frenzy>0?1.3:1),dt,16);
+    this.move(me,ix,iz,SPEED*this.V*(fx.frenzy>0?1.3:1),dt,16);
     me.R+=(this.size(me)*(fx.giant>0?1.65:1)-me.R)*(1-exp(-7*dt));
     this.things(dt);this.extras(dt);
     let k=0;for(const o of this.falling){o.t+=dt;const R=o.by.R;o.vy-=R*26*dt;o.y+=o.vy*dt;const d=hypot(o.ox,o.oz),m=max(0,R-o.r*.9);if(d>m){const q=max(m/d,1-9*dt);o.ox*=q;o.oz*=q}o.x=o.by.x+o.ox;o.z=o.by.z+o.oz;if(o.y>-R*3.4-o.r*2)this.falling[k++]=o}
@@ -79,12 +80,12 @@ export class Sim{
         o.yaw+=atan2(sin(o.dir-o.yaw),cos(o.dir-o.yaw))*min(1,dt*8);if(edge(L.arena,o.x,o.z)>-o.r){this.keep(o,o.r);o.dir+=2*dt}
       }
       o.lean=0;
-      const dx=me.x-o.x,dz=me.z-o.z,R=me.R,reach=!o.bomb&&(fx.magnet>0||fx.frenzy>0)?R*(fx.magnet>0?3.4:2.2):R+o.r*.3,d=hypot(dx,dz);
+      const dx=me.x-o.x,dz=me.z-o.z,R=me.R,d=hypot(dx,dz),reach=o.bomb||!(fx.magnet>0||fx.frenzy>0)?R+o.r*.3:R*(fx.magnet>0?d<R*FAR&&this.want(o)?FAR:3.4:2.2);
       if(d<=reach){
         if(!ok){if(d<R)o.shake=.25}
         else if(d<R-o.r*.3){this.eat(o,me);kept--;continue}
         else{ // pulled in: gently at the rim, from far away with the magnet
-          const v=(d>R+o.r*.3?R*7*(1.25-d/reach):R*2.2)*dt/d;o.x+=dx*min(1,v);o.z+=dz*min(1,v);o.lean=max(0,1-(d-R+o.r*.3)/(o.r*.6));o.la=atan2(dx,dz);
+          const v=(d>R+o.r*.3?reach>R*4?R*10:R*7*(1.25-d/reach):R*2.2)*dt/d;o.x+=dx*min(1,v);o.z+=dz*min(1,v);o.lean=max(0,1-(d-R+o.r*.3)/(o.r*.6));o.la=atan2(dx,dz);
         }
       }
       if(o.shake>0)o.shake-=dt;
@@ -103,7 +104,7 @@ export class Sim{
   extras(dt){ // power-ups float in close by, whatever size the hole has
     const {L,me}=this;if((this.nextBubble-=dt)<=0){
       this.nextBubble=L.twist==='party'?5:10+this.rnd()*4;
-      const list=['magnet','giant','speed','clock','double','freeze'],a=this.rnd()*2*PI,b={power:list[this.rnd()*list.length|0],x:me.x+cos(a)*me.R*5,z:me.z+sin(a)*me.R*5,r:me.R*.75,left:13,t:0};
+      const list=['magnet','giant','clock','double','freeze'],a=this.rnd()*2*PI,b={power:list[this.rnd()*list.length|0],x:me.x+cos(a)*me.R*5,z:me.z+sin(a)*me.R*5,r:me.R*.75,left:13,t:0};
       this.keep(b,b.r);this.bubbles.push(b);
     }
     this.bubbles=this.bubbles.filter(b=>{

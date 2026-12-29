@@ -425,7 +425,6 @@ const make={
   crown:m=>{m.c('#ffc933',0,0,0,.8,.45,1.12,{n:20});R(6,a=>m.c('#ffc933',Math.cos(a)*.78,.4,Math.sin(a)*.78,.2,.55,0,{n:6}).s('#ff5a5f',Math.cos(a)*.78,1,Math.sin(a)*.78,.13))},
   magnet:m=>{for(const s of [-1,1])m.q('#e5383b',s*.5,.45,0,.36,.7,.36).q('#eef2f8',s*.5,.1,0,.37,.4,.37);m.t('#e5383b',0,1.1,0,.5,.19,{rot:[-H,0,0],arc:.5})},
   giant:m=>{m.q('#7bd84f',0,.1,0,.5,.8,.36).c('#7bd84f',0,.8,0,.75,.8,0,{n:4,rot:[0,0,0]})},
-  speed:m=>{m.q('#ffd23f',-.16,.8,0,.5,.95,.3,{rot:[0,0,-.42],e:.15}).q('#ffd23f',0,.68,0,.95,.32,.3,{e:.15}).q('#ffd23f',.14,-.02,0,.32,.95,.28,{rot:[0,0,-.42],e:.15})},
   clock:m=>{m.c('#4db2ff',0,.65,0,.75,.3,1,{rot:[H,0,0],n:24}).c(W,0,.65,.05,.6,.3,1,{rot:[H,0,0],n:24}).q(K,0,.78,.22,.09,.45,.06).q(K,.14,.74,.22,.35,.09,.06);for(const s of [-1,1])m.s('#ffd23f',s*.5,1.45,0,.2)},
   freeze:m=>{for(let i=0;i<3;i++)m.q('#9be4ff',0,-.05,0,.2,1.7,.2,{rot:[0,0,i*Math.PI/3]});R(6,a=>m.s('#e9fbff',Math.sin(a)*.8,.8+Math.cos(a)*.8,0,.16))},
   frenzy:m=>{m.c('#ff7a29',0,.35,0,.6,1.25,0).s('#ff7a29',0,.5,0,.62,.5,.62).c('#ffd23f',0,.3,.12,.38,.85,0).s('#ffd23f',0,.4,.2,.4,.34,.45);eyes(m,.16,.5,.62,.07)},
@@ -452,5 +451,5 @@ export function bit(name){
   const c=Object.keys(n).sort((a,b)=>n[b]-n[a])[0].split(',');let best=0,bd=9;BITS.forEach((b,i)=>{const h=hex(b),d=Math.hypot(...h.map((v,j)=>v-c[j]));if(d<bd){bd=d;best=i}});return hue[name]=best;
 }
 // everything that can end up in the collection
-const EXTRA=new Set("bomb crown magnet giant speed clock freeze frenzy double".split(" "));
+const EXTRA=new Set("bomb crown magnet giant clock freeze frenzy double".split(" "));
 export const FOOD=KINDS.filter(k=>!EXTRA.has(k)&&!k.startsWith("bit"));
