@@ -10,7 +10,7 @@
 //                  level: the level that was won, as start() got it, counted from 0; challenge: it was one of the challenge levels
 //                  city: after `won` show no card with buttons, Puzzle Remix takes the level away and goes on
 //                  pause {on, coins, number, sound, vib, prices} | insets {insets}
-export const KIT = 13, SKIP = 60, REST = 100, STAY = 40, TRIES = 3, TIMES = [1, 1.5, 2], TOUGH = [1, 2, 3], ALONE = 10; // SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. STAY: to stay in the challenge after a lost level, first price. TIMES: how much more the shops of Puzzle Remix pay for hard and super hard levels, TOUGH: the same in a challenge. ALONE: what a win pays when the game runs by itself, without shops
+export const KIT = 14, POWER = 2, SKIP = 60, REST = 100, STAY = 40, TRIES = 3, TIMES = [1, 1.5, 2], TOUGH = [1, 2, 3], ALONE = 10; // POWER: a power-up costs so many times the step a game names. SKIP: what it costs at first to leave a level out, free after TRIES failed tries. REST: to send the game away for a while. STAY: to stay in the challenge after a lost level, at first. TIMES: how much more the shops of Puzzle Remix pay for hard and super hard levels, TOUGH: the same in a challenge. ALONE: what a win pays when the game runs by itself, without shops
 
 // German or English, as in Swellrider: the first of the browser's languages that there is (every German is the same one, also
 // Swiss German), else English. ?lang=de or ?lang=en forces one; Puzzle Remix hands it on
@@ -102,7 +102,7 @@ function confetti(fx, stars) {
 //   resize()                the screen changed (optional)
 //   pause(on)               the app went to the background or came back (optional)
 //   powers [{id, name, icon (html), price}] and power(id): do it. Return false if it can't be used now: then it costs nothing.
-//                           price is the first price, from the table in AGENTS.md; Puzzle Remix says what it has grown to
+//                           price is a step from the table in AGENTS.md; Puzzle Tower says how many coins that is now
 //                           A promise is waited for, e.g. until the player has picked a target; cancel() calls that off
 //   revive {name, price} and revive(): offered once after a lost level (optional)
 // It returns {canvas, slot, hint, win, lose, area, redraw}.
@@ -113,10 +113,10 @@ export function play(game) {
   // the normal levels and the challenge levels: each with its own place and its own failed tries on it
   const sets = ['', 'challenge-'].map(s => ({key: key + s, level: +load(key + s + 'level', 0) || 0, tries: +load(key + s + 'tries', 0) || 0})); let challenge = false, at = sets[0];
   const enter = on => { challenge = !!(on && game.challenge); at = sets[+challenge] };
-  let number = 0, coins = 0, playing = false, revived = false, hard = 0, busy = null, run = 0, others = true, city = false, prices = {}; // prices: what the first prices have grown to
+  let number = 0, coins = 0, playing = false, revived = false, hard = 0, busy = null, run = 0, others = true, city = false, prices = {}; // prices: the coins for each step now
   let since = 0, counted = false; // one try counts once, and only from 10 s, so that nobody fails on purpose to skip
   const rank = () => challenge ? tough() : normal(), normal = () => game.hard?.(played(sets[0].level, game.levels)) || 0, tough = () => game.challenge ? sets[1].level % 10 === 9 ? 2 : 1 : 0, ranks = () => ({hard: normal(), tough: tough()}), times = () => (challenge ? TOUGH : TIMES)[hard];
-  const place = l => challenge ? l % game.challenge : played(l, game.levels), cost = p => prices[p.price] ?? p.price, price = () => at.tries >= TRIES ? 0 : prices.skip ?? SKIP;
+  const place = l => challenge ? l % game.challenge : played(l, game.levels), cost = p => prices.power?.[p.price] ?? prices[p.price] ?? p.price * POWER, price = () => at.tries >= TRIES ? 0 : prices.skip ?? SKIP;
   const failed = () => { if (!counted && now() - since > 1e4) { counted = true; save(at.key + 'tries', ++at.tries) } }, passed = () => { save(at.key + 'level', ++at.level); save(at.key + 'tries', at.tries = 0) };
   let asking = false, away = false; // the question about skipping is open; the player is in the menu
   let seen = '', laid = ''; const size = () => [innerWidth, innerHeight, devicePixelRatio, Math.round(top.getBoundingClientRect().width)].join(), fit = () => { if (innerWidth && innerHeight) { seen = laid = size(); game.resize?.() } };
@@ -167,7 +167,7 @@ export function play(game) {
   }
 
   // a challenge goes on after a lost level for coins, otherwise it is over and the normal levels go on where they were
-  const stayFee = () => cost({price: STAY}), stayRow = () => `<button class="btn" id="k-stay"${coins < stayFee() ? ' disabled' : ''}><span>${say(T.stay)}</span>${COIN}${stayFee()}</button><button class="btn" id="k-end">${say(T.end)}</button>`;
+  const stayFee = () => prices[STAY] ?? STAY,  stayRow = () => `<button class="btn" id="k-stay"${coins < stayFee() ? ' disabled' : ''}><span>${say(T.stay)}</span>${COIN}${stayFee()}</button><button class="btn" id="k-end">${say(T.end)}</button>`;
   function end() { audio(); enter(false); tell('calm'); begin() }
   function onStay() { $('k-stay').onclick = () => { audio(); failed(); spend(stayFee(), 'stay'); begin() }; $('k-end').onclick = end }
   function askStay() {

@@ -309,7 +309,7 @@ addEventListener('resize', () => stage && send(stage, 'insets', {insets: insets(
 addEventListener('message', e => {
   const m = e.data, f = [...frames.values()].find(f => f.el.contentWindow === e.source); if (!f || !m || m.remix !== 1) return;
   const [rank, tough] = [m.hard, m.tough].map(x => Math.max(0, Math.min(2, x | 0))); if (m.type === 'hello') { state.hard[f.id] = rank; state.tough[f.id] = tough; return f.hello() } if (f !== stage) return;
-  const n = v => Math.max(0, Math.min(1000, Math.round(+v || 0))), menu = !$('home').hidden;
+  const n = v => Math.max(0, Math.min(1e5, Math.round(+v || 0))), menu = !$('home').hidden;
   if (m.type === 'spend') { coins = Math.max(0, coins - n(m.n)); store(); report.spent(f.id, /^[\w-]{1,20}$/.test(m.on) ? m.on.toLowerCase() : 'power', n(m.n)) }
   else if (m.type === 'try') report.begin(f.id, m.level, !!m.challenge);
   else if (m.type === 'fail') report.fail(!!m.again);

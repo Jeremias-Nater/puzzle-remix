@@ -38,7 +38,7 @@ No build step, no dependencies. German and English, by the phone's language.
   - Both keep their own saves.
 - Every game counts its own levels. The two buttons show the number (read from what the kit saves: `game-<id>-level`, `game-<id>-challenge-level`), and the level itself the same one. The number of rooms stands at the top, with the residents.
 - Simple comes first: few buttons, few words.
-- Coins come only from the shops of the tower: a win pays 1 coin per open shop, 1.5 times as much on a hard level (rounded up), twice on a super hard one. Stars pay nothing. Everybody starts with 100. Power-ups cost coins. A level can be skipped for coins, and for free after 3 failed tries. From 100 wins on prices grow in step with the shops (`prices.js`), so that things always cost about the same number of wins.
+- Coins come only from the shops of the tower: a win pays 1 coin per open shop, 1.5 times as much on a hard level (rounded up), twice on a super hard one. Stars pay nothing. Everybody starts with 100. Power-ups cost coins. A level can be skipped for coins, and for free after 3 failed tries. Prices grow in step with the shops (`prices.js`), for power-ups from 30 wins on, for the rest from 100 on, so that things go on costing about the same number of wins.
 - Challenge mode, per game: offered after a hard level is won (after a "Not now" not for the next two hard wins of that game). Only hard levels, 2 or 3 coins per shop, two rooms per win (one in Piggy Pixels, which has one picture per level to hang up; `builds` in `skyline/rules.js`). It stays on for that game while others are played, and ends with a lost level unless the player pays to stay in. It can also be ended in the menu, with a question first: by the button beside the big one, or in the choices for the other game. Normal and challenge levels are counted apart.
 - Settings (gear in the menu): sound, vibration, and resets, each after a warning. Resetting a game or its challenge removes `game-<id>-[challenge-]level` and `-tries` and closes its frame; rooms and coins stay. Resetting the tower takes the rooms, shops and residents; levels and coins stay, and prices, which follow the rooms, start low again. So a game's own saves must not break when its level goes back to 1.
 - Sharing: after every 100th level won, from 1,000 on every 200th, a card asks to share the game (`asks.js`, `ask` in `remix.js`). The share button works at once, the other one after 5 seconds. Never the same one again before all have come; each time one of the ten best that are left, by chance. Shared links carry a random code of the phone and the number of the question (`?i=k3f9x2ab-12`), and a phone that is new counts that it came through it: opened, won a level, won ten. `/?ask` shows a question at once, `/?ask=12` number 12, on dev.
@@ -67,7 +67,7 @@ Everything a player reads comes in both, as in Swellrider.
 
 ## Who works where
 
-- A game project works only in its own `games/<id>/`: levels, rules, look, power-ups and their first prices, tests. The exception is that folder's copy of the kit (`kit.js`, `kit.css`), which the Puzzle Tower project updates with `--kit`; don't edit it. No other project touches that folder, and nothing in it may depend on another game.
+- A game project works only in its own `games/<id>/`: levels, rules, look, power-ups and their price steps, tests. The exception is that folder's copy of the kit (`kit.js`, `kit.css`), which the Puzzle Tower project updates with `--kit`; don't edit it. No other project touches that folder, and nothing in it may depend on another game.
 - Everything else (menu, coins, mix, `kit/`, `tools/`, `games.json`) belongs to the Puzzle Tower project. If a game needs a change there, ask that project.
 - Before pushing: `node tools/test.mjs --game <id>` and `git pull --rebase`. One game per commit.
 
@@ -75,7 +75,7 @@ Everything a player reads comes in both, as in Swellrider.
 
 1. `game.json`: `id`, `name {en, de}`, `color`, `cover`. The cover is a 3:4 picture without text.
 2. `index.html` that starts on its own, touch first, portrait from 360 px wide, German and English.
-3. The messages below. With the kit that is one call, `play({...})`, explained in `kit/kit.js`: `levels`, `start(level)`, `kit.win(1 to 3 stars)`, `kit.lose(...)`, `powers` with a first price from "Power-ups and prices", `power(id)`. The kit draws coins, power-ups, restart, skip and the end of a level, and keeps the level number, so a game has no menu, level list or install card of its own.
+3. The messages below. With the kit that is one call, `play({...})`, explained in `kit/kit.js`: `levels`, `start(level)`, `kit.win(1 to 3 stars)`, `kit.lose(...)`, `powers` with a `price` step from "Power-ups and prices", `power(id)`. The kit draws coins, power-ups, restart, skip and the end of a level, and keeps the level number, so a game has no menu, level list or install card of its own.
 4. At least 100 levels, about 30 seconds to 2 minutes each, as hard as described in "How hard levels are". Every level must be possible without power-ups. Don't reorder levels that are out: progress goes by number.
 5. A room in the skyline: `room.js` in the game's folder and `"room": "room.js"` in `game.json`. It exports one function that gets building tools (`TOOLS` in `skyline/rooms.js`) and returns an object. Without a room the game gets an arcade machine in its `color`. The rooms of snake, hole, fluid, parking and screw are in `skyline/kinds.js`; look there for examples. The rules: everything stays inside its room, looks as it does in the game, and is smooth and cute. `tools/clips.mjs` (part of the test) checks that nothing pokes through a wall or reaches out at the front. To look at a room, add the game's id to the list in `skyline/demo.html`.
    - `figure`: the only thing needed. One merged geometry with painted colours, about 0.5 wide, standing on y = 0, facing +z, with up to about 3,000 triangles. It is scaled so that it fits. For smaller sizes on the screen the skyline simplifies every shape by itself (up to five steps, never off by more than about a pixel), so nothing extra is needed for the view from afar; `low`, `skinLow` and `lowDecor` in older rooms are ignored.
@@ -119,20 +119,20 @@ A second set of levels, all hard, for players who want more. A game without the 
 
 ## Power-ups and prices
 
-A game has power-ups if well-known games of its kind have them: at most three, plus one offer after a lost level (`revive`). The price goes by how much it helps, so the same help costs the same in every game. No other prices, and the same on hard levels.
+A game has power-ups if well-known games of its kind have them: at most three, plus one offer after a lost level (`revive`). The price goes by how much it helps, so the same help costs the same in every game. No other steps, and the same on hard levels.
 
-A game names only the first price (`price: 40`). Puzzle Tower makes it grow with the levels won and tells the game (`prices` in `start` and `pause`); the kit shows and charges it. Never write a number of coins into a text or a picture.
+A game names only the step (`price: 40`), not the coins. Puzzle Tower works out the coins, twice the step at first (`POWER` in `prices.js`), from 30 wins on in step with the coins of a win, and tells the game (`prices` in `start` and `pause`); the kit shows and charges them. So don't double the numbers in a game. Never write a number of coins into a text or a picture.
 
-| First price, up to 100 wins | After 1,000 | After 4,000 | Help | Examples |
-|---|---|---|---|---|
-| 5 | 25 | 85 | Take back the last move | undo |
-| 15 | 70 | 260 | A tip or another choice, the board stays as it is | show the next moves, show what is free, three stacks that fit |
-| 25 | 120 | 430 | Help for a moment, or another order | stop the clock, magnet, mix the colours, move a stack, open any box |
-| 40 | 190 | 690 | One piece less or one place more | eat a gummy, take a stack away, extra tube, two more places |
-| 40 | 190 | 690 | Go on after a lost level, once per level: enough time, lives or room for a real chance | 60 more seconds, 2 more lives |
-| 50 | 240 | 865 | Clears a lot at once | fetch three cars, clear the belt, a super pig clears one colour |
+| `price` in the game | Coins up to 30 wins | After 100 | After 1,000 | In wins, from 30 on | Help | Examples |
+|---|---|---|---|---|---|---|
+| 5 | 10 | 20 | 95 | 1 | Take back the last move | undo |
+| 15 | 30 | 60 | 285 | 3 | A tip or another choice, the board stays as it is | show the next moves, show what is free, three stacks that fit |
+| 25 | 50 | 100 | 475 | 5 | Help for a moment, or another order | stop the clock, magnet, mix the colours, move a stack, open any box |
+| 40 | 80 | 160 | 760 | 8 | One piece less or one place more | eat a gummy, take a stack away, extra tube, two more places |
+| 40 | 80 | 160 | 760 | 8 | Go on after a lost level, once per level: enough time, lives or room for a real chance | 60 more seconds, 2 more lives |
+| 50 | 100 | 200 | 950 | 10 | Clears a lot at once | fetch three cars, clear the belt, a super pig clears one colour |
 
-- Skipping a level costs 60 at first, 70 after 100 wins, 335 after 1,000 and 1,210 after 4,000. Every power-up stays below that. A new shop makes things 5 or 10 dearer at most.
+- Skipping a level costs 60 at first, 70 after 100 wins, 335 after 1,000 and 1,210 after 4,000. Skipping, sending a game away, changing the suggested game and staying in a challenge (40 at first) are not power-ups: they were not doubled, and keep pace with the coins of a win only from 100 wins on. So a big power-up costs more than a skip. A new shop makes things 5 or 10 dearer at most.
 - A win pays 10 coins after 30 wins, 20 after 100, 37 after 300 and 95 after 1,000. A skip costs 6 wins after 30, and about 3.5 from 100 on.
 - A game that runs by itself, outside Puzzle Tower, has no shops: it pays 10 coins (15, 20) and keeps them in its own purse, `game-<id>-coins`.
 - A power-up that changes nothing costs nothing (`power()` returns false). One that needs a target can be called off for free.
@@ -144,6 +144,6 @@ A game names only the first price (`price: 40`). Puzzle Tower makes it grow with
 All have `remix: 1` and `type`. A game that doesn't use the kit only has to speak these.
 
 - game to remix: `hello {hard, tough}`; `spend {n, on}` (`on`: the id of the power-up, or `skip`, `rest`, `stay`, `revive`); `try {level, challenge}` a level starts, also again, and `fail {again}` it was lost, or started again after 10 s (both only for the statistics); `won {stars, hard, tough, level, challenge}`; `skip {hard, tough}` (`hard`: 0, 1 or 2 for the game's next normal level; `tough`: 1 or 2 for its next challenge level, 0 or left out if it has none; `level`: the one that was won, counted from 0; `challenge`: it was a challenge level); `calm` (the challenge of this game is over); `rest {n}` (not this game for now, n coins were paid); `next {same}` (same: another level of this game); `other`; `home`
-- remix to game: `start {coins, sound, vib, insets: [top, right, bottom, left], others, city, prices, challenge}` (`number`, left out: shown instead of the game's own level number; `challenge`: show the next challenge level, not a normal one; `prices`: `{5, 15, 25, 40, 50, skip, rest}`, what the first prices have grown to; also starts the next level in the same frame; `city`: after `won` show the stars, but no card with buttons, because 1.5 s later the menu takes the level away); `pause {on, sound, vib, coins, others, prices}` the player is in the menu, or back (then with the current coins and prices); `insets {insets}`
+- remix to game: `start {coins, sound, vib, insets: [top, right, bottom, left], others, city, prices, challenge}` (`number`, left out: shown instead of the game's own level number; `challenge`: show the next challenge level, not a normal one; `prices`: `{power: {5, 15, 25, 40, 50}, skip, rest, 40}`, the coins for each step now, and for staying in a challenge; also starts the next level in the same frame; `city`: after `won` show the stars, but no card with buttons, because 1.5 s later the menu takes the level away); `pause {on, sound, vib, coins, others, prices}` the player is in the menu, or back (then with the current coins and prices); `insets {insets}`
 
 Every game is kept by its own project: snake by Snake Escape, hole by Black Hole, fluid by Fluid Sort.
