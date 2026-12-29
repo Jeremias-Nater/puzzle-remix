@@ -139,9 +139,6 @@ export const figures=({put,T,seen=()=>true,a,l,e,n,o,t,pop,pic})=>{const id=o+l,
   if(e>=T.lo&&e<=T.hi&&seen(e)){const[g,r,y]=pt(end),s=(e===l?Math.max(.01,Math.min(1,pop*1.3)):1)*Math.min(1,wide(t,y)*1.12);put(T,'head',g,r,y+.02,s,c);put(T,'eyes',g,r,y+.02,s,'#fff')}}
 };
 
-/* ---- people ---- */
-export const WEAR=['#ff6b6b','#ffd23f','#5cc4ff','#8be04e','#ff9ad5','#ffffff','#b48cff','#ff9a3d'],SKIN=['#ffdcc0','#e8b48c','#b97a52','#7d4e34'],HAIR=['#3a2318','#1d1430','#c98a3c','#8a3f22'];
-export const PERSON={body:mergeGeometries([paint(at(new THREE.CapsuleGeometry(.078,.09,4,10),0,.175,0),'#fff'),...[-1,1].flatMap(q=>[paint(at(cyl(.03,.03,.08,7),q*.036,.06,0),'#5a5670'),paint(at(sph(.036,7,5),q*.036,.022,.012,0,0,0,[1,.65,1.3]),'#3a3550')])]),
- arm:paint(new THREE.CapsuleGeometry(.025,.09,3,6).translate(0,-.06,0),'#fff'),head:paint(at(sph(.082,12,9),0,.35,0),'#fff'),
- hair:mergeGeometries([paint(at(sph(.088,12,7),0,.372,-.012,-.25,0,0,[1,.82,1]),'#fff'),...[-1,1].map(q=>paint(at(sph(.013,6,5),q*.03,.345,.078),'#555'))]),
- brolly:mergeGeometries([paint(new THREE.SphereGeometry(.27,16,6,0,Math.PI*2,0,Math.PI*.42).translate(0,.36,0),'#fff'),paint(at(cyl(.011,.011,.42,6),0,.42,0),'#8a6a4a')])};
+/* ---- the umbrellas of the newcomers; the people are in people.js ---- */
+export const WEAR=['#ff6b6b','#ffd23f','#5cc4ff','#8be04e','#ff9ad5','#ffffff','#b48cff','#ff9a3d'];
+export const BROLLY=mergeGeometries([paint(new THREE.SphereGeometry(.27,16,6,0,Math.PI*2,0,Math.PI*.42).translate(0,.36,0),'#fff'),paint(at(cyl(.011,.011,.42,6),0,.42,0),'#8a6a4a')]);
