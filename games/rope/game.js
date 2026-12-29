@@ -123,4 +123,4 @@ function tick() { // nothing is drawn while nothing moves
 }
 kit.canvas.addEventListener('webglcontextrestored', () => { view.restore(); wakeUp() });
 document.fonts?.load('700 60px Fredoka').then(() => { view.forget(); if (w) wakeUp() });
-self.test = {speed: 1, ready: (l, challenge) => !!w && level === l && tough === !!challenge && kit.playing && w.still && !raf, spot: s => view.screen(...slotAt(w, s), .1), pin: (r, k) => w.ropes[r].pins[k].s, has: r => w.left.some(o => o.id === r), at: (x, y) => view.screen(x, y, .1), calm: () => w.still && !raf, get w() { return w }}; // for test.mjs
+self.test = {speed: 1, clock: n => { time = n }, ready: (l, challenge) => !!w && level === l && tough === !!challenge && kit.playing && w.still && !raf, spot: s => view.screen(...slotAt(w, s), .1), pin: (r, k) => w.ropes[r].pins[k].s, has: r => w.left.some(o => o.id === r), at: (x, y) => view.screen(x, y, .1), calm: () => w.still && !raf, get w() { return w }}; // for test.mjs
