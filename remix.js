@@ -2,20 +2,22 @@
 // by messages (list in AGENTS.md). A game that breaks can't take the others with it.
 import {fresh, isPaused, active, rest, goTo, pick, offer, less, other, advance, inMode, hardOf, offers, QUIET} from './mix.js';
 import {isDE, say, load, save, $} from './base.js';
-import {prices} from './prices.js';
+import {prices, swapPrice} from './prices.js';
 import {setupInstall} from './install.js';
 import {shops, pay, TIMES, TOUGH, ROOMS, noted, people, rank, rooms, pack, unpack, isNight} from './skyline/rules.js';
 document.body.classList.toggle('night', isNight()); // the plain sky until the skyline is there
 const T = {
-  play: {en: 'Play', de: 'Spielen'}, resume: {en: 'Continue', de: 'Weiterspielen'}, level: {en: 'Level {0}', de: 'Level {0}'},
+  play: {en: 'Play', de: 'Spielen'}, resume: {en: 'Continue', de: 'Weiterspielen'}, level: {en: 'Level {0}', de: 'Level {0}'}, tough: {en: 'Challenge level {0}', de: 'Challenge-Level {0}'}, room: {en: '1 room', de: '1 Zimmer'}, rooms: {en: '{0} rooms', de: '{0} Zimmer'},
   resting: {en: 'On a break', de: 'Macht Pause'}, rests: {en: '{0} takes a break.', de: '{0} macht Pause.'}, undo: {en: 'Undo', de: 'Rückgängig'},
-  open: {en: 'Level in progress', de: 'Level läuft'},
+  open: {en: 'Level {0} in progress', de: 'Level {0} läuft'},
   broken: {en: '{0} could not start. Here is another game.', de: '{0} konnte nicht starten. Hier kommt ein anderes Spiel.'},
   next: {en: 'Next level', de: 'Nächstes Level'}, change: {en: 'Switch to', de: 'Wechsle zu'},
   folk: {en: 'residents', de: 'Bewohner'}, wins: {en: '{0} levels won', de: '{0} Level geschafft'}, shops: {en: '{0} shops: +{0} coins on every win', de: '{0} Läden: +{0} Münzen pro Sieg'}, shop: {en: '1 shop: +1 coin on every win', de: '1 Laden: +1 Münze pro Sieg'},
-  mode: {en: 'Challenge', de: 'Challenge'}, beat: {en: ['', 'Hard level beaten!', 'Super hard level beaten!'], de: ['', 'Schweres Level geschafft!', 'Superschweres Level geschafft!']},
+  beat: {en: ['', 'Hard level beaten!', 'Super hard level beaten!'], de: ['', 'Schweres Level geschafft!', 'Superschweres Level geschafft!']},
   dare: {en: 'Take on the challenge in {0}?', de: 'Lust auf die Challenge in {0}?'}, dareHard: {en: 'Only hard levels', de: 'Nur schwere Level'}, dareCoins: {en: '2 to 3 times the coins', de: '2- bis 3-mal so viele Münzen'}, dareRooms: {en: 'Two new rooms per win', de: 'Zwei neue Zimmer pro Sieg'},
   dareEnd: {en: 'Lose a level and it ends, unless you pay coins to stay in.', de: 'Verlierst du ein Level, ist sie vorbei, ausser du zahlst Münzen.'}, dareGo: {en: 'Start the challenge', de: 'Challenge starten'}, dareNo: {en: 'Not now', de: 'Jetzt nicht'},
+  calm: {en: 'End the challenge', de: 'Challenge beenden'}, calmAsk: {en: 'End the challenge?', de: 'Challenge beenden?'}, calmStay: {en: 'Stay in', de: 'Dranbleiben'}, calmOpen: {en: 'The level in progress ends too.', de: 'Das laufende Level endet auch.'},
+  calmText: {en: '{0} goes on with normal levels. You keep your coins and rooms.', de: '{0} geht mit normalen Leveln weiter. Münzen und Zimmer behältst du.'},
   swap: {en: 'Suggest another game', de: 'Anderes Spiel vorschlagen'}, once: {en: 'Skip this time', de: 'Diesmal überspringen'}, less: {en: 'Show less often', de: 'Seltener zeigen'}, rarely: {en: '{0} now shows up less often.', de: '{0} kommt jetzt seltener.'},
   sound: {en: 'Sound', de: 'Ton'}, vib: {en: 'Vibration', de: 'Vibration'},
 };
@@ -38,13 +40,16 @@ const I = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 // two ways on: more of the game played last (big), or another one: state.alt, which moves on after every level that is won or skipped
 const again = () => ids.includes(state.played) && !isPaused(state, state.played) ? state.played : state.current;
 const nextAlt = id => offer(state, active(state, ids), state.alt, id) || offer(state, ids, id, id);
+// how far a game is, as its kit saves it: normal and challenge levels are counted apart. On the buttons, and the same number in the level
+const levelOf = id => { try { return (+localStorage[`game-${id}-${inMode(state, id) ? 'challenge-' : ''}level`] || 0) + 1 } catch (e) { return 1 } }, levelText = id => t(inMode(state, id) ? 'tough' : 'level', levelOf(id));
 function drawNext() {
   const id = again(), name = say(byId(id).name); let {alt} = state; if (alt === id || !ids.includes(alt) || isPaused(state, alt)) alt = state.alt = nextAlt(id);
-  const big = $('play'); big.dataset.id = id; big.querySelector('img').src = byId(id).path + '/' + byId(id).cover; big.querySelector('b').textContent = t(live(id) ? 'resume' : state.played ? 'next' : 'play'); big.querySelector('small').textContent = (inMode(state, id) ? t('mode') : t('level', state.number + 1)) + ' · ' + name; big.classList.toggle('fire', inMode(state, id));
-  $('alt').hidden = !alt; choice(false); $('swap').hidden = active(state, ids).filter(i => i !== id && i !== alt).length < 1; if (!alt) return; const g = byId(alt), line = isPaused(state, alt) ? t('resting') : live(alt) ? t('open') : inMode(state, alt) ? t('mode') : '';
-  $('other').dataset.id = alt; $('other').firstChild.src = g.path + '/' + g.cover; $('other').classList.toggle('fire', inMode(state, alt)); $('other').lastChild.innerHTML = '<small></small><b></b>'; $('other').querySelector('small').textContent = t('change') + (line ? ' · ' + line : ''); $('other').querySelector('b').textContent = say(g.name);
+  const big = $('play'); big.dataset.id = id; big.querySelector('img').src = byId(id).path + '/' + byId(id).cover; big.querySelector('b').textContent = t(live(id) ? 'resume' : state.played ? 'next' : 'play'); big.querySelector('small').innerHTML = '<span></span> · <span></span>'; big.querySelector('small').firstChild.textContent = levelText(id); big.querySelector('small').lastChild.textContent = name; big.classList.toggle('fire', inMode(state, id)); $('calm').hidden = !inMode(state, id);
+  $('alt').hidden = !alt; choice(false); const alone = active(state, ids).filter(i => i !== id && i !== alt).length < 1; const fee = swapPrice(tower.length); for (const k of ['once', 'less']) { const b = $(k); b.hidden = alone; b.disabled = coins < fee; b.innerHTML = '<span></span><i>' + COIN + fee + '</i>'; b.firstChild.textContent = t(k) } $('calm2').hidden = !alt || !inMode(state, alt); $('swap').hidden = alone && $('calm2').hidden; if (!alt) return; const g = byId(alt), line = isPaused(state, alt) ? t('resting') : live(alt) ? t('open', levelOf(alt)) : levelText(alt);
+  $('other').dataset.id = alt; $('other').firstChild.src = g.path + '/' + g.cover; $('other').classList.toggle('fire', inMode(state, alt)); $('other').lastChild.innerHTML = '<small></small><b></b>'; $('other').querySelector('small').innerHTML = '<span></span> · <span></span>'; $('other').querySelector('small').firstChild.textContent = t('change'); $('other').querySelector('small').lastChild.textContent = line; $('other').querySelector('b').textContent = say(g.name);
 }
-function drawShops(n) { const k = shops(n); $('t-shops').textContent = k ? k > 1 ? t('shops', k) : t('shop') : '' }
+// rooms of all towers, and the shops in them
+function drawShops(n) { const k = shops(n); $('t-rooms').textContent = ' · ' + (n === 1 ? t('room') : t('rooms', num(n))); $('t-shops').textContent = k ? k > 1 ? t('shops', k) : t('shop') : '' }
 function drawHome() {
   purse(coins); folk(people(tower.length)); $('title').className = tower.length ? 'off' : ''; $('folk').hidden = !tower.length; drawShops(tower.length); drawNext();
   $('b-snd').innerHTML = I(sound ? '<path d="M4 10v4h4l5 4V6l-5 4zM16.500 9a4 4 0 0 1 0 6"/>' : '<path d="M4 10v4h4l5 4V6l-5 4zM17 10l4 4M21 10l-4 4"/>'); $('b-snd').ariaLabel = t('sound'); $('b-snd').ariaPressed = sound;
@@ -55,11 +60,19 @@ $('play').onclick = () => { sky?.wake(); show(again()) };
 // the small button beside the other game: another one is offered, this time or more often from now on
 function choice(on) { $('choice').hidden = !on; $('swap').ariaExpanded = on }
 function swap(rarely) {
+  const fee = swapPrice(tower.length); if (coins < fee) return; coins -= fee; purse(coins - due);
   const was = state.alt, back = rarely && less(state, was); state.alt = nextAlt(again()); store(); drawNext(); sky?.wake();
-  if (rarely) note(t('rarely', say(byId(was).name)), () => { back(); state.alt = was; store(); if (!$('home').hidden) drawNext() }); else noNote();
+  if (rarely) note(t('rarely', say(byId(was).name)), () => { back(); state.alt = was; refund(fee); if (!$('home').hidden) { drawNext(); purse(coins - due) } }); else noNote();
 }
 $('swap').innerHTML = I('<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>'); $('swap').ariaLabel = t('swap'); $('swap').onclick = () => choice($('choice').hidden);
-$('once').textContent = t('once'); $('once').onclick = () => swap(false); $('less').textContent = t('less'); $('less').onclick = () => swap(true);
+$('once').onclick = () => swap(false); $('less').onclick = () => swap(true);
+// ends the challenge of a game from the menu, after a question
+function calm(id) {
+  choice(false); sky?.wake(); const e = $('dare'); e.innerHTML = `<div class="card"><h2>${t('calmAsk')}</h2><p></p><button class="go">${t('calm')}</button><button>${t('calmStay')}</button></div>`; const [go, no] = e.querySelectorAll('button');
+  e.querySelector('p').textContent = t('calmText', say(byId(id).name)) + (live(id) ? ' ' + t('calmOpen') : ''); e.hidden = false; no.onclick = () => e.hidden = true;
+  go.onclick = () => { e.hidden = true; delete state.mode[id]; if (live(id)) close(live(id)); store(); drawNext() }; // a level that was left open is one of the challenge
+}
+$('calm').innerHTML = '<b class="flame"></b>' + I('<path d="M5 5l14 14M19 5L5 19"/>'); $('calm').ariaLabel = $('calm2').textContent = t('calm'); $('calm').onclick = () => calm(again()); $('calm2').onclick = () => calm(state.alt);
 addEventListener('pointerdown', e => { if (!e.target.closest?.('#choice,#swap')) choice(false) });
 $('b-snd').onclick = () => { sound = !sound; save('sound', sound ? 1 : 0); drawHome() };
 $('b-vib').onclick = () => { vib = !vib; save('vib', vib ? 1 : 0); drawHome() };
@@ -145,7 +158,7 @@ async function show(id) {
   setTimeout(() => { if (n === turn) wipe.className = '' }, 120);
 }
 function begin(f) {
-  const info = {coins, number: state.number + 1, sound, vib, others: others(), prices: prices(tower.length)}; frames.delete(f.id); frames.set(f.id, f); // the latest last
+  const info = {coins, sound, vib, others: others(), prices: prices(tower.length)}; frames.delete(f.id); frames.set(f.id, f); // the latest last
   if (f.on) send(f, 'pause', {on: false, ...info}); else { f.on = true; send(f, 'start', {...info, city: true, insets: insets(), challenge: inMode(state, f.id)}) } state.played = f.id; store();
 }
 function broken(f) { close(f); note(t('broken', say(byId(f.id).name))); failed.push(f.id); const left = active(state, ids).filter(i => !failed.includes(i)); if (left.length) return show(left[0]); failed = []; home() }

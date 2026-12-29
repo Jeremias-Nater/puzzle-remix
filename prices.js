@@ -9,3 +9,5 @@ export function prices(n) {
   const k = n < FROM ? 1 : shops(n) / shops(FROM), grown = p => Math.round(p * k / 5) * 5, skip = n < FROM ? SKIP : grown(LATER);
   return {...Object.fromEntries(BASE.map(p => [p, grown(p)])), skip, rest: skip + grown(REST)};
 }
+// to change the other game that the menu offers, this time or for longer: about what a normal win pays
+export const swapPrice = n => Math.max(5, Math.round(shops(n) / 5) * 5);
