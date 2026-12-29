@@ -6,7 +6,8 @@ No build step, no dependencies. German and English, by the phone's language.
 |---|---|
 | `index.html`, `remix.js`, `base.js` | Menu, coins, and the frames the games run in. |
 | `install.js`, `manifest.webmanifest`, `sw.js` | Install as an app (same steps as Swellrider) and offline play. The service worker finds the files of every game by following their links; files a game names only in code go in its `game.json`: `"offline": ["levels/0.json"]`. |
-| `tools/make-icons.mjs` | App icons: a photo of the skyline. |
+| `tools/make-icons.mjs` | App icons: a photo of the skyline. With `dev`: those of the dev app. |
+| `tools/dev/` | The dev app's own manifest and icons. On the dev address they take the place of the files with the same names. |
 | `move.js` | Takes saves along from the old address to the new one. |
 | `mix.js` | Which game comes next (rules without a screen). |
 | `prices.js` | What power-ups and skipping cost, by levels won. |
