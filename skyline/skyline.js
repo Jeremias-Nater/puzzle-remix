@@ -165,11 +165,12 @@ const curT=()=>Math.max(0,Math.floor((seq.length-1)/PER));
 // menu: everything built so far; room: close to the top of tower t
 // own: the player has looked around or zoomed. Then the view stays where it is until a new room comes: only frame() may be used, which fits it to
 // a changed screen, never aim()
-let own=false;const frame=()=>{const{x,y}=Q,was=own;aim();if(was){Q.x=x;Q.y=y;own=true}};
+// fitted: the screen that the distance was made for
+let own=false,kept=null,fitted='';const hold=k=>{Q.x=k.x;Q.y=k.y;if(k.fitted===fitted)Q.d=k.d;own=true},eye=()=>({x:Q.x,y:Q.y,d:Q.d,fitted}),frame=()=>{const k=own&&eye();aim();if(k)hold(k)};
 const aim=(v=view,t=focus)=>{own=false;view=v;focus=t;const T=towers[t],a=vw/vh,tn=Math.tan(cam.fov*Math.PI/360),free=Math.max(.2,1-(pads[0]+pads[1])/vh),fit=(w,h)=>Math.max(w/2/tn/a,h/2/tn/free),[x,z]=spot(t);
  if(v==='room'){Q.x=x;Q.z=z;Q.y=Math.max(1.7,topY(T)-(T.n===PER?-1.2:1.5));if(T.n<PER)Q.y+=.75;Q.d=fit(5.7+1.7*Math.max(0,1-T.n/36),T.n===PER?9:6.4);Q.p=.27}
  if(v==='menu'&&towers.length<2){const h=Math.max(5,topY(T)+(T.n===PER?5:1.6));Q.x=x;Q.z=z;Q.y=h/2;Q.d=fit(7.6,h+.8);Q.p=.17}
- else if(v==='menu'){const n=towers.length,w=Math.min(n,5);Q.x=spot(n-1)[0]-(w-1)*3.7;Q.z=-1;Q.y=(HT+5)/2+(a<.8?1:0);Q.d=fit((w-1)*7.4+6.4,HT+8);Q.p=.13}dirty=true};
+ else if(v==='menu'){const n=towers.length,w=Math.min(n,5);Q.x=spot(n-1)[0]-(w-1)*3.7;Q.z=-1;Q.y=(HT+5)/2+(a<.8?1:0);Q.d=fit((w-1)*7.4+6.4,HT+8);Q.p=.13}fitted=[vw,vh,pads,v,t,towers.length].join();dirty=true};
 // high: 0 to 1, close to the top of a tall tower; the haze takes the colour of the sky and clouds hang around
 let high=0;const place=()=>{const d=P.d;{const hh=d*Math.tan(cam.fov*Math.PI/360),low=vh/2/hh<34,dots=vh/2/hh*most,was=lod;/* no corner is off by more than about one pixel */lod=SIZES.findLastIndex(e=>e*dots<1.05);if(was!==lod)reshape();
  // only what the camera can see
@@ -302,17 +303,21 @@ let clock=0,first=true;const sync=()=>{if(now()-clock>30&&!morph&&!act){clock=no
 const sized=()=>{if(innerWidth&&(vw!==innerWidth||vh!==innerHeight)){resize();return true}};addEventListener('resize',()=>{if(running)sized()});
 const start=()=>{sized();sync();if(!running){running=now()+1;lt=now();up();skip=60;best=0;dirty=true;loop(running)}},stop=()=>{running=0};
 const pad=(top,bottom)=>{if(pads[0]===top&&pads[1]===bottom)return;pads=[top,bottom];const p={...P};resize();Object.assign(P,p)};
+// a level opens while the player has a view of their own: it is kept, and back() returns to it if no room came. At once if the scene stood still
+// meanwhile, otherwise it glides there
+const keepView=()=>{if(own)kept={...eye(),view,focus,turn:towers[focus].want}};
+const back=()=>{const k=kept,T=k&&towers[k.focus];kept=null;if(!T)return;aim(k.view,k.focus);hold(k);T.want=k.turn+Math.round((T.spin-k.turn)/Math.PI/2)*Math.PI*2;if(!running){Object.assign(P,Q);T.spin=T.want;T.g.rotation.y=T.spin;T.top.rotation.y=-T.spin}};
 const api={
  // the rooms in the order they were won, as game ids; known: see levels() in rules.js
- set(list,known){own=false;seq=list.map(kindOf);lvl=levels(list,known);won=seq.length;reset();hangAll();const T=towers[curT()];slotSpin(T,Math.max(0,T.n-1));T.spin=T.want;T.g.rotation.y=T.spin;T.top.rotation.y=-T.spin},
+ set(list,known){own=false;kept=null;seq=list.map(kindOf);lvl=levels(list,known);won=seq.length;reset();hangAll();const T=towers[curT()];slotSpin(T,Math.max(0,T.n-1));T.spin=T.want;T.g.rotation.y=T.spin;T.top.rotation.y=-T.spin},
  // the view between two levels: close to the top of the tower. A tap shows everything built. top and bottom: how many pixels of the screen the menu covers there
- menu(top,bottom){if(hover||act||crown||morph||later.length)reset();if(own)return pad(top,bottom),frame(),start();const v=won?'room':'menu';aim(v,curT());pad(top,bottom);aim(v,curT());if(first){first=false;Object.assign(P,Q)}start()},
+ menu(top,bottom){if(hover||act||crown||morph||later.length)reset();back();if(own)return pad(top,bottom),frame(),start();const v=won?'room':'menu';aim(v,curT());pad(top,bottom);aim(v,curT());if(first){first=false;Object.assign(P,Q)}start()},
  // level won: el, the level's element, shrinks to a block and lands. coins: what the shops pay for it; level: its number, from 0 (as in noted(), rules.js); two: it builds two rooms, one after the other. Resolves when the player can choose
- land(el,id,coins,top,bottom,level,two){gain=coins;twin=two?1:0;more=two?()=>{if(act)finish();ahead(kindOf(id),still?.01:.3,level);after(still?.02:.32,()=>{const{T,l}=hover;hover=null;act={T,l,at:now(),fall:still?0:.3,hit:false}})}:null;ahead(kindOf(id),0,level);pad(top,bottom);wake();start();return new Promise(ok=>{done=ok;go(el,true,.52,()=>{const{T,l}=hover;hover=null;act={T,l,at:now()+.1,fall:still?0:.3,hit:false};after(.07,()=>el.style.visibility='hidden')})})},
+ land(el,id,coins,top,bottom,level,two){kept=null;gain=coins;twin=two?1:0;more=two?()=>{if(act)finish();ahead(kindOf(id),still?.01:.3,level);after(still?.02:.32,()=>{const{T,l}=hover;hover=null;act={T,l,at:now(),fall:still?0:.3,hit:false}})}:null;ahead(kindOf(id),0,level);pad(top,bottom);wake();start();return new Promise(ok=>{done=ok;go(el,true,.52,()=>{const{T,l}=hover;hover=null;act={T,l,at:now()+.1,fall:still?0:.3,hit:false};after(.07,()=>el.style.visibility='hidden')})})},
  // level left without a win: it shrinks and flies off
- toss(el,top,bottom){ahead(seq[won]??seq[won-1]??0,0);pad(top,bottom);start();return new Promise(ok=>go(el,true,.36,()=>{el.style.visibility='hidden';if(hover){hover.away=true;hover.at=now()}after(.37,ok)}))},
+ toss(el,top,bottom){keepView();ahead(seq[won]??seq[won-1]??0,0);pad(top,bottom);start();return new Promise(ok=>go(el,true,.36,()=>{el.style.visibility='hidden';if(hover){hover.away=true;hover.at=now()}after(.37,ok)}))},
  // the block of the next level comes. Resolves when it is there
- lift(id,top,bottom){if(act||crown||later.length||hover)reset();const near=view==='room'&&focus===Math.floor(won/PER)&&running,dur=still?.01:near?.55:1;ahead(kindOf(id),dur);pad(top,bottom);aim('room',curT());tone2(260,620,.22,.09,'sine');start();return new Promise(ok=>after(dur+.04,ok))},
+ lift(id,top,bottom){keepView();if(act||crown||later.length||hover)reset();const near=view==='room'&&focus===Math.floor(won/PER)&&running,dur=still?.01:near?.55:1;ahead(kindOf(id),dur);pad(top,bottom);aim('room',curT());tone2(260,620,.22,.09,'sine');start();return new Promise(ok=>after(dur+.04,ok))},
  // ... and opens into el
  open(el){el.style.visibility='';return new Promise(ok=>go(el,false,.46,()=>{shape(el,0);ok()}))},
  stop,wake,tone:tone2,get running(){return!!running},get won(){return won},
