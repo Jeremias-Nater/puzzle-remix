@@ -105,11 +105,12 @@ export const KINDS=['snake','hole','fluid','car','screw']; // the rooms of kinds
 export const ALIAS={parking:'car'}; // games whose id is not the name of their room
 // what the message says when n levels of a game are in a row
 export const RUN=[n=>({en:`Your snake is ${n} levels long`,de:`Deine Schlange ist ${n} Level lang`}),n=>({en:`Your picnic is ${n} levels long`,de:`Dein Picknick ist ${n} Level lang`}),n=>({en:`${n} levels in one rack`,de:`${n} Level in einem Regal`}),n=>({en:`Your car park is ${n} levels long`,de:`Dein Parkplatz ist ${n} Level lang`}),n=>({en:`${n} levels on one strip`,de:`${n} Level an einem Streifen`})];
+export const ALIVE=[]; // what moves in a kind's rooms all the time, see AGENTS.md
 export const ROOM=[],PICS={}; // the colours of the back walls; kinds with a picture for every level: how to load them
 const ROOMS=[]; // what each kind's figures are called and how they are used
 // What a room is made of, see AGENTS.md: {wall, decor, lowDecor, roof, pictures, figure, low, skin, skinLow, whole, row, last, solo, first, colours, perRun}.
 // Only figure is needed. It returns the room's number
-export const addRoom=x=>{const a=ROOM.length,K={row:[],colours:x.colours,perRun:x.perRun,any:x.any},own={figure:x.figure,low:x.low,skin:x.skin,skinLow:x.skinLow,whole:x.whole};ROOM.push(x.wall||'#b9a7d6');if(x.pictures)PICS[a]=x.pictures;
+export const addRoom=x=>{const a=ROOM.length,K={row:[],colours:x.colours,perRun:x.perRun,any:x.any},own={figure:x.figure,low:x.low,skin:x.skin,skinLow:x.skinLow,whole:x.whole};ROOM.push(x.wall||'#b9a7d6');if(x.pictures)PICS[a]=x.pictures;ALIVE[a]=x.alive;
  G['dec'+a]=x.decor||sec(1.45,R-.02,FULL,.03,.125,'#f3ecff',0);LOW['dec'+a]=sl(1.45,R-.02,.03,.125,x.lowDecor||'#f3ecff');CAP['dec'+a]=PER+1;
  const add=(name,p)=>{if(!p)return;const f={whole:p.whole};if(p.figure){f.fixed='fig'+a+name;G[f.fixed]=p.figure;LOW[f.fixed]=p.low||p.figure;CAP[f.fixed]=PER}if(p.skin){f.skin='fig'+a+name+'_skin';G[f.skin]=p.skin;LOW[f.skin]=p.skinLow||p.skin;CAP[f.skin]=PER}return f};
  K.solo=add('solo',x.solo||own);K.row=(x.row||[]).map((p,i)=>add('row'+i,p));K.first=add('first',x.first);K.last=add('last',x.last);ROOMS.push(K);
