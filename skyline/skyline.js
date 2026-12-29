@@ -257,7 +257,9 @@ gl_FragColor=vec4(gl_FragColor.rgb*t.a,t.a);vec3 o=w-mid;o.y=0.;vec4 f=projectio
 const middle=T=>V1.set(T.g.position.x,TALL/2,T.g.position.z),pace=()=>steps[level].r;
 // how far off the picture of T is by now, 1 = as much as may be; too far: as good as none
 const off=T=>{const s=T.shot;if(!s?.ok)return 99;V2.copy(cam.position).sub(middle(T));const d=V2.length(),h=vh*pace(),dots=h/2/d/Math.tan(cam.fov*Math.PI/360);return Math.max(V2.divideScalar(d).distanceTo(s.dir)*2.4*dots/.9,Math.abs(Math.log(h/d/(s.h/s.d)))/.05)};
-const take=T=>{const s=T.shot||Shot(T),W=Math.round(vw*pace()),H=Math.round(vh*pace()),tx=T.g.position.x,tz=T.g.position.z;cam.updateMatrixWorld();let x0=9,x1=-9,y0=9,y1=-9;for(let i=0;i<8;i++){V1.set(tx+(i&1?WIDE:-WIDE),i&2?TALL:0,tz+(i&4?WIDE:-WIDE)).project(cam);x0=Math.min(x0,V1.x);x1=Math.max(x1,V1.x);y0=Math.min(y0,V1.y);y1=Math.max(y1,V1.y)}
+// a phone that can't draw into such pictures always gets the real towers; found out once, before the first picture
+let able=null;const canTake=()=>{if(able!==null)return able;const g=ren.getContext(),good=t=>{ren.setRenderTarget(t);return g.checkFramebufferStatus(g.FRAMEBUFFER)===g.FRAMEBUFFER_COMPLETE},t=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:false});able=(ren.extensions.has('EXT_color_buffer_float')||ren.extensions.has('EXT_color_buffer_half_float'))&&good(film)&&good(t);ren.setRenderTarget(null);t.dispose();return able};
+const take=T=>{if(!canTake())return false;const s=T.shot||Shot(T),W=Math.round(vw*pace()),H=Math.round(vh*pace()),tx=T.g.position.x,tz=T.g.position.z;cam.updateMatrixWorld();let x0=9,x1=-9,y0=9,y1=-9;for(let i=0;i<8;i++){V1.set(tx+(i&1?WIDE:-WIDE),i&2?TALL:0,tz+(i&4?WIDE:-WIDE)).project(cam);x0=Math.min(x0,V1.x);x1=Math.max(x1,V1.x);y0=Math.min(y0,V1.y);y1=Math.max(y1,V1.y)}
  const a=Math.floor((x0+1)/2*W),b=Math.ceil((x1+1)/2*W),c=Math.floor((y0+1)/2*H),e=Math.ceil((y1+1)/2*H),w=b-a,h=e-c;if(w>2048||h>4096||w<2||h<2)return false;x0=a/W*2-1;x1=b/W*2-1;y0=c/H*2-1;y1=e/H*2-1;
  if(film.width<w||film.height<h)film.setSize(Math.max(film.width,w+16),Math.max(film.height,h+32));if(s.rt.width<w||s.rt.height<h||s.rt.width*s.rt.height>w*h*2)s.rt.setSize(w+8,h+16);
  crop.set(2/(x1-x0),0,0,-(x0+x1)/(x1-x0),0,2/(y1-y0),0,-(y0+y1)/(y1-y0),0,0,1,0,0,0,0,1);lens.projectionMatrix.multiplyMatrices(crop,cam.projectionMatrix);lens.projectionMatrixInverse.copy(lens.projectionMatrix).invert();lens.matrixAutoUpdate=false;lens.matrix.copy(cam.matrixWorld);lens.matrixWorldNeedsUpdate=true;
@@ -269,11 +271,11 @@ const take=T=>{const s=T.shot||Shot(T),W=Math.round(vw*pace()),H=Math.round(vh*p
  s.u.was.value.multiplyMatrices(lens.projectionMatrix,cam.matrixWorldInverse);s.u.part.value.set(w/s.rt.width,h/s.rt.height);s.dir.copy(cam.position).sub(middle(T));s.d=s.dir.length();s.dir.divideScalar(s.d);s.h=H;return s.ok=true};
 const still3=T=>T.g.visible&&T.n===PER&&crown?.T!==T&&T.mb.userData.wt.value>=4&&Math.abs(T.want-T.spin)<.001;
 // hangs up the pictures for one drawing and returns what takes them down again
-const pictures=()=>{if(towers.length<2)return null;cam.updateMatrixWorld();const L=towers.filter(still3).map(T=>[off(T),T]).sort((a,b)=>b[0]-a[0]),up=[];const m=Math.abs(Q.d-P.d)/P.d>.04?4:1;let n=ren.shadowMap.needsUpdate&&owed?0:1; // zooming fast: nobody sees a small difference; one picture at a time, and none together with new shadows
+const pictures=()=>{if(towers.length<2||!canTake())return null;cam.updateMatrixWorld();const L=towers.filter(still3).map(T=>[off(T),T]).sort((a,b)=>b[0]-a[0]),up=[];const m=Math.abs(Q.d-P.d)/P.d>.04?4:1;let n=ren.shadowMap.needsUpdate&&owed?0:1; // zooming fast: nobody sees a small difference; one picture at a time, and none together with new shadows
  for(const[e,T]of L){const ok=e<m||n>0&&n--&&take(T)||e<2.5*m;if(!ok)continue;for(const o of[...T.g.children,T.neck])if(o!==T.roof&&o.visible){o.visible=false;hung.push(o)}T.shot.q.visible=true;up.push(T.shot.q)}
  return()=>{for(const o of hung)o.visible=true;for(const q of up)q.visible=false;hung=[]}};
 // at rest: one picture that is missing
-const ready=()=>{if(lod<3||towers.length<2)return;const T=towers.find(T=>still3(T)&&off(T)>=.5);if(T)take(T)};
+const ready=()=>{if(lod<3||towers.length<2||!canTake())return;const T=towers.find(T=>still3(T)&&off(T)>=.5);if(T)take(T)};
 let owed=false;const draw=()=>{place();rest.ok=false;const S=ren.shadowMap,back=lod>2?pictures():null;if(owed=S.needsUpdate&&lod>1&&!owed){S.needsUpdate=false;whole();S.needsUpdate=true}else whole();back?.()};
 const keep=()=>{const s=ren.getDrawingBufferSize(new THREE.Vector2());if(!rest.quad||!s.equals(rest.size)){rest.size.copy(s);rest.color?.dispose();rest.deep?.dispose();rest.color=new THREE.FramebufferTexture(s.x,s.y);rest.deep=new THREE.WebGLRenderTarget(s.x,s.y,{depthTexture:new THREE.DepthTexture(s.x,s.y)});
   if(!rest.quad){rest.m=new THREE.ShaderMaterial({uniforms:{c:{value:null},d:{value:null}},depthFunc:1,toneMapped:false,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D c,d;void main(){ivec2 p=ivec2(gl_FragCoord.xy);gl_FragColor=vec4(texelFetch(c,p,0).rgb,1.);gl_FragDepth=texelFetch(d,p,0).r;}'});
@@ -282,7 +284,7 @@ const keep=()=>{const s=ren.getDrawingBufferSize(new THREE.Vector2());if(!rest.q
  scene.background=null;scene.overrideMaterial=rest.dark;ren.setRenderTarget(rest.deep);ren.render(scene,cam);ren.setRenderTarget(null);scene.overrideMaterial=null;scene.background=skyT;cam.layers.enable(1);rest.ok=true};
 const quick=()=>{if(!rest.ok)keep();ren.render(rest.quad,cam);scene.background=null;ren.autoClear=false;cam.layers.set(1);ren.render(scene,cam);cam.layers.enable(0);ren.autoClear=true;scene.background=skyT};
 const loop=id=>{if(id!==running)return;requestAnimationFrame(()=>loop(id));const t=now(),real=t-lt,dt=Math.min(.04,real);lt=t;if(asleep&&(act||hover||later.length||morph))up();shrink(calm?10:4);const crowd=!asleep&&folk(t),flowing=flowStep(t),busy=step(t,dt)||flowing||crowd;if(id!==running)return;
- measure(busy||dirty,real);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty||owed){draw();lp=t;dirty=false}else if(t-touched>120){if(!asleep)asleep=t}else if(t-lp>.032){if(towers.every(T=>T.mb.userData.wt.value>=4)){quick();ready()}else draw();lp=t}};
+ measure(busy||dirty,real);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty||owed){draw();lp=t;dirty=false}else if(t-touched>120){if(!asleep)asleep=t}else if(t-lp>(lod>3?.048:.032)){if(towers.every(T=>T.mb.userData.wt.value>=4)){quick();ready()}else draw();lp=t}};
 
 /* ---- hands: a sideways drag turns the tower, a tap goes close to its top and back ---- */
 const ptr=new Map();let moved=0;
@@ -312,6 +314,6 @@ const api={
  open(el){el.style.visibility='';return new Promise(ok=>go(el,false,.46,()=>{shape(el,0);ok()}))},
  stop,wake,tone:tone2,get running(){return!!running},get won(){return won},
  // for tests and demo.html
- setTime(h){clock=1e9;setTime(h)},T:{shrink,ready,shade,off,take,get pics(){return pictures},get lod(){return lod},get wanted(){return wanted.length},lean,build,folk,draw,quick,go(v){aim(v,curT());Object.assign(P,Q);place();folk(now())},towers,P,Q,ren,scene,get light(){return light},get sharp(){return[level,ratio()]},get view(){return view}},
+ setTime(h){clock=1e9;setTime(h)},T:{shrink,get able(){return able},ready,shade,off,take,get pics(){return pictures},get lod(){return lod},get wanted(){return wanted.length},lean,build,folk,draw,quick,go(v){aim(v,curT());Object.assign(P,Q);place();folk(now())},towers,P,Q,ren,scene,get light(){return light},get sharp(){return[level,ratio()]},get view(){return view}},
 };
 Tower(0);resize();setTime(clockNow());clock=now();return api}
