@@ -5,6 +5,7 @@ import {isDE, say, load, save, $} from './base.js';
 import {prices, swapPrice} from './prices.js';
 import {setupInstall} from './install.js';
 import {pageReporter} from './report.js';
+import {meter, watch, kind, towerSize} from './lag.js';
 import {ASKS, dueAt, pickAsk, adTime} from './asks.js';
 import {shops, pay, TIMES, TOUGH, builds, noted, people, rank, rooms, pack, unpack, isNight} from './skyline/rules.js';
 document.body.classList.toggle('night', isNight()); // the plain sky until the skyline is there
@@ -26,7 +27,7 @@ const T = {
   levelAsk: {en: 'Reset {0}?', de: '{0} zurücksetzen?'}, levelText: {en: 'You go back from level {0} to level 1. Your tower, coins and challenge stay.', de: 'Du fängst statt bei Level {0} wieder bei Level 1 an. Turm, Münzen und Challenge bleiben.'},
   dareAsk: {en: 'Reset the challenge in {0}?', de: 'Challenge in {0} zurücksetzen?'}, dareText: {en: 'You go back from challenge level {0} to challenge level 1. Your tower, coins and normal levels stay.', de: 'Du fängst statt bei Challenge-Level {0} wieder bei Challenge-Level 1 an. Turm, Münzen und normale Level bleiben.'},
   towerAsk: {en: 'Reset the tower?', de: 'Turm zurücksetzen?'}, towerText: {en: 'All rooms ({0}), shops and residents are lost. Your coins and the levels of the games stay.', de: 'Alle Zimmer ({0}), Läden und Bewohner gehen verloren. Münzen und die Level der Spiele bleiben.'},
-  stats: {en: 'Anonymous statistics', de: 'Anonyme Statistik'}, statsText: {en: 'Counts which levels are played, won or lost, time and coins, so that levels can get better. No name, and we don’t store IP addresses. If you share the game, the link carries a random code. It counts how many new players came through it, and is never stored with your results.', de: 'Zählt, welche Level gespielt, geschafft oder verloren werden, Zeit und Münzen, damit die Level besser werden. Kein Name, und wir speichern keine IP-Adressen. Teilst du das Spiel, steht im Link ein zufälliger Code. Er zählt, wie viele Neue darüber kommen, und wird nie mit deinen Ergebnissen gespeichert.'},
+  stats: {en: 'Anonymous statistics', de: 'Anonyme Statistik'}, statsText: {en: 'Counts which levels are played, won or lost, time and coins, and how smoothly the game runs on which rough kind of device (such as iPhone, or Android with 4 GB), so that both can get better. No name, and we don’t store IP addresses. If you share the game, the link carries a random code. It counts how many new players came through it, and is never stored with your results.', de: 'Zählt, welche Level gespielt, geschafft oder verloren werden, Zeit und Münzen, und wie flüssig das Spiel auf welcher groben Art Gerät läuft (etwa iPhone oder Android mit 4 GB), damit beides besser wird. Kein Name, und wir speichern keine IP-Adressen. Teilst du das Spiel, steht im Link ein zufälliger Code. Er zählt, wie viele Neue darüber kommen, und wird nie mit deinen Ergebnissen gespeichert.'},
   share: {en: 'Share the game', de: 'Spiel teilen'}, shareText: {en: 'Every level another puzzle, and every win builds your tower. Free and without ads.', de: 'Jedes Level ein anderes Rätsel, und jeder Sieg baut deinen Turm. Gratis und ohne Werbung.'}, later: {en: 'Not now', de: 'Jetzt nicht'}, thanks: {en: 'Thank you!', de: 'Danke!'}, copied: {en: 'Link copied', de: 'Link kopiert'},
 };
 const t = (k, a) => say(T[k]).replaceAll('{0}', a), num = n => n.toLocaleString(isDE ? 'de-CH' : 'en');
@@ -40,6 +41,8 @@ save('coins', null); let coins = +load('purse', 100), sound = load('sound', '1')
 let tower = rooms(unpack(load('tower', '')), state.wins); // one room for every level won, as game ids
 let known = {}; try { known = JSON.parse(load('levels', '{}')) || {} } catch (e) {} // per game the levels that were won, for the pictures in the rooms
 const report = pageReporter(tower.length > 0, load, save); // anonymous sums for the developer, see report.js. Nothing waits for it
+// lost frames, see lag.js: one meter for each game and one for the tower
+const meters = {}, meterOf = id => meters[id] ||= meter(), smooth = () => { for (const id in meters) { const s = meters[id].take(); if (s) report.lag(id, kind(navigator) + (id ? '' : '-' + towerSize(tower.length)), s) } };
 const store = () => { save('levels', JSON.stringify(known)); save('state', JSON.stringify(state)); save('purse', coins); save('tower', pack(tower)) };
 state.won ??= ids.reduce((n, id) => { const l = Array.isArray(known[id]) ? known[id] : [], dare = l.filter(x => x < 0).length; return n + tower.filter(x => x === id).length - dare + dare / builds(id, true) }, 0) | 0; // levels won, never reset. Saves from before it: counted from the rooms
 state.played ??= Object.keys(state.last).sort((a, b) => state.last[b] - state.last[a])[0]; // saves from before `played`
@@ -198,7 +201,7 @@ const cityMenu = () => { if (sky) { sky.menu(...PADS); $('sky').hidden = false }
   try {
     const {createSkyline} = await import('./skyline/skyline.js'); if (location.hash === '#flat') return; // #flat: the way it looks without WebGL
     while (!innerWidth || !innerHeight) await pause(100); // opened in the background: no size yet
-    const s = await createSkyline({canvas: $('sky'), hands: $('hands'), games, sound: () => sound, vib: () => vib, on: {say: tellCity, people: folk, coin: flyCoin, night: on => document.body.classList.toggle('night', on), rank: promoted}});
+    const s = await createSkyline({canvas: $('sky'), hands: $('hands'), games, sound: () => sound, vib: () => vib, on: {frame: (t, moves) => { if (report.possible) moves ? meterOf('').frame(t) : meterOf('').still() }, still: () => { meters['']?.stop(); smooth() }, say: tellCity, people: folk, coin: flyCoin, night: on => document.body.classList.toggle('night', on), rank: promoted}});
     if (!s) return; s.set(tower, known); sky = s; $('sky').className = 'on'; $('home').className = 'city'; self.skyline = s; // for tests
     $('sky').addEventListener('webglcontextlost', () => { gone = true; fresher() });
     if (!$('home').hidden) cityMenu();
@@ -210,7 +213,7 @@ let gone = false; const fresher = () => { if (!gone || document.hidden || $('hom
 // back from the background: the sizes are measured again
 const back = () => { if (document.hidden || fresher()) return; if (stage) send(stage, 'insets', {insets: insets()}); if (!$('home').hidden && !$('next').className) cityMenu() };
 document.addEventListener('visibilitychange', back);
-const seen = on => { if (on) { if (stage?.on && $('home').hidden) report.back(stage.id); report.send() } else { report.leave(); report.send(true) } }; document.addEventListener('visibilitychange', () => seen(!document.hidden)); addEventListener('pagehide', () => seen(false)); setTimeout(() => seen(true), 4000);
+const seen = on => { if (on) { if (stage?.on && $('home').hidden) report.back(stage.id); report.send() } else { report.leave(); for (const id in meters) meters[id].stop(); smooth(); report.send(true) } }; document.addEventListener('visibilitychange', () => seen(!document.hidden)); addEventListener('pagehide', () => seen(false)); setTimeout(() => seen(true), 4000);
  addEventListener('pageshow', e => e.persisted && back());
 
 /* ---------- the frames: one on the stage, the next one loading behind it, and levels that were left open ---------- */
@@ -248,6 +251,7 @@ async function show(id) {
 function begin(f) {
   const info = {coins, sound, vib, others: others(), prices: prices(tower.length)}; frames.delete(f.id); frames.set(f.id, f); // the latest last
   if (f.on) { send(f, 'pause', {on: false, ...info}); report.resume(f.id, inMode(state, f.id)) } else { f.on = true; send(f, 'start', {...info, city: true, insets: insets(), challenge: inMode(state, f.id)}) } state.played = f.id; store();
+  if (report.possible) try { watch(f.el.contentWindow, meterOf(f.id), () => report.on && f === stage && !f.el.className && !document.hidden) } catch (e) {}
 }
 function broken(f) { close(f); note(t('broken', say(byId(f.id).name))); failed.push(f.id); const left = active(state, ids).filter(i => !failed.includes(i)); if (left.length) return show(left[0]); failed = []; home() }
 // the same with the skyline: the level on the stage flies off, the block of the next one comes and opens
@@ -299,7 +303,7 @@ addEventListener('message', e => {
   else if (m.type === 'calm') { delete state.mode[f.id]; store(); if (menu) drawHome() }
   else if (m.type === 'won' && f.on) {
     const at = Number.isInteger(m.level) && m.level >= 0 ? m.level : tower.filter(id => id === f.id).length, inside = inMode(state, f.id) && !!m.challenge, built = builds(f.id, inside), hard = hardOf(state, f.id), offer = offers(state, f.id), room = noted(at, inside), list = known[f.id] = Array.isArray(known[f.id]) ? known[f.id] : [];
-    for (let i = 0; i < built; i++) { list.push(room); tower.push(f.id) } const before = coins, sum = pay(tower.length, hard, inside); coins += sum; f.on = false; report.earned(sum); state.won++; wonFrom(); if (dueAt(state.won)) state.ask = state.won; report.won(); advance(state, ids, true, undefined, rank, tough); state.wins[f.id] += built - 1; state.alt = nextAlt(f.id); store(); if (menu) { tidy(null); sky?.set(tower, known); drawHome(); return cityMenu() }
+    for (let i = 0; i < built; i++) { list.push(room); tower.push(f.id) } const before = coins, sum = pay(tower.length, hard, inside); coins += sum; f.on = false; report.earned(sum); state.won++; wonFrom(); smooth(); if (dueAt(state.won)) state.ask = state.won; report.won(); advance(state, ids, true, undefined, rank, tough); state.wins[f.id] += built - 1; state.alt = nextAlt(f.id); store(); if (menu) { tidy(null); sky?.set(tower, known); drawHome(); return cityMenu() }
     build(f, {before, pay: sum, hard, tough: inside, rooms: built, at: room, offer});
   }
   else if (menu) return;

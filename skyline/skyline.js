@@ -290,8 +290,8 @@ const keep=()=>{const s=ren.getDrawingBufferSize(new THREE.Vector2());if(!rest.q
  place();cam.layers.set(0);whole();ren.copyFramebufferToTexture(rest.color);
  scene.background=null;scene.overrideMaterial=rest.dark;ren.setRenderTarget(rest.deep);ren.render(scene,cam);ren.setRenderTarget(null);scene.overrideMaterial=null;scene.background=skyT;cam.layers.enable(1);rest.ok=true};
 const quick=()=>{if(!rest.ok)keep();ren.render(rest.quad,cam);scene.background=null;ren.autoClear=false;cam.layers.set(1);ren.render(scene,cam);cam.layers.enable(0);ren.autoClear=true;scene.background=skyT};
-const loop=id=>{if(id!==running)return;requestAnimationFrame(()=>loop(id));const t=now(),real=t-lt,dt=Math.min(.04,real);lt=t;if(asleep&&(act||hover||later.length||morph))up();shrink(calm?10:4);const crowd=!asleep&&folk(t),flowing=flowStep(t),busy=step(t,dt)||flowing||crowd;if(id!==running)return;
- measure(busy||dirty,real);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty||owed){draw();lp=t;dirty=false}else if(t-touched>120){if(!asleep)asleep=t}else if(t-lp>(lod>3?.048:.032)){if(towers.every(T=>T.mb.userData.wt.value>=4)){quick();ready()}else draw();lp=t}};
+const loop=(id,at)=>{if(id!==running)return;requestAnimationFrame(at=>loop(id,at));const t=now(),real=t-lt,dt=Math.min(.04,real);lt=t;if(asleep&&(act||hover||later.length||morph))up();shrink(calm?10:4);const crowd=!asleep&&folk(t),flowing=flowStep(t),busy=step(t,dt)||flowing||crowd;if(id!==running)return;
+ measure(busy||dirty,real);if(at)on.frame?.(at,busy||dirty);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty||owed){draw();lp=t;dirty=false}else if(t-touched>120){if(!asleep)asleep=t}else if(t-lp>(lod>3?.048:.032)){if(towers.every(T=>T.mb.userData.wt.value>=4)){quick();ready()}else draw();lp=t}};
 
 /* ---- hands: a sideways drag turns the tower, a tap goes close to its top and back ---- */
 const ptr=new Map();let moved=0;
@@ -304,7 +304,7 @@ hands.addEventListener('pointerup',e=>{if(!ptr.delete(e.pointerId)||moved>5||hov
 /* ---- what the menu uses ---- */
 let clock=0,first=true;const sync=()=>{if(now()-clock>30&&!morph&&!act){clock=now();setTime(clockNow())}};setInterval(()=>running&&sync(),5000);setInterval(()=>running&&!document.hidden&&sized(),500);
 const sized=()=>{if(innerWidth&&(vw!==innerWidth||vh!==innerHeight)){resize();return true}};addEventListener('resize',()=>{if(running)sized()});
-const start=()=>{sized();sync();if(!running){running=now()+1;lt=now();up();skip=60;best=0;dirty=true;loop(running)}},stop=()=>{running=0};
+const start=()=>{sized();sync();if(!running){running=now()+1;lt=now();up();skip=60;best=0;dirty=true;loop(running)}},stop=()=>{running=0;on.still?.()};
 const pad=(top,bottom)=>{if(pads[0]===top&&pads[1]===bottom)return;pads=[top,bottom];const p={...P};resize();Object.assign(P,p)};
 // a level opens while the player has a view of their own: it is kept, and back() returns to it if no room came. At once if the scene stood still
 // meanwhile, otherwise it glides there

@@ -12,6 +12,7 @@ No build step, no dependencies. German and English, by the phone's language.
 | `prices.js` | What power-ups and skipping cost, by levels won. |
 | `asks.js` | The questions to share the game, and when one comes. |
 | `report.js` | Anonymous statistics on the phone: counts, keeps the sums while offline, sends them as one report when the server's last answer allows it. Only at the real addresses; `/?report` turns it on elsewhere. |
+| `lag.js` | Lost frames for the statistics, per game, tower size and rough kind of phone. It looks at the frames a game asks for with its own `requestAnimationFrame`, so games do nothing for it. |
 | `stats/` | The Worker behind `/report` and the developer's page, https://reports.puzzle-tower.app: `worker.js`, `pace.js` (how often phones may report), `schema.sql`, `page.html`. Uploaded by `.github/workflows/stats.yml`. Tests: `stats/test.mjs` (also against `wrangler dev`), `stats/play.mjs` (a real level). |
 | `skyline/` | The 3D city behind the menu and between levels. `rules.js`: shops, residents, saving (no drawing). `rooms.js`: every shape and colour, `kinds.js`: the rooms of five games. `people.js`: the residents. `square.js`: lobby and square at the foot, crane, flags, trees. `skyline.js`: scene, camera, movement; the menu uses only what `createSkyline()` returns. `demo.html`: the skyline alone. `meshopt.js`: the simplifier of meshoptimizer 1.3.0 (MIT). `three.js`: the parts of three.js 0.170 listed in `tools/three-parts.js`, bundled with esbuild. |
 | `games.json` | The list of game folders. |

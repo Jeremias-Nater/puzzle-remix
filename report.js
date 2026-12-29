@@ -9,6 +9,7 @@
 //   n<level>, c<level>    a level or challenge level, counted from 0; the numbers are F below
 //   ask:<id> [shown, share tapped, shared, closed]  a question to share the game, see asks.js; 0 is the share button in the menu
 //   in:<code>-<id> [1, 1, 1]  this phone is new here through a shared link: opened, won a level, won ten. The code is the random one in the link
+//   lag:<kind>[-<rooms>] [...]  how smoothly it moved on this kind of phone, the numbers are L in lag.js; game '' is the tower, with its size
 //   phone                 this game was played on this phone today   use:<what> [times, coins]  power-ups, skip, rest, stay, revive, swap, less
 export const F = ['begun', 'tries', 'first', 'won', 'lost', 'again', 'skipped', 'left', 'seconds', 'coins']; // first: won without failing. left: not gone on with after going to the menu or closing the game
 const MOST = 300, WAITING = 3000, LONGEST = 36e5; // rows per report; rows kept without a network; the longest wait after an error
@@ -42,6 +43,7 @@ export function reporter(env, playedBefore) {
     earned(coins) { here(); if (coins) add(today(), '', 'earned', coins); store() },
     ask(id, what) { here(); add(today(), '', 'ask:' + id, ...Array(what).fill(0), 1); store() },
     came(from, what) { here(); add(today(), '', 'in:' + from, ...Array(what).fill(0), 1); store() },
+    lag(game, key, sums) { here(); add(today(), game, 'lag:' + key, ...sums); store() },
     // closing: the app goes to the background, maybe for good. Then a fifth of the wait is enough
     async send(closing) {
       const t = env.now(); if (busy) return; if (s.next - t > 2 * 864e5) s.next = 0; // the phone's clock was changed
@@ -76,4 +78,4 @@ export function pageReporter(playedBefore, load, save) {
   for (const k of Object.keys(real)) api[k] = (...a) => { if (on) try { return real[k](...a) } catch (e) {} };
   return api;
 }
-const stub = Object.fromEntries(['begin', 'fail', 'won', 'skipped', 'leave', 'back', 'resume', 'spent', 'earned', 'ask', 'came', 'send', 'online', 'off'].map(k => [k, () => {}]));
+const stub = Object.fromEntries(['begin', 'fail', 'won', 'skipped', 'leave', 'back', 'resume', 'spent', 'earned', 'ask', 'came', 'lag', 'send', 'online', 'off'].map(k => [k, () => {}]));
