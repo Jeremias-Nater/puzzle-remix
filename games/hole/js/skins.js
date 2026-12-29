@@ -11,6 +11,8 @@ export const SHAPES={
   clover:ring(a=>.9+.22*Math.abs(Math.cos(2*a))),square:ring(a=>.96/(Math.abs(Math.cos(a))**5+Math.abs(Math.sin(a))**5)**.2),
   gear:ring(a=>1+.09*Math.tanh(4*Math.cos(10*a))),
 };
+// nowhere much narrower than a circle: what falls in needs the room
+for(const s of Object.values(SHAPES))s.forEach((v,i)=>{if(v<1)s[i]=1-(1-v)*.8});
 export const SKINS=[
   {ring:'#ffd23f',inside:'#8c5cf2',shape:'circle',stars:0},{ring:'#4db2ff',inside:'#2a6fd6',shape:'circle',stars:5},{ring:'#ff86c8',inside:'#e0408f',shape:'heart',stars:12},
   {ring:'#7bd84f',inside:'#2f9e54',shape:'clover',stars:25},{ring:'#ff9f43',inside:'#d94f2a',shape:'cat',stars:45},{ring:'#ffffff',inside:'#6f86ad',shape:'square',stars:70},
