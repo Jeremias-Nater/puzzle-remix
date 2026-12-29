@@ -1,12 +1,15 @@
 // node tools/test.mjs [screenshot folder]               everything: rules, the menu with small stand-in games, every game
 // node tools/test.mjs --game <id> [screenshot folder]   one game (quick)
-import {availableParallelism} from 'node:os';
+import {availableParallelism} from 'node:os'; import {Worker} from 'node:worker_threads';
 import assert from 'node:assert'; import {readFileSync, readdirSync, existsSync, mkdirSync} from 'node:fs'; import {createServer} from 'node:http'; import {createRequire} from 'node:module'; import {extname} from 'node:path';
 import * as M from '../mix.js'; import * as S from '../skyline/rules.js'; import {clips} from './clips.mjs'; import {prices, BASE} from '../prices.js';
 const root = new URL('..', import.meta.url).pathname, args = process.argv.slice(2), only = args[0] === '--game' ? args.splice(0, 2)[1] : null, shots = args[0]; if (shots) mkdirSync(shots, {recursive: true});
 const solve = {}, ids = [];
-for (const path of JSON.parse(readFileSync(root + 'games.json'))) { const {id} = JSON.parse(readFileSync(root + path + '/game.json')), T = await import(root + path + '/test.mjs'); if (only && id !== only) continue; ids.push(id); T.rules(); solve[id] = T.solve }
+for (const path of JSON.parse(readFileSync(root + 'games.json'))) { const {id} = JSON.parse(readFileSync(root + path + '/game.json')), T = await import(root + path + '/test.mjs'); if (only && id !== only) continue; ids.push(id); solve[id] = T.solve }
 assert(ids.length, 'no such game: ' + only);
+// the rules of every game only calculate, so each processor takes a game of its own
+{ const left = [...ids], rules = id => new Promise((ok, no) => new Worker(`import('${new URL('../games/' + id + '/test.mjs', import.meta.url)}').then(T => T.rules())`, {eval: true}).on('error', e => { console.error('rules of ' + id); no(e) }).on('exit', c => c ? no(Error('rules of ' + id)) : ok()));
+  await Promise.all(Array.from({length: Math.max(2, availableParallelism())}, async () => { while (left.length) await rules(left.shift()) })) }
 { const ids = ['a', 'b', 'c'], s = M.fresh(); M.goTo(s, 'a'); const seen = []; for (let i = 0; i < 30; i++) { seen.push(s.current); M.advance(s, ids, true) }
   for (let i = 1; i < 30; i++) assert(seen[i] !== seen[i - 1]); assert(ids.every(i => seen.filter(x => x === i).length === 10));
   for (let i = 0; i < 4; i++) { M.pick(s, 'a'); assert.equal(s.current, 'a'); M.advance(s, ids, true); assert(s.current !== 'a') } // the same game again, by hand
@@ -156,6 +159,6 @@ async function languages() {
   console.log('languages ok'); close();
 }
 // a few at a time: every page draws with the processor here, and with all games at once the tests run out of time
-const jobs = [...(only ? [] : [() => menu(1), () => menu(0), languages]), ...ids.map(id => () => game(id))], work = async () => { while (jobs.length) await jobs.shift()() };
+const jobs = [...(only ? [] : [() => menu(1), () => menu(0), languages]), ...ids.map(id => () => game(id))], work = async () => { while (jobs.length) { const t = performance.now(); await jobs.shift()(); console.log('  ' + Math.round((performance.now() - t) / 1000) + ' s') } };
 try { await Promise.all(Array.from({length: Math.max(2, Math.min(4, availableParallelism() - 1))}, work)) } finally { await b.close() }
 process.exit();
