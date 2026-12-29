@@ -1,0 +1,28 @@
+# Uploads the Worker behind the statistics (stats/). Its database, routes, domain and key were set up once and stay as they are
+name: Stats
+on:
+  push:
+    branches: [main]
+    paths: ['stats/**', '.github/workflows/stats.yml']
+permissions:
+  contents: read
+concurrency:
+  group: stats
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 34a320b60cd62a49ed54899c6f52c249
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: node stats/test.mjs
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx --yes wrangler@4.177.0 deploy --config stats/wrangler.json
