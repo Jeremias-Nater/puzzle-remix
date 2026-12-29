@@ -3,6 +3,7 @@ name: Site
 on:
   push:
     branches: [main, stable]
+  workflow_dispatch: # by hand, for the branch chosen there
 permissions:
   contents: read
 concurrency: # one at a time per branch; of several waiting pushes only the newest one is uploaded

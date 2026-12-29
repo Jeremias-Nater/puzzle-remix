@@ -1,0 +1,88 @@
+// The Worker "puzzle-remix-stats": takes the phones' anonymous reports (POST /report on both addresses of the game, by a route
+// that comes before the game's files) and shows the developer's page at https://stats.puzzle-remix.nater-web.ch.
+// Set up once: the database (schema.sql), the two routes, the page's domain, the cron trigger and the secret SETUP. After that
+// .github/workflows/stats.yml uploads changes. No IP address, no browser name and no id of a person or phone is stored.
+import page from './page.html';
+import {pace, EVERY, SOONEST} from './pace.js';
+const json = (x, status = 200) => new Response(typeof x === 'string' ? x : JSON.stringify(x), {status, headers: {'content-type': 'application/json', 'cache-control': 'no-store'}});
+const LIVE = 'puzzle-remix.nater-web.ch', V = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], sums = V.map(i => `sum(coalesce(v${i}, 0)) AS v${i}`).join(', '), vs = V.map(i => 'v' + i).join(', ');
+// Against floods, from the outside in: 1. a rate limiting rule of the zone (more than 10 requests to /report in 10 s from one address are
+// blocked before they reach the Worker and count), 2. ONE: per address and minute, ALL: everybody together at one Cloudflare location,
+// 3. PER_DAY per address, 4. the daily budget of pace.js: then nothing is written until midnight UTC. A refused phone keeps its results.
+// The game never depends on any of it. To stop reports at once: delete the two /report routes in Cloudflare
+const later = s => json({next: s, keep: true});
+async function tooMany(q, env) {
+  let ip = q.headers.get('cf-connecting-ip') || ''; if (ip.includes(':')) ip = ip.split(':').slice(0, 4).join(':'); // one connection has a whole block of the new long addresses
+  if (env.ONE && !(await env.ONE.limit({key: ip})).success) return 300; if (env.ALL && !(await env.ALL.limit({key: 'all'})).success) return 600;
+  const left = 86400 - Math.floor(Date.now() / 1000) % 86400, key = 'https://count.invalid/' + await hash(`${Math.floor(Date.now() / 864e5)} ${ip} ${env.SETUP}`), n = +(await (await caches.default.match(key))?.text() || 0) + 1; // a scrambled address with a number, gone at midnight; it never gets into the database
+  if (n > (+env.PER_DAY || 500)) return Math.min(left + 60, 7200); await caches.default.put(key, new Response(String(n), {headers: {'cache-control': 'max-age=' + left}})); return 0;
+}
+// only rows as report.js makes them, with believable numbers; anything else is left out
+const MOST = [100, 500, 100, 100, 500, 500, 100, 100, 43200, 50000], ONCE = /^(new|old|back:.*)$/;
+export function clean(text, today) {
+  let m; try { m = JSON.parse(text) } catch (e) { return null } if (!m || !Number.isSafeInteger(m.i) || m.i < 1 || !Array.isArray(m.r)) return null;
+  const r = m.r.slice(0, 400).filter(x => Array.isArray(x) && x.length > 3 && x.length < 14 && Number.isInteger(x[0]) && x[0] > today - 400 && typeof x[1] === 'string' && /^[a-z0-9-]{0,20}$/.test(x[1]) && typeof x[2] === 'string' && /^([nc]\d{1,5}|new|old|earned|phone|back:\d{1,4}|use:[\w-]{1,20})$/.test(x[2]) && (/^[nc]\d/.test(x[2]) ? x.slice(3).every((n, i) => Number.isInteger(n) && Math.abs(n) <= MOST[i]) : ONCE.test(x[2]) ? x.length === 4 && x[3] === 1 && !x[1] : x[2] === 'phone' ? x.length === 4 && x[3] === 1 && x[1] : x.length < 6 && x.slice(3).every(n => Number.isInteger(n) && Math.abs(n) <= 50000)));
+  if (r.filter(x => x[2] === 'new' || x[2] === 'old').length > 1 || new Set(r.map(x => x.slice(0, 3).join('|'))).size < r.length) return null; // one phone is new once, and names a level once a day
+  return r.length ? {id: m.i, rows: r.map(x => [Math.min(x[0], today + 1), ...x.slice(1)])} : null;
+}
+// stops reading after 60,000 characters, whatever the header says
+async function body(q) { let s = '', d = new TextDecoder(); for await (const c of q.body || []) { s += d.decode(c, {stream: true}); if (s.length > 6e4) return '' } return s }
+async function report(q, env, url) {
+  const origin = q.headers.get('origin'); if (origin && origin !== url.origin) return json({next: 3600});
+  const wait = await tooMany(q, env); if (wait) return later(wait);
+  if (+q.headers.get('content-length') > 6e4) return json({next: 3600});
+  const now = Math.floor(Date.now() / 1000), m = clean(await body(q), Math.floor(now / 86400)); if (!m) return json({next: 3600}); // nothing to keep: the phone may forget it
+  const [, p] = await env.DB.batch([ // a report that was taken already changes nothing
+    env.DB.prepare('INSERT OR IGNORE INTO reports SELECT ?1, ?2, ?3, ?4 WHERE (SELECT full FROM pace) = 0 AND NOT EXISTS (SELECT 1 FROM seen WHERE hour = ?5 AND instr(ids, ?6))').bind(m.id, now, url.hostname === LIVE ? 'live' : 'dev', JSON.stringify(m.rows), Math.floor(m.id / 2 ** 20 / 3600), `,${m.id},`),
+    env.DB.prepare('SELECT next, full FROM pace'),
+  ]);
+  const {next, full} = p.results[0]; return full ? later(86400 - now % 86400 + 60) : json({next});
+}
+// every 10 minutes: how often phones may report from now on; once an hour the reports become sums
+export async function tick(env, now = Math.floor(Date.now() / 1000), hourly = now % 3600 < EVERY) {
+  const db = env.DB, [a] = await db.batch([db.prepare('SELECT p.*, (SELECT count(*) FROM reports WHERE at > p.at AND at <= ?1) AS n FROM pace p').bind(now)]), was = a.results[0], p = pace(was, was.n, now);
+  const todo = [db.prepare('UPDATE pace SET next = ?1, used = ?2, day = ?3, full = ?4, at = ?5').bind(p.next, p.used, p.day, p.full, now)];
+  if (hourly) todo.push( // all or nothing. at <= now: later ones are not counted in `used` yet
+    db.prepare(`INSERT OR REPLACE INTO sums SELECT env, day, game, json_group_array(json_array(k, ${vs})) FROM (SELECT env, day, game, k, ${sums} FROM (SELECT * FROM fresh UNION ALL SELECT * FROM kept WHERE (env, day, game) IN (SELECT DISTINCT env, day, game FROM fresh)) GROUP BY env, day, game, k) GROUP BY env, day, game`),
+    db.prepare(`INSERT INTO seen SELECT id / 1048576 / 3600, ',' || group_concat(id, ',') || ',' FROM reports WHERE true GROUP BY 1 ON CONFLICT (hour) DO UPDATE SET ids = ids || excluded.ids`),
+    db.prepare('UPDATE pace SET used = used + (SELECT count(*) FROM reports WHERE at > ?1), at = max(at, (SELECT coalesce(max(at), 0) FROM reports))').bind(now), // came in during this very moment
+    db.prepare('DELETE FROM reports'),
+    db.prepare('DELETE FROM seen WHERE hour < ?1').bind(Math.floor(now / 3600) - 24 * 60),
+  );
+  await db.batch(todo); return p;
+}
+// what the page draws. The database builds the text, so that this stays within 10 ms
+async function data(env, url) {
+  const which = url.searchParams.get('env') === 'dev' ? 'dev' : 'live', days = Math.max(1, Math.min(400, +url.searchParams.get('days') || 30)), today = Math.floor(Date.now() / 864e5), from = today - days + 1;
+  const all = `(SELECT * FROM kept WHERE env = ?1 AND day >= ?2 UNION ALL SELECT * FROM fresh WHERE env = ?1 AND day >= ?2)`, ask = (sql, day = from) => env.DB.prepare(sql).bind(which, day);
+  const [keys, byDay, phones, p] = await env.DB.batch([
+    ask(`SELECT game, json_group_array(json_array(k, ${vs})) AS data FROM (SELECT game, k, ${sums} FROM ${all} WHERE game <> '' GROUP BY game, k) GROUP BY game`),
+    ask(`SELECT json_group_array(json_array(day, game, won, seconds, phones)) AS data FROM (SELECT day, game, sum(iif(k GLOB '[nc][0-9]*', v3, 0)) AS won, sum(iif(k GLOB '[nc][0-9]*', v8, 0)) AS seconds, sum(iif(k = 'phone', v0, 0)) AS phones FROM ${all} WHERE game <> '' GROUP BY day, game)`),
+    ask(`SELECT json_group_array(json_array(day, k, n)) AS data FROM (SELECT day, k, sum(v0) AS n FROM ${all} WHERE game = '' GROUP BY day, k)`, from - 31), // a month more, for who came back
+    env.DB.prepare('SELECT next, used, day, full, at, (SELECT count(*) FROM reports) AS waiting, (SELECT max(at) FROM reports) AS latest FROM pace'),
+  ]);
+  return json(`{"today":${today},"from":${from},"pace":${JSON.stringify(p.results[0])},"days":${byDay.results[0].data},"phones":${phones.results[0].data},"games":{${keys.results.map(r => JSON.stringify(r.game) + ':' + r.data).join()}}}`);
+}
+const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+// the developer's key is made on their own device with a link that works once, so it stands nowhere else: not here, not in a chat
+const bearer = q => (q.headers.get('authorization') || '').replace(/^Bearer /, ''), allowed = async (q, env) => { const k = bearer(q); return k.length > 20 && !!await env.DB.prepare('SELECT 1 FROM door WHERE key = ?1').bind(await hash(k)).first() };
+async function setup(q, env) {
+  const key = await body(q); if (!env.SETUP || env.SETUP.length < 20 || await hash(bearer(q)) !== await hash(env.SETUP) || !/^[\w-]{32,64}$/.test(key)) return json({error: 'link'}, 401);
+  const {meta} = await env.DB.prepare('INSERT OR IGNORE INTO door VALUES (1, ?1)').bind(await hash(key)).run(); return meta.changes ? json({ok: true}) : json({error: 'used'}, 409);
+}
+const APP = JSON.stringify({name: 'Puzzle Remix dashboard', short_name: 'Remix stats', start_url: '/', display: 'standalone', background_color: '#f5f3f6', theme_color: '#f5f3f6', icons: [192, 512].map(n => ({src: `https://${LIVE}/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png'}))});
+export default {
+  async fetch(q, env) {
+    const url = new URL(q.url);
+    try {
+      if (url.pathname === '/report') return q.method === 'POST' ? await report(q, env, url) : json({}, 405);
+      if (url.pathname === '/data') return await allowed(q, env) ? await data(env, url) : json({error: 'key'}, 401);
+      if (url.hostname === LIVE || url.hostname === 'dev.' + LIVE) return json({}, 404);
+      if (url.pathname === '/setup' && q.method === 'POST') return await setup(q, env);
+      if (url.pathname === '/app.webmanifest') return new Response(APP, {headers: {'content-type': 'application/manifest+json'}});
+      if (url.pathname === '/') return new Response(page, {headers: {'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff'}});
+      return json({}, 404);
+    } catch (e) { console.error(e); return json({error: 'later'}, 503) } // e.g. a daily limit: the phone keeps the report
+  },
+  async scheduled(e, env) { await tick(env, Math.floor(Date.now() / 1000), new Date(e.scheduledTime).getUTCMinutes() < 10) },
+};
