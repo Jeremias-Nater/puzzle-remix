@@ -5,8 +5,8 @@ CREATE TABLE IF NOT EXISTS sums (env TEXT NOT NULL, day INTEGER NOT NULL, game T
 CREATE TABLE IF NOT EXISTS seen (hour INTEGER PRIMARY KEY, ids TEXT NOT NULL); -- ids of reports that are summed up already, by the hour they were made: a phone that never got its answer sends again
 CREATE TABLE IF NOT EXISTS pace (one INTEGER PRIMARY KEY CHECK (one = 1), next INTEGER NOT NULL, used INTEGER NOT NULL, day INTEGER NOT NULL, full INTEGER NOT NULL, at INTEGER NOT NULL); -- next: seconds until a phone's next report. used: reports on this UTC day
 CREATE TABLE IF NOT EXISTS door (one INTEGER PRIMARY KEY CHECK (one = 1), key TEXT NOT NULL); -- the developer's key, scrambled (SHA-256). Empty: the link with the secret SETUP makes a new one, once. Lost it? DELETE FROM door, set a new SETUP
--- what players wrote (../wishes.js). w: the window, picks: ids of the tapped answers, n: levels won. letters: how many came on a UTC day, for the limit
-CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, env TEXT NOT NULL, w INTEGER NOT NULL, picks TEXT NOT NULL, text TEXT NOT NULL, de INTEGER NOT NULL, n INTEGER NOT NULL);
+-- what players wrote (../wishes.js). w: the window, n: levels won. letters: how many came on a UTC day, for the limit
+CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, env TEXT NOT NULL, w INTEGER NOT NULL, text TEXT NOT NULL, de INTEGER NOT NULL, n INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS letters (day INTEGER PRIMARY KEY, n INTEGER NOT NULL);
 INSERT OR IGNORE INTO pace VALUES (1, 60, 0, 0, 0, 0);
 DROP VIEW IF EXISTS cells; DROP VIEW IF EXISTS fresh; DROP VIEW IF EXISTS kept;
