@@ -6,7 +6,7 @@ export const COUNT=1000;
 export const rank=n=>n<15||n%10<9?0:n%50===49?2:1;
 // The share of attentive players who should win hard and super hard levels at the first try. Only the time limit depends on it,
 // and js/par.js holds the times for 10 % to 90 %, so other shares need no new measuring.
-export const SHARE=[1,.5,.33];
+export const SHARE=[1,.5,.36];
 const limitAt=(times,p)=>{const i=Math.max(0,Math.min(8,p*10-1)),k=Math.min(7,i|0);return Math.ceil(times[k]+(times[k+1]-times[k])*(i-k))};
 
 export const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};

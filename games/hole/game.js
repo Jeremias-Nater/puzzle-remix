@@ -7,7 +7,7 @@ import {renderer, view} from './js/gl.js';
 import {SKINS, SHAPES} from './js/skins.js';
 
 const D = (en, de) => ({en, de}), $ = id => document.getElementById(id);
-const NAMES = {magnet: D('Magnet', 'Magnet'), giant: D('Giant', 'Riese'), speed: D('Speed', 'Tempo'), freeze: D('Freeze time', 'Zeit anhalten'), double: D('Double growth', 'Doppeltes Wachstum'), clock: D('+10 seconds', '+10 Sekunden'), frenzy: D('Frenzy!', 'Fressrausch!')};
+const NAMES = {magnet: D('Magnet', 'Magnet'), giant: D('Giant', 'Riese'), freeze: D('Freeze time', 'Zeit anhalten'), double: D('Double growth', 'Doppeltes Wachstum'), clock: D('+10 seconds', '+10 Sekunden'), frenzy: D('Frenzy!', 'Fressrausch!')};
 const FIND = D('Find these', 'Finde diese Sachen');
 const NOTE = {bombs: D('Bombs cost 5 seconds each', 'Bomben kosten je 5 Sekunden'), shy: D('They run away', 'Sie rennen davon'), lively: D('Everything is on the move', 'Hier ist alles unterwegs'), party: D('Lots of power-ups', 'Ganz viele Power-ups'), stacks: D('Eat the piles from below', 'Friss die Stapel von unten weg'), night: D('It’s dark out here', 'Hier ist es dunkel'), first: D('Drag to steer the hole', 'Zieh, um das Loch zu steuern')};
 
