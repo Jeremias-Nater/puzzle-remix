@@ -84,7 +84,7 @@ $('calm').innerHTML = '<b class="flame"></b>' + I('<path d="M5 5l14 14M19 5L5 19
 addEventListener('pointerdown', e => { if (!e.target.closest?.('#choice,#swap')) choice(false) });
 
 /* ---------- settings: sound, vibration, and starting again ---------- */
-$('b-set').innerHTML = I('<circle cx="12" cy="12" r="3.200"/><path d="M10.300 3h3.400l.5 2.600 1.700 1 2.500-.9 1.700 2.900-2 1.700v2l2 1.700-1.700 2.900-2.500-.9-1.700 1-.5 2.600h-3.400l-.5-2.600-1.700-1-2.500.9-1.700-2.900 2-1.700v-2l-2-1.700 1.700-2.900 2.500.9 1.700-1z"/>'); $('b-set').ariaLabel = t('set');
+$('b-set').innerHTML = I('<path fill="currentColor" fill-rule="evenodd" stroke-width="1" d="M10.42 4.57L10.45 1.72A10.4 10.4 0 0 1 13.55 1.72L13.58 4.57A7.6 7.6 0 0 1 16.14 5.62L18.17 3.63A10.4 10.4 0 0 1 20.37 5.83L18.38 7.86A7.6 7.6 0 0 1 19.43 10.42L22.28 10.45A10.4 10.4 0 0 1 22.28 13.55L19.43 13.58A7.6 7.6 0 0 1 18.38 16.14L20.37 18.17A10.4 10.4 0 0 1 18.17 20.37L16.14 18.38A7.6 7.6 0 0 1 13.58 19.43L13.55 22.28A10.4 10.4 0 0 1 10.45 22.28L10.42 19.43A7.6 7.6 0 0 1 7.86 18.38L5.83 20.37A10.4 10.4 0 0 1 3.63 18.17L5.62 16.14A7.6 7.6 0 0 1 4.57 13.58L1.72 13.55A10.4 10.4 0 0 1 1.72 10.45L4.57 10.42A7.6 7.6 0 0 1 5.62 7.86L3.63 5.83A10.4 10.4 0 0 1 5.83 3.63L7.86 5.62A7.6 7.6 0 0 1 10.42 4.57zM8.4 12a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0z"/>'); $('b-set').ariaLabel = t('set');
 $('b-set').onclick = () => { choice(false); sky?.wake(); drawSet(); $('set').hidden = false; $('set').querySelector('.list').scrollTop = 0 };
 $('set').onclick = e => { if (e.target === $('set')) $('set').hidden = true };
 const AGAIN = I('<path d="M5 12a7 7 0 1 0 2.500-5.400M7 3v4h4"/>');
