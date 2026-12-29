@@ -49,6 +49,8 @@ const mail = pageMailer(load, save); // what players write to us, also with the 
 const meters = {}, meterOf = id => meters[id] ||= meter(), smooth = () => { for (const id in meters) { const s = meters[id].take(); if (s) report.lag(id, kind(navigator) + (id ? '' : '-' + towerSize(tower.length)), s) } };
 const store = () => { save('levels', JSON.stringify(known)); save('state', JSON.stringify(state)); save('purse', coins); save('tower', pack(tower)) };
 state.won ??= ids.reduce((n, id) => { const l = Array.isArray(known[id]) ? known[id] : [], dare = l.filter(x => x < 0).length; return n + tower.filter(x => x === id).length - dare + dare / builds(id, true) }, 0) | 0; // levels won, never reset. Saves from before it: counted from the rooms
+for (const g of games) if (g.challenge === false) noChallenge(g.id); // the game had challenge levels once and has none any more
+function noChallenge(id) { state.tough[id] = 0; delete state.mode[id] }
 state.played ??= Object.keys(state.last).sort((a, b) => state.last[b] - state.last[a])[0]; // saves from before `played`
 if (!ids.includes(state.current) || isPaused(state, state.current)) goTo(state, other(state, ids));
 
@@ -106,8 +108,8 @@ function drawSet() {
     <button id="b-tower"${tower.length ? '' : ' disabled'}>${t('resetTower')}</button></div></div>`;
   for (const g of games) {
     const row = e.querySelector(`.game[data-id="${g.id}"]`); row.querySelector('b').textContent = say(g.name);
-    for (const dare of [false, true]) { // the challenge only shows once there is something to reset
-      const n = levelOf(g.id, dare); if (dare && n < 2) continue; const b = document.createElement('button'); b.innerHTML = `<span>${t(dare ? 'dareAt' : 'level', n)}</span>` + AGAIN; b.className = dare ? 'dare' : ''; b.disabled = n < 2; b.ariaLabel = `${say(g.name)}, ${t(dare ? 'dareAt' : 'level', n)}: ${t('reset')}`; b.onclick = () => resetLevel(g.id, dare, n); row.lastChild.append(b);
+    for (const dare of [false, true]) { // the challenge only shows once there is something to reset, and while the game has one
+      const n = levelOf(g.id, dare); if (dare && (n < 2 || state.tough[g.id] === 0)) continue; const b = document.createElement('button'); b.innerHTML = `<span>${t(dare ? 'dareAt' : 'level', n)}</span>` + AGAIN; b.className = dare ? 'dare' : ''; b.disabled = n < 2; b.ariaLabel = `${say(g.name)}, ${t(dare ? 'dareAt' : 'level', n)}: ${t('reset')}`; b.onclick = () => resetLevel(g.id, dare, n); row.lastChild.append(b);
     }
   }
   $('set-x').onclick = () => e.hidden = true; $('b-wish').onclick = () => { e.hidden = true; wish(WISHES[0], state.won, 0) }; $('b-snd').onclick = () => { sound = !sound; save('sound', sound ? 1 : 0); drawSet() }; if ($('b-vib')) $('b-vib').onclick = () => { vib = !vib; save('vib', vib ? 1 : 0); drawSet() }; if ($('b-stats')) $('b-stats').onclick = () => { report.on = !report.on; if (!report.on) { save('code', null); save('from', '') } drawSet() };
@@ -308,7 +310,7 @@ function goHome() { if (leaving || !$('home').hidden) return; let back = false; 
 addEventListener('resize', () => stage && send(stage, 'insets', {insets: insets()}));
 addEventListener('message', e => {
   const m = e.data, f = [...frames.values()].find(f => f.el.contentWindow === e.source); if (!f || !m || m.remix !== 1) return;
-  const [rank, tough] = [m.hard, m.tough].map(x => Math.max(0, Math.min(2, x | 0))); if (m.type === 'hello') { state.hard[f.id] = rank; state.tough[f.id] = tough; return f.hello() } if (f !== stage) return;
+  const [rank, tough] = [m.hard, m.tough].map(x => Math.max(0, Math.min(2, x | 0))); if (m.type === 'hello') { state.hard[f.id] = rank; state.tough[f.id] = tough; if (!tough && state.mode[f.id]) { noChallenge(f.id); store(); if (!$('home').hidden) drawNext() } return f.hello() } if (f !== stage) return;
   const n = v => Math.max(0, Math.min(1e5, Math.round(+v || 0))), menu = !$('home').hidden;
   if (m.type === 'spend') { coins = Math.max(0, coins - n(m.n)); store(); report.spent(f.id, /^[\w-]{1,20}$/.test(m.on) ? m.on.toLowerCase() : 'power', n(m.n)) }
   else if (m.type === 'try') report.begin(f.id, m.level, !!m.challenge);
