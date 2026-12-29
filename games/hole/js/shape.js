@@ -21,7 +21,7 @@ export function shape(kind){
   let xx=0,yy=0,zz=0;for(let i=0;i<p.length;i+=3){xx+=p[i]**2;yy+=p[i+1]**2;zz+=p[i+2]**2}const n=p.length/3,f=.75/n;xx*=f;yy*=f;zz*=f;const l=.05;
   let base=0,wide=0;for(let d=0;d<DIR;d++)base+=w[d]/DIR;const wd=y.map((_,k)=>{let b=0;for(let d=0;d<DIR;d++)b=max(b,hypot(x[k]+C[d]*w[k*DIR+d],z[k]+S[d]*w[k*DIR+d]));return b});
   let size=0;for(let i=0;i<p.length;i+=3)size=max(size,hypot(p[i],p[i+1],p[i+2]));
-  return shapes[kind]={size,h,c,mx,mz,y,x,z,w,p:new Float64Array(p),i:[1/(yy+zz+l),1/(xx+zz+l),1/(xx+yy+l)],base,wd,low:max(1,y.filter(v=>v<=max(.12,h<1?.35*h:0,base<.1?.3:0)).length)};
+  return shapes[kind]={size,h,c,mx,mz,y,x,z,w,p:new Float64Array(p),i:[1/(yy+zz+l),1/(xx+zz+l),1/(xx+yy+l)],base,wd,wide:max(...wd)};
 }
 // How deep a point (seen from the middle of the weight, size 1) lies inside, and the way out: hit.d, hit.x, hit.y, hit.z
 export const hit={d:0,x:0,y:0,z:0};

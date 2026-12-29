@@ -34,7 +34,7 @@ document.body.insertBefore(el('div', {id: 'wild', 'aria-hidden': 'true'}), $('to
 function start(n, challenge) {
   if (challenge) n += COUNT;
   if (!gl) { kit.hint(D('This browser can’t show 3D graphics.', 'Dieser Browser kann keine 3D-Grafik zeigen.')); return }
-  sim = new Sim(n); sim.show = true; sim.V = sim.me.R ** .93; cam.x = sim.me.x; cam.z = sim.me.z; cam.V = sim.V * (calm ? 1 : 2.6); balls.length = 0; aim = null; shake = gulp = gulpV = wave = finale = slowmo = 0; waiting = true; paused = false; stick = null; shown = ''; $('power').innerHTML = ''; $('shout').className = $('combo').className = '';
+  sim = new Sim(n); sim.V = sim.me.R ** .93; cam.x = sim.me.x; cam.z = sim.me.z; cam.V = sim.V * (calm ? 1 : 2.6); balls.length = 0; aim = null; shake = gulp = gulpV = wave = finale = slowmo = 0; waiting = true; paused = false; stick = null; shown = ''; $('power').innerHTML = ''; $('shout').className = $('combo').className = '';
   const L = sim.L, note = n < 2 ? NOTE.first : NOTE[L.twist];
   $('goals').innerHTML = L.goal.list.map(g => `<div class="chip">${pic(g)}<span></span></div>`).join('');
   $('list').innerHTML = `<h2>${say(FIND)}</h2><div>${L.goal.list.map(g => `<p>${pic(g)}<span>${g.need}</span></p>`).join('')}</div>`;
@@ -146,19 +146,13 @@ function draw(dt) {
     const x = o.x - cx, z = o.z - cz, r = o.r * 3; if (x < -hw - r || x > hw + r || z < -hu - r || z > hd + r) continue;
     const k = o.kind + (o.r * px < 13 ? KINDS.length : 0), size = want ? Math.max(o.r, 8 / px) : o.r, glow = want ? .4 + .25 * Math.sin(T * 5) : 0; // what is on the list never gets too small to see, pulses, and hops when it fits
     if (o.b) { const b = o.b, [x, y, z] = foot(b); gl.tip(k, x, y, z, o.r * b.f, b.qx, b.qy, b.qz, b.qw, glow); if (o.boss) { const h = (gl.height(o.kind) + .12) * o.r * b.f; gl.tip(KIND.crown, x + 2 * (b.qx * b.qy - b.qw * b.qz) * h, y + upright(b) * h, z + 2 * (b.qy * b.qz + b.qw * b.qx) * h, o.r * .42, b.qx, b.qy, b.qz, b.qw) } continue }
-    let y = o.y || 0, X = o.x, Z = o.z; const lean = o.a || 0;
-    if (lean) { const s = o.pv * (1 - Math.cos(lean)); X += Math.sin(o.to) * s; Z += Math.cos(o.to) * s; y += o.pv * Math.sin(lean) } y -= o.dip || 0; // leans over the rim, around the line where it touches
+    let y = o.y || 0;
     if (want && !calm && !o.on && !y && sim.fits(o)) y = Math.max(0, Math.sin(T * 3.2 + o.hx * 2)) ** 3 * size * .3;
-    const wob = o.walk && !lean ? Math.sin(T * 9 + o.hx) * .06 : 0;
-    if (lean > .03 || o.r < me.R * 2.2 && !wob && Math.hypot(o.x - me.x, o.z - me.z) < me.R + o.r) { const c = Math.cos(lean / 2), n = Math.sin(lean / 2), Y = Math.sin(o.yaw / 2), W = Math.cos(o.yaw / 2), ax = lean ? Math.cos(o.to) * n : 0, az = lean ? -Math.sin(o.to) * n : 0; gl.tip(k, X, y, Z, size, ax * W - az * Y, c * Y, az * W + ax * Y, c * W, glow) } // at the hole: no rim line across it
-    else gl.add(k, X, y, Z, size, o.yaw, lean || wob, lean ? o.to : o.yaw + 1.57, 0, glow);
-    if (o.boss) { const h = (gl.height(o.kind) + .12 + Math.sin(T * 3) * .06) * o.r, l = lean && Math.sin(lean) * h; gl.add(KIND.crown, X + l * Math.sin(o.to || 0), y + Math.cos(lean) * h, Z + l * Math.cos(o.to || 0), o.r * .42, T, 0, 0, 0, 0) }
+    if (!o.walk && Math.hypot(o.x - me.x, o.z - me.z) < me.R * 1.1 + o.r * 1.3) gl.tip(k, o.x, y, o.z, size, 0, Math.sin(o.yaw / 2), 0, Math.cos(o.yaw / 2), glow); // at the hole: no rim line across it
+    else gl.add(k, o.x, y, o.z, size, o.yaw, o.walk ? Math.sin(T * 9 + o.hx) * .06 : 0, o.yaw + 1.57, 0, glow);
+    if (o.boss) gl.add(KIND.crown, o.x, y + (gl.height(o.kind) + .12 + Math.sin(T * 3) * .06) * o.r, o.z, o.r * .42, T, 0, 0, 0, 0);
   }
-  for (const o of sim.falling) {
-    if (o.b) { gl.tip(o.kind, ...foot(o.b), o.r * o.b.f, o.b.qx, o.b.qy, o.b.qz, o.b.qw); continue }
-    const h = o.r * .5, a = Math.min(o.tip || 0, 2.6), dir = Math.atan2(-o.ox, -o.oz), c = Math.cos(a / 2), n = Math.sin(a / 2), Y = Math.sin(o.yaw / 2), W = Math.cos(o.yaw / 2), ax = Math.cos(dir) * n, az = -Math.sin(dir) * n; // small things roll in
-    gl.tip(o.kind, o.x - Math.sin(dir) * Math.sin(a) * h, o.y + h - Math.cos(a) * h, o.z - Math.cos(dir) * Math.sin(a) * h, o.r, ax * W - az * Y, c * Y, az * W + ax * Y, c * W);
-  }
+  for (const o of sim.falling) { const b = o.b; gl.tip(o.kind, ...foot(b), o.r * b.f, b.qx, b.qy, b.qz, b.qw) }
   for (const b of sim.bubbles) { const e = Math.min(1, b.t * 3, b.left * 2) * (b.left < 3 ? .9 + .1 * Math.sin(T * 14) : 1); gl.add(KIND[b.power], b.x, b.r * (.45 + .2 * Math.sin(T * 4)), b.z, b.r * 1.25 * e, Math.sin(T * 2) * .6, 0, 0, 0, .35) }
   const S = SKINS[skin]; sim.rim = S.shape === 'circle' ? null : SHAPES[S.shape];
   gl.draw({M, eye, at: [cx, cz], V, holes: [{x: me.x, z: me.z, R: me.R * (1 + gulp), me: true, color: S.ring, inside: S.inside}], done: me.tier >= L.n ? 1 : Math.min(1, me.pts / L.need[me.tier]), arena: L.arena, ground: WORLDS[L.world].g, time: T,
@@ -176,6 +170,6 @@ function frame() {
   }
   clock(); draw(dt); $('list').hidden = !waiting || !kit.playing; $('goals').style.visibility = $('grow').style.visibility = $('list').hidden ? '' : 'hidden'; $('stick').hidden = !stick || !kit.playing; if (stick) { $('stick').style.transform = `translate(${stick.x}px,${stick.y}px)`; $('stick').firstChild.style.transform = `translate(${stick.dx * 34}px,${stick.dy * 34}px)` }
 }
-function settle(dt) { sim.me.vx = sim.me.vz = 0; sim.fall(dt) } // the last things still fall to the end
+function settle(dt) { sim.me.vx = sim.me.vz = 0; sim.physics(dt, true) } // the last things still fall to the end
 self.test = {go: begin, get sim() { return sim }, // for tools/test.mjs
   ahead(seconds) { begin(); for (let i = 0; i < seconds * 60 && !sim.over; i++) { const a = sim.target(), dx = a ? a.x - sim.me.x : 0, dz = a ? a.z - sim.me.z : 0, d = Math.hypot(dx, dz) || 1; sim.step(1 / 60, dx / d, dz / d) } sim.events.length = 0; goalText() }}; // plays without drawing, because test machines draw slowly
