@@ -1,79 +1,113 @@
-// Simple physics for the things right at the hole. Everything else on the ground stands still and costs nothing.
-// A thing is a rigid body with about 30 points on its outline. The only solid thing is the ground with the round hole in it:
-// a point below the ground is pushed up, or back into the hole if that is nearer. Positions are corrected directly and speeds
-// are worked out afterwards and limited, so nothing can blow up or fly away. Lengths go by the size R of the hole.
-import {KINDS,mesh} from './things.js';
+// Simple physics at the hole. Only what falls in, and what is just too big to fit, is a real body; the rest stands still.
+// A body is checked against the drawn hole with its real outline (shape.js): its points against ground and wall, and the rim
+// against its sides, so things tip around the place where they touch the rim. Positions are corrected directly, speeds follow
+// from that and are limited, so nothing can blow up. Lengths go by the size R of the hole.
+import {DIR,hit,inside,shape,SL} from './shape.js';
 const {min,max,hypot,sqrt,abs,sin,cos,PI,ceil,exp,atan2}=Math;
-export const NEAR=1.2;     // up to this many hole sizes a thing can be wiggled in, bigger ones never
-export const G=24;         // gravity, in hole sizes per second squared
-const STEP=1/85,shapes=[];
+export const NEAR=1.1;      // up to this many hole sizes a thing can be wiggled in, bigger ones never
+const G=30,STEP=1/200,RIMS=12;
 
-// the outline of a kind (size 1): the middle of its weight is the origin
-export function shape(kind){
-  if(shapes[kind])return shapes[kind];
-  const {P,h}=mesh(KINDS[kind],true),c=h*.4,p=[];
-  const ring=(n,lo,hi,y,least,k=1)=>{for(let i=0;i<n;i++){const a=i/n*2*PI,x=cos(a),z=sin(a);let b=0;for(let j=0;j<P.length;j+=3)if(P[j+1]>=lo*h&&P[j+1]<=hi*h)b=max(b,P[j]*x+P[j+2]*z);
-    // the widest place in this direction, but no further than the corners next to it allow
-    b=max(least,b*(n>8?.97:.93))*k;p.push(x*b,y*h-c,z*b)}};
-  ring(10,0,.25,0,.34);ring(5,0,.25,0,.34,.5);ring(8,.25,.75,.5,.1);ring(8,.75,1,.97,.08);
-  return shapes[kind]={p:new Float64Array(p),c,i:1/(.22+h*h/11)};
+// a thing as a body, standing as it is drawn
+export function body(o){
+  const s=shape(o.kind),c=cos(o.yaw),n=sin(o.yaw),r=o.r;
+  return{s,r,f:1,x:o.x+(s.mx*c+s.mz*n)*r,y:(o.y||0)+s.c*r,z:o.z+(s.mz*c-s.mx*n)*r,qx:0,qy:sin(o.yaw/2),qz:0,qw:cos(o.yaw/2),vx:0,vy:0,vz:0,ax:0,ay:0,az:0,carry:0,work:0,still:0,out:0,awake:true};
 }
-const body=o=>({py:(o.y||0)+shape(o.kind).c*o.r,x:0,y:sin(o.yaw/2),z:0,w:cos(o.yaw/2),vx:0,vy:0,vz:0,a:0,b:0,c:0,still:0,out:0,work:0,drag:0,free:0,on:true});
-export const wake=o=>{const b=o.b||(o.b=body(o));if(!b.on){b.on=true;b.still=b.out=0;b.hx=undefined}return b};
-const turn=(b,x,y,z)=>{ // turn by a small rotation, in the world's directions
-  const {x:X,y:Y,z:Z,w:W}=b;b.x+=.5*(x*W+y*Z-z*Y);b.y+=.5*(y*W+z*X-x*Z);b.z+=.5*(z*W+x*Y-y*X);b.w-=.5*(x*X+y*Y+z*Z);const l=1/hypot(b.x,b.y,b.z,b.w);b.x*=l;b.y*=l;b.z*=l;b.w*=l};
-export const spin=(b,dt)=>turn(b,b.a*dt,b.b*dt,b.c*dt);
-export const upright=b=>1-2*(b.x*b.x+b.z*b.z); // 1: stands, 0: lies on its side, -1: on its head
-// where to draw it: the foot of the thing, for a size that may be smaller than its own
-export function foot(o,r=o.r){const b=o.b,c=shape(o.kind).c*r;return[o.x-2*(b.x*b.y-b.w*b.z)*c,b.py-upright(b)*c,o.z-2*(b.y*b.z+b.w*b.x)*c]}
-
-// One step for a thing. me: the hole {x, z, R, vx, vz}; fits: it is meant to fall in. Returns true once it is in.
-export function move(o,me,fits,dt){
-  const b=o.b,{p,i:I}=shape(o.kind),r=o.r,r2=r*r,R=me.R,tips=b.py<shape(o.kind).c*r*.97||upright(b)<.98;
-  // a tight thing that hangs on the rim and is dragged along is let go after a moment
-  if(b.free>0)b.free-=dt;else if(!fits&&tips&&hypot(b.vx,b.vz)>1.5*R){if((b.drag+=dt)>.45){b.free=.7;b.drag=0}}else b.drag=max(0,b.drag-dt*2);
-  const big=!fits&&(r>R*NEAR||b.free>0),n=ceil(dt/STEP),h=dt/n,iI=I/r2;
-  const d0=hypot(me.x-o.x,me.z-o.z),inside=d0<R;
-  // how much of it has been worked in: quickly by moving the hole to and fro, slowly by itself, so nothing stays stuck
-  const ax=me.vx-(b.hx===undefined?me.vx:b.hx),az=me.vz-(b.hx===undefined?me.vz:b.hz);b.hx=me.vx;b.hz=me.vz;
-  if(big)b.work=0;else if(inside||fits&&tips)b.work=min(1,b.work+(fits?(inside?1.6:3)*dt:(tips?.5*dt:0)+.045*hypot(ax,az)/R));else b.work=max(0,b.work-dt*.7);
-  const wide=R*(big?.98:fits?1.2+.5*b.work:(.9+.34*b.work)),floor=-min(.3*R,.22*r);
-  const vmax=13*R,wmax=11,slow=exp(-3*h),fric=exp(-9*h);
-  for(let s=0;s<n;s++){
+export const up=b=>1-2*(b.qx*b.qx+b.qz*b.qz); // 1: stands, 0: lies on its side
+// where the foot of the drawing goes
+export function foot(b){
+  const k=b.r*b.f,X=-b.s.mx*k,Y=-b.s.c*k,Z=-b.s.mz*k,{qx,qy,qz,qw}=b,a=2*(qy*Z-qz*Y),c=2*(qz*X-qx*Z),d=2*(qx*Y-qy*X);
+  return[b.x+X+qw*a+qy*d-qz*c,b.y+Y+qw*c+qz*a-qx*d,b.z+Z+qw*d+qx*c-qy*a];
+}
+let tx=0,ty=0,tz=0;
+const turned=(b,X,Y,Z)=>{const {qx,qy,qz,qw}=b,a=2*(qy*Z-qz*Y),c=2*(qz*X-qx*Z),d=2*(qx*Y-qy*X);tx=X+qw*a+qy*d-qz*c;ty=Y+qw*c+qz*a-qx*d;tz=Z+qw*d+qx*c-qy*a};
+const back=(b,X,Y,Z)=>{const qx=-b.qx,qy=-b.qy,qz=-b.qz,qw=b.qw,a=2*(qy*Z-qz*Y),c=2*(qz*X-qx*Z),d=2*(qx*Y-qy*X);tx=X+qw*a+qy*d-qz*c;ty=Y+qw*c+qz*a-qx*d;tz=Z+qw*d+qx*c-qy*a};
+function turn(b,x,y,z){const {qx:X,qy:Y,qz:Z,qw:W}=b;b.qx+=.5*(x*W+y*Z-z*Y);b.qy+=.5*(y*W+z*X-x*Z);b.qz+=.5*(z*W+x*Y-y*X);b.qw-=.5*(x*X+y*Y+z*Z);const l=1/hypot(b.qx,b.qy,b.qz,b.qw);b.qx*=l;b.qy*=l;b.qz*=l;b.qw*=l}
+// push a body by d along n at the place r (from its middle); returns how hard
+function push(b,rx,ry,rz,nx,ny,nz,d,share=1){
+  const I=b.s.i,k=1/(b.r*b.r*b.f*b.f);back(b,ry*nz-rz*ny,rz*nx-rx*nz,rx*ny-ry*nx);
+  const a=tx*I[0]*k,c=ty*I[1]*k,e=tz*I[2]*k,l=d/(1+tx*a+ty*c+tz*e);turned(b,a,c,e);
+  const s=l*share;b.x+=nx*s;b.y+=ny*s;b.z+=nz*s;turn(b,tx*s,ty*s,tz*s);return l;
+}
+// ... and rub: takes away up to mu times that much of the way the place has slipped (sx, sz over what lies below)
+function rub(b,rx,ry,rz,px,py,pz,nx,ny,nz,sx,sz,l,mu){
+  let dx=b.x+rx-px-sx,dy=b.y+ry-py,dz=b.z+rz-pz-sz;const n=dx*nx+dy*ny+dz*nz;dx-=n*nx;dy-=n*ny;dz-=n*nz;const d=hypot(dx,dy,dz);if(d<1e-9)return;
+  push(b,rx,ry,rz,-dx/d,-dy/d,-dz/d,min(d,mu*l*2));
+}
+// turning as a table, quicker when many points follow
+const M=new Float64Array(9),U=new Float64Array(9);
+function table(b,m){const {qx:x,qy:y,qz:z,qw:w}=b;m[0]=1-2*(y*y+z*z);m[1]=2*(x*y-z*w);m[2]=2*(x*z+y*w);m[3]=2*(x*y+z*w);m[4]=1-2*(x*x+z*z);m[5]=2*(y*z-x*w);m[6]=2*(x*z-y*w);m[7]=2*(y*z+x*w);m[8]=1-2*(x*x+y*y)}
+const old={qx:0,qy:0,qz:0,qw:1};
+// One step. me: the hole {x, z, R, vx, vz}; rim: how far it reaches in 48 directions, or nothing for a circle;
+// eaten: it goes along with the hole and is drawn in; others: bodies it must not go through
+export function move(b,me,dt,eaten,rim,others){
+  const s=b.s,R=me.R,n=ceil(dt/STEP-.01),h=dt/n,r=b.r*b.f,p=s.p,cap=.07*R;
+  const reach=(dx,dz)=>{if(!rim)return R;const a=(atan2(dz,dx)/(2*PI)+1)*48,i=a|0,f=a-i;return R*(rim[i%48]*(1-f)+rim[(i+1)%48]*f)};
+  for(let q=0;q<n;q++){
+    const left=(n-1-q)*h,X=me.x-me.vx*left,Z=me.z-me.vz*left,hx=me.vx*h,hz=me.vz*h;
+    if(eaten)b.carry=min(1,b.carry+h*14);const cx=hx*b.carry,cz=hz*b.carry;b.x+=cx;b.z+=cz;
     b.vy-=G*R*h;
-    // the hole draws at the part that hangs over it, so big things rock on the edge
-    if(big&&d0<r+R*.5){const k=G*R*h*1.3*iI*(d0<r?1:max(0,1-(d0-r)/(R*.5)))*min(1,R*1.6/r);b.a+=-(me.z-o.z)*k*-1;b.c+=-(me.x-o.x)*k}
-    if(big){ // it stands firm: the further it leans, the harder it swings back
-      const k=G*R/r*h*2.2,e=exp(-10*h);b.a=(b.a-2*(b.y*b.z+b.w*b.x)*k)*e;b.b*=e;b.c=(b.c+2*(b.x*b.y-b.w*b.z)*k)*e}
-    const X=o.x,Y=b.py,Z=o.z,qx=b.x,qy=b.y,qz=b.z,qw=b.w;
-    o.x+=b.vx*h;b.py+=b.vy*h;o.z+=b.vz*h;spin(b,h);
-    let hits=0;const lift=(big?.035:.1)*R;
-    for(let j=0;j<p.length;j+=3){
-      const lx=p[j]*r,ly=p[j+1]*r,lz=p[j+2]*r,{x,y,z,w}=b,tx=2*(y*lz-z*ly),ty=2*(z*lx-x*lz),tz=2*(x*ly-y*lx);
-      const rx=lx+w*tx+y*tz-z*ty,ry=ly+w*ty+z*tx-x*tz,rz=lz+w*tz+x*ty-y*tx,py=b.py+ry;if(py>=0)continue;
-      const dx=o.x+rx-me.x,dz=o.z+rz-me.z,d=hypot(dx,dz);let nx=0,ny=0,nz=0,deep;
-      if(d<wide){if(!big||py>floor)continue;ny=1;deep=floor-py}
-      else if(big||-py<d-wide){ny=1;deep=-py}
-      else{nx=-dx/d;nz=-dz/d;deep=d-wide}
-      hits++;deep=min(deep,lift);
-      const cx=ry*nz-rz*ny,cy=rz*nx-rx*nz,cz=rx*ny-ry*nx,l=deep/(1+(cx*cx+cy*cy+cz*cz)*iI);
-      o.x+=nx*l;b.py+=ny*l;o.z+=nz*l;turn(b,cx*l*iI,cy*l*iI,cz*l*iI);
+    if(eaten){const d=hypot(b.x-X,b.z-Z),k=70*h*max(0,1-max(0,R-r)*.8/(d+1e-9)),e=exp(-7*h);b.vx=(b.vx-(b.x-X)*k)*e;b.vz=(b.vz-(b.z-Z)*k)*e}
+    const x0=b.x,y0=b.y,z0=b.z;old.qx=b.qx;old.qy=b.qy;old.qz=b.qz;old.qw=b.qw;
+    b.x+=b.vx*h;b.y+=b.vy*h;b.z+=b.vz*h;turn(b,b.ax*h,b.ay*h,b.az*h);let hits=0;
+    const far=hypot(b.x-X,b.z-Z);b.low=0;
+    if(b.y<r*s.size){table(b,M);for(let j=0;j<p.length;j+=3){
+      const a=p[j]*r,c=p[j+1]*r,e=p[j+2]*r,ry=M[3]*a+M[4]*c+M[5]*e,y=b.y+ry;if(y>=0)continue;const rx=M[0]*a+M[1]*c+M[2]*e,rz=M[6]*a+M[7]*c+M[8]*e;
+      const dx=b.x+rx-X,dz=b.z+rz-Z,d=hypot(dx,dz),w=reach(dx,dz);if(d<w){if(y<b.low)b.low=y;continue}hits++;
+      turned(old,a,c,e);const px=x0+tx,py=y0+ty,pz=z0+tz;
+      if(d-w<-y||y<-.25*R&&far<R){const nx=-dx/d,nz=-dz/d,l=push(b,rx,ry,rz,nx,0,nz,min(cap,d-w));rub(b,rx,ry,rz,px,py,pz,nx,0,nz,hx-cx,hz-cz,l,.12)}
+      else{const l=push(b,rx,ry,rz,0,1,0,min(cap,-y));if(!eaten)rub(b,rx,ry,rz,px,py,pz,0,1,0,0,0,l,.5)}
+      table(b,M);
+    }}
+    // the rim against its sides and its bottom
+    if(far<R*1.45+r&&b.y>-1.6*r){const mid=atan2(b.z-Z,b.x-X),span=r<R*.8?1.15*r/R:PI*.92;
+      for(let j=0;j<RIMS;j++){const a=mid+((j+.5)/RIMS*2-1)*span,c=cos(a),e=sin(a),w=reach(c,e),rx=X+c*w-b.x,rz=Z+e*w-b.z,ry=-b.y;
+        back(b,rx,ry,rz);if(!inside(s,tx/r,ty/r,tz/r))continue;const lx=tx,ly=ty,lz=tz,deep=hit.d*r;turned(b,-hit.x,-hit.y,-hit.z);let nx=tx,ny=ty,nz=tz;
+        if(ny<.05&&nx*c+nz*e>0){nx=nz=0;ny=1} // never outwards: the ground is there
+        hits++;const l=push(b,rx,ry,rz,nx,ny,nz,min(cap,deep));turned(old,lx,ly,lz);rub(b,rx,ry,rz,x0+tx,y0+ty,z0+tz,nx,ny,nz,hx-cx,hz-cz,l,eaten?.15:.35);
+      }}
+    if(others)for(const u of others){
+      if(u===b)continue;const ur=u.r*u.f,m=r*2.2+ur*2.2;if(abs(u.x-b.x)>m||abs(u.z-b.z)>m||hypot(u.x-b.x,u.y-b.y,u.z-b.z)>r*b.s.size+ur*u.s.size)continue;
+      let D=0,A=0,B=0,E=0,NX=0,NY=0,NZ=0;
+      table(b,M);table(u,U);const X=b.x-u.x,Y=b.y-u.y,Z=b.z-u.z,k=1/ur,q=ur*u.s.size,qq=q*q;
+      for(let j=0;j<p.length;j+=3){const a=p[j]*r,c=p[j+1]*r,e=p[j+2]*r,rx=M[0]*a+M[1]*c+M[2]*e,ry=M[3]*a+M[4]*c+M[5]*e,rz=M[6]*a+M[7]*c+M[8]*e,x=X+rx,y=Y+ry,z=Z+rz;if(x*x+y*y+z*z>qq)continue;
+        if(!inside(u.s,(U[0]*x+U[3]*y+U[6]*z)*k,(U[1]*x+U[4]*y+U[7]*z)*k,(U[2]*x+U[5]*y+U[8]*z)*k)||hit.d*ur<=D)continue;D=hit.d*ur;NX=hit.x;NY=hit.y;NZ=hit.z;A=rx;B=ry;E=rz}
+      if(D>0){turned(u,NX,NY,NZ);NX=tx;NY=ty;NZ=tz}
+      if(D>0){const k=u.fixed?1:u.r**3/(u.r**3+b.r**3);push(b,A,B,E,NX,NY,NZ,min(cap*1.1,D),k);if(!u.fixed)push(u,b.x+A-u.x,b.y+B-u.y,b.z+E-u.z,-NX,-NY,-NZ,min(cap*1.1,D),1-k);hits++}
     }
-    b.vx=(o.x-X)/h;b.vy=(b.py-Y)/h;b.vz=(o.z-Z)/h;
-    // the turn since the start of the step
-    const {x,y,z,w}=b,sg=(w*qw+x*qx+y*qy+z*qz)<0?-2/h:2/h;b.a=(-w*qx+x*qw-y*qz+z*qy)*sg;b.b=(-w*qy+x*qz+y*qw-z*qx)*sg;b.c=(-w*qz-x*qy+y*qx+z*qw)*sg;
-    const f=hits?fric:1;b.vx*=f;b.vz*=f;b.vy=min(b.vy,(big?.7:1.6)*R);const g=hits?slow:1;b.a*=g;b.b*=g*f;b.c*=g;
-    let v=hypot(b.vx,b.vz);if(v>vmax*.7){v=vmax*.7/v;b.vx*=v;b.vz*=v}b.vy=max(b.vy,-vmax);v=hypot(b.a,b.b,b.c);if(v>wmax){v=wmax/v;b.a*=v;b.b*=v;b.c*=v}
+    b.vx=(b.x-x0)/h;b.vy=(b.y-y0)/h;b.vz=(b.z-z0)/h;
+    const {qx:x,qy:y,qz:z,qw:w}=b,{qx:a,qy:c,qz:e,qw:g}=old,sg=(w*g+x*a+y*c+z*e)<0?-2/h:2/h;b.ax=(-w*a+x*g-y*e+z*c)*sg;b.ay=(-w*c+x*e+y*g-z*a)*sg;b.az=(-w*e-x*c+y*a+z*g)*sg;
+    b.vy=min(b.vy,1.2*R);const v=hypot(b.vx,b.vz),m=eaten?5*R:8*R;if(v>m){b.vx*=m/v;b.vz*=m/v}b.vy=max(b.vy,-14*R);
+    const t=hypot(b.ax,b.ay,b.az),k=(t>8?8/t:1)*exp(-(hits?3:1.2)*h);b.ax*=k;b.ay*=k;b.az*=k;
   }
-  return !big&&b.py<-.12*R&&hypot(me.x-o.x,me.z-o.z)<R*1.02;
 }
-// Away from the hole a thing comes to rest, at the latest after about two seconds. Returns true when it stands as it did before.
-export function calm(o,dt){
-  const b=o.b,u=upright(b);b.out+=dt;const c=shape(o.kind).c*o.r;
-  if(b.out>.15&&(o.walk||u>.8)){const k=1-exp(-(4+b.out*6)*dt),l=hypot(b.y,b.w)||1;b.x+=(0-b.x)*k;b.y+=(b.y/l-b.y)*k;b.z+=(0-b.z)*k;b.w+=(b.w/l-b.w)*k;const m=1/hypot(b.x,b.y,b.z,b.w);b.x*=m;b.y*=m;b.z*=m;b.w*=m;b.py+=(c-b.py)*k*(upright(b)>.98?1:0)}
-  const e=exp(-b.out*4*dt);b.vx*=e;b.vz*=e;b.a*=e;b.b*=e;b.c*=e;
-  b.still=hypot(b.vx,b.vy,b.vz)<o.r*.12&&hypot(b.a,b.b,b.c)<.25?b.still+dt:0;
-  if(upright(b)>.9995&&abs(b.py-c)<o.r*.02&&b.out>.2){o.yaw=2*atan2(b.y,b.w);if(o.walk)o.dir=o.yaw;o.b=null;return true}
-  if(b.still>.25||b.out>2.2&&b.py>0)b.on=false; // it stays as it lies
+// A thing that is just too big: wiggling the hole below it works it in. It gets a little smaller for that, so that it really goes through.
+export function squeeze(b,me,dt){
+  const d=hypot(b.x-me.x,b.z-me.z),ax=me.vx-(b.hx??me.vx),az=me.vz-(b.hz??me.vz);b.hx=me.vx;b.hz=me.vz;
+  const dips=b.y<b.s.c*b.r*.97||up(b)<.985;
+  if(d<me.R||dips&&d<me.R+b.r)b.work=min(1,b.work+(dips?.12*dt:0)+.05*hypot(ax,az)/me.R);else b.work=max(0,b.work-dt*1.2);
+  const f=1-.24*b.work;b.f+=max(-1.5*dt,min(1.5*dt,f-b.f));
+}
+// Its foot is caught in the hole, or it rides along like a lid: after a moment that counts as in, so nothing hangs there for good.
+export const caught=(b,me,dt)=>(b.hang=b.low<-.04*me.R||hypot(me.vx,me.vz)>me.R&&hypot(b.vx-me.vx,b.vz-me.vz)<.3*me.R?(b.hang||0)+dt:0)>.8;
+// Away from the hole it comes to rest, at the latest after two seconds. Returns true when it stands as before.
+export function rest(o,b,dt){
+  b.out+=dt;const e=exp(-b.out*5*dt);b.vx*=e;b.vz*=e;b.ax*=e;b.ay*=e;b.az*=e;
+  const u=up(b),r=b.r*b.f;b.still=hypot(b.vx,b.vy,b.vz)<.15*r&&hypot(b.ax,b.ay,b.az)<.3?b.still+dt:0;
+  if(b.f>.999&&b.out>.12&&u>.9994&&abs(b.y-b.s.c*r)<.02*r){o.yaw=2*atan2(b.qy,b.qw);const f=foot(b);o.x=f[0];o.z=f[2];o.b=null;return true}
+  if(b.still>.3&&b.f>.999||b.out>2.5)b.awake=false; // it stays as it lies
   return false;
+}
+// What is much too big only shows that it feels the hole: it leans over the rim a little, turning around the line where the rim
+// crosses its foot, and dips in as far as its real outline allows. o.a: angle, o.to: its direction, o.pv: distance of that line, o.dip
+export function feel(o,me,dt,quiet){
+  const s=shape(o.kind),R=me.R,dx=me.x-o.x,dz=me.z-o.z,d=hypot(dx,dz),rb=max(.12,s.base)*o.r;let want=0,dip=0;
+  if(!quiet&&d<R+o.r&&d>1e-6){
+    // the furthest place of the foot, towards the hole, that still has ground below it: that is where it turns
+    const ux=dx/d,uz=dz/d,c=cos(o.yaw),n=sin(o.yaw);let pv=-9e9,end=-9e9;
+    for(let j=0;j<DIR*2;j++){const i=j>>1,w=j&1?(s.w[i]+s.w[(i+1)%DIR])/2*.985:s.w[i],a=j/DIR*PI,X=(s.x[0]+cos(a)*w)*o.r,Z=(s.z[0]+sin(a)*w)*o.r,x=X*c+Z*n,z=Z*c-X*n,t=x*ux+z*uz;if(t>end)end=t;if(t>pv&&hypot(x-dx,z-dz)>=R*.99)pv=t}
+    if(pv>-9e8&&end-pv>1e-4*o.r){const q=min(1,(end-pv)/(2*rb));want=4*q*(1-q)*min(.24,.22/s.h);o.to=atan2(dx,dz);const k=o.a>.002?1-exp(-25*dt):1;o.pv=max(pv-.05*o.r,(o.pv??pv)+(pv-(o.pv??pv))*k)}
+    const room=R-rb-d;if(room>0){let y=0;for(let k=1;k<SL;k++){if(s.wd[k]*o.r>R-d){const a=s.wd[k-1]*o.r,b=s.wd[k]*o.r;y=(s.y[k-1]+(s.y[k]-s.y[k-1])*max(0,min(1,(R-d-a)/(b-a))))*o.r;break}y=s.y[k]*o.r}dip=min(y,room*.9,.35*R)}
+  }
+  const a=o.a||0,v=((o.av||0)+(want-a)*420*dt)*exp(-26*dt);o.a=max(0,a+v*dt);o.av=o.a>0?v:0;if(o.a<1e-4&&!want)o.a=o.av=0;
+  const y=o.dip||0;if(dip<=y){o.dip=dip;o.dv=0}else{o.dv=min(6*R,(o.dv||0)+G*R*dt);o.dip=min(dip,y+o.dv*dt)}
 }
