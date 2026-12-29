@@ -4,7 +4,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Puzzle Tower</title>
 <meta name="claude:search" content="Puzzle Tower, a phone puzzle game that mixes several mini games: every level is another one. Snake Escape, Black Hole and Fluid Sort take turns, coins earned in one buy power-ups in all of them. Every level won adds a room to a round tower in a small 3D city with residents and shops.">
-<meta name="description" content="Every level another puzzle.">
+<meta name="description" content="Every level another puzzle. Free and without ads.">
+<meta property="og:title" content="Puzzle Tower"><meta property="og:description" content="Every level another puzzle. Free and without ads."><meta property="og:type" content="website"><meta property="og:url" content="https://puzzle-tower.app/"><meta property="og:image" content="https://puzzle-tower.app/icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -44,7 +45,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 #home>h1.off{position:absolute;opacity:0;pointer-events:none}h1{flex:none;color:var(--on);margin:14px auto 0;text-align:center;white-space:nowrap;font-size:clamp(38px,13.2vw,72px);font-weight:700;line-height:.86;letter-spacing:-.01em}
 h2{margin-block:0;font-size:24px;line-height:1.2;font-weight:700}
 #install button,#dare button,#sure button{min-height:50px;border-radius:16px;background:var(--fill);font-weight:600}
-#install,#dare,#set,#sure{position:fixed;inset:0;z-index:9;display:grid;overflow:auto;padding:calc(var(--t) + 16px) 16px calc(var(--b) + 16px);background:rgba(40,10,55,.6)}
+#install,#dare,#set,#sure,#ask{position:fixed;inset:0;z-index:9;display:grid;overflow:auto;padding:calc(var(--t) + 16px) 16px calc(var(--b) + 16px);background:rgba(40,10,55,.6)}
 .card{margin:auto;width:min(420px,100%);display:grid;gap:10px;background:var(--sheet);border-radius:26px;padding:22px}
 .card p{margin:0;color:var(--sub)}#install button.go,#dare button.go,#sure button.go{background:var(--hot);color:#fff;font-size:18px}
 #set .card,#sure .card{color:#3b1650}#set{overflow:hidden;grid-template-rows:minmax(0,1fr)}#set .card{max-height:100%;padding:16px 0 0;gap:8px;grid-template-rows:auto minmax(0,1fr);overflow:hidden}#set .head{display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 20px}#set-x{width:44px;height:44px;border-radius:14px;background:var(--fill);display:grid;place-items:center}#set .list{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 16px 16px;display:grid;gap:8px}
@@ -52,6 +53,7 @@ h2{margin-block:0;font-size:24px;line-height:1.2;font-weight:700}
 #set .game{display:grid;grid-template-columns:42px minmax(0,1fr);gap:4px 12px;align-items:center;padding:8px;border-radius:16px;background:var(--fill)}#set .game img{grid-row:1/3;width:42px;height:56px;border-radius:10px;object-fit:cover}#set .game b{font-weight:600;line-height:1.2}#set .game div{display:flex;flex-wrap:wrap;gap:6px}#set .game button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;background:#fff;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}#set .game svg{width:18px;height:18px;color:#c21f4e}#set button:disabled{opacity:.45;cursor:default}
 #b-tower{min-height:52px;margin-top:10px;border-radius:16px;background:#fde3ea;color:#b3123f;font-weight:600}#dare{background:rgba(40,10,55,.35)}#dare .card{text-align:center;color:#3b1650}#dare h2{font-size:28px}#dare ul{margin:4px 0;padding:0;list-style:none;display:grid;gap:8px;text-align:left}#dare li{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:var(--fill);font-weight:600;line-height:1.25}#dare li i{flex:none;width:30px;height:30px;display:grid;place-items:center;color:#7a3fd0}#dare li svg{width:28px;height:28px}.flame{width:28px;height:28px}
 .flame,.fire:after{background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 1.500c.6 4.200 6.500 6.500 6.500 13a7.500 7.500 0 0 1-15 0c0-3 1.500-5 3-6.500.2 1.700.9 2.700 2 3.200C9.300 7.500 10.500 4 13 1.500z" fill="%23ff8a00"/><path d="M12.300 11.500c.3 2 3 3 3 5.600a3.300 3.300 0 0 1-6.600 0c0-2.300 2.300-3.200 3.600-5.600z" fill="%23fff3c4"/></svg>') center/contain no-repeat}
+#ask .card{text-align:center;color:#3b1650;justify-items:center;padding:26px 22px 22px}#ask .card>img{width:64px;height:64px;border-radius:16px}#ask h2{font-size:27px;text-wrap:balance}#ask p{font-size:17px;text-wrap:pretty;margin-bottom:6px}#ask button{width:100%;min-height:52px;border-radius:16px;font-weight:600}#ask .go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;background:var(--hot);color:#fff;font-size:20px}#ask .later{position:relative;overflow:hidden;background:var(--fill)}#ask .later>*{position:relative}#ask .later i{position:absolute;inset:0;background:#dccfe5;transform-origin:0 0}#ask .later:not(:disabled) i{display:none}#ask .later b{margin-left:8px;font-variant-numeric:tabular-nums}#ask .later:disabled{cursor:default}
 .app{display:flex;align-items:center;gap:14px;margin-bottom:4px}.app img{width:60px;height:60px;border-radius:14px;flex:none}
 #install ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 #install li{display:flex;align-items:center;gap:14px;padding:8px 12px;border-radius:14px;background:var(--fill);font-weight:600;line-height:1.3}
@@ -80,6 +82,7 @@ body:has(#stage iframe.moving) #stage iframe{pointer-events:none}#wipe{position:
 <div id="install" hidden></div>
 <div id="dare" role="dialog" hidden></div>
 <div id="set" role="dialog" hidden></div>
+<div id="ask" hidden></div>
 <div id="sure" hidden></div>
 <div id="probe"></div>
 <div id="note" role="status" hidden></div>

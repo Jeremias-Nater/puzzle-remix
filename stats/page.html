@@ -39,6 +39,7 @@ td img{width:27px;height:36px;object-fit:cover;border-radius:6px;vertical-align:
 <small>First try: won without failing. Goal: 80 %, hard 50 %, super hard 30 %. Left: went away in the middle and hasn’t gone on.</small><div class="scroll" id="levels"></div><button class="more" id="more">Show more</button></section>
 <section class="card"><h2>Games</h2><small>Sorted by time played</small><div class="scroll" id="games"></div></section>
 <section class="card"><h2>Coins and power-ups</h2><p id="purse"></p><div class="scroll" id="coins"></div><button class="more" id="more2">Show more</button></section>
+<section class="card"><h2>Sharing</h2><p id="invited"></p><small>A question comes after every 100th level won, from 1,000 on every 200th. New players: opened the shared link for the first time.</small><div class="scroll" id="asks"></div><button class="more" id="more3">Show more</button><h2 id="codes-t">Who brings the most</h2><small>Each code is a random one in the links of one phone</small><div class="scroll" id="codes"></div></section>
 <section class="card"><h2>Reports</h2><p id="pace"></p><small>Phones send anonymous sums, without a name or an id. Results from someone who was offline arrive later and count for the day they were played.</small><div class="row"><button class="more" id="link" style="padding:0 16px">Copy link for another device</button><small>It signs in whoever opens it, so keep it to yourself.</small></div></section>
 </main><div id="tip" hidden></div>
 <script type="module">
@@ -48,7 +49,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`), date
 const GAMES = {snake: ['Snake Escape', 'cover.svg'], hole: ['Black Hole', 'cover.svg'], fluid: ['Fluid Sort', 'cover.svg'], munch: ['Gummy Munch', 'cover.svg'], hexa: ['Hexa Hive', 'cover.svg'], parking: ['Car Parking Jam', 'pics/cover.webp'], piggy: ['Piggy Pixels', 'cover.svg'], screw: ['Wood Screws', 'cover.svg'], bus: ['All Aboard', 'cover.webp'], goods: ['Shelf Help', 'cover.webp'], marble: ['Marble Run', 'cover.webp']};
 const name = g => GAMES[g]?.[0] || g, pic = g => GAMES[g] ? `<img alt="" loading="lazy" src="https://puzzle-tower.app/games/${g}/${GAMES[g][1]}">` : '';
 const store = {get key() { try { return localStorage.key_ || '' } catch (e) { return '' } }, set key(v) { try { localStorage.key_ = v } catch (e) {} }};
-let chosen = false, uses = 12, key = store.key, env = 'live', days = 7, D = null, shown = 15;
+let chosen = false, uses = 12, asked = 10, key = store.key, env = 'live', days = 7, D = null, shown = 15;
 const take = s => { const m = /[#&]key=([\w-]+)/.exec(s); return m ? m[1] : s.trim() };
 if (location.hash.includes('key=')) { key = store.key = take(location.hash); history.replaceState(null, '', location.pathname) }
 // the link that works once: the key is made here and never shown to anybody
@@ -91,6 +92,10 @@ function draw() {
   const spent = used.reduce((s, u) => s + u.c, 0); $('purse').textContent = `Earned ${num(earned)}, spent ${num(spent)}` + (earned ? ` (${pc(spent / earned)}).` : '.');
   $('coins').innerHTML = table(['What', 'Used', 'Coins', 'Share of coins'], Object.values(by).sort((a, b) => b.n - a.n).slice(0, uses).map(u => [u.t, num(u.n), num(u.c), pc(u.c / spent)]));
   $('more2').hidden = Object.keys(by).length <= uses;
+  const S = D.share, tot = f => S.asks.reduce((s, a) => s + (a[f] || 0), 0), of = a => ((a.shared || 0) + 1) / ((a.shown || 0) + 20); // few shows: near the average
+  $('invited').textContent = `Shared ${num(tot('shared'))} times. ${num(tot('came'))} new players came through a link from ${num(S.codes[0]?.codes || 0)} people, ${num(tot('won'))} of them won a level, ${num(tot('ten'))} won ten.`;
+  $('asks').innerHTML = table(['Question', 'Shown', 'Tapped share', 'Shared', 'Closed', 'New players', 'Won a level'], S.asks.sort((a, b) => (b.came || 0) - (a.came || 0) || of(b) - of(a)).slice(0, asked).map(a => [`<span style="display:inline-block;white-space:normal;width:min(240px,42vw)">${a.id ? esc(a.title || 'Removed question') + `<small>No. ${num(a.id)}</small>` : 'Share button in the menu'}</span>`, a.id ? num(a.shown || 0) : '–', num(a.tapped || 0) + (a.shown ? ` · ${pc(a.tapped / a.shown)}` : ''), num(a.shared || 0) + (a.shown ? ` · ${pc(a.shared / a.shown)}` : ''), a.id ? num(a.closed || 0) : '–', num(a.came || 0), num(a.won || 0)]));
+  $('more3').hidden = S.asks.length <= asked; $('codes-t').hidden = $('codes-t').nextElementSibling.hidden = $('codes').hidden = !S.codes.length; $('codes').innerHTML = table(['Code', 'New players', 'Won a level', 'Won ten'], S.codes.map(c => [esc(c.code), num(c.came), num(c.won), num(c.ten)]));
   const p = D.pace, wait = p.next < 5400 ? Math.round(p.next / 60) + (p.next < 90 ? ' minute' : ' minutes') : (p.next / 3600).toFixed(1) + ' hours';
   $('pace').textContent = p.full ? 'Today’s free limit is reached. The phones keep their results and send them after midnight UTC.' : `Phones report about every ${wait} of play. ${num(p.used)} of 40,000 free reports used today.`;
 }
@@ -112,7 +117,7 @@ const tip = e => { const t = e.target.closest?.('[data-tip]'), b = $('tip'); b.h
 for (const n of ['pointerover', 'pointerdown', 'focusin']) addEventListener(n, tip); addEventListener('scroll', () => $('tip').hidden = true, {passive: true});
 const press = (id, v) => $(id).querySelectorAll('button').forEach(b => b.ariaPressed = b.dataset.v === String(v));
 press('env', env); press('days', days); $('env').onclick = e => { const v = e.target.dataset.v; if (v) { env = v; press('env', v); load() } }; $('days').onclick = e => { const v = e.target.dataset.v; if (v) { days = +v; press('days', v); load() } };
-for (const id of ['game', 'set', 'sort', 'least']) $(id).onchange = () => { if (id === 'least') chosen = true; shown = 15; levels() }; $('more2').onclick = () => { uses = 999; draw() }; $('more').onclick = () => { shown += 30; levels() };
+for (const id of ['game', 'set', 'sort', 'least']) $(id).onchange = () => { if (id === 'least') chosen = true; shown = 15; levels() }; $('more2').onclick = () => { uses = 999; draw() }; $('more3').onclick = () => { asked = 999; draw() }; $('more').onclick = () => { shown += 30; levels() };
 let wide = innerWidth; addEventListener('resize', () => { if (D && innerWidth !== wide) { wide = innerWidth; draw() } }); document.addEventListener('visibilitychange', () => { if (!document.hidden && key) load() });
 if (code && !key) $('first').hidden = false; else load();
 </script></body></html>

@@ -3,7 +3,7 @@
 // node tools/test.mjs --game <id> [screenshot folder]   one game (quick)
 import {availableParallelism} from 'node:os'; import {Worker} from 'node:worker_threads';
 import assert from 'node:assert'; import {readFileSync, readdirSync, existsSync, mkdirSync} from 'node:fs'; import {createServer} from 'node:http'; import {createRequire} from 'node:module'; import {extname} from 'node:path';
-import * as M from '../mix.js'; import * as S from '../skyline/rules.js'; import {prices, swapPrice, BASE} from '../prices.js';
+import * as M from '../mix.js'; import * as S from '../skyline/rules.js'; import {prices, swapPrice, BASE} from '../prices.js'; import {ASKS, dueAt, pickAsk, adTime, TOP} from '../asks.js';
 const root = new URL('..', import.meta.url).pathname, args = process.argv.slice(2), only = args[0] === '--game' ? args.splice(0, 2)[1] : null, menus = args[0] === '--menu' && args.shift(), games = args[0] === '--games' && args.shift(), shots = args[0]; if (shots) mkdirSync(shots, {recursive: true});
 const solve = {}, ids = [];
 for (const path of JSON.parse(readFileSync(root + 'games.json'))) { const {id} = JSON.parse(readFileSync(root + path + '/game.json')), T = await import(root + path + '/test.mjs'); if (only && id !== only) continue; ids.push(id); solve[id] = T.solve }
@@ -34,6 +34,10 @@ assert.deepEqual([[30, 1, true], [30, 2, true]].map(a => S.pay(...a)), [20, 30])
   assert.equal(gap(), 3); const undo = M.less(s, 'b'); undo(); assert.equal(gap(), 3); for (const n of [2, 4, 8, 8]) { M.less(s, 'b'); at = 'b'; gap(); assert.equal(gap(), 2 * n + 3) } for (const n of [4, 2, 0]) { M.goTo(s, 'b'); M.advance(s, ids, true); assert.equal(s.less.b?.n || 0, n) }
   M.less(s, 'b'); assert.equal(M.offer(s, ['a', 'b'], 'a', 'a'), 'b'); const n = {}; for (let i = 0; i < 400; i++) { const id = M.advance(s, ids, false); n[id] = (n[id] || 0) + 1 } assert(n.b > 10 && n.b < n.c * .7, JSON.stringify(n)) }
 assert.deepEqual([['snake', true], ['snake', false], ['piggy', true], ['piggy', false]].map(a => S.builds(...a)), [2, 1, 1, 1]);
+// the question to share: every 100 wins, from 1,000 on every 200; none twice before all have come, always one of the best that are left
+{ const at = Array.from({length: 2001}, (_, i) => i).filter(dueAt); assert.deepEqual(at, [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1400, 1600, 1800, 2000]); assert.equal(ASKS.length, 100); assert.equal(new Set(ASKS.map(a => a.id)).size, 100);
+  const seen = []; for (let i = 0; i < 100; i++) { const a = pickAsk(seen); assert(!seen.includes(a.id)); assert(ASKS.filter(x => !seen.includes(x.id)).indexOf(a) < TOP); seen.push(a.id) } assert.equal(seen.length, 100); assert(pickAsk(seen)); assert.equal(seen.length, 0);
+  for (const a of ASKS) { assert(Number.isInteger(a.id) && a.id > 0 && a.id < 1000); for (const l of [a.en, a.de]) { assert(l.length === 2 && l[0].length <= 50 && l[1].length <= 105, 'too long: ' + a.id); assert(!/\{(?![ntgp]\})/.test(l.join())) } } assert.equal(adTime(100, true, String), '50 Minuten'); assert.equal(adTime(300, false, String), '2.5 hours') }
 // the skyline: shops and residents by wins, rooms for wins from before there was a skyline, saving
 assert.deepEqual([1, 2, 30, 100, 300, 1000].map(S.shops), [0, 1, 10, 20, 37, 95]); assert.equal(S.PER, 500); assert.equal(S.people(300), 7851); assert.equal(S.rank(0).en, 'Camp');
 // only the shops pay: half as much again on a hard level, twice on a super hard one
@@ -96,7 +100,7 @@ async function menu(city, part) {
   if (part === 1) {
   await visit(); await shot('first');
   // sharing always gives the players' address, also from dev
-  await p.evaluate(() => Object.defineProperty(navigator, 'share', {configurable: true, value: async d => { self.shared = d }})); await p.tap('#b-share'); assert.equal(await p.evaluate(() => self.shared?.url), 'https://puzzle-tower.app/');
+  await p.evaluate(() => Object.defineProperty(navigator, 'share', {configurable: true, value: async d => { self.shared = d }})); await p.tap('#b-share'); assert.equal(await p.evaluate(() => self.shared?.url), 'https://puzzle-tower.app/'); // without statistics there is no code in it
   await choose('two'); f = await frame(); assert.equal((await st()).current, 'two');
   // a power-up, the win, and more of the same
   await f.tap('#powers [data-p]'); await wait(100); assert.equal(await coins(), 50); await win(); assert.equal(await coins(), 50, 'without a shop a win pays nothing'); await shot('won'); 
@@ -130,6 +134,9 @@ async function menu(city, part) {
     assert.equal(await coins(), c + S.pay(wins, k)); assert.equal(await p.textContent('#gain'), `+${S.pay(wins, k)}×${S.TIMES[k]}`); await shot('paid'); await p.waitForFunction(() => document.querySelector('.coins > b').textContent === localStorage['remix-purse'], null, {timeout: 15000}); // all coins have landed
   }
   } else { // the second part starts with a small tower
+    // the 100th win asks to share the game: at once with the button, closed only after 5 seconds, and then not again before the 200th
+    await p.goto(url + 'base.js'); await p.evaluate(() => { localStorage['remix-state'] = JSON.stringify({number: 99, won: 99, current: 'two', played: 'two', wins: {two: 5}, paused: {}, last: {two: 5}}) }); wins = 5; await visit(); await p.evaluate(() => Object.defineProperty(navigator, 'share', {configurable: true, value: async d => { self.shared = d }})); await choose('two'); f = await frame(); await win(); await p.waitForSelector('#ask:not([hidden])'); assert(await p.isDisabled('#ask .later')); await shot('ask'); await p.evaluate(() => { document.querySelector('#ask .later').click(); dispatchEvent(new PopStateEvent('popstate')) }); assert(await p.isVisible('#ask'), 'not in the first 5 seconds');
+    { const s = await st(); assert.equal(s.won, 100); assert.equal(s.asked.length, 1); assert(s.asked[0] <= TOP && !s.ask) } await p.waitForSelector('#ask .later:not(:disabled)', {timeout: 9000}); await p.tap('#ask .later'); assert(!await p.isVisible('#ask')); await same(); await win(); assert(!await p.isVisible('#ask'));
     wins = 12; await p.goto(url + 'base.js'); await p.evaluate(n => { localStorage['remix-state'] = JSON.stringify({number: n, current: 'two', played: 'two', run: 1, want: {}, wins: {two: n}, paused: {}, last: {two: n}}); localStorage['remix-purse'] = 200 }, wins); await visit();
   // the challenge: offered after a hard win; more coins and two rooms per win; stays on while another game is played; a lost level ends it, or costs coins
   const late = () => f.evaluate(() => { const t = performance.now.bind(performance); performance.now = () => t() + 11000 }), hardWin = async () => { await p.evaluate(() => { localStorage['game-two-level'] = 19; localStorage['remix-purse'] = 200; const s = JSON.parse(localStorage['remix-state']); s.quiet = {}; localStorage['remix-state'] = JSON.stringify(s) }); await p.reload(); await visit(); await choose('two'); f = await frame(); await win(); await p.waitForSelector('#dare:not([hidden])') };

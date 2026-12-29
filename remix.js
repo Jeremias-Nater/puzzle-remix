@@ -5,6 +5,7 @@ import {isDE, say, load, save, $} from './base.js';
 import {prices, swapPrice} from './prices.js';
 import {setupInstall} from './install.js';
 import {pageReporter} from './report.js';
+import {ASKS, dueAt, pickAsk, adTime} from './asks.js';
 import {shops, pay, TIMES, TOUGH, builds, noted, people, rank, rooms, pack, unpack, isNight} from './skyline/rules.js';
 document.body.classList.toggle('night', isNight()); // the plain sky until the skyline is there
 const T = {
@@ -25,8 +26,8 @@ const T = {
   levelAsk: {en: 'Reset {0}?', de: '{0} zurücksetzen?'}, levelText: {en: 'You go back from level {0} to level 1. Your tower, coins and challenge stay.', de: 'Du fängst statt bei Level {0} wieder bei Level 1 an. Turm, Münzen und Challenge bleiben.'},
   dareAsk: {en: 'Reset the challenge in {0}?', de: 'Challenge in {0} zurücksetzen?'}, dareText: {en: 'You go back from challenge level {0} to challenge level 1. Your tower, coins and normal levels stay.', de: 'Du fängst statt bei Challenge-Level {0} wieder bei Challenge-Level 1 an. Turm, Münzen und normale Level bleiben.'},
   towerAsk: {en: 'Reset the tower?', de: 'Turm zurücksetzen?'}, towerText: {en: 'All rooms ({0}), shops and residents are lost. Your coins and the levels of the games stay.', de: 'Alle Zimmer ({0}), Läden und Bewohner gehen verloren. Münzen und die Level der Spiele bleiben.'},
-  stats: {en: 'Anonymous statistics', de: 'Anonyme Statistik'}, statsText: {en: 'Counts which levels are played, won or lost, time and coins, so that levels can get better. No name, no ID, and we don’t store IP addresses.', de: 'Zählt, welche Level gespielt, geschafft oder verloren werden, Zeit und Münzen, damit die Level besser werden. Kein Name, keine Kennung, und wir speichern keine IP-Adressen.'},
-  share: {en: 'Share the game', de: 'Spiel teilen'}, shareText: {en: 'Every level another puzzle, and every win builds your tower.', de: 'Jedes Level ein anderes Rätsel, und jeder Sieg baut deinen Turm.'}, copied: {en: 'Link copied', de: 'Link kopiert'},
+  stats: {en: 'Anonymous statistics', de: 'Anonyme Statistik'}, statsText: {en: 'Counts which levels are played, won or lost, time and coins, so that levels can get better. No name, and we don’t store IP addresses. If you share the game, the link carries a random code. It counts how many new players came through it, and is never stored with your results.', de: 'Zählt, welche Level gespielt, geschafft oder verloren werden, Zeit und Münzen, damit die Level besser werden. Kein Name, und wir speichern keine IP-Adressen. Teilst du das Spiel, steht im Link ein zufälliger Code. Er zählt, wie viele Neue darüber kommen, und wird nie mit deinen Ergebnissen gespeichert.'},
+  share: {en: 'Share the game', de: 'Spiel teilen'}, shareText: {en: 'Every level another puzzle, and every win builds your tower. Free and without ads.', de: 'Jedes Level ein anderes Rätsel, und jeder Sieg baut deinen Turm. Gratis und ohne Werbung.'}, later: {en: 'Not now', de: 'Jetzt nicht'}, thanks: {en: 'Thank you!', de: 'Danke!'}, copied: {en: 'Link copied', de: 'Link kopiert'},
 };
 const t = (k, a) => say(T[k]).replaceAll('{0}', a), num = n => n.toLocaleString(isDE ? 'de-CH' : 'en');
 
@@ -40,6 +41,7 @@ let tower = rooms(unpack(load('tower', '')), state.wins); // one room for every 
 let known = {}; try { known = JSON.parse(load('levels', '{}')) || {} } catch (e) {} // per game the levels that were won, for the pictures in the rooms
 const report = pageReporter(tower.length > 0, load, save); // anonymous sums for the developer, see report.js. Nothing waits for it
 const store = () => { save('levels', JSON.stringify(known)); save('state', JSON.stringify(state)); save('purse', coins); save('tower', pack(tower)) };
+state.won ??= ids.reduce((n, id) => { const l = Array.isArray(known[id]) ? known[id] : [], dare = l.filter(x => x < 0).length; return n + tower.filter(x => x === id).length - dare + dare / builds(id, true) }, 0) | 0; // levels won, never reset. Saves from before it: counted from the rooms
 state.played ??= Object.keys(state.last).sort((a, b) => state.last[b] - state.last[a])[0]; // saves from before `played`
 if (!ids.includes(state.current) || isPaused(state, state.current)) goTo(state, other(state, ids));
 
@@ -100,7 +102,7 @@ function drawSet() {
       const n = levelOf(g.id, dare); if (dare && n < 2) continue; const b = document.createElement('button'); b.innerHTML = `<span>${t(dare ? 'dareAt' : 'level', n)}</span>` + AGAIN; b.className = dare ? 'dare' : ''; b.disabled = n < 2; b.ariaLabel = `${say(g.name)}, ${t(dare ? 'dareAt' : 'level', n)}: ${t('reset')}`; b.onclick = () => resetLevel(g.id, dare, n); row.lastChild.append(b);
     }
   }
-  $('set-x').onclick = () => e.hidden = true; $('b-snd').onclick = () => { sound = !sound; save('sound', sound ? 1 : 0); drawSet() }; if ($('b-vib')) $('b-vib').onclick = () => { vib = !vib; save('vib', vib ? 1 : 0); drawSet() }; if ($('b-stats')) $('b-stats').onclick = () => { report.on = !report.on; drawSet() };
+  $('set-x').onclick = () => e.hidden = true; $('b-snd').onclick = () => { sound = !sound; save('sound', sound ? 1 : 0); drawSet() }; if ($('b-vib')) $('b-vib').onclick = () => { vib = !vib; save('vib', vib ? 1 : 0); drawSet() }; if ($('b-stats')) $('b-stats').onclick = () => { report.on = !report.on; if (!report.on) { save('code', null); save('from', '') } drawSet() };
   $('b-tower').onclick = resetTower; e.querySelector('.list').scrollTop = at;
 }
 // the warning before every reset
@@ -125,10 +127,41 @@ function resetTower() {
 // the phone's own share menu, always with the players' address; a browser without one copies the link
 const HOME = 'https://puzzle-tower.app/';
 $('b-share').innerHTML = I('<circle cx="18" cy="5" r="2.700"/><circle cx="6" cy="12" r="2.700"/><circle cx="18" cy="19" r="2.700"/><path d="M8.400 10.600l7.200-4.200M8.400 13.400l7.200 4.200"/>'); $('b-share').ariaLabel = t('share');
-$('b-share').onclick = async () => {
-  if (navigator.share) try { return await navigator.share({title: 'Puzzle Tower', text: t('shareText'), url: HOME}) } catch (e) { if (e.name === 'AbortError') return } // closed again
-  try { await navigator.clipboard.writeText(HOME); note(t('copied')) } catch (e) { note(HOME) }
-};
+$('b-share').onclick = () => share(0);
+// A shared link carries a random code of this phone and which question led to it (0: the button in the menu): ?i=k3f9x2ab-12. So the
+// statistics can count the new players of a link. The code is sent by nobody but them, and there is none with the statistics turned off
+function link(ask) {
+  if (!report.possible || !report.on) return HOME; let code = load('code', '');
+  if (!/^[a-z0-9]{8}$/.test(code)) { code = [...crypto.getRandomValues(new Uint8Array(8))].map(x => (x % 36).toString(36)).join(''); save('code', code) } return `${HOME}?i=${code}-${ask}`;
+}
+// ask: the id of a question in asks.js. True once the link is on its way
+async function share(ask) {
+  const url = link(ask); report.ask(ask, 1);
+  if (navigator.share) try { await navigator.share({title: 'Puzzle Tower', text: t('shareText'), url}); report.ask(ask, 2); return true } catch (e) { if (e.name === 'AbortError') return false } // closed again
+  try { await navigator.clipboard.writeText(url); note(t('copied')) } catch (e) { note(url) } report.ask(ask, 2); return true;
+}
+// somebody who is new here came through such a link: opened it, won a level, won ten
+const came = /[?&]i=([a-z0-9]{8}-\d{1,3})(?=&|$)/.exec(location.search)?.[1];
+if (came) {
+  try { history.replaceState(history.state, '', location.pathname + location.search.replace(/([?&])i=[^&]*&?/, '$1').replace(/[?&]$/, '') + location.hash) } catch (e) {}
+  if (report.on && !state.number && !tower.length && load('from', null) === null && came.slice(0, 8) !== load('code', '')) { save('from', came); report.came(came, 0) }
+}
+function wonFrom() { const from = load('from', ''); if (!from) return; if (state.won === 1) report.came(from, 1); if (state.won >= 10) { if (state.won === 10) report.came(from, 2); save('from', '') } }
+// The question to share the game, after every 100th level won (asks.js). It can be shared at once, but only closed after 5 seconds.
+// /?ask shows one at the start, /?ask=12 a certain one, but not at the players' address
+const STAY = 5;
+let askShut = null; // closes the question, if it may be closed already
+function ask(a, n) {
+  const e = $('ask'), text = k => say({en: a.en[k], de: a.de[k]}).replaceAll('{n}', num(n)).replaceAll('{t}', adTime(n, isDE, num)).replaceAll('{g}', games.length).replaceAll('{p}', num(people(tower.length)));
+  e.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="ask-t"><img alt="" src="icon-192.png"><h2 id="ask-t"></h2><p></p><button class="go">${$('b-share').innerHTML}<span>${t('share')}</span></button><button class="later" disabled><i></i><span>${t('later')}</span><b></b></button></div>`;
+  e.querySelector('h2').textContent = text(0); e.querySelector('p').textContent = text(1); const [go, no] = e.querySelectorAll('button'), from = performance.now(); let busy = false; report.ask(a.id, 0);
+  const end = () => { clearInterval(timer); e.hidden = true; askShut = null }, tick = () => { const s = STAY - (performance.now() - from) / 1000; no.lastChild.textContent = s > 0 ? Math.ceil(s) : ''; if (s <= 0) { no.disabled = false; clearInterval(timer) } }, timer = setInterval(tick, 100);
+  no.querySelector('i').animate([{transform: 'scaleX(0)'}, {transform: 'none'}], {duration: STAY * 1000, fill: 'both'}); tick(); e.hidden = false;
+  askShut = () => { if (no.disabled) return; report.ask(a.id, 3); end() }; no.onclick = askShut;
+  go.onclick = async () => { if (busy || performance.now() - from < 350) return; busy = true; const done = await share(a.id); busy = false; if (!done) return; end(); if ($('note').hidden) note(t('thanks')) };
+}
+function askNow() { if (!state.ask || !$('dare').hidden || !$('install').hidden) return; const n = state.ask, a = pickAsk(state.asked ||= []); state.asked.push(a.id); delete state.ask; store(); ask(a, n) }
+{ const m = /[?&]ask(?:=(\d+))?(?=&|$)/.exec(location.search); if (m && location.hostname !== 'puzzle-tower.app') ask(ASKS.find(a => a.id === +m[1]) || pickAsk([]), Math.max(100, Math.floor(state.won / 100) * 100)) }
 let noteTimer = 0; const noNote = () => { $('note').hidden = true; clearTimeout(noteTimer) };
 function note(text, undo) { // with undo it stays longer and has a button
   $('note').innerHTML = '<span></span>' + (undo ? `<button>${t('undo')}</button>` : ''); $('note').firstChild.textContent = text; $('note').className = $('home').hidden ? 'up' : 'home'; $('note').hidden = false;
@@ -234,10 +267,10 @@ async function showInCity(id) {
 async function build(f, win) {
   gain = win;
   const n = turn; await pause(1500); if (n !== turn) return;
-  if (!sky || gone) { home(); paid(win); return win.offer && dare(f.id, win.hard) }
+  if (!sky || gone) { home(); paid(win); return win.offer ? dare(f.id, win.hard) : askNow() }
   due = win.pay; drawHome(); purse(win.before); folk(people(tower.length - win.rooms)); drawShops(tower.length - win.rooms); $('next').className = 'off'; $('home').hidden = false; $('sky').hidden = false; f.el.className = 'moving';
   await sky.land(f.el, f.id, win.pay, ...PADS, win.at, win.rooms > 1); if (n !== turn) return;
-  f.el.className = 'wait'; f.el.style.cssText = ''; drawShops(tower.length); $('next').className = ''; if (state.alt) open(state.alt); if (win.offer) dare(f.id, win.hard);
+  f.el.className = 'wait'; f.el.style.cssText = ''; drawShops(tower.length); $('next').className = ''; if (state.alt) open(state.alt); if (win.offer) dare(f.id, win.hard); else askNow();
 }
 // after a hard level: offers the challenge of this game, see "Challenge levels" in AGENTS.md
 function dare(id, hard) {
@@ -253,7 +286,7 @@ function home() {
 }
 // the back button of the phone leads to the menu too
 let leaving = false;
-addEventListener('popstate', () => { if ($('home').hidden) home(); else $('dare').hidden = $('set').hidden = $('sure').hidden = true });
+addEventListener('popstate', () => { if ($('home').hidden) home(); else if (askShut) askShut(); else $('dare').hidden = $('set').hidden = $('sure').hidden = true });
 function goHome() { if (leaving || !$('home').hidden) return; let back = false; try { back = history.state?.game } catch (e) {} if (back) { leaving = true; history.back() } else home() }
 addEventListener('resize', () => stage && send(stage, 'insets', {insets: insets()}));
 addEventListener('message', e => {
@@ -266,7 +299,7 @@ addEventListener('message', e => {
   else if (m.type === 'calm') { delete state.mode[f.id]; store(); if (menu) drawHome() }
   else if (m.type === 'won' && f.on) {
     const at = Number.isInteger(m.level) && m.level >= 0 ? m.level : tower.filter(id => id === f.id).length, inside = inMode(state, f.id) && !!m.challenge, built = builds(f.id, inside), hard = hardOf(state, f.id), offer = offers(state, f.id), room = noted(at, inside), list = known[f.id] = Array.isArray(known[f.id]) ? known[f.id] : [];
-    for (let i = 0; i < built; i++) { list.push(room); tower.push(f.id) } const before = coins, sum = pay(tower.length, hard, inside); coins += sum; f.on = false; report.earned(sum); report.won(); advance(state, ids, true, undefined, rank, tough); state.wins[f.id] += built - 1; state.alt = nextAlt(f.id); store(); if (menu) { tidy(null); sky?.set(tower, known); drawHome(); return cityMenu() }
+    for (let i = 0; i < built; i++) { list.push(room); tower.push(f.id) } const before = coins, sum = pay(tower.length, hard, inside); coins += sum; f.on = false; report.earned(sum); state.won++; wonFrom(); if (dueAt(state.won)) state.ask = state.won; report.won(); advance(state, ids, true, undefined, rank, tough); state.wins[f.id] += built - 1; state.alt = nextAlt(f.id); store(); if (menu) { tidy(null); sky?.set(tower, known); drawHome(); return cityMenu() }
     build(f, {before, pay: sum, hard, tough: inside, rooms: built, at: room, offer});
   }
   else if (menu) return;
