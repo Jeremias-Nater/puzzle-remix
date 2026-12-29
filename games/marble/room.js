@@ -30,13 +30,14 @@ export default ({THREE, mergeGeometries, paint, at, sph, cyl, tor, rbox, sec, ha
   const top = u => .6 - .15 * (u + .42) / .58, mid = u => .335 + .1 * (u + .14) / .56;
   const solo = {whole: true, figure: mergeGeometries([...pipe(top, 1.68, -.42, .16, 8), caps(top(-.42), 1.68, -.42), caps(top(.16), 1.68, .16), ...pipe(mid, 1.7, -.14, .42, 8), caps(mid(-.14), 1.7, -.14), caps(mid(.42), 1.7, .42),
     ...leg(-.4, top(-.4), 1.62), ...leg(.36, mid(.36), 1.7), ...leg(-.02, mid(-.02), 1.7), ...spout(-.36, 1.68), ...bowl(-.32, 0), ...tray(2, .22, 2)])};
-  // several levels: one long track over hill and valley; from room to room it is as high as before
-  const hill = u => .5 + .06 * Math.cos(u * Math.PI * 2);
+  // several levels: one long track over hill and valley; from room to room it is as high as before.
+  // The top of the hill is where the marbles drop in, so they always go down first, and every hill is lower than the one before
+  const TOP = .36, hill = u => .47 + .055 * Math.cos((u - TOP) * Math.PI * 2);
   const part = (from, to, trays, more = []) => ({whole: true, figure: mergeGeometries([...pipe(hill, 1.69, from, to, 16), ...[-.25, .25].filter(u => u > from).flatMap(u => leg(u, hill(u), 1.69)), ...trays.flatMap(([c, u, n]) => tray(c, u, n)), ...more])});
   const START = .3, END = -.1;
   const row = [part(-.5, .5, [[4, -.24, 3], [7, .22, 2]]), part(-.5, .5, [[5, -.24, 1], [2, .22, 3]]), part(-.5, .5, [[1, -.24, 3], [3, .22, 0]]), part(-.5, .5, [[6, -.24, 2], [0, .22, 3]])];
   // the track goes down to the left: the marbles start in the last room, the newest one, and end in the first
-  const first = part(END, .5, [[5, .22, 3]], [caps(hill(END), 1.69, END), ...bowl(-.33, 1)]), last = part(-.5, .37, [[2, -.24, 3], [4, .2, 1]], [caps(hill(.37), 1.69, .37), ...spout(START, 1.69)]);
+  const first = part(END, .5, [[5, .22, 3]], [caps(hill(END), 1.69, END), ...bowl(-.33, 1)]), last = part(-.5, .42, [[2, -.24, 3], [4, .2, 1]], [caps(hill(.42), 1.69, .42), ...spout(START, 1.69)]);
 
   // how they roll. Everything is worked out once, as tables with 60 places a second; [u, height, distance from the middle]
   const HZ = 60, G = 2.4, rest = -.01, look = (t, x) => { const f = Math.min(t.length - 1.001, Math.max(0, x * HZ)), i = f | 0, k = f - i, a = t[i], b = t[i + 1]; return a.map((v, j) => v + (b[j] - v) * k) };
@@ -44,9 +45,11 @@ export default ({THREE, mergeGeometries, paint, at, sph, cyl, tor, rbox, sec, ha
   const W = 1.69 * STEP, slide = (y, r, from, to, v) => { const out = [], d = Math.sign(to - from); let u = from; while ((to - u) * d > 0) { out.push([u, y(u) + rest, r]); const slope = (y(u + .01) - y(u - .01)) / .02 + RISE; v = Math.max(.12, v - d * G * .62 * slope / W / HZ); u += d * v / W / HZ } out.push([to, y(to) + rest, r]); return out };
   const A = slide(top, 1.68, -.36, .16, .16), jump = [.29, mid(.29) + rest, 1.7], ALONE = [...fall([-.36, .69, 1.68], [-.36, top(-.36) + rest, 1.68]), ...A, ...fall(A.at(-1), jump), ...slide(mid, 1.7, .29, -.14, .12), ...fall([-.14, mid(-.14) + rest, 1.7], [-.32, Y + .07, 1.8])];
   // through a whole room, from the right to the left, slower on the hill
-  const ROOM = []; { let u = .5; while (u > -.5) { ROOM.push([u, hill(u) + rest, 1.69]); u -= Math.sqrt(.42 ** 2 + 1.9 * (.56 - hill(u))) / W / HZ } ROOM.push([-.5, hill(.5) + rest, 1.69]) }
-  const P = (ROOM.length - 1) / HZ, when = u => ROOM.findIndex(p => p[0] <= u) / HZ, IN = fall([START, .69, 1.69], [START, hill(START) + rest, 1.69]), OUT = fall([END, hill(END) + rest, 1.69], [-.33, Y + .07, 1.8]);
-  const tIn = (IN.length - 1) / HZ, tOut = (OUT.length - 1) / HZ, tA = when(START), tB = when(END), tAll = (ALONE.length - 1) / HZ, EVERY = .62;
+  const speed = u => Math.sqrt(.36 ** 2 + 2.4 * (hill(TOP) - hill(u))) / W / HZ, ROOM = []; { let u = .5; while (u > -.5) { ROOM.push([u, hill(u) + rest, 1.69]); u -= speed(u) } ROOM.push([-.5, hill(.5) + rest, 1.69]) }
+  const P = (ROOM.length - 1) / HZ, when = u => ROOM.findIndex(p => p[0] <= u) / HZ, OUT = fall([END, hill(END) + rest, 1.69], [-.33, Y + .07, 1.8]);
+  // the way in: a marble drops from the spout, starts slowly and is as fast as the others in the valley
+  const VALLEY = ROOM.find(p => p[0] <= TOP - .5)[0], IN = fall([START, .69, 1.69], [START, hill(START) + rest, 1.69]); { let u = START; while (u > VALLEY) { IN.push([u, hill(u) + rest, 1.69]); u -= speed(u) * (.2 + .8 * Math.sqrt((START - u) / (START - VALLEY))) } IN.push([VALLEY, hill(VALLEY) + rest, 1.69]) }
+  const tIn = (IN.length - 1) / HZ, tOut = (OUT.length - 1) / HZ, tA = when(VALLEY), tB = when(END), tAll = (ALONE.length - 1) / HZ, EVERY = .62;
   const ball = paint(sph(Q, 14, 10), '#ffffff'), pale = new Float32Array(ball.attributes.position.count); { const p = ball.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / Q, h = p.getY(i) / Q, z = p.getZ(i) / Q; pale[i] = Math.max(0, Math.abs(Math.cos(Math.atan2(h, x) * 1.5 - z * 2.2)) - .62) / .38 * Math.min(1, Math.hypot(x, h) * 1.4) * .55 } ball.setAttribute('pale', new THREE.BufferAttribute(pale, 1)) }
   // room q of a run from l to e at the time t; before born the newest room was not there yet
   const draw = ({put, t, q, l, e, born}) => {
