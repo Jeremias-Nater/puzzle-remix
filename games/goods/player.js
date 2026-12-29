@@ -3,15 +3,16 @@ import {move, clone, front, room, stuck, won, open, settle} from './rules.js';
 export const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
 // The next few moves that bring three of kind c together, or null: a list of [shelf, place, shelf, place]
 export function gather(s0, c, target) {
-  const s = clone(s0), way = [], go = (a, i, b, j) => { const n = s.sets; way.push([a, i, b, j]); move(s, a, i, b, j); return s.sets > n };
+  if (!s0.shelves[target].layers[0].some(x => !x || x !== c)) return null; const s = clone(s0), way = [], go = (a, i, b, j) => { const n = s.sets; way.push([a, i, b, j]); move(s, a, i, b, j); return s.sets > n };
   for (let k = 0; k < 12; k++) {
-    const q = s.shelves[target], l = q.layers[0], hole = l.indexOf(null), mine = front(s).filter(p => p[2] === c && p[0] !== target); if (l.filter(x => x === c).length + mine.length < 3) return null;
+    const q = s.shelves[target], l = q.layers[0], hole = l.indexOf(null), mine = of(s, c, target); if (l.filter(x => x === c).length + mine.length < 3) return null;
     if (hole >= 0) { const p = mine.sort((p, q) => alone(s, p) - alone(s, q))[0]; if (!p) return null; if (go(p[0], p[1], target, hole)) return {way, s}; continue }
     // the target is full: something else has to leave, best to where it finds its like
     const i = l.findIndex(x => x && x !== c); if (i < 0) return null; const to = place(s, l[i], target, c); if (!to) return null; if (go(target, i, ...to)) return null;
   }
   return null;
 }
+const of = (s, c, not) => { const l = []; for (let a = 0; a < s.shelves.length; a++) { const q = s.shelves[a]; if (a === not || !open(s, q)) continue; const g = q.layers[0]; if (g) for (let i = 0; i < g.length; i++) if (g[i] === c) l.push([a, i, c]) } return l }; // where kind c stands in front
 const count = (s, a) => s.shelves[a].layers[0].filter(Boolean).length;
 const alone = (s, [a]) => s.shelves[a].layers.length > 1 ? -1 : 0;
 function place(s, kind, not, avoid) { // a free place for something of this kind

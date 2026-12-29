@@ -1,6 +1,7 @@
 // The rules of Shelf Help, without a screen; also used by make-levels.mjs and the tests.
 // A level is "seconds;shelf|shelf|...". A shelf: column (0 to 8, in thirds of a shelf) row kind (w: three places, n: narrow, one place to take from, x: a cupboard door, only for looks), lock (*3: opens after three sets), then ":" and its layers from front to back, three goods each; "." is an empty place.
 export const COUNT = 2000, hard = l => l < 15 || l % 10 < 9 ? 0 : l % 50 === 49 ? 2 : 1;
+export const CHALLENGE = 1000, tough = l => l % 10 === 9 ? 2 : 1; // the challenge levels, a set of their own in challenge.txt: how many, how hard
 export const ABC = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'; // one letter or digit for every kind of goods
 
 export function parse(line) {
@@ -11,11 +12,11 @@ export function parse(line) {
   return {secs: +secs, shelves, sets: 0};
 }
 export const format = s => s.secs + ';' + s.shelves.map(q => `${q.x}${q.y}${q.kind}${q.lock ? '*' + q.lock : ''}:${q.layers.flat().map(c => c || '.').join('')}`).join('|');
-export const clone = s => ({secs: s.secs, sets: s.sets, shelves: s.shelves.map(q => ({...q, layers: q.layers.map(l => l.slice())}))});
+export const clone = s => { const n = s.shelves.length, shelves = Array(n); for (let i = 0; i < n; i++) { const q = s.shelves[i], m = q.layers.length, layers = Array(m); for (let d = 0; d < m; d++) layers[d] = q.layers[d].slice(); shelves[i] = {x: q.x, y: q.y, kind: q.kind, lock: q.lock, layers} } return {secs: s.secs, sets: s.sets, shelves} }; // plain loops here and below: the simulated player comes by a million times
 export const open = (s, q) => q.kind !== 'x' && q.lock <= s.sets;
-const none = l => l.every(c => !c);
+const none = l => !l[0] && !l[1] && !l[2];
 export const left = s => s.shelves.reduce((n, q) => n + q.layers.reduce((n, l) => n + l.filter(Boolean).length, 0), 0);
-export const won = s => left(s) === 0;
+export function won(s) { for (const q of s.shelves) for (const l of q.layers) for (const c of l) if (c) return false; return true }
 export const canTake = (s, i, k) => { const q = s.shelves[i]; return !!q && open(s, q) && !!q.layers[0]?.[k] };
 export const canPut = (s, i, k) => { const q = s.shelves[i]; return !!q && q.kind === 'w' && open(s, q) && q.layers[0][k] === null };
 
@@ -37,8 +38,8 @@ export function move(s, a, i, b, j) {
   s.shelves[b].layers[0][j] = s.shelves[a].layers[0][i]; s.shelves[a].layers[0][i] = null; return settle(s);
 }
 // the goods one can take now: [shelf, place, kind]
-export const front = s => s.shelves.flatMap((q, a) => open(s, q) ? (q.layers[0] || []).flatMap((c, i) => c ? [[a, i, c]] : []) : []);
-export const room = s => s.shelves.reduce((n, q) => n + (q.kind === 'w' && open(s, q) ? q.layers[0].filter(c => !c).length : 0), 0);
+export function front(s) { const l = []; for (let a = 0; a < s.shelves.length; a++) { const q = s.shelves[a]; if (!open(s, q)) continue; const g = q.layers[0]; if (g) for (let i = 0; i < g.length; i++) if (g[i]) l.push([a, i, g[i]]) } return l }
+export function room(s) { let n = 0; for (const q of s.shelves) if (q.kind === 'w' && open(s, q)) for (const c of q.layers[0]) if (!c) n++; return n }
 // Nothing leads on any more: no place is free, or no three alike are in front and no shelf can be emptied to see what is behind
 export function stuck(s) {
   if (won(s)) return false; const free = room(s); if (!free) return true; const n = {}; for (const [, , c] of front(s)) if ((n[c] = (n[c] || 0) + 1) === 3) return false;
