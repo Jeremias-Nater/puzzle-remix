@@ -3,7 +3,7 @@ name: Stats
 on:
   push:
     branches: [main]
-    paths: ['stats/**', 'asks.js', '.github/workflows/stats.yml']
+    paths: ['stats/**', 'asks.js', 'wishes.js', '.github/workflows/stats.yml']
 permissions:
   contents: read
 concurrency:

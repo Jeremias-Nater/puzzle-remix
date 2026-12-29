@@ -8,6 +8,7 @@
 //   game '' (all games):  new, old, back:<n>  a phone played for the first time, was already playing before there were statistics, or came back n days after its first one: once a day   earned  coins from shops
 //   n<level>, c<level>    a level or challenge level, counted from 0; the numbers are F below
 //   ask:<id> [shown, share tapped, shared, closed]  a question to share the game, see asks.js; 0 is the share button in the menu
+//   wish:<id> [shown, sent, closed]  a window for wishes and feedback, see wishes.js; 0 is the one in the settings. What was written goes by itself, see mailer
 //   in:<code>-<id> [1, 1, 1]  this phone is new here through a shared link: opened, won a level, won ten. The code is the random one in the link
 //   phone                 this game was played on this phone today   use:<what> [times, coins]  power-ups, skip, rest, stay, revive, swap, less
 export const F = ['begun', 'tries', 'first', 'won', 'lost', 'again', 'skipped', 'left', 'seconds', 'coins']; // first: won without failing. left: not gone on with after going to the menu or closing the game
@@ -41,6 +42,7 @@ export function reporter(env, playedBefore) {
       if (run?.game === game && cur()) count('coins', coins); store() },
     earned(coins) { here(); if (coins) add(today(), '', 'earned', coins); store() },
     ask(id, what) { here(); add(today(), '', 'ask:' + id, ...Array(what).fill(0), 1); store() },
+    wish(id, what) { here(); add(today(), '', 'wish:' + id, ...Array(what).fill(0), 1); store() },
     came(from, what) { here(); add(today(), '', 'in:' + from, ...Array(what).fill(0), 1); store() },
     // closing: the app goes to the background, maybe for good. Then a fifth of the wait is enough
     async send(closing) {
@@ -76,4 +78,29 @@ export function pageReporter(playedBefore, load, save) {
   for (const k of Object.keys(real)) api[k] = (...a) => { if (on) try { return real[k](...a) } catch (e) {} };
   return api;
 }
-const stub = Object.fromEntries(['begin', 'fail', 'won', 'skipped', 'leave', 'back', 'resume', 'spent', 'earned', 'ask', 'came', 'send', 'online', 'off'].map(k => [k, () => {}]));
+const stub = Object.fromEntries(['begin', 'fail', 'won', 'skipped', 'leave', 'back', 'resume', 'spent', 'earned', 'ask', 'wish', 'came', 'send', 'online', 'off'].map(k => [k, () => {}]));
+
+// What players write to us (wishes.js): each message goes by itself to the same address, {i, m: {w: window, picks, text, de, n: levels won}}.
+// Nothing connects it with the statistics or with another message. It waits on the phone until the server says that it has it.
+const LETTERS = 10; // waiting on the phone; more push out the oldest
+// env: {get, set, post, now, random} as above
+export function mailer(env) {
+  let l = [], busy = false, next = 0, errors = 0; try { const x = JSON.parse(env.get() || '[]'); if (Array.isArray(x)) l = x } catch (e) {} const store = () => env.set(l.length ? JSON.stringify(l) : null);
+  const self = {
+    write(m) { l.push({i: Math.floor(env.now() / 1000) * 2 ** 20 + Math.floor(env.random() * 2 ** 20), m}); l = l.slice(-LETTERS); store(); return self.send() },
+    async send() {
+      if (busy || !l.length || env.now() < next && next - env.now() < 2 * LONGEST) return; busy = true;
+      try { while (l.length) { const x = l[0], a = await env.post(JSON.stringify(x)); if (!a.got) throw Error('later'); errors = 0; l = l.filter(y => y !== x); store() } }
+      catch (e) { next = env.now() + Math.min(LONGEST, 6e4 * 2 ** errors++) }
+      busy = false;
+    },
+    online() { next = errors = 0; return self.send() },
+  };
+  return self;
+}
+// in the page: at the same addresses as the statistics, but it doesn't matter if those are turned off
+export function pageMailer(load, save) {
+  if (!/[?&]report\b/.test(location.search) && (!/^(dev\.)?puzzle-tower\.app$/.test(location.hostname) || navigator.webdriver)) return {write() {}, send() {}};
+  const m = mailer({get: () => load('mail', ''), set: v => save('mail', v), now: () => Date.now(), random: Math.random, post: async body => { const r = await fetch('report', {method: 'POST', body, keepalive: true, credentials: 'omit', cache: 'no-store'}); if (!r.ok) throw Error(r.status); return r.json() }});
+  addEventListener('online', () => m.online()); m.send(); return m;
+}

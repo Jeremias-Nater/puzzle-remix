@@ -1,0 +1,24 @@
+// The windows in which players wish for a game or say what they think: after every 500th level won, in this order, then again from
+// the start. They go before a question to share the game (asks.js) that is due at the same win. Number 0 is the one in the settings.
+// No screen in here, so tools/test.mjs can check it. The Worker of the statistics (stats/) reads the texts from here too.
+// id: goes into the stored messages, so it stays with its text for good, and so do the ids of the answers: new text, new id.
+// picks: answers to tap, one or (many) several; 'games' stands for all games. hint: in the field to write in, which is always optional once something is tapped
+export const EACH = 500, LONG = 300; // LONG: characters of a text
+export const wishDue = n => n > 0 && n % EACH === 0;
+export const wishAt = n => { const l = WISHES.filter(w => w.id); return l[(Math.max(1, Math.round(n / EACH)) - 1) % l.length] };
+export const WISHES = [
+  {id: 0, en: ['What’s on your mind?', 'It goes straight to the people who make this game.', 'Write it here'], de: ['Was möchtest du uns sagen?', 'Es geht direkt an die, die das Spiel machen.', 'Schreib es hier'], picks: [
+    ['game', 'Wish for a game', 'Ein Spiel wünschen'], ['idea', 'An idea', 'Eine Idee'], ['annoys', 'Something annoys me', 'Etwas nervt mich'], ['broken', 'Something is broken', 'Etwas ist kaputt'], ['praise', 'I like it', 'Mir gefällt’s']]},
+  {id: 1, many: true, en: ['Which game should come next?', 'You’ve won {n} levels, so you get a say.', 'Another one? Name it or describe it'], de: ['Welches Spiel soll als Nächstes kommen?', 'Du hast {n} Level geschafft, also bestimmst du mit.', 'Ein anderes? Name oder kurz beschreiben'], picks: [
+    ['blocks', 'Fit blocks into a grid', 'Blöcke ins Feld legen'], ['tiles', 'Find three matching tiles', 'Drei gleiche Kärtchen finden'], ['cats', 'One cat per row and colour', 'Eine Katze pro Reihe und Farbe'], ['seats', 'Seat picky guests', 'Heikle Gäste platzieren'], ['cube', 'Take a cube apart', 'Einen Würfel zerlegen'], ['words', 'Word puzzles', 'Worträtsel'], ['cards', 'Solitaire', 'Solitär']]},
+  {id: 2, many: true, en: ['What annoys you here?', 'Be honest. That’s how it gets better.', 'Tell us more, if you like'], de: ['Was nervt dich hier?', 'Sei ehrlich. Nur so wird es besser.', 'Erzähl mehr, wenn du magst'], picks: [
+    ['hard', 'Levels too hard', 'Zu schwere Level'], ['easy', 'Levels too easy', 'Zu leichte Level'], ['same', 'Too much of the same', 'Zu oft das Gleiche'], ['price', 'Help costs too much', 'Hilfen sind zu teuer'], ['slow', 'It stutters', 'Es ruckelt'], ['dislike', 'A game I don’t like', 'Ein Spiel, das ich nicht mag'], ['nothing', 'Nothing', 'Nichts']]},
+  {id: 3, en: ['Which game is your favourite?', 'We’ll make more of what you love.', 'What makes it so good?'], de: ['Welches ist dein Lieblingsspiel?', 'Von dem, was du liebst, machen wir mehr.', 'Was ist daran so gut?'], picks: 'games'},
+  {id: 4, en: ['Seen a great game somewhere?', 'Tell us its name, and maybe it moves into your tower.', 'Name of the game'], de: ['Irgendwo ein tolles Spiel gesehen?', 'Verrat uns den Namen, vielleicht zieht es in deinen Turm ein.', 'Name des Spiels'], picks: []},
+  {id: 5, en: ['How hard are the levels for you?', 'One tap helps us get them right.', 'Is one game way off? Which one?'], de: ['Wie schwer sind die Level für dich?', 'Ein Tipp hilft uns, sie besser abzustimmen.', 'Liegt ein Spiel ganz daneben? Welches?'], picks: [
+    ['1', 'Much too easy', 'Viel zu leicht'], ['2', 'A bit too easy', 'Etwas zu leicht'], ['3', 'Just right', 'Genau richtig'], ['4', 'A bit too hard', 'Etwas zu schwer'], ['5', 'Much too hard', 'Viel zu schwer']]},
+  {id: 6, many: true, en: ['What does your tower need?', 'Pick what you’d like to see in it.', 'Or something else entirely'], de: ['Was fehlt deinem Turm?', 'Tipp an, was du gern darin sehen würdest.', 'Oder etwas ganz anderes'], picks: [
+    ['pets', 'Pets', 'Haustiere'], ['roof', 'A roof garden', 'Ein Dachgarten'], ['decorate', 'Rooms to decorate myself', 'Zimmer selbst einrichten'], ['shops', 'More kinds of shops', 'Mehr verschiedene Läden'], ['weather', 'Snow, rain and seasons', 'Schnee, Regen, Jahreszeiten'], ['friends', 'Seeing friends’ towers', 'Türme von Freunden sehen']]},
+  {id: 7, en: ['Which game needs work most?', 'You know them all by now. Which one do you enjoy least?', 'What would make it better?'], de: ['Welches Spiel müssen wir verbessern?', 'Du kennst sie jetzt alle. Welches macht dir am wenigsten Spass?', 'Was würde es besser machen?'], picks: 'games'},
+  {id: 8, en: ['If you could change one thing?', 'Big or small. {n} levels in, you know best.', 'I’d change …'], de: ['Wenn du eine Sache ändern könntest?', 'Gross oder klein. Nach {n} Leveln weisst du es am besten.', 'Ich würde …'], picks: []},
+];
