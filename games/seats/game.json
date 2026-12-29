@@ -1,0 +1,1 @@
+{"id": "seats", "name": {"en": "Well Seated", "de": "Gut gesetzt"}, "color": "#3f9d6a", "cover": "cover.webp", "room": "room.js", "offline": ["levels.txt", "pictures/guests.webp", "pictures/icons.webp", "pictures/benches.webp", "pictures/garden.webp", "pictures/cabin.webp", "pictures/ship.webp", "pictures/inn.webp"]}

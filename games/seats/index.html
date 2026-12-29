@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Well Seated</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--bg:#7cc45a;--muted:#d9efd6;--panel:#2f6b46;--btn:#3f8759;--line:#64ab7c}
+#powers img{pointer-events:none}
+/* the card with the wishes; always the same height, so that the board stays where it is */
+#who{width:min(440px,100%);height:86px;padding:8px 14px 8px 8px;border-radius:20px;background:#fffaf0;color:#3a2a30;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;box-shadow:0 4px 0 #0000002e;font-size:17px;line-height:1.2;font-weight:500}
+#who.text{grid-template-columns:1fr;padding:8px 18px;text-align:center;text-wrap:balance}
+#who>canvas{width:68px;height:68px}
+#who div{display:grid;gap:4px}#who p{margin:0;display:flex;align-items:center;gap:8px}
+#who p canvas{width:30px;height:30px;flex:none}#who .y{color:#1c7a4a}#who .n{color:#c0302c}
+#who.ask{background:#ffe27a}#k-hint{position:relative;z-index:1}
+@media (max-width:359px){#who{font-size:15.500px;gap:7px}#who>canvas{width:56px;height:56px}}
+/* a phone held sideways: the board has the whole height on the left (see layout() in game.js) */
+@media (max-height:520px) and (min-width:600px){#top{grid-template-columns:1fr auto auto}#who,#k-hint{width:350px;max-width:350px}}
+</style>
+</head><body><script type="module" src="game.js"></script></body></html>
