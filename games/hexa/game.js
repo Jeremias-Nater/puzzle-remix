@@ -2,6 +2,7 @@
 import {play, now, tone, buzz, calm, isDE} from './kit.js';
 import {NEED, hard, parse, begin, copy, place, settle, dealFitting, isFree, isOpen, bees, left, won, full, run, top, face} from './rules.js';
 import {LEVELS} from './levels.js';
+import {LEVELS as TOUGH} from './challenge.js';
 
 /* ---------- pictures ---------- */
 const COLORS = [['#f0424c', '#b01f34'], ['#2e8df2', '#1759ae'], ['#16994a', '#0b6630'], ['#9152e6', '#5c2aa6'], ['#ff86c6', '#cc4c93'], ['#c4f03c', '#83ad12'], ['#1cc8c8', '#0d8489'], ['#41476f', '#23274a']];
@@ -24,7 +25,7 @@ const ICON = {
 
 /* ---------- the kit ---------- */
 const kit = play({
-  id: 'hexa', name: {en: 'Hexa Hive', de: 'Hexa Hive'}, levels: LEVELS.length, hard, start, resize,
+  id: 'hexa', name: {en: 'Hexa Hive', de: 'Hexa Hive'}, levels: LEVELS.length, challenge: TOUGH.length, hard, start, resize,
   powers: [
     {id: 'fresh', name: {en: 'Three stacks that fit', de: 'Drei passende Stapel'}, icon: ICON.fresh, price: 15},
     {id: 'move', name: {en: 'Move a stack', de: 'Stapel versetzen'}, icon: ICON.move, price: 25},
@@ -53,8 +54,8 @@ let mode = '', taken = -1, answer = null; // a power-up that waits for a stack; 
 let held = -1, drag = null; // the chosen stack of the tray; where the finger is
 let bits = [], fliers = [], words = [], back = null, chain = 0, clears = 0, chips = [];
 const paint = c => COLORS[(c.charCodeAt(0) - 97 + lv * 3) % 8]; // other colours in every level
-function start(l) {
-  lv = l; L = parse(LEVELS[l]); s = begin(L); look = copy(s); moves = 0; over = false; todo = []; act = null; mode = ''; taken = -1; answer = null; drop(); bits = []; fliers = []; words = []; back = null; trayT = now();
+function start(l, challenge) {
+  lv = l; tips = challenge ? TIPS_TOUGH : TIPS; L = parse((challenge ? TOUGH : LEVELS)[l]); s = begin(L); look = copy(s); moves = 0; over = false; todo = []; act = null; mode = ''; taken = -1; answer = null; drop(); bits = []; fliers = []; words = []; back = null; trayT = now();
   kit.slot.innerHTML = '<div id="goals"></div>'; const box = kit.slot.firstChild;
   chips = [...Object.keys(L.goals).map(k => [k, k === 'n' ? dropIcon : k === 'z' ? svg(FLOWER) : tileIcon(paint(k))]), ...(bees(s) ? [['bee', svg(BEE)]] : [])].map(([k, icon]) => { const e = document.createElement('div'); e.innerHTML = icon + (k === 'n' ? '<i><u></u><b></b></i>' : '<b></b>'); box.append(e); return {k, e, n: -1} });
   goals(); teach();
@@ -67,20 +68,24 @@ function goals() {
     c.n = n; if (c.k === 'n') { const all = L.goals.n; c.e.querySelector('u').style.width = 100 * (1 - n / all) + '%'; c.e.querySelector('b').textContent = Math.min(all, look.cleared) + '/' + all } else if (n) c.e.lastChild.textContent = n; else { c.e.lastChild.remove(); c.e.insertAdjacentHTML('beforeend', done) }
   }
 }
-const TEACH = {
+const TIPS = {
   0: () => !moves ? held < 0 ? {en: 'Drag a stack onto the comb.', de: 'Zieh einen Stapel auf die Wabe.'} : {en: 'Put it on a free cell.', de: 'Setz ihn auf ein freies Feld.'} : {en: 'Put equal colours side by side. Ten of a colour turn into honey.', de: 'Setz gleiche Farben nebeneinander. Zehn einer Farbe werden zu Honig.'},
   1: () => !moves && {en: 'Collect as much honey as shown at the top.', de: 'Sammle so viel Honig, wie oben steht.'},
   2: () => !moves && {en: 'Only the colour on top counts.', de: 'Nur die oberste Farbe zählt.'},
   3: () => !moves && {en: 'Clear ten next to the bee to set it free.', de: 'Räume zehn neben der Biene ab, dann ist sie frei.'},
   5: () => !moves && {en: 'Here you need these two colours.', de: 'Hier brauchst du diese zwei Farben.'},
 };
-const first = c => LEVELS.findIndex(x => x.split('|')[4].includes(c)), LOCKED = first('L'), THICK = first('2');
-TEACH[first('f')] = () => !moves && {en: 'Every clear next to a flower gives pollen.', de: 'Jedes Abräumen neben einer Blume gibt Blütenstaub.'};
-TEACH[first('w')] = () => !moves && {en: 'Clear ten next to a sealed stack to open it.', de: 'Räume zehn neben einem versiegelten Stapel ab, dann geht er auf.'};
-TEACH[LOCKED] = () => !moves && {en: 'The closed cell opens after that much honey.', de: 'Das geschlossene Feld geht nach so viel Honig auf.'};
-TEACH[THICK] = () => !moves && {en: 'Thick wax needs two clears next to it.', de: 'Dickes Wachs braucht zweimal Abräumen daneben.'};
+// the first level with something new says what it is; the challenge levels have their own
+const NEWS = {
+  f: {en: 'Every clear next to a flower gives pollen.', de: 'Jedes Abräumen neben einer Blume gibt Blütenstaub.'},
+  w: {en: 'Clear ten next to a sealed stack to open it.', de: 'Räume zehn neben einem versiegelten Stapel ab, dann geht er auf.'},
+  L: {en: 'The closed cell opens after that much honey.', de: 'Das geschlossene Feld geht nach so viel Honig auf.'},
+  2: {en: 'Thick wax needs two clears next to it.', de: 'Dickes Wachs braucht zweimal Abräumen daneben.'},
+};
+const news = levels => Object.fromEntries(Object.entries(NEWS).map(([c, text]) => [levels.findIndex(x => x.split('|')[4].includes(c)), () => !moves && text]));
+const TIPS_TOUGH = news(TOUGH); Object.assign(TIPS, news(LEVELS)); let tips = TIPS;
 let taught = '';
-function teach() { const t = !over && TEACH[lv]?.() || '', key = t.en || ''; if (key !== taught || !moves) { taught = key; kit.hint(t); layout() } dirty() } // the hint takes room
+function teach() { const t = !over && tips[lv]?.() || '', key = t.en || ''; if (key !== taught || !moves) { taught = key; kit.hint(t); layout() } dirty() } // the hint takes room
 new ResizeObserver(() => { layout(); dirty() }).observe(document.getElementById('bottom')); // so do the kit's own messages
 function drop() { held = -1; drag = null }
 
@@ -268,7 +273,7 @@ function frame() {
     drawStack(s.tray[held], drag.sx, drag.sy);
   }
   if (back) { const d = (n - back.t) / 220, [x, y] = slots[back.k], e = 1 - (1 - Math.min(1, d)) ** 3; drawStack(s.tray[back.k], back.x + (x - back.x) * e, back.y + (y - back.y) * e); if (d >= 1) back = null; more = true }
-  if (!lv && !moves && held < 0 && !over && hand.complete) { // shows how in the first level
+  if (tips === TIPS && !lv && !moves && held < 0 && !over && hand.complete) { // shows how in the first level
     const d = calm ? 1 : n % 2000 / 2000, e = ease((d - .15) / .55), [x0, y0] = slots[1], [x1, y1] = spots[3], x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e; g.globalAlpha = Math.min(1, d * 8, (1 - d) * 8 + (calm ? 1 : 0)); g.drawImage(hand, x - R * .35, y - R * .1, R * 1.5, R * 1.5); g.globalAlpha = 1; if (!calm) more = true;
   }
   // drops, crumbs and bees
