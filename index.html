@@ -29,7 +29,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 #home{position:fixed;inset:0;z-index:4;padding:calc(var(--t) + 12px) calc(var(--r) + 16px) calc(var(--b) + 16px) calc(var(--l) + 16px);display:flex;flex-direction:column}#home:not(.city){background:var(--sky)}#home>*{width:min(528px,100%);margin-inline:auto}
 .bar{display:flex;align-items:center;gap:8px;flex:none}
 .bar button{width:46px;height:46px;border-radius:14px;background:var(--glass);color:var(--on);display:grid;place-items:center}
-.coins{margin-left:auto;display:flex;align-items:center;gap:7px;height:46px;padding:0 16px 0 9px;border-radius:14px;background:var(--glass);color:var(--on);font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+.coins{flex:none;margin-left:auto;display:flex;align-items:center;gap:7px;height:46px;padding:0 16px 0 9px;border-radius:14px;background:var(--glass);color:var(--on);font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
 .coins svg,.fly svg{width:28px;height:28px;display:block}.coins.hit b{animation:hit .25s}@keyframes hit{40%{transform:scale(1.25)}}.coins b{display:block;font-weight:600}
 .coins{position:relative}#gain{position:absolute;top:calc(100% + 100px);right:0;display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:14px;background:var(--glass);white-space:nowrap;font-size:24px;line-height:1.2;opacity:0;pointer-events:none;transform-origin:100% 0}#gain i{padding:2px 8px;border-radius:9px;background:#7a3fd0;color:#fff;font-style:normal;font-size:18px;font-weight:700}#gain i.h2{background:#d2304a}
 .fly{position:fixed;left:0;top:0;z-index:8;pointer-events:none}
@@ -67,7 +67,7 @@ body:has(#stage iframe.moving) #stage iframe{pointer-events:none}#wipe{position:
 <div id="stage" hidden></div>
 <main id="home">
   <div id="hands"></div>
-  <div class="bar"><button id="b-snd"></button><button id="b-vib" hidden></button><button id="b-inst" hidden></button><div class="coins"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e39a12"/><circle cx="12" cy="11.300" r="10" fill="#ffd23f"/><circle cx="12" cy="11.300" r="7" fill="none" stroke="#e39a12" stroke-width="1.600"/><path d="M12 7.200l1.300 2.700 2.900.4-2.100 2 .5 2.900-2.600-1.400-2.600 1.400.5-2.900-2.100-2 2.900-.4z" fill="#e39a12"/></svg><b></b><div id="gain" role="status"></div></div></div>
+  <div class="bar"><button id="b-snd"></button><button id="b-vib" hidden></button><button id="b-share"></button><button id="b-inst" hidden></button><div class="coins"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e39a12"/><circle cx="12" cy="11.300" r="10" fill="#ffd23f"/><circle cx="12" cy="11.300" r="7" fill="none" stroke="#e39a12" stroke-width="1.600"/><path d="M12 7.200l1.300 2.700 2.900.4-2.100 2 .5 2.900-2.600-1.400-2.600 1.400.5-2.900-2.100-2 2.900-.4z" fill="#e39a12"/></svg><b></b><div id="gain" role="status"></div></div></div>
   <h1 id="title">Puzzle Remix</h1>
   <div class="folk" id="folk"><b></b><span></span><i id="t-rooms"></i><div id="t-shops"></div></div>
   <div id="next"><div id="choice" hidden><button id="once"></button><button id="less"></button><button id="calm2"></button></div><div id="alt"><button id="other"><img alt=""><span></span></button><button id="swap"></button></div><div id="more"><button id="play" class="big"><img alt=""><span><b></b><small></small></span></button><button id="calm" hidden></button></div></div>

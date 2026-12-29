@@ -93,7 +93,10 @@ async function menu(city, part) {
   const visible = () => p.isVisible('#home'), menuTap = async s => { await wait(400); await p.tap(s) };
   let c, n;
   if (part === 1) {
-  await visit(); await shot('first'); await choose('two'); f = await frame(); assert.equal((await st()).current, 'two');
+  await visit(); await shot('first');
+  // sharing always gives the players' address, also from dev
+  await p.evaluate(() => Object.defineProperty(navigator, 'share', {configurable: true, value: async d => { self.shared = d }})); await p.tap('#b-share'); assert.equal(await p.evaluate(() => self.shared?.url), 'https://puzzle-remix.nater-web.ch/');
+  await choose('two'); f = await frame(); assert.equal((await st()).current, 'two');
   // a power-up, the win, and more of the same
   await f.tap('#powers [data-p]'); await wait(100); assert.equal(await coins(), 50); await win(); assert.equal(await coins(), 50, 'without a shop a win pays nothing'); await shot('won'); 
   let offered = ''; for (let i = 0; i < 3; i++) { const o = await p.getAttribute('#other', 'data-id'); assert(o !== 'two' && o !== offered, 'the other game changes'); offered = o; assert.equal(await p.textContent('#play b'), 'Nächstes Level'); await same(); assert.equal((await st()).current, 'two'); await win() } const asked = await st(); assert(asked.current !== 'two' && asked.number === 4); await p.evaluate(() => localStorage['remix-purse'] = 500); await p.reload(); await visit(); await next();
