@@ -178,11 +178,12 @@ kit.canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== d
 for (const n of ['pointerup', 'pointercancel']) kit.canvas.addEventListener(n, e => { if (drag && e.pointerId === drag.id) { if (drag.again) picked = -1; drag = null; wake() } });
 
 /* ---------- drawing ---------- */
+let sized = '', drawn = ''; // what the canvas and the background were made for
 function layout() {
-  if (!gl) return; K = Math.min(3, devicePixelRatio || 1); gl.size(innerWidth, innerHeight, K); if (gl.lost && sheet) gl.sheet(sheet); if (!s) return; const a = kit.area(), side = innerHeight <= 520 && innerWidth >= 600;
+  if (!gl) return; const k = Math.min(3, devicePixelRatio || 1), size = [innerWidth, innerHeight, k].join(), lost = gl.lost; if (size !== sized) { sized = size; K = k; gl.size(innerWidth, innerHeight, K) } if (lost) { drawn = ''; if (sheet) gl.sheet(sheet) } if (!s) return; const a = kit.area(), side = innerHeight <= 520 && innerWidth >= 600;
   if (side) { const l = document.getElementById('goals').getBoundingClientRect().right + 12, r = Math.min(...['powers', 'k-level', 'k-hint'].map(n => document.getElementById(n).getBoundingClientRect()).filter(q => q.width).map(q => q.left)) - 12; Object.assign(a, {x: l, y: 5, w: Math.max(120, r - l), h: innerHeight - 10}) }
   if (!side) { const h = document.getElementById('k-hint').getBoundingClientRect().height, less = a.h + (h ? h + 10 : 0) - 78; if (less < a.h && less / (s.H + .24) >= (a.w + 2) / (s.W + .24)) a.h = less } // room for a hint, so that the board stays where it is when one comes or goes
-  U = Math.min((a.w + 2) / (s.W + .24), a.h / (s.H + .24), 76); X = a.x + (a.w - U * s.W) / 2; Y = a.y + (a.h - U * s.H) / 2; gl.back(scenery()); wake();
+  U = Math.min((a.w + 2) / (s.W + .24), a.h / (s.H + .24), 76); X = a.x + (a.w - U * s.W) / 2; Y = a.y + (a.h - U * s.H) / 2; const now_ = [size, U, X, Y, s.W, world[0], s.hole.join('')].join(); if (now_ !== drawn) { drawn = now_; gl.back(scenery()) } wake(); // the background is only made again when something about it is different
 }
 function outline(q, r) { // around all places, with round corners outside and inside
   const {W, H} = s, on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !s.hole[y * W + x], edge = new Map(), add = (a, b, c, d) => { const k = a + ',' + b; (edge.get(k) || edge.set(k, []).get(k)).push([c, d]) };

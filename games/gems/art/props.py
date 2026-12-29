@@ -69,18 +69,12 @@ def rock3():
     rock(23, c='#544c50'); g = gold('#e8a02a', .25)
     for a in (pi / 4, -pi / 4): b = slab([(x * 1.28, y * .15) for x, y in ((-1, 1), (1, 1), (1, -1), (-1, -1))], .1, g, .62, .04); b.rotation_euler = (0, 0, a)
     ball(.27, (0, 0, .74), gold('#ffd766', .12), (1, 1, .6)); jewel(.15, (0, 0, .9), '#ff3b5c')
-def frost(n, op):
-    m = mat('ice', '#c4ecff', .06, trans=1, ior=1.18, coat=1, glow='#8fdcff', glows=.10); slab(square(1.0, .24), .5, m, -.1, .13)
-    w = mat('rime', '#f4fcff', .35, glow='#dff6ff', glows=.35); random.seed(n)
-    for q in range(4):
-        x, y = [(1, 1), (1, -1), (-1, -1), (-1, 1)][q]
-        for i in range(5 if n == 2 else 3): ball(random.uniform(.12, .22), (x * random.uniform(.66, .84), y * random.uniform(.66, .84), .34), w, (1, 1, .5), 3, .3, i + q * 7)
-    if n == 2:
-        for a, L in ((.6, .9), (-.7, .85), (2.2, .75), (-2.3, .8)): k = slab([(-.05, 0), (.0, L), (.05, 0)], .05, w, .4, .012); k.rotation_euler = (0, 0, a)
+def frost(n):  # a block of ice; the frost on it comes in develop
+    m = mat('ice', '#c4ecff', .06, trans=1, ior=1.18, coat=1, glow='#8fdcff', glows=.10); slab(square(1.02, .26), .5, m, -.1, .17)
 @prop
-def ice1(): frost(1, .2)
+def ice1(): frost(1)
 @prop
-def ice2(): frost(2, .4)
+def ice2(): frost(2)
 def tile(c, cracked):
     m = mat('slab', c, .38, coat=.5, bump=(4, .25)); slab(square(1.0, .2), .3, m, -.2, .1); slab(square(.72, .16), .05, mat('in', c, .45, coat=.3, bump=(7, .3)), .1, .03)
     if not cracked: torus(.4, .055, gold('#ffcf5a', .2), (0, 0, .17)); [slab(o, .06, gold('#ffcf5a', .2), .15, .02) for o in ([(0, .3), (.09, .09), (.3, 0), (.09, -.09), (0, -.3), (-.09, -.09), (-.3, 0), (-.09, .09)],)]
