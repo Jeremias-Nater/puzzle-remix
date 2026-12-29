@@ -7,13 +7,14 @@
 // PAR: the seconds the test player then needs. The time limits are based on it.
 import {writeFileSync} from 'node:fs';
 import {runAll} from './run.mjs';
-import {COUNT,WORLDS,info,rank} from '../js/levels.js';
+import {ALL,WORLDS,info,rank} from '../js/levels.js';
 import * as old from '../js/par.js';
 export const range=n=>n<4?[17,32]:n<10?[23,48]:[30,72];
 export const FASTEST=n=>n<4?13:n<10?16:20; // not even a quick player should be done sooner
 if(process.argv[1]===new URL(import.meta.url).pathname){
-  const fix=process.argv.includes('--fix'),only=process.argv.slice(2).filter(a=>a!=='--fix'),list0=Array.from({length:COUNT},(_,i)=>i).filter(n=>!only.length||only.includes(String(n+1))||only.includes(WORLDS[info(n).world].id));
-  const PAR=Array.from({length:COUNT},(_,i)=>old.PAR[i]||0),SIZE=Array.from({length:COUNT},(_,i)=>old.SIZE[i]||10);if(!fix)for(const n of list0)SIZE[n]=10;const SLOW=Object.fromEntries(Object.entries(old.SLOW||{}).filter(([n])=>!list0.includes(+n))),out=()=>writeFileSync(new URL('../js/par.js',import.meta.url),`// made by tools/make-par.mjs\nexport const PAR=[${PAR}],\nSIZE=[${SIZE}],\nSLOW=${JSON.stringify(SLOW).replace(/"/g,'')},\nHARD=${JSON.stringify(old.HARD||{}).replace(/"/g,'')};\n`);
+  const fix=process.argv.includes('--fix'),only=process.argv.slice(2).filter(a=>a!=='--fix'),list0=Array.from({length:ALL},(_,i)=>i).filter(n=>!only.length||only.includes(String(n+1))||only.includes(WORLDS[info(n).world].id));
+  const PAR=Array.from({length:ALL},(_,i)=>old.PAR[i]||0),SIZE=Array.from({length:ALL},(_,i)=>old.SIZE[i]||10);if(!fix)for(const n of list0)SIZE[n]=10;const SLOW=Object.fromEntries(Object.entries(old.SLOW||{}).filter(([n])=>!list0.includes(+n))),out=()=>writeFileSync(new URL('../js/par.js',import.meta.url),`// made by tools/make-par.mjs\nexport const PAR=[${PAR}],\nSIZE=[${SIZE}],\nSLOW=${JSON.stringify(SLOW).replace(/"/g,'')},\nHARD=${JSON.stringify(old.HARD||{}).replace(/"/g,'')},
+TOUGH=[${old.TOUGH||[]}];\n`);
   let list=list0;out();
   for(let round=0;round<12&&list.length;round++){
     const again=[],quick=Object.fromEntries((await runAll(false,'fast',list)).map(x=>[x.n,x.t]));

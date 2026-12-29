@@ -1,1 +1,1 @@
-{"id": "munch", "name": {"en": "Gummy Munch", "de": "Gummi Mampf"}, "color": "#3573d6", "cover": "cover.svg", "room": "room.js", "offline": ["levels.txt"]}
+{"id": "munch", "name": {"en": "Gummy Munch", "de": "Gummi Mampf"}, "color": "#3573d6", "cover": "cover.svg", "room": "room.js", "offline": ["levels.txt", "challenge.txt"]}

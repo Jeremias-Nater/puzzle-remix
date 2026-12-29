@@ -1,13 +1,14 @@
-// 1000 levels, each worked out from its number alone. The same number always gives the same level.
+// 2000 levels, each worked out from its number alone. The same number always gives the same level.
 import {KIND,KINDS,height} from './things.js';
-import {PAR,SIZE,SLOW,HARD} from './par.js';
-export const COUNT=1000;
+import {PAR,SIZE,SLOW,HARD,TOUGH} from './par.js';
+// After the normal levels come the challenge levels, a set of its own: number COUNT is the first of them. ALL is both together
+export const COUNT=2000,CHALLENGE=1000,ALL=COUNT+CHALLENGE;
 // How hard a level is, the same rule as in all games of Puzzle Remix: 0 normal, 1 hard, 2 super hard. n counts from 0.
-export const rank=n=>n<15||n%10<9?0:n%50===49?2:1;
+export const rank=n=>n>=COUNT?n%10===9?2:1:n<15||n%10<9?0:n%50===49?2:1;
 // The share of attentive players who should win hard and super hard levels at the first try. Only the time limit depends on it,
 // and js/par.js holds the times for 10 % to 90 %, so other shares need no new measuring.
-export const SHARE=[1,.5,.33];
-const limitAt=(times,p)=>{const i=Math.max(0,Math.min(8,p*10-1)),k=Math.min(7,i|0);return Math.ceil(times[k]+(times[k+1]-times[k])*(i-k))};
+export const SHARE=[1,.5,.36];
+export const limitAt=(times,p)=>{const i=Math.max(0,Math.min(8,p*10-1)),k=Math.min(7,i|0);return Math.ceil(times[k]+(times[k+1]-times[k])*(i-k))};
 
 export const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const mix=(a,b)=>rng(Math.imul(a+1,7919)^Math.imul(b+7,104729));
@@ -61,14 +62,24 @@ export const WORLDS=[
   {id:'Laboratory',g:[8,'#dfeaf3','#c3d5e4','#5c7a99'],t:['pill bolt button','coin marble pebble','battery lightbulb syringe','flask testtube gear mug','microscope globe book laptop','stool monitor robot','telescope washer desk','ufo rocket van','observatory hospital']},
   {id:'Party',g:[5,'#4a3a86','#423378','#241b4d'],t:['sprinkle button crumb','candy coin cherry','cupcake cookie lollipop','partyhat streamer popcorn','balloon bubbly gift','discoball speaker guitar','firework djdesk table','stage bus stall','giantcake wheel']},
   {id:'Polar sea',g:[0,'#e4f4fb','#cbe7f5','#4a93bd'],t:['flake pea bolt','icecube shell pebble','fish starfish egg','mitten beanie lantern','penguin seal barrel','walrus polarbear rocks','narwhal snowmobile snowpine','igloo sleigh hut','iceberg icebreaker whale']},
+  // these worlds start at level 1001
+  {id:'Trattoria',g:[2,'#f3f7ec','#a9cf9b','#a8563c'],t:['seed crumb bean','olive walnut hazelnut','farfalle tomato mushroom egg','cheese pepper salami mug','pizza pot pan baguette','stool chair cat','scooter pizzaoven table','gondola stall van','colosseum leaningtower']},
+  {id:'Fiesta',g:[8,'#ffd98a','#ffc65c','#d8623f'],t:['bean seed sprinkle','peanut candy cherry','chili avocado lemon','maraca taco pineapple gift','sombrero bongo guitar','cactus pinata parasol','llama stall tent','cantina hut','pyramid castle']},
+  {id:'Game table',g:[3,'#8a5a44','#7d503c','#3f6b52'],t:['bolt button pill','dice marble coin','domino jigsaw candy','pawn cube spintop gem','chessknight chessrook teddy','chessboard robot stool','pinball arcade table','sofa car','castle bluehouse']},
+  {id:'Above the clouds',g:[0,'#bfe4fb','#a5d6f6','#7fb4e6'],t:['flake seed sprinkle','feather berry button','paperplane butterfly apple','star bee owl','kite balloon parrot','cloud parachute teddy','hotairballoon ufo tent','blimp heli','rainbow plane moon']},
+  {id:'Ancient Egypt',g:[1,'#ecd3a0','#dfbf83','#b98a4e'],t:['seed ant bean','coin gem pebble','scarab ankh key','amphora lantern pot','mummy cat chest','sarcophagus palm rocks','camel obelisk tent','sphinx hut','pyramid temple']},
+  {id:'Viking village',g:[4,'#8ab87a','#7dac6e','#4f7f9a'],t:['ant seed pea','acorn berry coin','rune fish mushroom','axe mug lantern bucket','vikinghelmet shield barrel','viking campfire rocks','cow pine boat','longship longhouse','mountain castle']},
+  {id:'Outback',g:[5,'#e8a468','#dc9254','#b5633a'],t:['ant seed bean','pebble acorn bone','boomerang egg lemon','cockatoo frog snail hotdog','koala platypus bush','kangaroo rocks campfire','acacia camper tractor','hut stall','operahouse mountain']},
+  {id:'Living room',g:[3,'#d9b48c','#cfa77c','#7f9aa8'],t:['crumb button pea','coin key candy','remote candle apple','alarmclock vase book mug','cushion fishbowl teddy','vacuum plant lamp stool','armchair tv fridge','fireplace sofa bed','bluehouse gingerhouse']},
+  {id:'London',g:[7,'#a9c48f','#6a7280','#8f9db0'],t:['bolt crumb button','coin key candy','teacup cookie bowlerhat','teapot book mug suitcase','umbrella dog mailbox','guard bench lamp','phonebooth taxi car','doubledecker house church','towerbridge clocktower castle']},
 ].map(w=>({...w,t:w.t.map(s=>s.split(' '))}));
 
 export const LAYOUTS=['scatter','rings','spiral','rows','grid','clusters','star','heart','waves','spokes','checker','streets','flower','smiley','squares','zigzag'];
-const LOOKALIKE=['tower tower2 tower3 controltower clocktower hospital','house bluehouse hut barn church','tree appletree','pine snowpine xmas','apple greenapple tomato cherry','orange lemon','car taxi police','van bus ambulance stall','cookie coin','bean pea seed crumb rice','pebble marble shell','hazelnut acorn walnut peanut','berry cherry','cake giantcake cupcake','crate barrel chest','bolt nail','castle temple','mountain volcano','ant ladybird','button sprinkle candy','boat ship','watermelon pumpkin','bucket mug pot','lightbulb balloon','bone match needle brush','hamster cat','kennel hut','camper foodtruck van stall','fishbowl icecube','goldfish fish','seal walrus','dinerstool stool','thermos bubbly','marshmallow icecube','easel frame','telescope microscope','ball yarn','table desk'].map(l=>l.split(' '));
+const LOOKALIKE=['tower tower2 tower3 controltower clocktower hospital','house bluehouse hut barn church','tree appletree','pine snowpine xmas','apple greenapple tomato cherry','orange lemon','car taxi police','van bus ambulance stall','cookie coin','bean pea seed crumb rice','pebble marble shell','hazelnut acorn walnut peanut','berry cherry','cake giantcake cupcake','crate barrel chest','bolt nail','castle temple','mountain volcano','ant ladybird','button sprinkle candy','boat ship','watermelon pumpkin','bucket mug pot','lightbulb balloon','bone match needle brush','hamster cat','kennel hut','camper foodtruck van stall','fishbowl icecube','goldfish fish','seal walrus','dinerstool stool','thermos bubbly','marshmallow icecube','easel frame','telescope microscope','ball yarn','table desk','vikinghelmet knighthelmet','teapot pot','teacup mug','chessknight chessrook','pyramid obelisk','camel llama','doubledecker bus','armchair sofa','leaningtower tower','pizzaoven oven','hotairballoon balloon parachute','cockatoo parrot','bongo drum','pepper lemon','longship boat gondola','scarab ladybird','candle lantern','phonebooth mailbox','pawn chessrook','bowlerhat piratehat','longhouse hut'].map(l=>l.split(' '));
 // layouts that came later, see LATER: pictures and patches to look around in
-const MORE=['patches','moon','fish','butterfly','fir','cat','hourglass','maze'];
+const MORE=['patches','moon','fish','butterfly','fir','cat','hourglass','maze','sun','house','mushroom','snowflake'],EARLY=8; // up to level 1000 only the first ones turn up
 export const TWISTS=['','lively','bombs','shy','party','stacks','night'];
-const MOVERS=new Set('hamster rabbit seal walrus polarbear narwhal gingerman camper foodtruck snowmobile carriage ant ladybird duck crab chicken cat dog sheep pig cow penguin frog bee ghost robot astronaut car taxi police van bus tractor boat ufo sleigh dino elephant fish jelly octopus turtle shark digger mixer skateboard luckycat raptor stego longneck mammoth owl unicorn dragon parrot wagon locomotive wheelchair ambulance snail caterpillar butterfly monkey zebra lion hippo giraffe pirateship'.split(' '));
+const MOVERS=new Set('scooter llama camel mummy viking guard cockatoo koala platypus kangaroo scarab doubledecker cloud kite blimp hamster rabbit seal walrus polarbear narwhal gingerman camper foodtruck snowmobile carriage ant ladybird duck crab chicken cat dog sheep pig cow penguin frog bee ghost robot astronaut car taxi police van bus tractor boat ufo sleigh dino elephant fish jelly octopus turtle shark digger mixer skateboard luckycat raptor stego longneck mammoth owl unicorn dragon parrot wagon locomotive wheelchair ambulance snail caterpillar butterfly monkey zebra lion hippo giraffe pirateship'.split(' '));
 
 // a place in the unit disc and the group it belongs to; things of one group look alike
 // a spot inside a shape: tries until inside(x, z) says which part of the shape it is (0 is outside)
@@ -81,6 +92,10 @@ const spot={
   fir:r=>fill(r,(x,z)=>{const u=Math.abs(x);if(z>.72)return u<.13?1:0;const k=(z+1)/.58|0,t=(z+1)/.58-k;return u<.12+k*.12+t*(.32+k*.1)?2+k:0}),
   cat:r=>fill(r,(x,z)=>{const u=Math.abs(x);if(((u-.32)/.13)**2+((z-.05)/.16)**2<1)return 1;if(((u-.32)/.2)**2+((z-.05)/.24)**2<1)return 0;if((x/.8)**2+((z-.2)/.72)**2<1)return u<.12&&Math.abs(z-.4)<.08?3:2;return z<-.1&&z>-1&&Math.abs(u-.55)<(z+1)*.36?3:0}),
   hourglass:r=>fill(r,(x,z)=>Math.abs(z)>.88?1:Math.abs(x)<.06+Math.abs(z)*.8?z<0?2:3:0),
+  sun:(r,p)=>fill(r,(x,z)=>{const d=Math.hypot(x,z),a=(Math.atan2(z,x)+p.a+9.42)*8/6.283%1;return d<.45?1+(d*5|0)%2:d>.56&&d<1&&Math.abs(a-.5)<.34-d*.2?3:0}),
+  house:r=>fill(r,(x,z)=>{const u=Math.abs(x);if(z<-.1)return u<(z+1)*.95?1:0;if(u>.72)return 0;if(u<.17&&z>.35||Math.abs(u-.44)<.14&&Math.abs(z-.2)<.14)return 0;return 2+(z>.45?1:0)}),
+  mushroom:r=>fill(r,(x,z)=>{if((x/.95)**2+((z+.1)/.8)**2<1&&z<0){for(const [a,b,c] of [[0,-.55,.17],[-.5,-.28,.13],[.5,-.28,.13]])if(Math.hypot(x-a,z-b)<c)return 2;return 1}return Math.abs(x)<.26+z*.1&&z>.06&&z<.95?3:0}),
+  snowflake:(r,p)=>fill(r,(x,z)=>{const d=Math.hypot(x,z);if(d>1)return 0;const a=((Math.atan2(z,x)+p.a+12.566)%1.0472)-.5236,u=d*Math.cos(a),v=Math.abs(d*Math.sin(a));return v<.075?1:v<.32&&(Math.abs(u-.45-v*.6)<.06||Math.abs(u-.7-v*.6)<.055)?2:0}),
   maze:(r,p)=>fill(r,(x,z)=>{const d=Math.hypot(x,z)*(p.n+1),k=d|0,a=Math.atan2(z,x)+k*2.4+p.a;return d<p.n+1&&k&&d-k<.5&&Math.cos(a)<.9?k:0}), // round walls with gaps
   scatter:r=>{const a=r()*6.283,d=Math.sqrt(r());return[Math.cos(a)*d,Math.sin(a)*d,r()*9|0]},
   rings:(r,p)=>{const k=1+(r()*r()**.0*p.n|0),d=k/p.n,a=(r()*k*9|0)/(k*9)*6.283+p.a;return[Math.cos(a)*d,Math.sin(a)*d,k]},
@@ -102,19 +117,28 @@ const spot={
 
 // which world, layout, goal, twist and numbers a level gets: planned once for all levels, so that neighbours never look alike
 let plan=null;
+const NEW=9; // how many worlds start at level 1001
 const FIRST=26; // the worlds of the first version; the dealing must stay as it was
 // Later additions replace the plan of single levels from 61 on, so all other levels stay as they are.
 const later=(n,p)=>{
+  if(n>=1000)return;
   if(n>=60&&n%4===1)p.world=FIRST+((n-61)/4|0)%9;
-  if(n>=60&&n%4===3){const k=(n-63)/4|0;p.world=FIRST+9+k%9;p.layout=MORE[k%MORE.length]}
+  if(n>=60&&n%4===3){const k=(n-63)/4|0;p.world=FIRST+9+k%9;p.layout=MORE[k%EARLY]}
 };
 function planAll(){
   plan=[];const seen=new Set(),deal=(len,salt)=>{ // cards dealt from shuffled decks, no card twice in short order
     const out=[];for(let d=0;out.length<COUNT;d++){let a=shuffle(Array.from({length:len},(_,i)=>i),mix(d,salt));const tail=out.slice(-(len>>1));a=[...a.filter(c=>!tail.includes(c)),...a.filter(c=>tail.includes(c))];out.push(...a)}return out};
   const worlds=deal(FIRST,1),lays=deal(LAYOUTS.length,2);
+  // from level 1001 on all worlds and layouts there are, the newest ones a little more often
+  const all=[...LAYOUTS,...MORE],worlds2=deal(WORLDS.length+NEW,3).map(i=>i<WORLDS.length?i:i-NEW),lays2=deal(all.length,4);
+  for(let i=1;i<worlds2.length-1;i++)if(worlds2[i]===worlds2[i-1])[worlds2[i],worlds2[i+1]]=[worlds2[i+1],worlds2[i]];
+  const worlds3=deal(WORLDS.length,5),lays3=deal(all.length,6),early={}; // early: what the normal levels up to 20 have shown, for the first challenge levels
   const G=['list','boss','list','list','list','list','boss','list','list','list'],T=['','stacks','lively','night','bombs','','party','stacks','shy','','lively','night','stacks'];
-  for(let n=0;n<COUNT;n++)for(let k=0;;k++){
-    const r=mix(n,100+k),p={world:worlds[n],layout:LAYOUTS[lays[n]],goal:G[(n+(n/10|0)*3)%10],twist:T[(n*3+(n/13|0))%13]};
+  for(let n=0;n<ALL;n++)for(let k=0;;k++){
+    const r=mix(n,100+k),late=n>=1000,p={world:late?worlds2[n-1000]:worlds[n],layout:late?all[lays2[n-1000]]:LAYOUTS[lays[n]],goal:G[(n+(n/10|0)*3)%10],twist:T[(n*3+(n/13|0))%13]};
+    if(n>=COUNT){const c=n-COUNT;
+      if(c<30){early.w??=shuffle([...new Set(plan.slice(0,20).map(q=>q.world))],mix(1,7));early.l??=shuffle([...new Set(plan.slice(0,20).map(q=>q.layout))],mix(2,7));p.world=early.w[c%early.w.length];p.layout=early.l[c%early.l.length];if(!plan.slice(0,20).some(q=>q.twist===p.twist))p.twist=''}
+      else{p.world=worlds3[c];p.layout=all[lays3[c]]}}
     // the first levels introduce one thing at a time
     const first=[['Picnic','scatter','list'],['Kitchen','clusters','boss'],['Beach','rings','list'],['Town','streets','boss'],['Candy land','heart','list'],['Farm','rows','list'],['Space','spiral','list'],['Winter','flower','list']][n];
     if(first){p.world=WORLDS.findIndex(w=>w.id===first[0]);p.layout=first[1];p.goal=first[2];p.twist=''}
@@ -123,7 +147,7 @@ function planAll(){
     p.n=n<3?4:n<8?5:4+(r()*4|0);p.s=n<8||r()<.6?0:r()*(total-p.n+1)|0;
     // some levels grow in small steps, others in giant leaps; the whole journey stays below 45x
     const top=Math.min(2.7,Math.pow(45,1/(p.n-1)));p.f=n<4?1.9:Math.round((1.5+(top-1.5)*r())*20)/20;
-    p.eat=n<4?15:Math.round((112+r()*45+n/25)/p.n);p.fill=.2+r()*.13;p.wide=n<4?16:19+r()*4;p.round=r()<.35?1:r()<.5?.15:.5;p.slim=r()<.3?.72+r()*.2:1;p.drift=r()*.6;
+    p.eat=n<4?15:Math.round((112+r()*45+Math.min(n,1000)/25)/p.n);p.fill=.2+r()*.13;p.wide=n<4?16:19+r()*4;p.round=r()<.35?1:r()<.5?.15:.5;p.slim=r()<.3?.72+r()*.2:1;p.drift=r()*.6;
     p.kinds=[];for(let t=0;t<p.n;t++){const all=WORLDS[p.world].t[Math.min(8,p.s+t)],c=2+(r()*(all.length-1)|0);p.kinds.push(shuffle(all,r).slice(0,Math.min(c,all.length)))}
     const sig=[p.world,p.goal,p.layout,p.n,p.s,p.f,p.kinds.map(a=>[...a].sort()).join('/')].join();
     if(seen.has(sig))continue;seen.add(sig);p.sig=sig;plan.push(p);break;
@@ -172,10 +196,10 @@ export function build(n){
   // things that walk or drive
   const share=p.twist==='lively'||p.twist==='shy'?.9:.3,names=p.kinds.flat().filter(k=>MOVERS.has(k)).map(k=>KIND[k]);
   for(const o of items)if(!o.boss&&!o.on&&p.twist!=='stacks'&&names.includes(o.kind)&&r()<share)o.walk=(.5+r()*.7)*(p.twist==='shy'?1.4:1);
-  if(p.twist==='bombs')for(let k=1;k<N;k++)for(let i=0,c=0;i<60&&c<4+(n/250|0);i++){const [u,v]=spot.scatter(r),q=rad(k)*.85,x=C[k][0]+u*D[k],z=C[k][1]+v*D[k];if(inside(x,z,q)&&Math.hypot(x-start.x,z-start.z)>q*3+3&&free(x,z,q,1.05)){put({x,z,r:q,tier:k,kind:KIND.bomb,yaw:0,bomb:true});c++}}
+  if(p.twist==='bombs')for(let k=1;k<N;k++)for(let i=0,c=0;i<60&&c<4+(Math.min(n,999)/250|0);i++){const [u,v]=spot.scatter(r),q=rad(k)*.85,x=C[k][0]+u*D[k],z=C[k][1]+v*D[k];if(inside(x,z,q)&&Math.hypot(x-start.x,z-start.z)>q*3+3&&free(x,z,q,1.05)){put({x,z,r:q,tier:k,kind:KIND.bomb,yaw:0,bomb:true});c++}}
   const par=PAR[n]||60,slack=n<10?2.6:2.2-.3*Math.min(n,100)/100;
-  const hard=rank(n),easy=n>=20&&n%10===0;
-  return{n,...p,arena,start,items,need,goal,r0:.5,time:hard&&HARD[n]?limitAt(HARD[n],SHARE[hard]):Math.max(n<10?60:40,Math.ceil(par*slack*(easy?1.25:1)/5)*5+5,SLOW[n]||0),hard,seed:n};
+  const hard=rank(n),easy=n>=20&&n%10===0&&n<COUNT;
+  return{n,...p,arena,start,items,need,goal,r0:.5,time:TOUGH[n-COUNT]?TOUGH[n-COUNT]:hard&&HARD[n]?limitAt(HARD[n],SHARE[hard]):Math.max(n<10?60:40,Math.ceil(par*slack*(easy?1.25:1)/5)*5+5,SLOW[n]||0),hard,seed:n};
 }
 // distance to the edge of the ground (a rectangle with round corners), negative inside
 export function edge({hw,hh,c},x,z){const a=Math.abs(x)-hw+c,b=Math.abs(z)-hh+c;return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-c}

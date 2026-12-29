@@ -1,22 +1,22 @@
 // Gummy Munch: slide every gummy to the monster of its colour. Rules in rules.js, looks in draw.js.
 import {play, now, tone, buzz, calm} from './kit.js';
-import {COUNT, hard, OUT, SHAPES, size, parse, grid, fits, eater, eat, solved} from './rules.js';
+import {COUNT, CHALLENGE, NEW, LATE, hard, OUT, SHAPES, size, parse, grid, fits, eater, eat, solved} from './rules.js';
 import {COLORS, gummy, monster, wall} from './draw.js';
 
-let lines = null;
-const load = () => lines ||= fetch('levels.txt').then(r => { if (!r.ok) throw Error(r.status); return r.text() }).then(t => t.trim().split('\n')).catch(e => { lines = null; throw e });
-const HINTS = { // the level where something is new
+const files = {}; // the normal levels and the challenge levels
+const load = f => files[f] ||= fetch(f).then(r => { if (!r.ok) throw Error(r.status); return r.text() }).then(t => t.trim().split('\n')).catch(e => { files[f] = null; throw e });
+const HINTS = { // for the first two levels, and for the level where something is new
   0: {en: 'Slide the gummy to the monster of the same colour.', de: 'Schieb das Gummi zum Monster mit der gleichen Farbe.'}, 1: {en: 'Feed them all before the time is up.', de: 'Füttere alle, bevor die Zeit um ist.'},
-  10: {en: 'Arrows: this gummy slides only along them.', de: 'Pfeile: Dieses Gummi gleitet nur in diese Richtungen.'}, 22: {en: 'Frozen: it thaws after that many bites.', de: 'Gefroren: Es taut nach so vielen Bissen auf.'},
-  46: {en: 'Two layers: the outer one is eaten first.', de: 'Zwei Schichten: Die äussere wird zuerst gegessen.'}, 64: {en: 'Asleep: it wakes up after that many bites.', de: 'Es schläft: Nach so vielen Bissen wacht es auf.'},
-  84: {en: 'Nobody eats cookies. Push them out of the way.', de: 'Kekse mag niemand. Schieb sie aus dem Weg.'}};
+  way: {en: 'Arrows: this gummy slides only along them.', de: 'Pfeile: Dieses Gummi gleitet nur in diese Richtungen.'}, ice: {en: 'Frozen: it thaws after that many bites.', de: 'Gefroren: Es taut nach so vielen Bissen auf.'},
+  inner: {en: 'Two layers: the outer one is eaten first.', de: 'Zwei Schichten: Die äussere wird zuerst gegessen.'}, sleep: {en: 'Asleep: it wakes up after that many bites.', de: 'Es schläft: Nach so vielen Bissen wacht es auf.'},
+  cookie: {en: 'Nobody eats cookies. Push them out of the way.', de: 'Kekse mag niemand. Schieb sie aus dem Weg.'}};
 // new colours every 50 levels: background, panel, button, line, quiet text; rim of the tray, tray, cell; walls
 const LOOKS = [['#14284f', '#1f3a6e', '#2d5194', '#456cb3', '#b3c6ea', '#5b86d1', '#0d1b38', '#182c56', ['#6c95dd', '#3a5c9c', '#4c74bb']], ['#0d3f47', '#155863', '#1f7480', '#3892a0', '#a9d8dd', '#3fa9b5', '#082b31', '#114048', ['#5dbcc6', '#26747e', '#3c97a2']],
   ['#4a1a3a', '#662850', '#86396b', '#a8568b', '#e6bcd6', '#c765a0', '#300f26', '#481c39', ['#d885b6', '#85386a', '#b25f91']], ['#1d4029', '#2b5739', '#3b734c', '#58946a', '#bcdcc4', '#66ab7a', '#112a1a', '#1e3f2a', ['#86c497', '#3f7751', '#61a073']],
   ['#4b2a1c', '#653c2a', '#83513a', '#a97055', '#e6cbbc', '#c98b67', '#301a11', '#472b1f', ['#d9a584', '#895639', '#b57d5b']], ['#33246b', '#45338a', '#5a46ac', '#7a66cb', '#cfc6f2', '#8d78e3', '#211648', '#322465', ['#a898ee', '#5947a5', '#7f6cc9']]];
 let look = LOOKS[0];
 const kit = play({
-  id: 'munch', name: {en: 'Gummy Munch', de: 'Gummi Mampf'}, levels: COUNT, hard, start, resize, cancel, pause(on) { paused = on; last = now(); if (on) drop() },
+  id: 'munch', name: {en: 'Gummy Munch', de: 'Gummi Mampf'}, levels: COUNT, challenge: CHALLENGE, hard, start, resize, cancel, pause(on) { paused = on; last = now(); if (on) drop() },
   powers: [
     {id: 'ice', name: {en: 'Stop the clock for 30 seconds', de: 'Uhr 30 Sekunden anhalten'}, price: 25, icon: '<svg viewBox="0 0 40 40" fill="none" stroke="#8fdcff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v32M6 12l28 16M34 12L6 28M15 6l5 4 5-4M15 34l5-4 5 4M6 18l1-6-5-1M34 22l-1 6 5 1M34 18l-1-6 5-1M6 22l1 6-5 1"/></svg>'},
     {id: 'fork', name: {en: 'Eat any gummy', de: 'Ein Gummi wegessen'}, price: 40, icon: '<svg viewBox="0 0 40 40"><path d="M18 20L6 34" stroke="#c9d6ee" stroke-width="5" stroke-linecap="round"/><path d="M15 15l10 10c3 0 5-1 7-3l5-5M20 14l7-8M24 18l8-8" fill="none" stroke="#c9d6ee" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><rect x="21" y="3" width="15" height="15" rx="5" fill="#ff4a5c"/><path d="M25 7h5" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></svg>'},
@@ -31,21 +31,21 @@ const kit = play({
 kit.slot.innerHTML = '<div id="clock"><i></i><u style="left:45%"></u><u style="left:20%"></u><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b></b></div>';
 const box = kit.slot.firstChild;
 
-let c = null, s = null, lv = 0, U = 40, X = 0, Y = 0; // size of a cell and where the board starts
-let tries = 0, tried = -1; // lost in a row on the same level
+let c = null, s = null, lv = 0, second = false, U = 40, X = 0, Y = 0; // second: a challenge level; size of a cell and where the board starts
+let tries = 0, tried = ''; // lost in a row on the same level
 let revived = false; // went on after losing: one star at most
 let left = 0, frozen = 0, running = false, paused = false, last = now(), fork = null, drag = null, asked = 0;
 let view = [], faces = [], bites = [], crumbs = [], touched = false; // what is seen: gummies on their way to their place, monsters, gummies going down
 
-async function start(l) {
-  const own = ++asked; s = null; drag = null; fork = null; draw(); const all = await load(); if (own !== asked) return;
-  lv = l; s = parse(all[l]); if (tried !== l) { tried = l; tries = 0 } s.secs = Math.round(s.secs * (1 + .15 * Math.min(3, tries)) / 5) * 5; // a little more time after every lost try
+async function start(l, challenge) {
+  const own = ++asked; s = null; drag = null; fork = null; draw(); const all = await load(challenge ? 'challenge.txt' : 'levels.txt'); if (own !== asked) return;
+  lv = l; second = !!challenge; s = parse(all[l]); if (tried !== second + ':' + l) { tried = second + ':' + l; tries = 0 } s.secs = Math.round(s.secs * (1 + .15 * Math.min(3, tries)) / 5) * 5; // a little more time after every lost try
   left = s.secs; frozen = 0; running = touched = revived = false; bites = []; crumbs = [];
   const t = now(); view = s.gums.map((g, i) => ({x: g.x, y: g.y, pop: 0, pic: null, born: calm ? 0 : t + (g.x + g.y) * 28})); faces = s.mons.map(() => ({open: 0, bite: -1e9, blink: -1e9, party: 0}));
   look = LOOKS[(l / 50 | 0) % LOOKS.length]; ['bg', 'panel', 'btn', 'line', 'muted'].forEach((k, i) => document.documentElement.style.setProperty('--' + k, look[i]));
   box.style.visibility = s.secs ? '' : 'hidden'; clock(); tip(); resize();
 }
-const tip = () => kit.hint(HINTS[lv] || '');
+const tip = () => { const first = second ? LATE : NEW; kit.hint(!second && lv < 2 ? HINTS[lv] : HINTS[Object.keys(first).find(k => first[k] === lv && lv)] || '') };
 function cancel() { if (fork) { const f = fork; fork = null; tip(); f(false) } }
 function resize() {
   c = kit.fit2d(); if (!s) return; const a = kit.area(); if (innerHeight <= 520 && innerWidth >= 600) { const l = document.getElementById('k-home').getBoundingClientRect().right + 8; Object.assign(a, {x: l, y: 6, w: document.getElementById('powers').getBoundingClientRect().left - 8 - l, h: innerHeight - 12}) } // sideways
@@ -158,9 +158,9 @@ function draw() {
   });
   crumbs = crumbs.filter(b => t - b.t < 600); for (const b of crumbs) { live = true; if (t < b.t) continue; b.vy += 9 * dt; b.x += b.vx * dt; b.y += b.vy * dt; c.globalAlpha = 1 - Math.max(0, (t - b.t) / 600); c.fillStyle = b.c; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fill() } c.globalAlpha = 1;
   // the first level shows how it goes
-  if (!lv && !touched) { live = true; const g = s.gums[0], m = s.mons[0], [w, h] = size(g.shape), p = t % 2200 / 2200, q = calm ? .5 : Math.min(1, Math.max(0, (p - .2) / .55)), e = q * q * (3 - 2 * q), x = g.x + w / 2, y = g.y + h / 2; c.globalAlpha = p > .85 ? (1 - p) / .15 : Math.min(1, p / .1); c.fillStyle = '#ffffffe0'; c.strokeStyle = '#14284f'; c.lineWidth = .05; c.beginPath(); c.arc(x + (m.at + m.len / 2 - x) * e, y - y * e, .3, 0, 7); c.fill(); c.stroke(); c.globalAlpha = 1 }
+  if (!lv && !second && !touched) { live = true; const g = s.gums[0], m = s.mons[0], [w, h] = size(g.shape), p = t % 2200 / 2200, q = calm ? .5 : Math.min(1, Math.max(0, (p - .2) / .55)), e = q * q * (3 - 2 * q), x = g.x + w / 2, y = g.y + h / 2; c.globalAlpha = p > .85 ? (1 - p) / .15 : Math.min(1, p / .1); c.fillStyle = '#ffffffe0'; c.strokeStyle = '#14284f'; c.lineWidth = .05; c.beginPath(); c.arc(x + (m.at + m.len / 2 - x) * e, y - y * e, .3, 0, 7); c.fill(); c.stroke(); c.globalAlpha = 1 }
   c.restore(); if (live) wake();
 }
 if (!calm) setInterval(() => { if (s && !paused && faces.length) { faces[Math.random() * faces.length | 0].blink = now(); wake() } }, 1700);
 // for the tests: the level, and where on the screen the first cell of gummy i is when it lies at x, y
-self.test = {grip(i, x, y) { const q = SHAPES[s.gums[i].shape][0]; return [X + (x + q[0] + .5) * U, Y + (y + q[1] + .5) * U] }, ready: l => !!s && lv === l, state: () => s.gums.map(g => g.gone ? null : [g.x, g.y, g.color])};
+self.test = {grip(i, x, y) { const q = SHAPES[s.gums[i].shape][0]; return [X + (x + q[0] + .5) * U, Y + (y + q[1] + .5) * U] }, ready: (l, challenge = false) => !!s && lv === l && second === challenge, state: () => s.gums.map(g => g.gone ? null : [g.x, g.y, g.color])};
