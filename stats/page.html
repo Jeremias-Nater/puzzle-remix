@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Puzzle Remix dashboard</title><meta name="robots" content="noindex">
+<link rel="icon" href="https://puzzle-remix.nater-web.ch/favicon-32.png"><link rel="apple-touch-icon" href="https://puzzle-remix.nater-web.ch/apple-touch-icon.png"><link rel="manifest" href="app.webmanifest"><meta name="apple-mobile-web-app-title" content="Remix stats">
+<style>
+:root{color-scheme:light;--page:#f5f3f6;--card:#fff;--ink:#191919;--soft:#666;--line:#e4e0e6;--fill:#f0edf2;--one:#257de0;--two:#f47230;--bad:#dc3c3d;--hot:#c81e52}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#101010;--card:#191919;--ink:#efefef;--soft:#a3a3a3;--line:#333;--fill:#262626;--one:#338ced;--two:#e76624;--bad:#eb6263;--hot:#ff6d95}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}:focus-visible{outline:2px solid var(--one);outline-offset:2px}
+main{max-width:1160px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 48px;display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}h1{font-size:22px;margin:0 auto 0 0}h2{font-size:18px;margin:0}
+p{margin:0}.soft,small{color:var(--soft)}small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;background:var(--fill);border-radius:11px;padding:3px}.seg button{min-height:40px;padding:0 13px;border-radius:9px;white-space:nowrap}.seg [aria-pressed=true]{background:var(--card);font-weight:600;box-shadow:0 1px 3px #0003}
+@media(max-width:640px){.picks{display:grid;grid-template-columns:1fr 1fr}}select,input{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:var(--card);max-width:100%}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px}.tiles .card{gap:2px;padding:14px}.tiles b{font-size:28px;line-height:1.15;font-weight:650}
+.pair{display:grid;gap:14px}@media(min-width:900px){.pair{grid-template-columns:3fr 2fr}}
+.plot{position:relative}svg{display:block;width:100%;overflow:visible}svg text{font-size:12.5px;fill:var(--soft)}.hit{fill:transparent}.hit:hover,.hit:focus{fill:var(--ink);fill-opacity:.06;outline:none}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--page);padding:7px 11px;border-radius:9px;font-size:14px;white-space:pre-line;max-width:240px}
+.key{display:flex;gap:16px;font-size:14px;color:var(--soft)}.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:9px 12px;align-items:center}.bars i{display:block;height:14px;min-width:2px;border-radius:0 4px 4px 0;background:var(--one)}.bars b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.scroll{overflow-x:auto;margin:0 -16px;padding:0 16px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--soft);font-size:14px;text-align:right;padding:6px 8px;white-space:nowrap}td{padding:9px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--card)}
+td img{width:27px;height:36px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:10px;background:var(--fill)}td small{display:block}.miss{color:var(--bad);font-weight:600}
+.more{min-height:44px;border-radius:11px;background:var(--fill);font-weight:600}
+#lock,#first{max-width:340px;margin:18vh auto 0;text-align:center}#lock .more,#first .more{background:var(--hot);color:var(--card)}
+</style></head><body>
+<main id="lock" hidden><h1>Puzzle Remix dashboard</h1><p class="soft" id="why">Paste your key or your link. This device stays signed in.</p><form style="display:grid;gap:10px"><input id="key" type="password" aria-label="Key" autocomplete="current-password"><button class="more">Open</button></form></main>
+<main id="first" hidden><h1>Puzzle Remix dashboard</h1><p class="soft">This makes your key and signs in this device. The link works only once.</p><button class="more" id="go">Set up this device</button><p id="went" role="status"></p></main>
+<main id="all" hidden>
+<header><h1>Puzzle Remix</h1><div class="seg" id="env"><button data-v="live">Players</button><button data-v="dev">Dev</button></div><div class="seg" id="days"><button data-v="1">Today</button><button data-v="7">7 days</button><button data-v="30">30</button><button data-v="90">90</button></div></header>
+<p id="empty" class="card" role="status" hidden></p>
+<section class="tiles" id="tiles"></section>
+<div class="pair"><section class="card"><h2>Players per day</h2><div class="key"><span><i style="background:var(--one)"></i>Came back</span><span><i style="background:var(--two)"></i>New</span></div><div class="plot" id="players"></div></section>
+<section class="card"><h2>Who comes back</h2><small>Share of new players who play again on exactly that day</small><div class="bars" id="back"></div></section></div>
+<section class="card"><h2>Levels to look at</h2><div class="row picks"><select id="game" aria-label="Game"></select><select id="set" aria-label="Kind of level"><option value="n">Normal levels</option><option value="c">Challenge levels</option></select><select id="sort" aria-label="Order"><option value="hard">Too hard first</option><option value="quit">Most given up first</option><option value="slow">Longest first</option><option value="level">By number</option></select><select id="least" aria-label="Players"><option value="1">All</option><option value="5" selected>5 players or more</option><option value="20">20 players or more</option></select></div>
+<small>First try: won without failing. Goal: 80 %, hard 50 %, super hard 30 %. Left: went away in the middle and hasn’t gone on.</small><div class="scroll" id="levels"></div><button class="more" id="more">Show more</button></section>
+<section class="card"><h2>Games</h2><small>Sorted by time played</small><div class="scroll" id="games"></div></section>
+<section class="card"><h2>Coins and power-ups</h2><p id="purse"></p><div class="scroll" id="coins"></div><button class="more" id="more2">Show more</button></section>
+<section class="card"><h2>Reports</h2><p id="pace"></p><small>Phones send anonymous sums, without a name or an id. Results from someone who was offline arrive later and count for the day they were played.</small><div class="row"><button class="more" id="link" style="padding:0 16px">Copy link for another device</button><small>It signs in whoever opens it, so keep it to yourself.</small></div></section>
+</main><div id="tip" hidden></div>
+<script type="module">
+const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en'), pc = x => Number.isFinite(x) ? Math.round(x * 100) + ' %' : '–', mins = s => s < 90 ? Math.round(s) + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : num(s / 3600) + ' h';
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`), date = d => new Date(d * 864e5).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', timeZone: 'UTC'});
+// stats/test.mjs checks that every game is in here
+const GAMES = {snake: ['Snake Escape', 'cover.svg'], hole: ['Black Hole', 'cover.svg'], fluid: ['Fluid Sort', 'cover.svg'], munch: ['Gummy Munch', 'cover.svg'], hexa: ['Hexa Hive', 'cover.svg'], parking: ['Car Parking Jam', 'pics/cover.webp'], piggy: ['Piggy Pixels', 'cover.svg'], screw: ['Wood Screws', 'cover.svg'], bus: ['All Aboard', 'cover.webp'], goods: ['Shelf Help', 'cover.webp'], marble: ['Marble Run', 'cover.webp']};
+const name = g => GAMES[g]?.[0] || g, pic = g => GAMES[g] ? `<img alt="" loading="lazy" src="https://puzzle-remix.nater-web.ch/games/${g}/${GAMES[g][1]}">` : '';
+const store = {get key() { try { return localStorage.key_ || '' } catch (e) { return '' } }, set key(v) { try { localStorage.key_ = v } catch (e) {} }};
+let chosen = false, uses = 12, key = store.key, env = 'live', days = 7, D = null, shown = 15;
+const take = s => { const m = /[#&]key=([\w-]+)/.exec(s); return m ? m[1] : s.trim() };
+if (location.hash.includes('key=')) { key = store.key = take(location.hash); history.replaceState(null, '', location.pathname) }
+// the link that works once: the key is made here and never shown to anybody
+const code = /[#&]setup=([\w-]+)/.exec(location.hash)?.[1]; if (code) history.replaceState(null, '', location.pathname);
+$('go').onclick = async () => {
+  const mine = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(30)))).replaceAll('+', '-').replaceAll('/', '_'); $('go').disabled = true;
+  try { const r = await fetch('setup', {method: 'POST', headers: {authorization: 'Bearer ' + code}, body: mine}); if (r.ok) { key = store.key = mine; $('first').hidden = true; return load() } $('went').textContent = r.status === 409 ? 'This link was used already. On the first device, use “Copy link for another device”.' : 'This link doesn’t work. Ask Claude for a new one.' } catch (e) { $('went').textContent = 'No connection. Try again.'; $('go').disabled = false }
+};
+$('link').onclick = async () => { const url = location.origin + '/#key=' + key; try { await navigator.clipboard.writeText(url); $('link').textContent = 'Copied' } catch (e) { prompt('Copy this link', url) } setTimeout(() => $('link').textContent = 'Copy link for another device', 2500) };
+$('lock').querySelector('form').onsubmit = e => { e.preventDefault(); key = store.key = take($('key').value); load() };
+async function load() {
+  if (!key) { $('lock').hidden = false; return } let r; const mine = env + days;
+  try { r = await fetch(`data?env=${env}&days=${days}`, {headers: {authorization: 'Bearer ' + key}}) } catch (e) { return problem('No connection. Try again in a moment.') }
+  if (r.status === 401) { key = store.key = ''; $('all').hidden = true; $('lock').hidden = false; $('why').textContent = 'That key doesn’t fit. Paste your key or your link again.'; return }
+  if (!r.ok) return problem('The server doesn’t answer. If a daily limit was reached, it works again after midnight UTC.');
+  const x = await r.json(); if (mine !== env + days) return; D = x; $('lock').hidden = true; $('all').hidden = false; draw();
+}
+function problem(text) { $('lock').hidden = true; $('all').hidden = false; $('empty').hidden = false; $('empty').textContent = text }
+// per game: levels {n, c: [{level, begun, ...}]}, uses, all
+const F = ['begun', 'tries', 'first', 'won', 'lost', 'again', 'skipped', 'left', 'seconds', 'coins'];
+const over = l => l.won + l.skipped + Math.max(0, l.left), first = l => l.first / over(l), away = l => (l.skipped + Math.max(0, l.left)) / over(l);
+const tier = (kind, level) => kind === 'c' ? level % 10 === 9 ? 2 : 1 : level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1, GOAL = [.8, .5, .3], TIER = ['', 'hard', 'super hard'];
+function draw() {
+  const games = {}, zero = () => Object.fromEntries(F.map(f => [f, 0]));
+  for (const [id, rows] of Object.entries(D.games)) { const g = games[id] = {id, n: [], c: [], uses: {}, all: zero(), phones: 0}; for (const [k, ...v] of rows) { if (k === 'phone') g.phones = v[0]; else if (k.startsWith('use:')) g.uses[k.slice(4)] = v; else if (/^[nc]\d/.test(k)) { const l = {level: +k.slice(1), kind: k[0], game: id}; F.forEach((f, i) => { l[f] = v[i]; g.all[f] += v[i] }); g[k[0]].push(l) } } }
+  D.g = games; const list = Object.values(games).sort((a, b) => b.all.seconds - a.all.seconds), sum = f => list.reduce((s, g) => s + g.all[f], 0);
+  const perDay = new Map(); for (const [d, k, n] of D.phones) { const x = perDay.get(d) || perDay.set(d, {fresh: 0, back: 0, earned: 0, ago: {}}).get(d); if (k === 'new') x.fresh += n; else if (k === 'earned') x.earned += n; else { x.back += n; if (k !== 'old') x.ago[+k.slice(5)] = n } }
+  const span = Array.from({length: days}, (_, i) => ({day: D.from + i, fresh: 0, back: 0, earned: 0, ...perDay.get(D.from + i)})), visits = span.reduce((s, d) => s + d.fresh + d.back, 0), fresh = span.reduce((s, d) => s + d.fresh, 0);
+  $('empty').hidden = !!visits; $('empty').textContent = env === 'live' ? 'No reports from players in this time yet.' : 'No reports from dev in this time yet.';
+  // back after n days: of everybody who was new on a day that is n days ago or more. Today isn't over, so it doesn't count
+  const back = n => { let of = 0, came = 0; for (const [d, x] of perDay) if (d + n < D.today && d >= D.from - 31 && d + n >= D.from) { of += x.fresh; came += perDay.get(d + n)?.ago[n] || 0 } return {of, share: came / of} }, one = back(1);
+  $('tiles').innerHTML = [[days > 1 ? 'Players per day' : 'Players today', num(visits / days)], ['New players', num(fresh)], ['Back the next day', pc(one.share)], ['Levels won', num(sum('won'))], ['Time per player and day', visits ? mins(sum('seconds') / visits) : '–'], ['Won at the first try', pc(first({...list.reduce((s, g) => { for (const f of F) s[f] += g.all[f]; return s }, zero())}))]].map(([a, b]) => `<div class="card"><small>${a}</small><b>${b}</b></div>`).join('');
+  chart(span);
+  const ago = [1, 3, 7, 14, 30].map(n => [n, back(n)]).filter(([, b]) => b.of); $('back').innerHTML = ago.length ? ago.map(([n, b]) => `<span>Day ${n}</span><i tabindex="0" data-tip="${pc(b.share)}\nof ${num(b.of)} new players" style="width:${Math.min(100, b.share * 100)}%"></i><b>${pc(b.share)}</b>`).join('') : '<span class="soft" style="grid-column:1/-1">Shows up one day after the first new players.</span>';
+  const sel = $('game').value; $('game').innerHTML = '<option value="">All games</option>' + [...list].sort((a, b) => name(a.id).localeCompare(name(b.id))).map(g => `<option value="${esc(g.id)}">${esc(name(g.id))}</option>`).join(''); $('game').value = games[sel] ? sel : ''; if (!chosen) { const most = Math.max(0, ...list.flatMap(g => g.n.map(over))); $('least').value = most < 5 ? 1 : 5 } levels();
+  const time = sum('seconds'), use = (g, k, i = 0) => g.uses[k]?.[i] || 0;
+  $('games').innerHTML = table(['Game', 'Share of time', 'Player days', 'Levels won', 'First try', 'Given up', 'Time per level', 'Shown less', 'Not for now'], list.map(g => [pic(g.id) + esc(name(g.id)), pc(g.all.seconds / time), num(g.phones), num(g.all.won), pc(first(g.all)), pc(away(g.all)), g.all.begun ? mins(g.all.seconds / g.all.begun) : '–', num(use(g, 'less')), num(use(g, 'rest'))]));
+  const earned = span.reduce((s, d) => s + d.earned, 0), used = list.flatMap(g => Object.entries(g.uses).filter(([, v]) => v[0]).map(([k, v]) => ({g: g.id, k, n: v[0], c: v[1]}))), COMMON = {skip: 'Skip a level', rest: 'Not this game for now', stay: 'Stay in the challenge', revive: 'Go on after a loss', swap: 'Other suggestion', less: 'Show less often'}, by = {};
+  for (const u of used) { const id = COMMON[u.k] ? u.k : u.g + ':' + u.k, x = by[id] ||= {t: COMMON[u.k] ? `${COMMON[u.k]}<small>all games</small>` : pic(u.g) + `<span style="display:inline-block;vertical-align:middle">${esc(u.k)}<small>${esc(name(u.g))}</small></span>`, n: 0, c: 0}; x.n += u.n; x.c += u.c }
+  const spent = used.reduce((s, u) => s + u.c, 0); $('purse').textContent = `Earned ${num(earned)}, spent ${num(spent)}` + (earned ? ` (${pc(spent / earned)}).` : '.');
+  $('coins').innerHTML = table(['What', 'Used', 'Coins', 'Share of coins'], Object.values(by).sort((a, b) => b.n - a.n).slice(0, uses).map(u => [u.t, num(u.n), num(u.c), pc(u.c / spent)]));
+  $('more2').hidden = Object.keys(by).length <= uses;
+  const p = D.pace, wait = p.next < 5400 ? Math.round(p.next / 60) + (p.next < 90 ? ' minute' : ' minutes') : (p.next / 3600).toFixed(1) + ' hours';
+  $('pace').textContent = p.full ? 'Today’s free limit is reached. The phones keep their results and send them after midnight UTC.' : `Phones report about every ${wait} of play. ${num(p.used)} of 40,000 free reports used today.`;
+}
+const table = (head, rows) => rows.length ? `<table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p class="soft">Nothing yet.</p>';
+function levels() {
+  const id = $('game').value, kind = $('set').value, sort = $('sort').value, least = +$('least').value, gap = l => GOAL[tier(kind, l.level)] - first(l);
+  const all = Object.values(D.g).filter(g => !id || g.id === id).flatMap(g => g[kind]).filter(l => over(l) >= least), rows = all.sort({hard: (a, b) => gap(b) - gap(a) || over(b) - over(a), quit: (a, b) => away(b) - away(a) || over(b) - over(a), slow: (a, b) => b.seconds / b.begun - a.seconds / a.begun, level: (a, b) => a.level - b.level || (a.game < b.game ? -1 : 1)}[sort]);
+  $('more').hidden = rows.length <= shown; $('levels').innerHTML = table(['Level', 'Players', 'First try', 'Goal', 'Losses each', 'Left', 'Skipped', 'Time', 'Coins each'], rows.slice(0, shown).map(l => { const t = tier(kind, l.level), f = first(l), n = over(l); return [pic(l.game) + `<span style="display:inline-block;vertical-align:middle">${l.level + 1}${t ? ' · ' + TIER[t] : ''}<small>${esc(name(l.game))}</small></span>`, num(n), f < GOAL[t] - .1 ? `<span class="miss">▼ ${pc(f)}</span>` : pc(f), pc(GOAL[t]), ((l.lost + l.again) / n).toFixed(1), num(Math.max(0, l.left)), num(l.skipped), mins(l.seconds / Math.max(1, l.begun)), num(l.coins / n)] }));
+}
+function chart(span) {
+  const W = Math.max(280, $('players').clientWidth || 600), H = 190, L = 40, B = 24, top = Math.max(1, ...span.map(d => d.fresh + d.back)), step = [1, 2, 5].flatMap(m => [0, 1, 2, 3, 4, 5].map(e => m * 10 ** e)).sort((a, b) => a - b).find(s => top / s <= 4), max = Math.ceil(top / step) * step, y = v => 8 + (H - B - 8) * (1 - v / max), slot = (W - L) / span.length, w = Math.min(24, Math.max(2, slot - 2));
+  const bar = (x, a, b, c, end) => { const h = y(a) - y(b), r = end ? Math.min(4, w / 2, h) : 0; return h <= 0 ? '' : `<path fill="var(--${c})" d="M${x} ${y(a)}V${y(b) + r}q0 ${-r} ${r} ${-r}H${x + w - r}q${r} 0 ${r} ${r}V${y(a)}z"/>` };
+  let s = ''; for (let v = 0; v <= max; v += step) s += `<path d="M${L} ${y(v)}H${W}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${num(v)}</text>`;
+  const each = Math.ceil(span.length / Math.max(2, Math.floor((W - L) / 70)));
+  span.forEach((d, i) => { const x = L + slot * i + (slot - w) / 2, gap = d.fresh && d.back ? 2 * max / (H - B - 8) : 0; s += bar(x, 0, d.back, 'one', !d.fresh) + bar(x, d.back + Math.min(gap, d.fresh / 2), d.back + d.fresh, 'two', true); if ((span.length - 1 - i) % each === 0) s += `<text x="${L + slot * (i + .5)}" y="${H - 5}" text-anchor="${i === span.length - 1 && span.length > 7 ? 'end' : 'middle'}">${date(d.day)}</text>`; s += `<rect class="hit" tabindex="0" role="img" aria-label="${date(d.day)}: ${d.back} came back, ${d.fresh} new" data-tip="${date(d.day)}\n${num(d.back)} came back\n${num(d.fresh)} new" x="${L + slot * i}" y="0" width="${slot}" height="${H - B}"/>` });
+  $('players').innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${s}</svg>`;
+}
+const tip = e => { const t = e.target.closest?.('[data-tip]'), b = $('tip'); b.hidden = !t; if (!t) return; b.textContent = t.dataset.tip; const r = t.getBoundingClientRect(); b.style.left = Math.max(8, Math.min(innerWidth - b.offsetWidth - 8, r.left + r.width / 2 - b.offsetWidth / 2)) + 'px'; b.style.top = Math.max(8, r.top - b.offsetHeight - 6) + 'px' };
+for (const n of ['pointerover', 'pointerdown', 'focusin']) addEventListener(n, tip); addEventListener('scroll', () => $('tip').hidden = true, {passive: true});
+const press = (id, v) => $(id).querySelectorAll('button').forEach(b => b.ariaPressed = b.dataset.v === String(v));
+press('env', env); press('days', days); $('env').onclick = e => { const v = e.target.dataset.v; if (v) { env = v; press('env', v); load() } }; $('days').onclick = e => { const v = e.target.dataset.v; if (v) { days = +v; press('days', v); load() } };
+for (const id of ['game', 'set', 'sort', 'least']) $(id).onchange = () => { if (id === 'least') chosen = true; shown = 15; levels() }; $('more2').onclick = () => { uses = 999; draw() }; $('more').onclick = () => { shown += 30; levels() };
+let wide = innerWidth; addEventListener('resize', () => { if (D && innerWidth !== wide) { wide = innerWidth; draw() } }); document.addEventListener('visibilitychange', () => { if (!document.hidden && key) load() });
+if (code && !key) $('first').hidden = false; else load();
+</script></body></html>
