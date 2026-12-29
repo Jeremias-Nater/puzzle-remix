@@ -22,7 +22,7 @@ export async function clips(ids, most = .012) {
       };
       S.figures({put, T: {lo: 0, hi: PER}, a, l, e, n, o: t * PER, t, pop, pic: () => picture ? {} : null});
       // what moves in the rooms (`alive`), at 60 moments
-      if (pop === 1 && !picture) S.ALIVE[a]?.forEach((x, j) => { const id = 'alive' + j; G[id] = x.shape; for (let q = l; q <= e; q++) { const w = wide(t, BASE + q * RISE + .3); for (let i = 0; i < 60; i++) x.draw({t: 100 + i * .137, q, k: t * PER + q, l, e, w, lod: 0, born: -1e9, colour: '#fff', put: (u, y, r, roll, c, k = 1, tall = 1) => { if (Math.abs(roll) < .2) put(0, id, (q + u) * STEP, r * w, BASE + (q + u) * RISE + y, k, c, k * tall) } }) } delete G[id] });
+      if (pop === 1) S.ALIVE[a]?.forEach((x, j) => { const id = 'alive' + j; G[id] = x.shape; for (let q = l; q <= e; q++) { const w = wide(t, BASE + q * RISE + .3); for (let i = 0; i < 60; i++) x.draw({t: 100 + i * .137, q, k: t * PER + q, l, e, w, lod: 0, born: -1e9, colour: '#fff', pic: picture, put: (u, y, r, roll, c, k = 1, tall = 1) => { if (Math.abs(roll) < .2) put(0, id, (q + u) * STEP, r * w, BASE + (q + u) * RISE + y, k, c, k * tall) } }) } delete G[id] });
       if (pop === 1) put(0, 'dec' + a, l * STEP, 0, BASE + l * RISE, wide(t, BASE + l * RISE + .3), 0, 1);
     }
     if (Object.keys(found).length) out[name + (picture ? ' with a picture' : '')] = found;
