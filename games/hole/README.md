@@ -6,14 +6,11 @@ A hole swallows everything that fits, and grows. 2000 levels in 53 worlds.
 |---|---|
 | `game.js`, `index.html` | The game inside the kit: steering, HUD, camera, effects. |
 | `js/sim.js` | The rules, without drawing, so node can run them. |
-| `js/body.js`, `js/shape.js` | Physics at the hole: things that fall in or are just too big are real bodies with their real outline, checked against the drawn rim. |
 | `js/levels.js` | Works out a level from its number. Same number, same level. |
 | `js/par.js` | Per level: how much food each size needs, and the test player's seconds (base of the time limit). Made by `node tools/make-par.mjs`. |
 | `js/things.js`, `js/gl.js`, `js/skins.js` | Models, WebGL 2 renderer, and the looks of the hole (unlocked by all stars won, `game-hole-stars`). |
 | `tools/test-levels.mjs` | Checks all levels: all different, winnable in time, not over too soon. Takes 2 to 5 minutes on 4 cores. |
-| `tools/test-body.mjs` | Every kind of thing at the hole, all sizes, several ways to steer: falls in, doesn't cut into the ground, shake or stay stuck. |
 
-- Physics: a thing counts as soon as it is over the hole, how it falls afterwards is only for the eye (`sim.show`, off for the test players). Things up to `NEAR` hole sizes can be wiggled in; bigger ones never go in, but the end that hangs over the hole tips in until it rests on the rim (`feel`). After changes look at single pictures of the rim, not only at numbers.
 - Levels are out: a change to `sim.js`, `levels.js` or the lists in `things.js` changes levels people have played. New worlds replace the plan of single levels in `later()` (`js/levels.js`), all others stay as they are. For lengths use `node tools/make-par.mjs --fix`, which only touches levels that are too short or too long.
 - Power-ups must be worth their price: `node tools/test-powers.mjs` shows how many hard levels are won with each (without 48 to 54 %, with one 79 to 91 %). The magnet fetches listed things from far away; the floating speed boost is gone because it hardly helped.
 - Challenge levels (`CHALLENGE`, the 1000 numbers after `COUNT`, so 2001 to 3000 in all tools): all hard, every 10th super hard, first 30 only with worlds, layouts and twists of the normal levels up to 20. Their time limits are `TOUGH` in `js/par.js`. If `COUNT` ever grows, `rank`, `TOUGH` and the numbers in `par.js` must move with them.

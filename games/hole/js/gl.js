@@ -47,7 +47,7 @@ void main(){
     c*=1.-.28*exp(-(r-1.)*7.);
     float ring=1.-smoothstep(1.11-w,1.11+w,r);vec3 rc=T[i];
     if(i==0){float a=fract(atan(v.x,-v.y)/6.28318);if(rainbow>0.)rc=.6+.4*cos(6.28318*(a*2.-time*.8+vec3(0.,.33,.67)));rc=mix(vec3(.16,.1,.26),rc,step(a,done));if(wave.y>0.)c=mix(c,vec3(1),wave.y*(1.-smoothstep(0.,.35,abs(r-wave.x)/max(1.,wave.x*.35))));}
-    c=mix(c,rc,ring);if(over>.5){if(ring<.5)discard;o=vec4(rc,.4);return;}}
+    c=mix(c,rc,ring);if(over>.5){if(ring<.5)discard;o=vec4(rc,.55);return;}}
   if(over>.5)discard;
   o=vec4(c,1);}`;
 const WV=`#version 300 es
@@ -74,31 +74,28 @@ export function renderer(cv){
     for(const i of [3,4,5]){g.enableVertexAttribArray(i);g.vertexAttribDivisor(i,1)}
     return meshes[k]={a,n:m.I.length,h:m.h};
   }
-  const lists=[...KINDS,...KINDS].map(()=>[]);let runs=[],front=[];
+  const lists=[...KINDS,...KINDS].map(()=>[]);let runs=[];
   // kind (plus KINDS.length for the simple version), then x, y, z, size, yaw, lean angle, lean direction, gold, glow
-  const add=(kind,...v)=>lists[kind].push(v),later=[...lists].map(()=>[]);
-  // a thing in the hole: with its turn as a quaternion, and drawn after the rim that shines through, so that no line crosses it
-  const tip=(kind,x,y,z,s,qx,qy,qz,qw,glow=0)=>later[kind].push([x,y,z,s,qx,qy,qz,qw,glow]);
+  const add=(kind,...v)=>lists[kind].push(v);
   function upload(){
-    let n=0;for(const l of lists)n+=l.length;for(const l of later)n+=l.length;if(n*F>data.length)data=new Float32Array(n*F*1.5|0);
+    let n=0;for(const l of lists)n+=l.length;if(n*F>data.length)data=new Float32Array(n*F*1.5|0);
     runs=[];let i=0;
     lists.forEach((l,k)=>{if(!l.length)return;runs.push([k,i,l.length]);
       for(const [x,y,z,s,yaw,lean,dir,gold,glow] of l){
         const cy=Math.cos(yaw/2),sy=Math.sin(yaw/2),c=Math.cos(lean/2),e=Math.sin(lean/2),ax=Math.cos(dir)*e,az=-Math.sin(dir)*e,o=i++*F; // tips over towards (sin dir, cos dir)
         data[o]=x;data[o+1]=y;data[o+2]=z;data[o+3]=s;data[o+4]=ax*cy-az*sy;data[o+5]=c*sy;data[o+6]=az*cy+ax*sy;data[o+7]=c*cy;data[o+8]=gold;data[o+9]=glow;
       }l.length=0});
-    front=[];later.forEach((l,k)=>{if(!l.length)return;front.push([k,i,l.length]);for(const v of l){const o=i++*F;for(let j=0;j<8;j++)data[o+j]=v[j];data[o+8]=0;data[o+9]=v[8]}l.length=0});
     g.bindBuffer(g.ARRAY_BUFFER,bufs.inst);g.bufferData(g.ARRAY_BUFFER,data.subarray(0,i*F),g.DYNAMIC_DRAW);
   }
-  function things(M,eye,holes,depth,shadow,night=0,V=1,list=runs){
+  function things(M,eye,holes,depth,shadow,night=0,V=1){
     const {p,u}=progs.thing;g.useProgram(p);g.uniformMatrix4fv(u.M,false,M);g.uniform1f(u.shadow,shadow);g.uniform1f(u.depth,depth);g.uniform1f(u.night,night);g.uniform1f(u.V,V);g.uniform3fv(u.eye,eye);g.uniform4fv(u.H,holes);
-    for(const [k,at,n] of list){const m=getMesh(k);g.bindVertexArray(m.a);g.bindBuffer(g.ARRAY_BUFFER,bufs.inst);const o=at*F*4;
+    for(const [k,at,n] of runs){const m=getMesh(k);g.bindVertexArray(m.a);g.bindBuffer(g.ARRAY_BUFFER,bufs.inst);const o=at*F*4;
       g.vertexAttribPointer(3,4,g.FLOAT,false,F*4,o);g.vertexAttribPointer(4,4,g.FLOAT,false,F*4,o+16);g.vertexAttribPointer(5,2,g.FLOAT,false,F*4,o+32);
       g.drawElementsInstanced(g.TRIANGLES,m.n,g.UNSIGNED_SHORT,0,n)}
   }
   init();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',init);
   return{
-    add,tip,height:k=>getMesh(k).h,
+    add,height:k=>getMesh(k).h,
     // s: {M, eye, at:[x,z], V, holes:[{x,z,R,color}], done, arena, ground, time, night, rainbow, shape: 48 radii, wave:[radius, strength]}
     draw(s){
       if(g.isContextLost())return;
@@ -111,10 +108,9 @@ export function renderer(cv){
       {const {p,u}=progs.wall;g.useProgram(p);g.uniformMatrix4fv(u.M,false,s.M);g.uniform1fv(u.S,s.shape);g.bindVertexArray(bufs.wall.a);s.holes.forEach((h,i)=>{g.uniform4f(u.at,h.x,h.z,h.R,h.me?1:0);g.uniform3fv(u.tint,rgb(h.inside||h.color));g.drawArrays(g.TRIANGLES,0,bufs.wall.n)})}
       const depth=s.holes[0].R*2.4;
       g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);g.enable(g.STENCIL_TEST);g.stencilFunc(g.EQUAL,0,255);g.stencilOp(g.KEEP,g.KEEP,g.INCR);g.disable(g.DEPTH_TEST);
-      things(s.M,s.eye,H,depth,1);things(s.M,s.eye,H,depth,1,0,1,front);g.disable(g.STENCIL_TEST);g.disable(g.BLEND);g.enable(g.DEPTH_TEST);
+      things(s.M,s.eye,H,depth,1);g.disable(g.STENCIL_TEST);g.disable(g.BLEND);g.enable(g.DEPTH_TEST);
       things(s.M,s.eye,H,depth,0,s.night,s.V);
       g.enable(g.BLEND);g.depthMask(false);g.depthFunc(g.GREATER);ground(1);g.depthFunc(g.LEQUAL);g.depthMask(true);g.disable(g.BLEND); // the rim shines through what stands in front of it
-      if(front.length)things(s.M,s.eye,H,depth,0,s.night,s.V,front);
     },
     picture(name,gold=0,size=112){ // a small picture of one thing, for the buttons and goals
       const S=size*2,fb=g.createFramebuffer(),t=g.createRenderbuffer(),d=g.createRenderbuffer();g.bindFramebuffer(g.FRAMEBUFFER,fb);
