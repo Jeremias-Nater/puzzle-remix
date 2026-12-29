@@ -1,5 +1,6 @@
 // The game moved from jeremias-nater.github.io to puzzle-remix.nater-web.ch. Browsers save per address, so the old one
 // hands coins and levels over in the link. An installed old app stays where it is: it could not take its saves along.
+if (location.protocol === 'http:' && location.hostname.endsWith('.nater-web.ch')) location.replace('https:' + location.href.slice(5)); // saves and offline play belong to the https address
 (() => {
   const OLD = 'https://jeremias-nater.github.io', NEW = 'https://puzzle-remix.nater-web.ch', KEY = /^(remix-(?!inst)|game-)/;
   const won = s => { try { return Object.values(JSON.parse(s['remix-state']).wins).reduce((a, b) => a + b, 0) } catch (e) { return 0 } };

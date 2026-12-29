@@ -1,4 +1,5 @@
-// Offline play: takes everything from the network while there is one, and keeps the last copy for when there isn't.
+// Offline play: takes everything from the network while there is one, and keeps the last copy for when there isn't,
+// or when the server answers with an error.
 // Nobody has to keep a list of files: at install it follows the links from the menu into every game. Files whose names a
 // game puts together in code are kept once they were loaded, or named in its game.json: "offline": ["levels/0.json"].
 const CACHE = 'puzzle-remix-1';
@@ -23,7 +24,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith((async () => {
     const c = await caches.open(CACHE), old = () => c.match(e.request, {ignoreSearch: true});
-    const net = fetch(e.request, {cache: 'no-cache'}).then(r => { if (r.ok) c.put(e.request, r.clone()); return r }); net.catch(() => {});
+    const net = fetch(e.request, {cache: 'no-cache'}).then(r => { if (r.ok) { c.put(e.request, r.clone()); return r } return r.type === 'opaqueredirect' ? r : old().then(o => o || r) }); net.catch(() => {});
     const slow = new Promise(r => setTimeout(r, 2500)).then(old).then(r => r || net); // a slow network gets 2.5 s, then the stored copy is used
     try { return await Promise.race([net, slow]) } catch (x) { return await old() || Response.error() }
   })());

@@ -1,4 +1,7 @@
-// The Cloudflare Worker "puzzle-remix" behind the two addresses. It serves this public repo straight from GitHub:
+// THE WAY BACK, not in use once .github/workflows/site.yml serves both addresses: every file counts as a Worker request
+// here, and the free plan ends at 100,000 a day. The Worker "puzzle-remix" stays uploaded; giving an address back to it
+// (Cloudflare, Workers, puzzle-remix, Domains) is all it takes.
+// It serves this public repo straight from GitHub:
 //   https://puzzle-remix.nater-web.ch       branch stable, for players
 //   https://dev.puzzle-remix.nater-web.ch   branch main, about half a minute after each push
 // So nothing has to be deployed after a push. Only a change to this file has to be uploaded to Cloudflare.
