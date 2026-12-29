@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Tile Match</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--bg:#3a8fd8;--muted:#d5e4fa;--panel:#24508e;--btn:#3569b3;--line:#5b8ed4}
+#powers{max-width:100%}#powers #k-again,#powers #k-skip{flex:none}
+#tray{width:min(100vw - 16px - var(--l) - var(--r),470px);aspect-ratio:7.6/1.5;margin:0 -4px}
+/* a phone held sideways: the pile has the whole height on the left (see layout() in game.js) */
+@media (max-height:520px) and (min-width:600px){#top{grid-template-columns:1fr auto auto}#slot{justify-items:end}#tray{width:330px}#k-hint{max-width:330px}}
+</style>
+</head><body><script type="module" src="game.js"></script></body></html>
