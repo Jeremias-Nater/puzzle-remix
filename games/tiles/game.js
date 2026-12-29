@@ -12,7 +12,7 @@ const LANDS = [
 const landOf = (l, ch) => LANDS[((l / 10 | 0) + (ch ? 4 : 0)) % LANDS.length];
 const HINTS = {0: {en: 'Tap three alike. They meet in the tray.', de: 'Tippe drei Gleiche an. Sie treffen sich oben.'}, 1: {en: 'Dark tiles are covered. Take away what lies on them.', de: 'Dunkle Steine sind verdeckt. Nimm weg, was darauf liegt.'}, 2: {en: 'The tray holds seven. Don\'t let it fill up.', de: 'Oben ist Platz für sieben. Lass es nicht voll werden.'}};
 const NEW = [['ice', {en: 'The next three alike break the ice.', de: 'Die nächsten drei Gleichen brechen das Eis.'}], ['hidden', {en: 'You see blue tiles when nothing lies on them.', de: 'Blaue Steine drehen sich um, wenn nichts mehr darauf liegt.'}]];
-const RISE = .08, T_IN = 60, FLY = 300; // how much higher each layer seems to lie; milliseconds
+const THICK = .03, RISE = .11, T_IN = 60, FLY = 300; // how much taller the side of a tile is than in its picture; how much higher each layer seems to lie; milliseconds
 
 /* ---------- pictures ---------- */
 const files = {}, picture = n => files[n] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = () => { delete files[n]; no(Error(n)) }; i.src = `pictures/${n}.webp` });
@@ -107,23 +107,23 @@ function under(px, py) { // the uppermost tile there; a finger beside it means t
 kit.canvas.addEventListener('pointerdown', e => { if (!s || over || !kit.playing) return; const i = under(e.clientX, e.clientY); touched = now(); if (i >= 0) pick(i) });
 
 /* ---------- drawing ---------- */
-const spot = i => { const q = s.t[i]; return {x: X + (q.x / E + .5) * U, y: Y + (q.y / E + .5 - q.z * RISE) * U} };
+const spot = i => { const q = s.t[i]; return {x: X + (q.x / E + .5) * U, y: Y + (q.y / E * (1 + THICK) + .5 - q.z * RISE) * U} };
 const seat = n => ({x: TX + n * TU, y: TY}), aside = i => ({x: X + (W / 2) * U + (s.side.indexOf(i) - (s.side.length - 1) / 2) * U * 1.12, y: SY});
 function layout() {
   c = kit.fit2d(); K = Math.min(3, devicePixelRatio || 1); still = null; cut = {}; const r = place.getBoundingClientRect(); TU = r.width / 7.6; TX = r.left + r.width / 2 - 3 * TU; TY = r.top + r.height / 2; if (!s) return wake();
   const a = kit.area(), side = innerHeight <= 520 && innerWidth >= 600; if (side) { const l = document.getElementById('k-home').getBoundingClientRect().right + 8; Object.assign(a, {x: l, y: 6, w: Math.min(r.left, document.getElementById('powers').getBoundingClientRect().left) - 10 - l, h: innerHeight - 14}) }
-  const top = Math.max(...s.t.map(q => q.z)) * RISE, more = s.side.length ? 1.3 : 0; U = Math.min((a.w + 4) / (W + .06), a.h / (H + top + .12 + more), innerWidth < 600 ? 58 : 72); X = a.x + (a.w - W * U) / 2; const spare = a.h - (H + top + more + .1) * U; Y = a.y + top * U + spare * .46; SY = Y + (H + .72) * U; wake();
+  const tall = H * (1 + THICK), top = Math.max(...s.t.map(q => q.z)) * RISE, more = s.side.length ? 1.3 : 0; U = Math.min((a.w + 4) / (W + .06), a.h / (tall + top + .12 + more), innerWidth < 600 ? 58 : 72); X = a.x + (a.w - W * U) / 2; const spare = a.h - (tall + top + more + .1) * U; Y = a.y + top * U + spare * .46; SY = Y + (tall + .72) * U; wake();
 }
 function fresh(w, h) { const p = document.createElement('canvas'); p.width = Math.max(1, Math.ceil(w)); p.height = Math.max(1, Math.ceil(h)); const q = p.getContext('2d'); q.imageSmoothingQuality = 'high'; return [p, q] }
 // every tile once in the size it has here. look: 0 bright, 1 covered, 2 its back, 3 its back covered, 4 shadow, 5 ice, 6 glow
 const BOX = 1.5; // the pictures of tiles are so many tiles wide, with room for the shadow
 function stone(k, look) {
   const n = look === 2 || look === 3 ? 'b' + look : look > 3 ? 'x' + look : k + '-' + look; if (cut[n]) return cut[n]; const u = U * K * 1.12, [p, q] = fresh(BOX * u, BOX * u); q.scale(u, u); q.translate(BOX / 2, BOX / 2); // a little larger than on the pile: they grow when they fly
-  const tile = i => q.drawImage(i, -.52, -.5, 1.04, 1.12);
+  const tile = i => q.drawImage(i, -.52, -.5, 1.04, 1.12 + THICK), body = i => { q.drawImage(i, -.52, -.5 + THICK, 1.04, 1.12); q.drawImage(i, -.52, -.5, 1.04, 1.12) }; // body: once more a little lower, that makes the side taller
   if (look === 4) { q.shadowColor = '#0a1030'; q.shadowBlur = .15 * u; q.shadowOffsetX = BOX * 3 * u; q.shadowOffsetY = .07 * u; q.translate(-BOX * 3, 0); tile(pics.tile) }
   else if (look === 6) { q.shadowColor = '#ffd21f'; q.shadowBlur = .2 * u; q.shadowOffsetX = BOX * 3 * u; q.translate(-BOX * 3, 0); tile(pics.tile); tile(pics.tile) }
-  else if (look === 5) q.drawImage(pics.ice, -.55, -.55, 1.1, 1.2);
-  else { tile(look > 1 ? pics.back : pics.tile); if (look < 2) q.drawImage(pics.icons, k % SHEET.cols * SHEET.size, (k / SHEET.cols | 0) * SHEET.size, SHEET.size, SHEET.size, -.385, -.41, .77, .77); if (look % 2) { q.globalCompositeOperation = 'source-atop'; q.fillStyle = '#10142e'; q.globalAlpha = .54; q.fillRect(-1, -1, 2, 2) } }
+  else if (look === 5) q.drawImage(pics.ice, -.55, -.55, 1.1, 1.2 + THICK);
+  else { body(look > 1 ? pics.back : pics.tile); if (look < 2) q.drawImage(pics.icons, k % SHEET.cols * SHEET.size, (k / SHEET.cols | 0) * SHEET.size, SHEET.size, SHEET.size, -.385, -.41, .77, .77); if (look % 2) { q.globalCompositeOperation = 'source-atop'; q.fillStyle = '#10142e'; q.globalAlpha = .54; q.fillRect(-1, -1, 2, 2) } }
   return cut[n] = p;
 }
 function scene() { // landscape and tray: only drawn again when the size changes
