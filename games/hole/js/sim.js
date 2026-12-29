@@ -1,13 +1,11 @@
 // The rules, without any drawing: the game and tools/test-levels.mjs both run this.
 import {build,edge,rng} from './levels.js';
 import {KINDS,height} from './things.js';
-import {calm,move,shape,spin,wake} from './body.js';
 const NONE={gone:true,on:null}; // the ground, for a pile whose lower part is gone
-const {abs,hypot,min,max,exp,cos,sin,atan2,PI}=Math;
+const {hypot,min,max,exp,cos,sin,atan2,PI}=Math;
 export const POWERS=['magnet','giant','freeze','double'],LASTS={frenzy:5,magnet:10,giant:8,freeze:8,double:10};
 const FIT=.92,SPEED=7.2;
 export const HOT=36;
-const SMALL=.42; // things up to this many hole sizes just drop in, bigger ones are bodies that tip, slide and push (body.js)
 const FAR=10; // the magnet fetches what is on the list from this many hole sizes away, other things only from close by
 
 export class Sim{
@@ -15,9 +13,9 @@ export class Sim{
     const L=this.L=build(n);this.items=L.items;this.falling=[];this.events=[];this.rnd=rng(n*31+7);
     this.goal=L.goal;this.time=L.time;this.t=0;this.over=null;this.eaten=0;this.fx={};this.bubbles=[];this.nextBubble=L.twist==='party'?3:7;
     this.me={x:L.start.x,z:L.start.z,vx:0,vz:0,tier:0,pts:0,R:0,combo:0};this.me.R=this.size(this.me);
-    this.heat=0;this.awake=[];this.tick=1; // the bodies that move now
+    this.heat=0;
     for(const o of this.items){o.hx=o.x;o.hz=o.z;if(o.walk)o.dir=o.yaw}
-    this.V=this.me.R;for(const o of this.items)shape(o.kind); // worked out now, not in the middle of the game
+    this.V=this.me.R;
   }
   // how big a hole is: a jump for every new size, and a little growth on the way there
   size(h){const {L}=this,k=h.tier,p=k<L.n?min(1,h.pts/L.need[k]):0;return L.r0*Math.pow(L.f,min(k,L.n-1))*(k<L.n?1.3*(1+.2*p):1.95)}
@@ -28,7 +26,7 @@ export class Sim{
     for(const g of this.goal.list)if(g.got<g.need&&g.kind===o.kind&&!g.boss===!o.boss)return g;return null;
   }
   eat(o,h){
-    o.gone=true;this.falling.push(o);o.by=h;o.t=0;o.ox=o.x-h.x;o.oz=o.z-h.z;o.y=o.y||0;if(o.r>h.R*SMALL)wake(o);o.vy=o.b?o.b.vy:0;if(o.b){o.y=o.b.py;o.tip=o.r>h.R*SMALL&&o.y>-.12*h.R}
+    o.gone=true;this.falling.push(o);o.by=h;o.t=0;o.ox=o.x-h.x;o.oz=o.z-h.z;o.y=o.y||0;o.vy=0;
     if(o.bomb){this.time=max(this.t+1,this.time-5);this.lost=(this.lost||0)+5;h.stun=.5;h.pts=max(0,h.pts-this.L.need[min(h.tier,this.L.n-1)]*.25);this.tell('bomb',{o});return}
     this.eaten++;h.combo=this.t-(h.last||-9)<.7?h.combo+1:0;h.last=this.t;
     const g=this.want(o);if(g)g.got++;
@@ -52,7 +50,7 @@ export class Sim{
     this.move(me,ix,iz,SPEED*this.V*(fx.frenzy>0?1.3:1),dt,16);
     me.R+=(this.size(me)*(fx.giant>0?1.65:1)-me.R)*(1-exp(-7*dt));
     this.things(dt);this.extras(dt);
-    let k=0;for(const o of this.falling){o.t+=dt;const R=o.by.R;if(o.tip&&this.tipIn(o,dt)){this.falling[k++]=o;continue}o.vy-=R*26*dt;o.y+=o.vy*dt;const d=hypot(o.ox,o.oz),m=max(0,R-o.r*.9);if(d>m){const q=max(m/d,1-9*dt);o.ox*=q;o.oz*=q}o.x=o.by.x+o.ox;o.z=o.by.z+o.oz;if(o.b){o.b.py=o.y;spin(o.b,dt)}if(o.y>-R*3.4-o.r*2)this.falling[k++]=o}
+    let k=0;for(const o of this.falling){o.t+=dt;const R=o.by.R;o.vy-=R*26*dt;o.y+=o.vy*dt;const d=hypot(o.ox,o.oz),m=max(0,R-o.r*.9);if(d>m){const q=max(m/d,1-9*dt);o.ox*=q;o.oz*=q}o.x=o.by.x+o.ox;o.z=o.by.z+o.oz;if(o.y>-R*3.4-o.r*2)this.falling[k++]=o}
     this.falling.length=k;
     if(this.goal.list.every(g=>g.got>=g.need))this.over='won';
     else if(this.t>=this.time)this.over='lost';
@@ -65,17 +63,17 @@ export class Sim{
     const A=this.L.arena,d=edge(A,h.x,h.z)+m;if(d<=0)return;const e=.01*A.hh,gx=edge(A,h.x+e,h.z)-edge(A,h.x-e,h.z),gz=edge(A,h.x,h.z+e)-edge(A,h.x,h.z-e),l=hypot(gx,gz)||1;h.x-=gx/l*d;h.z-=gz/l*d;
   }
   things(dt){
-    const {L,me,fx}=this,shy=L.twist==='shy',awake=this.awake;awake.length=0;this.tick++;this.food=0;let kept=0;const all=this.items;
+    const {L,me,fx}=this,shy=L.twist==='shy';this.food=0;let kept=0;const all=this.items;
     for(let i=0;i<all.length;i++){
       const o=all[i];if(o.gone)continue;all[kept++]=o;
       if(o.drop>0){o.drop-=dt;o.y=max(0,o.drop)**2*o.r*30;if(o.drop>0)continue;o.y=0}
       if(o.on){ // part of a pile: stays on the one below and drops when that is gone
-        while(o.on&&o.on.gone)o.on=o.on.on||null;const b=o.on,y=b?(b.y||0)+height(KINDS[b.kind])*b.r*.97:0;if(b){o.x=b.x;o.z=b.z;b.load=this.tick}
+        while(o.on&&o.on.gone)o.on=o.on.on||null;const b=o.on,y=b?(b.y||0)+height(KINDS[b.kind])*b.r*.97:0;if(b){o.x=b.x;o.z=b.z}
         if(o.y>y){o.vy=(o.vy||0)-o.r*90*dt;o.y=max(y,o.y+o.vy*dt)}else{o.y=y;o.vy=0}
         if(b||o.y>0){if(!b&&o.y>0)o.on=NONE;if(o.r<=me.R*FIT)this.food++;continue}o.on=null;
       }
       const ok=o.r<=me.R*FIT;if(ok&&!o.bomb)this.food++;
-      if(o.walk&&!o.b){
+      if(o.walk){
         const v=o.walk*o.r;let dx=me.x-o.x,dz=me.z-o.z;
         if(shy&&ok&&hypot(dx,dz)<me.R*4){o.dir=atan2(-dx,-dz);o.x+=sin(o.dir)*me.R*2.6*dt;o.z+=cos(o.dir)*me.R*2.6*dt}
         else{const hx=o.hx-o.x,hz=o.hz-o.z;if(hypot(hx,hz)>o.r*4){const a=atan2(hx,hz);o.dir+=atan2(sin(a-o.dir),cos(a-o.dir))*min(1,dt*3)}else o.dir+=sin(this.t*1.3+o.hx)*dt*.9;o.x+=sin(o.dir)*v*dt;o.z+=cos(o.dir)*v*dt}
@@ -83,14 +81,6 @@ export class Sim{
       }
       o.lean=0;
       const dx=me.x-o.x,dz=me.z-o.z,R=me.R,d=hypot(dx,dz),reach=o.bomb||!(fx.magnet>0||fx.frenzy>0)?R+o.r*.3:R*(fx.magnet>0?d<R*FAR&&this.want(o)?FAR:3.4:2.2);
-      const load=o.load>=this.tick-1; // carries a pile: that one drops straight down
-      if(!load&&!(o.y>0)&&(o.b?.on||o.r>R*SMALL&&o.r<R*3.2&&d<R+o.r*(ok?.3:1))){
-        const b=wake(o);awake.push(o);
-        if(ok&&!o.bomb&&d<=reach&&d>R*.05){const v=min(1,(d>R+o.r*.3?reach>R*4?R*10:R*7*(1.25-d/reach):R*2.2)*dt/d);o.x+=dx*v;o.z+=dz*v}
-        if(ok&&hypot(me.x-o.x,me.z-o.z)<me.R-o.r*.3||move(o,me,ok,dt)){this.eat(o,me);awake.pop();kept--;continue} // what fits counts as soon as it is over the hole, and then tips in
-        if(hypot(me.x-o.x,me.z-o.z)>R+o.r*1.05)calm(o,dt);else b.out=0;
-        continue;
-      }
       if(d<=reach){
         if(!ok){if(d<R)o.shake=.25}
         else if(d<R-o.r*.3){this.eat(o,me);kept--;continue}
@@ -100,19 +90,9 @@ export class Sim{
       }
       if(o.shake>0)o.shake-=dt;
     }
-    all.length=kept;this.push(dt);
+    all.length=kept;
     // never leave the player without food: a few more fall from the sky
     if(this.food<3&&me.tier<L.n)this.rain(6);
-  }
-  tipIn(o,dt){ // eaten, but still on its way over the rim: it goes along with the hole
-    const h=o.by,dx=h.x-o.x,dz=h.z-o.z,v=min(1,6*dt);o.x+=h.vx*dt+dx*v;o.z+=h.vz*dt+dz*v;
-    const done=move(o,h,true,dt)||o.t>.6;o.ox=o.x-h.x;o.oz=o.z-h.z;o.y=o.b.py;o.vy=min(0,o.b.vy);return o.tip=!done;
-  }
-  push(dt){ // bodies on the ground shove what stands in their way, gently
-    const {me}=this;for(const o of this.awake)if(o.b&&o.b.py>0)for(const u of this.items){
-      if(u===o||u.on||u.drop>0||u.y>0)continue;const dx=u.x-o.x,dz=u.z-o.z,m=(o.r+u.r)*.94;if(abs(dx)>m||abs(dz)>m)continue;const d=hypot(dx,dz);if(d>=m||d<1e-6||u.b&&u.b.py<0)continue;
-      const l=min(m-d,me.R*2.5*dt)/d,a=o.r**3,k=u.load>=this.tick-1?0:a/(a+u.r**3);u.x+=dx*l*k;u.z+=dz*l*k;o.x-=dx*l*(1-k);o.z-=dz*l*(1-k);if(k)this.keep(u,u.r*.5);this.keep(o,min(o.r,me.R)*.3);
-    }
   }
   rain(c){
     const {L,me}=this,k=me.tier,kinds=L.items0||(L.items0=this.pool());

@@ -75,14 +75,13 @@ export function renderer(cv){
     return meshes[k]={a,n:m.I.length,h:m.h};
   }
   const lists=[...KINDS,...KINDS].map(()=>[]);let runs=[];
-  // kind (plus KINDS.length for the simple version), then x, y, z, size, yaw, lean angle, lean direction, gold, glow, and for a body its turn {x, y, z, w} instead of the angles
+  // kind (plus KINDS.length for the simple version), then x, y, z, size, yaw, lean angle, lean direction, gold, glow
   const add=(kind,...v)=>lists[kind].push(v);
   function upload(){
     let n=0;for(const l of lists)n+=l.length;if(n*F>data.length)data=new Float32Array(n*F*1.5|0);
     runs=[];let i=0;
     lists.forEach((l,k)=>{if(!l.length)return;runs.push([k,i,l.length]);
-      for(const [x,y,z,s,yaw,lean,dir,gold,glow,b] of l){
-        if(b){const o=i++*F;data[o]=x;data[o+1]=y;data[o+2]=z;data[o+3]=s;data[o+4]=b.x;data[o+5]=b.y;data[o+6]=b.z;data[o+7]=b.w;data[o+8]=gold;data[o+9]=glow;continue}
+      for(const [x,y,z,s,yaw,lean,dir,gold,glow] of l){
         const cy=Math.cos(yaw/2),sy=Math.sin(yaw/2),c=Math.cos(lean/2),e=Math.sin(lean/2),ax=Math.cos(dir)*e,az=-Math.sin(dir)*e,o=i++*F; // tips over towards (sin dir, cos dir)
         data[o]=x;data[o+1]=y;data[o+2]=z;data[o+3]=s;data[o+4]=ax*cy-az*sy;data[o+5]=c*sy;data[o+6]=az*cy+ax*sy;data[o+7]=c*cy;data[o+8]=gold;data[o+9]=glow;
       }l.length=0});
