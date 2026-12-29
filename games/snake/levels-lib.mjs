@@ -1,5 +1,5 @@
 // Shared by make-levels.mjs and test.mjs: the level format, the solver, the plan and the simulated player. The game itself doesn't load it.
-export const COUNT=2000,PER_FILE=250; // game.js and game.json have the same numbers
+export const COUNT=2000,CHALLENGE=1000,ALL=COUNT+CHALLENGE,PER_FILE=250; // game.js and game.json have the same numbers
 export const DIRS=[[0,-1],[1,0],[0,1],[-1,0]]; // up, right, down, left
 export const ABC='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
 
@@ -47,7 +47,8 @@ export function solve({c,r,snakes}){
 }
 
 // 0 normal, 1 hard, 2 super hard; n counts from 1, as players see it. Same as hard() in game.js
-export const kind=n=>n<20||n%10?0:n%50?1:2;
+// The challenge levels go on after the normal ones: 2001 is the first of them. They are all hard, every 10th super hard.
+export const kind=n=>n>COUNT?n%10?1:2:n<20||n%10?0:n%50?1:2;
 export const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // How often an attentive player wins at the first try. The player looks at snakes in any order until one seems to be free, and taps it.
 // A free one is always recognised. A blocked one is taken for free in 0.5 % of the looks per clear cell in front of it (at most 4 %),
@@ -72,6 +73,7 @@ const STEPS=[[5,9],[10,22],[20,42],[50,68],[100,95]]; // snakes in a normal leve
 const usual=n=>{const i=STEPS.findIndex(s=>n<=s[0]);if(i<0)return 95;if(!i)return 9;const [a,x]=STEPS[i-1],[b,y]=STEPS[i];return x+(y-x)*(n-a)/(b-a)};
 export function plan(n){
   const k=kind(n),u=usual(n);
+  if(n>COUNT)return k===2?{snakes:[118,145],win:[.28,.38]}:{snakes:[105,135],win:[.43,.57]}; // at most 3 minutes, at 1.2 s a snake
   if(n<=5)return{snakes:[1,14],win:[.9,1]};
   if(k===2)return{snakes:[Math.min(125,u*1.35),160],win:[.28,.38]};
   if(k===1)return{snakes:[u*1.2,Math.min(145,u*1.6)],win:n<40?[.5,.62]:[.43,.57]};

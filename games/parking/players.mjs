@@ -12,5 +12,6 @@ function think(s, r) { // what can be seen after each car has gone. Opened boxes
 export const PLAYERS = {careful: R.choose, hasty: (s, r) => r() < .2 ? (o => o[r() * o.length | 0])(R.open(s)) : R.choose(s, r), thinking: think};
 const play = (start, pick, r) => { const s = R.copy(start); for (;;) { if (R.won(s)) return 1; const i = pick(s, r); if (i < 0) return 0; R.park(s, R.leave(s, i)); if (R.lost(s)) return 0 } };
 export function wins(s, who, r, n) { let w = 0; for (let i = 0; i < n; i++) w += play(s, PLAYERS[who], r); return w / n }
-// the difficulty rule all Puzzle Remix games share, by level number counted from 1: every 10th from 20 is hard, every 50th super hard, the one after is easy
-export const kind = n => (n + 1) % 50 === 0 ? 'super' : n >= 19 && (n + 1) % 10 === 0 ? 'hard' : n >= 20 && n % 10 === 0 ? 'easy' : 'normal';
+// the difficulty rule all Puzzle Remix games share, by level number counted from 1: every 10th from 20 is hard, every 50th super hard, the one after is easy.
+// From R.COUNT on come the challenge levels: every 10th is super hard, all others are hard
+export const kind = n => n >= R.COUNT ? (n + 1) % 10 === 0 ? 'super' : 'hard' : (n + 1) % 50 === 0 ? 'super' : n >= 19 && (n + 1) % 10 === 0 ? 'hard' : n >= 20 && n % 10 === 0 ? 'easy' : 'normal';

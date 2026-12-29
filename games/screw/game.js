@@ -1,7 +1,7 @@
 // Wood Screws: take the screws out, put them into free holes, until every plank has fallen off the board.
 import {play, now, tone, buzz, calm, rng} from './kit.js';
 import {CELL, parse, begin, isFree, move, fall, drill, drillSpot, won, search, pinOf} from './rules.js';
-import {COUNT, FILE, PRICE, grade, stars} from './plan.js';
+import {COUNT, CHALLENGE, FILE, PRICE, grade, stars} from './plan.js';
 import {drawBoard, drawHole, drawScrew, plankPicture, GOLD, CHIPS} from './draw.js';
 
 const ICON = {
@@ -18,7 +18,7 @@ const TXT = {
 };
 
 const kit = play({
-  id: 'screw', name: {en: 'Wood Screws', de: 'Holzschrauben'}, levels: COUNT, hard: grade, start, resize, pause(on) { paused = on; if (!on) dirty() },
+  id: 'screw', name: {en: 'Wood Screws', de: 'Holzschrauben'}, levels: COUNT, challenge: CHALLENGE, hard: grade, start, resize, pause(on) { paused = on; if (!on) dirty() },
   powers: [
     {id: 'undo', name: {en: 'Undo', de: 'Zurück'}, icon: ICON.undo, price: PRICE.undo},
     {id: 'tip', name: {en: 'Show a move', de: 'Zug zeigen'}, icon: ICON.tip, price: PRICE.tip},
@@ -38,7 +38,8 @@ const files = {};
 function levelText(l) { const f = Math.floor(l / FILE); files[f] ||= fetch(`levels/${f}.txt`).then(r => { if (!r.ok) throw Error(r.status); return r.text() }).then(t => t.trim().split('\n')); files[f].catch(() => { delete files[f] }); return files[f].then(a => a[l % FILE]) }
 let L = null, s = null, past = [], count = 0, lv = 0, sel = -1, over = false, round = 0, tip = null, asker = null, stuck = false, paused = false, asked = 0; // tip: [screw, hole] of the move shown; asker: a tip is being looked for
 let screws = [], planks = [], bits = [], holes = [], idle = 0; // what is on the screen, on its way to what the rules say
-async function start(l) {
+async function start(l, challenge) {
+  if (challenge) l += COUNT;
   const own = ++round; let text; L = null; dirty();
   for (;;) { try { text = await levelText(l); break } catch (e) { kit.hint(TXT.net); await new Promise(r => setTimeout(r, 2000)) } if (own !== round) return }
   if (own !== round) return;
