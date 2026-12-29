@@ -1,7 +1,7 @@
 // Black Hole: steer a hole that swallows everything and grows. The rules are in js/, tools/ checks and tunes the levels (see README.md).
 import {play, say, el, now, tone, buzz, calm, quiet as steady} from './kit.js';
 import {Sim, LASTS} from './js/sim.js';
-import {COUNT, WORLDS, rank} from './js/levels.js';
+import {COUNT, CHALLENGE, WORLDS, rank} from './js/levels.js';
 import {KINDS, KIND, bit} from './js/things.js';
 import {renderer, view} from './js/gl.js';
 import {SKINS, SHAPES} from './js/skins.js';
@@ -18,7 +18,7 @@ const pics = {}, img = name => `<img src="${pics[name] ||= gl.picture(name)}" al
 const BOUGHT = {freeze: 10}; // seconds, where a bought power-up lasts longer than a found one
 const powers = [['magnet', 25], ['giant', 25], ['freeze', 25]].map(([id, price]) => ({id, price, name: NAMES[id], get icon() { return gl ? img(id) : '<i></i>' }}));
 const kit = play({
-  id: 'hole', name: D('Black Hole', 'Black Hole'), levels: COUNT, hard: rank, start, resize, powers,
+  id: 'hole', name: D('Black Hole', 'Black Hole'), levels: COUNT, challenge: CHALLENGE, hard: rank, start, resize, powers,
   power(id) { if (!sim || sim.over || sim.fx[id] > 0) return false; begin(); sim.start(id, BOUGHT[id]); return true },
   pause(on) { paused = on; stick = null; keys.clear() },
   revive: {name: D('20 more seconds', '20 Sekunden mehr'), price: 40, go() { sim.over = null; sim.time += 20; waiting = false }},
