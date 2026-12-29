@@ -36,11 +36,86 @@ def add(name, bm, m, bevel=0, seg=4, smooth=True, sub=0, above=None):  # above: 
     return o
 def hull(points):
     b = bmesh.new(); [b.verts.new(p) for p in points]; bmesh.ops.convex_hull(b, input=b.verts); bmesh.ops.dissolve_limit(b, angle_limit=.03, verts=b.verts, edges=b.edges); return b
-
-def sky(s, stops, strength=1, scale=1.0, bands=0):  # surroundings with light and dark parts, for everything that sparkles; stops: (0 to 1 from below left behind to above left in front, grey)
-    n = s.world.node_tree; b = n.nodes['Background']; g = n.nodes.new('ShaderNodeTexCoord'); d = n.nodes.new('ShaderNodeVectorMath'); d.operation = 'DOT_PRODUCT'; v = Vector((-.45, .75, .5)).normalized(); d.inputs[1].default_value = v
-    n.links.new(g.outputs['Generated'], d.inputs[0]); m = n.nodes.new('ShaderNodeMapRange'); m.inputs[1].default_value = -1; m.inputs[2].default_value = 1; n.links.new(d.outputs['Value'], m.inputs[0])
-    r = n.nodes.new('ShaderNodeValToRGB'); e = r.color_ramp.elements
-    while len(e) < len(stops): e.new(.5)
-    for q, (at, v) in zip(e, stops): q.position = at; q.color = (v, v, v, 1)
-    n.links.new(m.outputs[0], r.inputs[0]); n.links.new(r.outputs[0], b.inputs[0]); b.inputs[1].default_value = strength
+V = Vector; from mathutils import Matrix, noise; import random
+def gold(c='#ffb52e', r=.18): return mat('gold', c, r, metal=1)
+def ball(r, loc, m, scale=(1, 1, 1), sub=4, rough=0, seed=0, freq=1.6):
+    b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=sub, radius=1)
+    for v in b.verts:
+        if rough: v.co *= 1 + rough * noise.noise(v.co * freq + Vector((seed, seed * 2.3, 0)))
+        v.co = Vector((v.co.x * scale[0] * r + loc[0], v.co.y * scale[1] * r + loc[1], v.co.z * scale[2] * r + loc[2]))
+    return add('ball', b, m)
+def slab(o, h, m, z=0, bevel=.06, top=1.0, hole=None):  # a flat body with the outline o
+    b = bmesh.new(); n = len(o); lo = [b.verts.new((x, y, z)) for x, y in o]; hi = [b.verts.new((x * top, y * top, z + h)) for x, y in o]
+    b.faces.new(lo[::-1]); b.faces.new(hi); [b.faces.new((lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i])) for i in range(n)]; bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    return add('slab', b, m, bevel, 4)
+def torus(R, r, m, loc=(0, 0, 0), sx=1, sy=1, rot=None, n=72, k=20):
+    b = bmesh.new(); v = [[b.verts.new(((R + r * math.cos(q * 2 * pi / k)) * math.cos(p * 2 * pi / n) * sx, (R + r * math.cos(q * 2 * pi / k)) * math.sin(p * 2 * pi / n) * sy, r * math.sin(q * 2 * pi / k))) for q in range(k)] for p in range(n)]
+    for p in range(n):
+        for q in range(k): b.faces.new((v[p][q], v[(p + 1) % n][q], v[(p + 1) % n][(q + 1) % k], v[p][(q + 1) % k]))
+    o = add('torus', b, m); o.location = loc
+    if rot: o.rotation_euler = rot
+    return o
+def _lathe(profile, m, n=64, tilt=0, loc=(0, 0, 0)):  # turned around the upright axis y; profile: (radius, height)
+    b = bmesh.new(); v = [[b.verts.new((r * math.cos(p * 2 * pi / n), y, r * math.sin(p * 2 * pi / n))) for r, y in profile] for p in range(n)]
+    for p in range(n):
+        for i in range(len(profile) - 1): b.faces.new((v[p][i], v[p][i + 1], v[(p + 1) % n][i + 1], v[(p + 1) % n][i]))
+    bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-4); bmesh.ops.recalc_face_normals(b, faces=b.faces); o = add('lathe', b, m); o.rotation_euler = (tilt, 0, 0); o.location = loc; return o
+def square(w, c=.22, n=5):  # a square with round corners
+    o = []
+    for q in range(4):
+        cx, cy = [(1, 1), (1, -1), (-1, -1), (-1, 1)][q]
+        for i in range(n): a = pi / 2 * (i / (n - 1)) + q * pi / 2; o.append((cx * (w - c) + math.sin(a) * c, cy * (w - c) + math.cos(a) * c))
+    return o
+def gloss(c, r=.22, **k): return mat('g', c, r, coat=k.pop('coat', .8), **k)
+def poly(n, r=1, a=0): return [(math.sin(a + i * 2 * pi / n) * r, math.cos(a + i * 2 * pi / n) * r) for i in range(n)]
+circle = lambda r=1, n=72: poly(n, r)
+def lathe(pr, m, **k):  # the same with a soft profile; a corner stays where two points lie close together
+    o = []; L = len(pr)
+    for i in range(L - 1):
+        a, b, c, d = (V(pr[max(0, min(L - 1, i + j))]) for j in (-1, 0, 1, 2)); ln = (c - b).length
+        for q in range(8):
+            t = q / 8; ta = (c - a) * .5; tb = (d - b) * .5; ta = ta.normalized() * min(ta.length, ln) if ta.length else ta; tb = tb.normalized() * min(tb.length, ln) if tb.length else tb
+            v = b * (2 * t ** 3 - 3 * t * t + 1) + ta * (t ** 3 - 2 * t * t + t) + c * (-2 * t ** 3 + 3 * t * t) + tb * (t ** 3 - t * t); o.append((max(0, v.x), v.y))
+    return _lathe(o + [pr[-1]], m, **k)
+MARK = set()  # what stands already and isn't turned by turnall
+def W(c='#ffffff'): return gloss(c, .3)
+def curve(p, n=10):  # a closed soft line through the points
+    o = []; L = len(p)
+    for i in range(L):
+        a, b, c, d = (V(p[(i + k) % L]) for k in (-1, 0, 1, 2))
+        for q in range(n): t = q / n; o.append(tuple(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
+    return o
+def pillow(o, h, m, z=0, e=.7, back=.35, c=None, fold=None):  # a soft cushion with the outline o
+    n = len(o); cx, cy = c or (sum(p[0] for p in o) / n, sum(p[1] for p in o) / n); b = bmesh.new(); R = []
+    for i in range(-5, 14):
+        a = i / 13 * pi / 2 if i >= 0 else i / 5 * pi / 2 * .8; k = max(0, math.cos(a)) ** e; zz = h * abs(math.sin(a)) ** e * (1 if i >= 0 else -back)
+        if i == 13: k = 0.001
+        R.append([b.verts.new((cx + (x - cx) * k, cy + (y - cy) * k, z + zz + (fold(j / n, k) if fold and i >= 0 else 0))) for j, (x, y) in enumerate(o)])
+    for i in range(len(R) - 1):
+        for j in range(n): b.faces.new((R[i][j], R[i][(j + 1) % n], R[i + 1][(j + 1) % n], R[i + 1][j]))
+    b.faces.new(R[0][::-1]); bmesh.ops.recalc_face_normals(b, faces=b.faces); return add('p', b, m)
+def tube(pts, r, m, r2=None, n=14):
+    P = []; L = len(pts)
+    for i in range(L - 1):
+        a, b_, c, d = (V(pts[max(0, min(L - 1, i + k))]) for k in (-1, 0, 1, 2))
+        for q in range(8): t = q / 8; P.append(.5 * (2 * b_ + (c - a) * t + (2 * a - 5 * b_ + 4 * c - d) * t * t + (3 * b_ - a - 3 * c + d) * t ** 3))
+    P.append(V(pts[-1])); b = bmesh.new(); R = []; r2 = r if r2 is None else r2
+    for i, p in enumerate(P):
+        t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized(); u = t.cross(V((0, .13, 1))).normalized(); w = t.cross(u); k = r + (r2 - r) * i / (len(P) - 1); R.append([b.verts.new(p + u * math.cos(q * 2 * pi / n) * k + w * math.sin(q * 2 * pi / n) * k) for q in range(n)])
+    for i in range(len(R) - 1):
+        for q in range(n): b.faces.new((R[i][q], R[i][(q + 1) % n], R[i + 1][(q + 1) % n], R[i + 1][q]))
+    b.faces.new(R[0][::-1]); b.faces.new(R[-1]); bmesh.ops.recalc_face_normals(b, faces=b.faces); o = add('t', b, m); ball(r, P[0], m, sub=3); ball(r2, P[-1], m, sub=3); return o
+def smile(x, y, z, w=.15, c='#3a1330', r=.026, up=1): tube([(x - w, y + .05 * up, z - .03), (x - w * .5, y - .03 * up, z), (x, y - .055 * up, z + .01), (x + w * .5, y - .03 * up, z), (x + w, y + .05 * up, z - .03)], r, gloss(c))
+def turnall(rx=0, ry=0, rz=0, s=1, move=(0, 0, 0)):
+    M = Matrix.Translation(move) @ (Matrix.Rotation(rz, 4, 'Z') @ Matrix.Rotation(ry, 4, 'Y') @ Matrix.Rotation(rx, 4, 'X')) @ Matrix.Scale(s, 4); bpy.context.view_layer.update()
+    for o in bpy.context.collection.objects:
+        if o.type == 'MESH' and o.name not in MARK: o.matrix_world = M @ o.matrix_world
+def star(n=5, R=1, r=.55, a=0, k=8): return curve([(math.sin(a + i * pi / n) * (R if i % 2 == 0 else r), math.cos(a + i * pi / n) * (R if i % 2 == 0 else r)) for i in range(2 * n)], k)
+def skin(c, low=None, high=None, dots=None, rough=.22, size=22, coat=.7, sss=.12, spot=.62, **k):  # the skin of a fruit: another tone below and above, and small dots
+    m = gloss(c, rough, coat=coat, sss=sss, **k); n = m.node_tree; b = n.nodes['Principled BSDF']; g = n.nodes.new('ShaderNodeTexCoord'); s = n.nodes.new('ShaderNodeSeparateXYZ'); r = n.nodes.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e.new(.5); q = n.nodes.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value = 2.2; a = n.nodes.new('ShaderNodeMath'); a.operation = 'MULTIPLY_ADD'; a.inputs[1].default_value = .3; f = n.nodes.new('ShaderNodeMath'); f.inputs[1].default_value = -.15
+    for i, (p, h) in enumerate(((.08, low or c), (.5, c), (.95, high or c))): e[i].position = p; e[i].color = lin(h)
+    n.links.new(g.outputs['Generated'], s.inputs[0]); n.links.new(g.outputs['Generated'], q.inputs[0]); n.links.new(q.outputs[0], a.inputs[0]); n.links.new(s.outputs[1], a.inputs[2]); n.links.new(a.outputs[0], f.inputs[0]); n.links.new(f.outputs[0], r.inputs[0]); o = r.outputs[0]
+    if dots:
+        v = n.nodes.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = size; t = n.nodes.new('ShaderNodeMapRange'); t.inputs[1].default_value = .16; t.inputs[2].default_value = .08; x = n.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.inputs[7].default_value = lin(dots); z = n.nodes.new('ShaderNodeMath'); z.operation = 'MULTIPLY'; z.inputs[1].default_value = spot
+        n.links.new(g.outputs['Object'], v.inputs[0]); n.links.new(v.outputs[0], t.inputs[0]); n.links.new(t.outputs[0], z.inputs[0]); n.links.new(z.outputs[0], x.inputs[0]); n.links.new(o, x.inputs[6]); o = x.outputs[2]
+    n.links.new(o, b.inputs['Base Color']); return m
