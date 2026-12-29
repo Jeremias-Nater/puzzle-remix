@@ -18,8 +18,9 @@ export function rooms(list, wins) {
   const rest = Object.keys(wins).flatMap(id => { const k = Math.max(0, wins[id] - (have[id] || 0)); return Array.from({length: k}, (_, i) => [(i + .5) / k, id]) });
   return [...rest.sort((a, b) => a[0] - b[0]).map(x => x[1]), ...list];
 }
-// A win in a challenge builds two rooms and is noted twice.
-export const ROOMS = 2, noted = (level, tough) => tough ? -1 - level : level; // challenge levels are noted as -1, -2, -3 ...
+// A win that builds two rooms is noted twice.
+export const builds = (id, tough) => tough && id !== 'piggy' ? 2 : 1; // rooms per win. Piggy Pixels hangs up the picture of the level, and there is only one
+export const noted = (level, tough) => tough ? -1 - level : level; // challenge levels are noted as -1, -2, -3 ...
 // The level that was won in each room, counted from 0. known: per game the levels of its last wins, {"piggy": [0, 1, 3]}. For wins
 // from before levels were saved: as if none had been skipped
 export function levels(list, known = {}) {

@@ -33,7 +33,7 @@ No build step, no dependencies. German and English, by the phone's language.
 - Every game counts its own levels. The two buttons show the number (read from what the kit saves: `game-<id>-level`, `game-<id>-challenge-level`), and the level itself the same one. The number of rooms stands at the top, with the residents.
 - Simple comes first: few buttons, few words.
 - Coins come only from the shops of the tower: a win pays 1 coin per open shop, 1.5 times as much on a hard level (rounded up), twice on a super hard one. Stars pay nothing. Everybody starts with 100. Power-ups cost coins. A level can be skipped for coins, and for free after 3 failed tries. From 100 wins on prices grow in step with the shops (`prices.js`), so that things always cost about the same number of wins.
-- Challenge mode, per game: offered after a hard level is won (after a "Not now" not for the next two hard wins of that game). Only hard levels, 2 or 3 coins per shop, two rooms per win. It stays on for that game while others are played, and ends with a lost level unless the player pays to stay in. It can also be ended in the menu, with a question first: by the button beside the big one, or in the choices for the other game. Normal and challenge levels are counted apart.
+- Challenge mode, per game: offered after a hard level is won (after a "Not now" not for the next two hard wins of that game). Only hard levels, 2 or 3 coins per shop, two rooms per win (one in Piggy Pixels, which has one picture per level to hang up; `builds` in `skyline/rules.js`). It stays on for that game while others are played, and ends with a lost level unless the player pays to stay in. It can also be ended in the menu, with a question first: by the button beside the big one, or in the choices for the other game. Normal and challenge levels are counted apart.
 - Nobody gets stuck in a game: see "How hard levels are".
 - More games will follow.
 
@@ -105,7 +105,7 @@ A second set of levels, all hard, for players who want more. A game without the 
 - Games with a pixel picture per level (`pictures` of the room): `pictures(true)` returns the list for the challenge levels.
 - Files with these levels that are named only in code go into `offline` in `game.json`.
 - To try it alone: `/games/<id>/?challenge`. In `test.mjs`, `rules()` checks this set too, and `solve(page, frame, level, challenge)` gets `true` for it. `tools/test.mjs --game <id>` then wins the first challenge level.
-- What the player sees: after a hard level is won, Puzzle Remix offers the challenge of that game. While it is on, the game shows only these levels, a win pays 2 coins per shop (3 on a super hard one) and builds two rooms. It stays on for this game while others are played. A lost level, or a restart after more than 10 seconds, ends it, unless the player pays to stay in (first price 40).
+- What the player sees: after a hard level is won, Puzzle Remix offers the challenge of that game. While it is on, the game shows only these levels, a win pays 2 coins per shop (3 on a super hard one) and builds two rooms (Piggy Pixels: one). It stays on for this game while others are played. A lost level, or a restart after more than 10 seconds, ends it, unless the player pays to stay in (first price 40).
 
 ## Power-ups and prices
 

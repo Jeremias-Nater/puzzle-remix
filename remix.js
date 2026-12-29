@@ -4,7 +4,7 @@ import {fresh, isPaused, active, rest, goTo, pick, offer, less, other, advance, 
 import {isDE, say, load, save, $} from './base.js';
 import {prices, swapPrice} from './prices.js';
 import {setupInstall} from './install.js';
-import {shops, pay, TIMES, TOUGH, ROOMS, noted, people, rank, rooms, pack, unpack, isNight} from './skyline/rules.js';
+import {shops, pay, TIMES, TOUGH, builds, noted, people, rank, rooms, pack, unpack, isNight} from './skyline/rules.js';
 document.body.classList.toggle('night', isNight()); // the plain sky until the skyline is there
 const T = {
   play: {en: 'Play', de: 'Spielen'}, resume: {en: 'Continue', de: 'Weiterspielen'}, level: {en: 'Level {0}', de: 'Level {0}'}, tough: {en: 'Challenge level {0}', de: 'Challenge-Level {0}'}, room: {en: '1 room', de: '1 Zimmer'}, rooms: {en: '{0} rooms', de: '{0} Zimmer'},
@@ -181,12 +181,12 @@ async function build(f, win) {
   const n = turn; await pause(1500); if (n !== turn) return;
   if (!sky || gone) { home(); paid(win); return win.offer && dare(f.id, win.hard) }
   due = win.pay; drawHome(); purse(win.before); folk(people(tower.length - win.rooms)); drawShops(tower.length - win.rooms); $('next').className = 'off'; $('home').hidden = false; $('sky').hidden = false; f.el.className = 'moving';
-  await sky.land(f.el, f.id, win.pay, ...PADS, win.at, win.tough); if (n !== turn) return;
+  await sky.land(f.el, f.id, win.pay, ...PADS, win.at, win.rooms > 1); if (n !== turn) return;
   f.el.className = 'wait'; f.el.style.cssText = ''; drawShops(tower.length); $('next').className = ''; if (state.alt) open(state.alt); if (win.offer) dare(f.id, win.hard);
 }
 // after a hard level: offers the challenge of this game, see "Challenge levels" in AGENTS.md
 function dare(id, hard) {
-  const e = $('dare'), li = (icon, k) => `<li><i>${icon}</i>${t(k)}</li>`; e.innerHTML = `<div class="card"><h2>${say(T.beat)[hard]}</h2><p></p><ul>${li('<b class="flame"></b>', 'dareHard')}${li(COIN, 'dareCoins')}${li(I('<path d="M4 20V9h7v11M11 20V4h9v16zM7 13h1M15 8h1M15 12h1M15 16h1"/>'), 'dareRooms')}</ul><p>${t('dareEnd')}</p><button class="go">${t('dareGo')}</button><button>${t('dareNo')}</button></div>`;
+  const e = $('dare'), li = (icon, k) => `<li><i>${icon}</i>${t(k)}</li>`; e.innerHTML = `<div class="card"><h2>${say(T.beat)[hard]}</h2><p></p><ul>${li('<b class="flame"></b>', 'dareHard')}${li(COIN, 'dareCoins')}${builds(id, true) < 2 ? '' : li(I('<path d="M4 20V9h7v11M11 20V4h9v16zM7 13h1M15 8h1M15 12h1M15 16h1"/>'), 'dareRooms')}</ul><p>${t('dareEnd')}</p><button class="go">${t('dareGo')}</button><button>${t('dareNo')}</button></div>`;
   e.querySelector('p').textContent = t('dare', say(byId(id).name)); e.hidden = false; const [go, no] = e.querySelectorAll('button'), own = performance.now(), early = () => performance.now() - own < 350; // the last tap of the level is not for the card
   go.onclick = () => { if (early()) return; e.hidden = true; state.mode[id] = 1; pick(state, id); store(); sky?.wake(); show(id) }; no.onclick = () => { if (early()) return; e.hidden = true; state.quiet[id] = QUIET; store() };
 }
@@ -208,7 +208,7 @@ addEventListener('message', e => {
   if (m.type === 'spend') { coins = Math.max(0, coins - n(m.n)); store() }
   else if (m.type === 'calm') { delete state.mode[f.id]; store(); if (menu) drawHome() }
   else if (m.type === 'won' && f.on) {
-    const at = Number.isInteger(m.level) && m.level >= 0 ? m.level : tower.filter(id => id === f.id).length, inside = inMode(state, f.id) && !!m.challenge, built = inside ? ROOMS : 1, hard = hardOf(state, f.id), offer = offers(state, f.id), room = noted(at, inside), list = known[f.id] = Array.isArray(known[f.id]) ? known[f.id] : [];
+    const at = Number.isInteger(m.level) && m.level >= 0 ? m.level : tower.filter(id => id === f.id).length, inside = inMode(state, f.id) && !!m.challenge, built = builds(f.id, inside), hard = hardOf(state, f.id), offer = offers(state, f.id), room = noted(at, inside), list = known[f.id] = Array.isArray(known[f.id]) ? known[f.id] : [];
     for (let i = 0; i < built; i++) { list.push(room); tower.push(f.id) } const before = coins, sum = pay(tower.length, hard, inside); coins += sum; f.on = false; advance(state, ids, true, undefined, rank, tough); state.wins[f.id] += built - 1; state.alt = nextAlt(f.id); store(); if (menu) { tidy(null); sky?.set(tower, known); drawHome(); return cityMenu() }
     build(f, {before, pay: sum, hard, tough: inside, rooms: built, at: room, offer});
   }

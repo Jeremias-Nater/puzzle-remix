@@ -33,6 +33,7 @@ assert.deepEqual([[30, 1, true], [30, 2, true]].map(a => S.pay(...a)), [20, 30])
 { const ids = ['a', 'b', 'c', 'd'], s = M.fresh(); M.goTo(s, 'a'); let at = 'b'; const gap = () => { let n = 0; do { at = M.offer(s, ids, at, 'a'); n++ } while (at !== 'b' && n < 99); return n };
   assert.equal(gap(), 3); const undo = M.less(s, 'b'); undo(); assert.equal(gap(), 3); for (const n of [2, 4, 8, 8]) { M.less(s, 'b'); at = 'b'; gap(); assert.equal(gap(), 2 * n + 3) } for (const n of [4, 2, 0]) { M.goTo(s, 'b'); M.advance(s, ids, true); assert.equal(s.less.b?.n || 0, n) }
   M.less(s, 'b'); assert.equal(M.offer(s, ['a', 'b'], 'a', 'a'), 'b'); const n = {}; for (let i = 0; i < 400; i++) { const id = M.advance(s, ids, false); n[id] = (n[id] || 0) + 1 } assert(n.b > 10 && n.b < n.c * .7, JSON.stringify(n)) }
+assert.deepEqual([['snake', true], ['snake', false], ['piggy', true], ['piggy', false]].map(a => S.builds(...a)), [2, 1, 1, 1]);
 // the skyline: shops and residents by wins, rooms for wins from before there was a skyline, saving
 assert.deepEqual([1, 2, 30, 100, 300, 1000].map(S.shops), [0, 1, 10, 20, 37, 95]); assert.equal(S.PER, 500); assert.equal(S.people(300), 7851); assert.equal(S.rank(0).en, 'Camp');
 // only the shops pay: half as much again on a hard level, twice on a super hard one
