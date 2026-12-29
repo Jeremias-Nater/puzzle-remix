@@ -1,5 +1,5 @@
 // Everything that has a shape: the room of every game, roofs, shops and people, and the colours by time of day.
-// Rooms are drawn as instances: one geometry (G, or LOW when the tower is small on the screen) for all rooms of a tower.
+// Rooms are drawn as instances: one geometry (G) for all rooms of a tower. skyline.js makes simpler ones for smaller sizes by itself.
 import * as THREE from './three.js';
 import {mergeGeometries,toCreasedNormals,RoundedBoxGeometry} from './three.js';
 import {PER,RING,opens} from './rules.js';
@@ -81,10 +81,6 @@ export const G={
  belt:mergeGeometries([sec(R+.02,R+.2,FULL,.06,.005,'#fff1da',0,3),...[-.36,-.12,.12,.36].flatMap((q,i)=>[paint(at(sph(.1,8,5),Math.sin(q*STEP)*(R+.11),.09+q*RISE,Math.cos(q*STEP)*(R+.11),0,q*STEP,0,[1.3,.62,.72]),i%2?'#74cf74':'#58b866'),paint(at(sph(.027,6,4),Math.sin((q+.03)*STEP)*(R+.17),.14+q*RISE,Math.cos((q+.03)*STEP)*(R+.17)),['#ff8fb8','#ffd34f','#ffffff','#ff7a5c'][i])]),...[-.24,.24].map(q=>paint(at(sph(.035,7,5),Math.sin(q*STEP)*(R+.225),.03+q*RISE,Math.cos(q*STEP)*(R+.225)),'#ffe9a8'))]),
  pot:mergeGeometries([paint(at(cyl(.11,.085,.13,10),0,.065,0),'#f3e3cf'),dome(0,.2,0,.125,'#58b866'),dome(.07,.25,.03,.07,'#74cf74'),dome(-.05,.28,.03,.035,'#ff8fb8'),dome(.05,.3,-.02,.03,'#ffd34f')]),
  ...Object.fromEntries(SIGN.map((g,i)=>['sign'+i,mergeGeometries([stick(0,.13,-.02,.012,.1,'#5b4a68'),paint(at(cyl(.15,.15,.035,22),0,0,-.03,Math.PI/2),'#fffaf0'),paint(at(tor(.15,.018,6,24),0,0,-.015),'#5b4a68'),...g])]))};
-// the same pieces with few triangles, for when the tower is small on the screen
-const bx=(x,y,z,w,h,d,c)=>paint(at(new THREE.BoxGeometry(w,h,d),x,y,z),c),sl=(a,b,h,y,c)=>sec(a,b,FULL,h,y,c,0,2);
-export const LOW={belt:mergeGeometries([sl(R+.02,R+.2,.06,.005,'#fff1da'),sl(R+.04,R+.19,.08,.065,'#62c26e')]),board:bx(0,0,-.03,.66,.66,.06,'#e3ad45'),frame:mergeGeometries([band([BASEMENT[1],[R+.052,FLOOR],[1.4,FLOOR]],2,'#fff',false),band([[1.4,TOP],[R+.052,TOP],CEIL[4],CEIL[5]],2,'#fff',false)]),bead:paint(sph(1,5,4),'#fff'),postL:post(-1,1),postR:post(1,1),wall:shade(sl(1.4,1.52,FH-.19,.1,'#fff')),
- head:paint(sph(.168,8,6),'#fff'),eyes:mergeGeometries([bx(-.083,.075,.15,.1,.12,.08,'#fff'),bx(.083,.075,.15,.1,.12,.08,'#fff'),bx(-.08,.075,.19,.05,.07,.02,'#14201e'),bx(.08,.075,.19,.05,.07,.02,'#14201e')])};
 export const CAST=/^(frame|bead|head|awnC|awnW|fig\w+)$/;
 export const SIGNS=SIGN.length,AWN=['#f0506e','#3fa7e0','#ffb52e','#46b98a','#9a6fe0','#ff7f4d','#e868a8'];
 export const CAP={belt:RING*5,board:PER,pic:PER,awnC:60,awnW:60,deck:RING,pot:RING,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,postR:3,wall:PER+1,bead:60,head:PER,eyes:PER};
@@ -108,19 +104,18 @@ export const RUN=[n=>({en:`Your snake is ${n} levels long`,de:`Deine Schlange is
 export const ALIVE=[]; // what moves in a kind's rooms all the time, see AGENTS.md
 export const ROOM=[],PICS={}; // the colours of the back walls; kinds with a picture for every level: how to load them
 const ROOMS=[]; // what each kind's figures are called and how they are used
-// What a room is made of, see AGENTS.md: {wall, decor, lowDecor, roof, pictures, figure, low, skin, skinLow, whole, row, last, solo, first, colours, perRun}.
+// What a room is made of, see AGENTS.md: {wall, decor, roof, pictures, figure, skin, alive, whole, row, last, solo, first, colours, perRun}.
 // Only figure is needed. It returns the room's number
-export const addRoom=x=>{const a=ROOM.length,K={row:[],colours:x.colours,perRun:x.perRun,any:x.any},own={figure:x.figure,low:x.low,skin:x.skin,skinLow:x.skinLow,whole:x.whole};ROOM.push(x.wall||'#b9a7d6');if(x.pictures)PICS[a]=x.pictures;ALIVE[a]=x.alive;
- G['dec'+a]=x.decor||sec(1.45,R-.02,FULL,.03,.125,'#f3ecff',0);LOW['dec'+a]=sl(1.45,R-.02,.03,.125,x.lowDecor||'#f3ecff');CAP['dec'+a]=PER+1;
- const add=(name,p)=>{if(!p)return;const f={whole:p.whole};if(p.figure){f.fixed='fig'+a+name;G[f.fixed]=p.figure;LOW[f.fixed]=p.low||p.figure;CAP[f.fixed]=PER}if(p.skin){f.skin='fig'+a+name+'_skin';G[f.skin]=p.skin;LOW[f.skin]=p.skinLow||p.skin;CAP[f.skin]=PER}return f};
+export const addRoom=x=>{const a=ROOM.length,K={row:[],colours:x.colours,perRun:x.perRun,any:x.any},own={figure:x.figure,skin:x.skin,whole:x.whole};ROOM.push(x.wall||'#b9a7d6');if(x.pictures)PICS[a]=x.pictures;ALIVE[a]=x.alive;
+ G['dec'+a]=x.decor||sec(1.45,R-.02,FULL,.03,.125,'#f3ecff',0);CAP['dec'+a]=PER+1;
+ const add=(name,p)=>{if(!p)return;const f={whole:p.whole};if(p.figure){f.fixed='fig'+a+name;G[f.fixed]=p.figure;CAP[f.fixed]=PER}if(p.skin){f.skin='fig'+a+name+'_skin';G[f.skin]=p.skin;CAP[f.skin]=PER}return f};
  K.solo=add('solo',x.solo||own);K.row=(x.row||[]).map((p,i)=>add('row'+i,p));K.first=add('first',x.first);K.last=add('last',x.last);ROOMS.push(K);
  ROOF[a]??=x.roof||at(x.figure.clone(),0,0,0,0,0,0,5);ROOF[a].computeBoundingSphere();return a};
 // the figure of room q in a run from l to e
 const pick=(K,l,e,q,k)=>K.row.length&&(e>l||K.any)?q===e&&K.last||q===l&&K.first||(q===e&&!K.any?K.solo:K.row[k%K.row.length]):K.solo;
 // for games without a room: an arcade machine in the colour of the game
 export const arcade=color=>{const m=(w,h,d,x,y,z,c,b=.03,rx=0)=>paint(at(rbox(w,h,d,b),x,y,z,rx),c);return{wall:'#'+new THREE.Color(color).lerp(new THREE.Color('#fff'),.45).getHexString(),
- figure:mergeGeometries([m(.4,.58,.26,0,.29,0,color),m(.44,.1,.3,0,.56,.01,'#ffd23f'),m(.3,.2,.03,0,.41,.13,'#1b1238',.01,-.12),m(.09,.09,.03,0,.41,.15,'#7ef0c0',.01,-.12),m(.4,.05,.14,0,.25,.17,'#fff',.02,.2),paint(at(sph(.03,8,6),-.1,.31,.18),'#ff4d6d'),paint(at(sph(.022,8,6),.06,.285,.19),'#5cc4ff'),paint(at(sph(.022,8,6),.13,.285,.19),'#ffd23f')]),
- low:mergeGeometries([bx(0,.29,0,.4,.58,.26,color),bx(0,.41,.14,.3,.2,.02,'#1b1238'),bx(0,.56,.01,.44,.1,.3,'#ffd23f')])}};
+ figure:mergeGeometries([m(.4,.58,.26,0,.29,0,color),m(.44,.1,.3,0,.56,.01,'#ffd23f'),m(.3,.2,.03,0,.41,.13,'#1b1238',.01,-.12),m(.09,.09,.03,0,.41,.15,'#7ef0c0',.01,-.12),m(.4,.05,.14,0,.25,.17,'#fff',.02,.2),paint(at(sph(.03,8,6),-.1,.31,.18),'#ff4d6d'),paint(at(sph(.022,8,6),.06,.285,.19),'#5cc4ff'),paint(at(sph(.022,8,6),.13,.285,.19),'#ffd23f')])}};
 // what a game's own room.js gets to build with
 export const TOOLS={THREE,mergeGeometries,paint,at,sph,cyl,tor,rbox,dome,stick,sec,loft,hang,along,rnd,R,FLOOR,FULL,STEP,RISE};
 for(const id of KINDS)addRoom(BUILT[id](TOOLS));

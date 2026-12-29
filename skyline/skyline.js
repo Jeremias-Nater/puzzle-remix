@@ -62,10 +62,10 @@ const lean=g=>{if(g.index)return g;const A=Object.values(g.attributes),w=A.map(x
 // wide). All sizes share their corners, only the list of triangles differs. They are made in small portions while nothing else is to do
 const SIZES=[0,.003,.007,.014,.026,.055],sizes=new Map(),wanted=[];let lod=0,simple=null;
 const family=g=>{lean(g);let s=sizes.get(g);if(!s){sizes.set(g,s=[g]);wanted.push(g)}return s},fitting=(g,more=0)=>{const s=family(g);return s[Math.min(lod+more,s.length-1)]};
-const shrink=()=>{if(!simple||!wanted.length)return;const t0=performance.now();do{const g=wanted[0],s=sizes.get(g),A=g.attributes,n=A.position.count;if(s.length===SIZES.length){wanted.shift();continue}
+const shrink=(ms=5)=>{if(!simple||!wanted.length)return;const t0=performance.now();do{const g=wanted[0],s=sizes.get(g),A=g.attributes,n=A.position.count;if(s.length===SIZES.length){wanted.shift();continue}
  const c=A.pale||A.color,z=c.itemSize,V=new Float32Array(n*6);for(let v=0;v<n;v++)for(let q=0;q<3;q++){V[v*6+q]=A.normal.array[v*3+q];V[v*6+3+q]=c.array[v*z+q%z]}
  const last=s.at(-1).index.array,idx=simple.simplifyWithAttributes(Uint32Array.from(last),A.position.array,3,V,6,[.02,.02,.02,.05,.05,.05],null,0,SIZES[s.length]*.8,['ErrorAbsolute','Prune','Permissive'])[0],h=new THREE.BufferGeometry();for(const k in A)h.setAttribute(k,A[k]);
- h.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(idx):idx,1));s.push(h)}while(wanted.length&&performance.now()-t0<5);if(!wanted.length)reshape()};
+ h.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(idx):idx,1));s.push(h)}while(wanted.length&&performance.now()-t0<ms);if(!wanted.length)reshape()};
 const reshape=()=>{for(const T of towers)for(const k in T.I)T.I[k].geometry=fitting(T.I[k].userData.full);for(const q of lively)if(q)q.geometry=fitting(q.userData.full);rest.ok=false;dirty=true};
 import('./meshopt.js').then(async m=>{await m.MeshoptSimplifier.ready;if(m.MeshoptSimplifier.supported)simple=m.MeshoptSimplifier}).catch(()=>{}); // without it everything stays as fine as it is from near
 const Tower=t=>{const g=new THREE.Group(),mb=make(),mf=make(1),mp=framed(mf),I={},mesh=k=>{const m=new THREE.InstancedMesh(fitting(G[k]),k==='pic'?mp:/^(frame|post)/.test(k)?mb:mf,CAP[k]);m.userData.full=G[k];m.frustumCulled=false;m.castShadow=CAST.test(k);m.receiveShadow=true;m.count=0;m.setColorAt(0,C.set('#fff'));I[k]=m;g.add(m);return m};for(const k in G)mesh(k);
@@ -237,7 +237,7 @@ const keep=()=>{const s=ren.getDrawingBufferSize(new THREE.Vector2());if(!rest.q
  place();cam.layers.set(0);whole();ren.copyFramebufferToTexture(rest.color);
  scene.background=null;scene.overrideMaterial=rest.dark;ren.setRenderTarget(rest.deep);ren.render(scene,cam);ren.setRenderTarget(null);scene.overrideMaterial=null;scene.background=skyT;cam.layers.enable(1);rest.ok=true};
 const quick=()=>{if(!rest.ok)keep();ren.render(rest.quad,cam);scene.background=null;ren.autoClear=false;cam.layers.set(1);ren.render(scene,cam);cam.layers.enable(0);ren.autoClear=true;scene.background=skyT};
-const loop=id=>{if(id!==running)return;requestAnimationFrame(()=>loop(id));const t=now(),real=t-lt,dt=Math.min(.04,real);lt=t;if(asleep&&(act||hover||later.length||morph))up();shrink();const crowd=!asleep&&folk(t),flowing=flowStep(t),busy=step(t,dt)||flowing||crowd;if(id!==running)return;
+const loop=id=>{if(id!==running)return;requestAnimationFrame(()=>loop(id));const t=now(),real=t-lt,dt=Math.min(.04,real);lt=t;if(asleep&&(act||hover||later.length||morph))up();shrink(calm?10:4);const crowd=!asleep&&folk(t),flowing=flowStep(t),busy=step(t,dt)||flowing||crowd;if(id!==running)return;
  measure(busy||dirty,real);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty||owed){draw();lp=t;dirty=false}else if(t-touched>120){if(!asleep)asleep=t}else if(t-lp>.032){if(towers.every(T=>T.mb.userData.wt.value>=4))quick();else draw();lp=t}};
 
 /* ---- hands: a sideways drag turns the tower, a tap goes close to its top and back ---- */
