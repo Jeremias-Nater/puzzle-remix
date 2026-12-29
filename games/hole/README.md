@@ -1,6 +1,6 @@
 # Black Hole
 
-A hole swallows everything that fits, and grows. 1000 levels in 44 worlds.
+A hole swallows everything that fits, and grows. 2000 levels in 53 worlds.
 
 | Path | What it is |
 |---|---|
@@ -12,7 +12,8 @@ A hole swallows everything that fits, and grows. 1000 levels in 44 worlds.
 | `tools/test-levels.mjs` | Checks all levels: all different, winnable in time, not over too soon. About 1.5 minutes on 4 cores. |
 
 - Levels are out: a change to `sim.js`, `levels.js` or the lists in `things.js` changes levels people have played. New worlds replace the plan of single levels in `later()` (`js/levels.js`), all others stay as they are. For lengths use `node tools/make-par.mjs --fix`, which only touches levels that are too short or too long.
-- Power-ups must be worth their price: `node tools/test-powers.mjs` shows how many hard levels are won with each (about 50 % without, 79 to 91 % with one). The magnet fetches listed things from far away; the floating speed boost is gone because it hardly helped.
+- Power-ups must be worth their price: `node tools/test-powers.mjs` shows how many hard levels are won with each (without 48 to 54 %, with one 79 to 91 %). The magnet fetches listed things from far away; the floating speed boost is gone because it hardly helped.
+- Levels 1001 to 2000 are dealt from all worlds and layouts, the 9 newest worlds twice as often (`NEW`). New worlds must not go into those decks without a new range of levels, or all of them change.
 - Difficulty follows the rule in the main AGENTS.md: `rank()` says which levels are hard, `SHARE` how many attentive players should win them (both in `js/levels.js`). Only the time limit depends on it. `node tools/make-hard.mjs` measures the times, `--check` the win rates, both with a simulated player (`tools/bot.mjs`), not with real people.
 - Goals: every level is a list of 2 to 4 different things with counts (one kind per size, at times a giant with a crown), nothing else wins. Real player feedback: vague goals (eat 80 things, grow to the biggest size) were unclear and not strict; "All in Hole" is the model. The list stands large on the screen until the first move and stays at the top; what is on it glows and hops, and the arrow points to it. Things that can be eaten but are not on the list are never pointed out (player feedback).
 - Owner: not more complicated than its famous counterparts. No extra rules to learn; wind, gates, eating in order, streak goals, ice, golden things, rival holes and bonus rounds were taken out again.
