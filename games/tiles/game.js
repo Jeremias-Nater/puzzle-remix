@@ -20,7 +20,7 @@ const lines = {}, load = f => lines[f] ||= fetch(f).then(r => { if (!r.ok) throw
 const PARTS = ['icons', 'tile', 'back', 'ice', 'tray'], later = ms => new Promise(ok => setTimeout(ok, ms)); let pics = {};
 async function fetchAll(l, ch) { // on a bad connection it keeps trying
   for (let wait = 500; ; wait = Math.min(8000, wait * 2)) try {
-    const land = landOf(l, ch), [levels, layouts, scene, ...parts] = await Promise.all([load(ch ? 'challenge.txt' : 'levels.txt'), load('layouts.txt'), picture(land[0]), ...PARTS.map(picture)]); return {s: parse(levels[l], layouts), land, pics: {scene, ...Object.fromEntries(PARTS.map((n, i) => [n, parts[i]]))}};
+    const land = landOf(l, ch), [levels, layouts, scene, ...parts] = await Promise.all([load(ch ? 'challenge.txt' : 'levels.txt'), load('layouts.txt'), picture(land[0]), ...PARTS.map(picture), Promise.race([document.fonts?.ready, later(1000)])]); return {s: parse(levels[l], layouts), land, pics: {scene, ...Object.fromEntries(PARTS.map((n, i) => [n, parts[i]]))}};
   } catch (e) { await later(wait) }
 }
 
@@ -45,10 +45,16 @@ let g = [], row = [], order = [], drawn = [], sparks = [], rings = [], shake = -
 async function start(l, challenge = false) {
   const own = ++asked; s = null; draw(); const got = await fetchAll(l, challenge); if (own !== asked) return;
   if (land !== got.land || !pics.scene) still = null; s = got.s; land = got.land; pics = got.pics; lv = l; ch = challenge; over = revived = false; peak = combo = 0; lastSet = -1e9; row = []; order = []; sparks = []; rings = []; shake = -1e9; touched = now();
-  ['bg', 'panel', 'btn', 'line', 'muted'].forEach((k, i) => document.documentElement.style.setProperty('--' + k, land[1][i])); W = Math.max(...s.t.map(q => q.x)) / E + 1; H = Math.max(...s.t.map(q => q.y)) / E + 1; const t = now(), top = Math.max(...s.t.map(q => q.z)), step = Math.min(150, 460 / (top + 1));
-  g = s.t.map((q, i) => ({i, where: 0, x: 0, y: 0, dim: s.load[i] ? 1 : 0, up: s.hidden[i] && s.load[i] ? 0 : 1, born: t + 60 + q.z * step + (q.y / E + Math.abs(q.x / E - (W - 1) / 2)) * 16, bump: 0, wave: 0, fly: null, ice: s.ice[i]}));
-  drawn = s.t.map((_, i) => i).sort((a, b) => s.t[a].z - s.t[b].z || s.t[a].y - s.t[b].y || s.t[a].x - s.t[b].x); born = true; tip(); layout(); for (let z = 0; z <= top; z++) tone(300 + z * 70, 240 + z * 70, .1 + (z * step + 200) / 1000, .07, .07, 'triangle');
+  ['bg', 'panel', 'btn', 'line', 'muted'].forEach((k, i) => document.documentElement.style.setProperty('--' + k, land[1][i])); W = Math.max(...s.t.map(q => q.x)) / E + 1; H = Math.max(...s.t.map(q => q.y)) / E + 1; const top = Math.max(...s.t.map(q => q.z)), step = Math.min(150, 460 / (top + 1));
+  g = s.t.map((q, i) => ({i, where: 0, x: 0, y: 0, dim: s.load[i] ? 1 : 0, up: s.hidden[i] && s.load[i] ? 0 : 1, born: Infinity, fall: 60 + q.z * step + (q.y / E + Math.abs(q.x / E - (W - 1) / 2)) * 16, bump: 0, wave: 0, fly: null, ice: s.ice[i]}));
+  drawn = s.t.map((_, i) => i).sort((a, b) => s.t[a].z - s.t[b].z || s.t[a].y - s.t[b].y || s.t[a].x - s.t[b].x); tip(); layout(); born = false; await prepare(own); if (own !== asked) return;
+  const t = now(); for (const q of g) q.born = t + q.fall; born = true; touched = t; wake(); for (let z = 0; z <= top; z++) tone(300 + z * 70, 240 + z * 70, .1 + (z * step + 200) / 1000, .07, .07, 'triangle');
   const next = landOf(l + 1, ch); if (next !== land) picture(next[0]).catch(() => {});
+}
+// all pictures of the tiles before they fall, a few milliseconds per frame: made while they fall they would hold it up
+async function prepare(own) {
+  const todo = [() => still ||= scene(), ...[4, 6, 5].map(l => () => stone(0, l)), ...new Set(s.t.flatMap((_, i) => [0, 1, ...s.hidden[i] ? [2, 3] : []].map(l => s.kind[i] * 4 + l)))].map(x => typeof x === 'function' ? x : () => stone(x >> 2, x & 3));
+  while (todo.length) { await new Promise(ok => setTimeout(ok)); if (own !== asked) return; for (const t = now(); todo.length && now() - t < 6;) todo.shift()() }
 }
 const name = () => (ch ? 'c' : '') + lv, seen = k => { try { const at = localStorage.getItem('game-tiles-new-' + k); if (at === null) localStorage.setItem('game-tiles-new-' + k, name()); return at !== null && at !== name() } catch (e) { return true } };
 function tip() { let text = !ch && HINTS[lv]; if (!text) for (const [k, x] of NEW) if (s[k].some(Boolean) && !seen(k)) { text = x; break } kit.hint(text || '') } // new things are explained on the first level that has them
@@ -56,7 +62,7 @@ function tip() { let text = !ch && HINTS[lv]; if (!text) for (const [k, x] of NE
 /* ---------- playing ---------- */
 const note = n => 523 * 2 ** ([0, 2, 4, 5, 7, 9, 11, 12, 14, 16][Math.min(9, n)] / 12);
 function pick(i) {
-  if (!s || over || !kit.playing || paused) return false; touched = now(); const q = g[i], from = {x: q.x, y: q.y}, side = s.side.includes(i), log = take(s, i); if (!log) return nope(i); const t = now();
+  if (!s || over || !born || !kit.playing || paused) return false; touched = now(); const q = g[i], from = {x: q.x, y: q.y}, side = s.side.includes(i), log = take(s, i); if (!log) return nope(i); const t = now();
   // its place in the row, beside its like that is not leaving yet
   let at = row.length; for (let j = row.length - 1; j >= 0; j--) if (!row[j].out && s.kind[row[j].i] === s.kind[i]) { at = j + 1; break } row.splice(at, 0, q); order.push(i); q.where = 1; q.side = side; q.fly = {t, ...from, k0: 1, ms: FLY}; q.wave = 0;
   peak = Math.max(peak, s.tray.length); tone(480, 720, 0, .08, .1); tone(note(s.tray.filter(j => s.kind[j] === s.kind[i]).length * 2), note(2), FLY / 1000 - .03, .07, .07, 'triangle'); buzz(8);
@@ -142,7 +148,7 @@ function draw() {
   // the pile, from below
   for (const i of drawn) {
     const q = g[i]; if (q.where || q.fly) continue; const p = spot(i); let y0 = 0, a = 1, k = 1, rot = 0, glow = 0, sx = 1, sy = 1; const b = (t - q.born) / 340;
-    if (b < 1) { live = true; if (b <= 0) continue; y0 = -(1 - out(b)) * U * 2.2; a = Math.min(1, b * 2.4) } else { const l = (b - 1) * 1.7; if (l < 1) { live = true; const z = Math.sin(l * Math.PI) * .07; sx = 1 + z; sy = 1 - z } } if (b < 1) { q.x = p.x; q.y = p.y } else go(q, p);
+    if (b < 1) { live ||= born; if (b <= 0) continue; y0 = -(1 - out(b)) * U * 2.2; a = Math.min(1, b * 2.4) } else { const l = (b - 1) * 1.7; if (l < 1) { live = true; const z = Math.sin(l * Math.PI) * .07; sx = 1 + z; sy = 1 - z } } if (b < 1) { q.x = p.x; q.y = p.y } else go(q, p);
     const want = s.load[i] ? 1 : 0; if (Math.abs(want - q.dim) > .02) { q.dim += (want - q.dim) * slow; live = true } else q.dim = want; if (!want && !q.up) { q.up = 1; q.flip = t; live = true }
     if (q.thaw && t >= q.thaw) { q.thaw = 0; q.ice = 0; q.wave = t; burst(q.x, q.y, U, ['#ffffff', '#bfeaff', '#7fd6ff'], 16) } if (q.thaw || q.flip || q.turn) live = true;
     if (q.bump) { const v = (t - q.bump) / 360; if (v < 1) { live = true; q.sx = Math.sin(v * Math.PI * 5) * U * .06 * (1 - v) } else { q.bump = 0; q.sx = 0 } }
@@ -173,4 +179,4 @@ function draw() {
   if (live) wake();
 }
 document.fonts?.ready.then(() => s && layout());
-self.test = {ready: (l, c) => !!s && lv === l && ch === !!c && kit.playing, spot: i => { const p = spot(i); return [p.x, p.y] }, state: () => [s.left, s.tray.length, s.sets].join(), idle: () => asleep, s: () => s}; // for test.mjs
+self.test = {ready: (l, c) => !!s && born && lv === l && ch === !!c && kit.playing, spot: i => { const p = spot(i); return [p.x, p.y] }, state: () => [s.left, s.tray.length, s.sets].join(), idle: () => asleep, s: () => s}; // for test.mjs
