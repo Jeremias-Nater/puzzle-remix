@@ -20,6 +20,7 @@ const T = {
   calmText: {en: '{0} goes on with normal levels. You keep your coins and rooms.', de: '{0} geht mit normalen Leveln weiter. Münzen und Zimmer behältst du.'},
   swap: {en: 'Suggest another game', de: 'Anderes Spiel vorschlagen'}, once: {en: 'Skip this time', de: 'Diesmal überspringen'}, less: {en: 'Show less often', de: 'Seltener zeigen'}, rarely: {en: '{0} now shows up less often.', de: '{0} kommt jetzt seltener.'},
   sound: {en: 'Sound', de: 'Ton'}, vib: {en: 'Vibration', de: 'Vibration'},
+  share: {en: 'Share the game', de: 'Spiel teilen'}, shareText: {en: 'Every level another puzzle, and every win builds your tower.', de: 'Jedes Level ein anderes Rätsel, und jeder Sieg baut deinen Turm.'}, copied: {en: 'Link copied', de: 'Link kopiert'},
 };
 const t = (k, a) => say(T[k]).replaceAll('{0}', a), num = n => n.toLocaleString(isDE ? 'de-CH' : 'en');
 
@@ -76,6 +77,13 @@ $('calm').innerHTML = '<b class="flame"></b>' + I('<path d="M5 5l14 14M19 5L5 19
 addEventListener('pointerdown', e => { if (!e.target.closest?.('#choice,#swap')) choice(false) });
 $('b-snd').onclick = () => { sound = !sound; save('sound', sound ? 1 : 0); drawHome() };
 $('b-vib').onclick = () => { vib = !vib; save('vib', vib ? 1 : 0); drawHome() };
+// the phone's own share menu, always with the players' address; a browser without one copies the link
+const HOME = 'https://puzzle-remix.nater-web.ch/';
+$('b-share').innerHTML = I('<circle cx="18" cy="5" r="2.700"/><circle cx="6" cy="12" r="2.700"/><circle cx="18" cy="19" r="2.700"/><path d="M8.400 10.600l7.200-4.200M8.400 13.400l7.200 4.200"/>'); $('b-share').ariaLabel = t('share');
+$('b-share').onclick = async () => {
+  if (navigator.share) try { return await navigator.share({title: 'Puzzle Remix', text: t('shareText'), url: HOME}) } catch (e) { if (e.name === 'AbortError') return } // closed again
+  try { await navigator.clipboard.writeText(HOME); note(t('copied')) } catch (e) { note(HOME) }
+};
 let noteTimer = 0; const noNote = () => { $('note').hidden = true; clearTimeout(noteTimer) };
 function note(text, undo) { // with undo it stays longer and has a button
   $('note').innerHTML = '<span></span>' + (undo ? `<button>${t('undo')}</button>` : ''); $('note').firstChild.textContent = text; $('note').className = $('home').hidden ? 'up' : 'home'; $('note').hidden = false;
