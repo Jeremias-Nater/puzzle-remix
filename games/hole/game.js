@@ -2,6 +2,7 @@
 import {play, say, el, now, tone, buzz, calm, quiet as steady} from './kit.js';
 import {Sim, LASTS} from './js/sim.js';
 import {COUNT, CHALLENGE, WORLDS, rank} from './js/levels.js';
+import {foot, upright} from './js/body.js';
 import {KINDS, KIND, bit} from './js/things.js';
 import {renderer, view} from './js/gl.js';
 import {SKINS, SHAPES} from './js/skins.js';
@@ -144,12 +145,13 @@ function draw(dt) {
     if (finale) { const u = (finale - o.wait) / .6; if (u > 1) continue; if (u > 0) { const d = o.d * (1 - u * u), a = o.a + u * u * 2.6; gl.add(o.kind + (o.r * px < 13 ? KINDS.length : 0), me.x + Math.cos(a) * d, (o.y || 0) * (1 - u) + Math.sin(u * Math.PI) * o.r * 1.5 - (u > .85 ? (u - .85) * me.R * 6 : 0), me.z + Math.sin(a) * d, o.r * (1 - u * .75), o.yaw + u * 5, u * 1.5, o.a, 0, 0); continue } }
     const x = o.x - cx, z = o.z - cz, r = o.r * 3; if (x < -hw - r || x > hw + r || z < -hu - r || z > hd + r) continue;
     let y = o.y || 0; const lean = (o.lean || 0) * .4, k = o.kind + (o.r * px < 13 ? KINDS.length : 0);
+    if (o.b) { const s = want ? Math.max(o.r, 8 / px) : o.r, [fx, fy, fz] = foot(o, s); gl.add(k, fx, fy, fz, s, 0, 0, 0, 0, want ? .4 + .25 * Math.sin(T * 5) : 0, o.b); if (o.boss) { const h = (gl.height(o.kind) + .12 + Math.sin(T * 3) * .06) * o.r, b = o.b; gl.add(KIND.crown, fx + 2 * (b.x * b.y - b.w * b.z) * h, fy + upright(b) * h, fz + 2 * (b.y * b.z + b.w * b.x) * h, o.r * .42, 0, 0, 0, 0, 0, b) } continue }
     const wob = o.shake > 0 ? Math.sin(T * 50) * .05 : o.walk ? Math.sin(T * 9 + o.hx) * .06 : 0, size = want ? Math.max(o.r, 8 / px) : o.r; // what is on the list never gets too small to see, pulses, and hops when it fits
     if (want && !calm && !o.on && !y && sim.fits(o)) y = Math.max(0, Math.sin(T * 3.2 + o.hx * 2)) ** 3 * size * .3;
     gl.add(k, o.x, y, o.z, size, o.yaw, lean + wob, lean ? o.la : o.yaw + 1.57, 0, want ? .4 + .25 * Math.sin(T * 5) : 0);
     if (o.boss) gl.add(KIND.crown, o.x, (gl.height(o.kind) + .12 + Math.sin(T * 3) * .06) * o.r, o.z, o.r * .42, T, 0, 0, 0, 0);
   }
-  for (const o of sim.falling) { const w = o.t * 4, c = Math.cos(w), n = Math.sin(w); gl.add(o.kind, o.by.x + o.ox * c - o.oz * n, o.y, o.by.z + o.ox * n + o.oz * c, o.r * Math.max(.55, 1 - o.t * .6), o.yaw - w, Math.min(2.4, o.t * 5.5), Math.atan2(-o.ox, -o.oz), 0, 0) }
+  for (const o of sim.falling) { if (o.b) { const s = o.r * Math.max(.6, 1 - o.t * .5), f = foot(o, s); gl.add(o.kind, ...f, s, 0, 0, 0, 0, 0, o.b); continue } const w = o.t * 4, c = Math.cos(w), n = Math.sin(w); gl.add(o.kind, o.by.x + o.ox * c - o.oz * n, o.y, o.by.z + o.ox * n + o.oz * c, o.r * Math.max(.55, 1 - o.t * .6), o.yaw - w, Math.min(2.4, o.t * 5.5), Math.atan2(-o.ox, -o.oz), 0, 0) }
   for (const b of sim.bubbles) { const e = Math.min(1, b.t * 3, b.left * 2) * (b.left < 3 ? .9 + .1 * Math.sin(T * 14) : 1); gl.add(KIND[b.power], b.x, b.r * (.45 + .2 * Math.sin(T * 4)), b.z, b.r * 1.25 * e, Math.sin(T * 2) * .6, 0, 0, 0, .35) }
   const S = SKINS[skin];
   gl.draw({M, eye, at: [cx, cz], V, holes: [{x: me.x, z: me.z, R: me.R * (1 + gulp), me: true, color: S.ring, inside: S.inside}], done: me.tier >= L.n ? 1 : Math.min(1, me.pts / L.need[me.tier]), arena: L.arena, ground: WORLDS[L.world].g, time: T,
@@ -167,6 +169,6 @@ function frame() {
   }
   clock(); draw(dt); $('list').hidden = !waiting || !kit.playing; $('goals').style.visibility = $('grow').style.visibility = $('list').hidden ? '' : 'hidden'; $('stick').hidden = !stick || !kit.playing; if (stick) { $('stick').style.transform = `translate(${stick.x}px,${stick.y}px)`; $('stick').firstChild.style.transform = `translate(${stick.dx * 34}px,${stick.dy * 34}px)` }
 }
-function settle(dt) { sim.falling = sim.falling.filter(o => { o.vy -= o.by.R * 26 * dt; o.y += o.vy * dt; o.t += dt; return o.y > -o.by.R * 3.4 - o.r * 2 }) } // the last thing still falls to the end
+function settle(dt) { sim.falling = sim.falling.filter(o => { if (o.tip) { o.t += dt; sim.tipIn(o, dt); return true } o.vy -= o.by.R * 26 * dt; o.y += o.vy * dt; o.t += dt; if (o.b) o.b.py = o.y; return o.y > -o.by.R * 3.4 - o.r * 2 }) } // the last thing still falls to the end
 self.test = {go: begin, get sim() { return sim }, // for tools/test.mjs
   ahead(seconds) { begin(); for (let i = 0; i < seconds * 60 && !sim.over; i++) { const a = sim.target(), dx = a ? a.x - sim.me.x : 0, dz = a ? a.z - sim.me.z : 0, d = Math.hypot(dx, dz) || 1; sim.step(1 / 60, dx / d, dz / d) } sim.events.length = 0; goalText() }}; // plays without drawing, because test machines draw slowly
