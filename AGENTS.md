@@ -120,6 +120,7 @@ A second set of levels, all hard, for players who want more. A game without the 
 - Not longer than 3 minutes. The other rules for levels hold too: possible without power-ups, never reordered once they are out.
 - Games with a pixel picture per level (`pictures` of the room): `pictures(true)` returns the list for the challenge levels.
 - Files with these levels that are named only in code go into `offline` in `game.json`.
+- A game that had this set and takes it out says `"challenge": false` in its `game.json`, so that the menu stops showing its challenge at once.
 - To try it alone: `/games/<id>/?challenge`. In `test.mjs`, `rules()` checks this set too, and `solve(page, frame, level, challenge)` gets `true` for it. `tools/test.mjs --game <id>` then wins the first challenge level.
 - What the player sees: after a hard level is won, Puzzle Tower offers the challenge of that game. While it is on, the game shows only these levels, a win pays 2 coins per shop (3 on a super hard one) and builds two rooms (Piggy Pixels: one). It stays on for this game while others are played. A lost level, or a restart after more than 10 seconds, ends it, unless the player pays to stay in (first price 40).
 
