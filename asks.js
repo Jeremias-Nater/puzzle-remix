@@ -4,9 +4,9 @@
 // {n} levels won, {t} time that a 30 second ad after each of them would have taken, {g} number of games, {p} residents of the tower.
 // Only what is true: free, no ads, nothing to buy, no account, plays offline, runs in the browser. No made-up numbers of players.
 export const dueAt = n => n > 0 && n % (n <= 1000 ? 100 : 200) === 0;
-// one of the best TOP that this player hasn't seen yet, by chance, so that they can be compared. After the last one all start again
+// the first TOP in their order, without those this player has seen; then one of the best TOP that are left, by chance. After the last one all start again
 export const TOP = 10;
-export function pickAsk(seen, rnd = Math.random) { let l = ASKS.filter(a => !seen.includes(a.id)); if (!l.length) { seen.length = 0; l = ASKS } return l[rnd() * Math.min(TOP, l.length) | 0] }
+export function pickAsk(seen, rnd = Math.random) { let l = ASKS.filter(a => !seen.includes(a.id)); if (!l.length) { seen.length = 0; l = ASKS } return ASKS.indexOf(l[0]) < TOP ? l[0] : l[rnd() * Math.min(TOP, l.length) | 0] }
 export const adTime = (n, de, num) => { const m = n / 2, h = Math.round(m / 30) / 2; return m < 120 ? num(Math.round(m)) + (de ? ' Minuten' : ' minutes') : num(h) + (de ? ' Stunden' : ' hours') };
 export const ASKS = [
   {id: 1, a: 'ads', en: ['Do you like that there are no ads?', 'Then you know someone who would like it too. Send them the game.'], de: ['Gefällt dir, dass hier keine Werbung kommt?', 'Dann kennst du jemanden, dem das auch gefällt. Schick das Spiel weiter.']},
