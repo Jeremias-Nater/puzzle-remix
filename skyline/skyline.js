@@ -163,7 +163,10 @@ let view='menu',focus=0,vw=1,vh=1,dirty=true;const P={x:0,y:0,z:0,d:60,p:.1},Q={
 const topY=T=>BASE+T.n*RISE+FH;
 const curT=()=>Math.max(0,Math.floor((seq.length-1)/PER));
 // menu: everything built so far; room: close to the top of tower t
-const aim=(v=view,t=focus)=>{view=v;focus=t;const T=towers[t],a=vw/vh,tn=Math.tan(cam.fov*Math.PI/360),free=Math.max(.2,1-(pads[0]+pads[1])/vh),fit=(w,h)=>Math.max(w/2/tn/a,h/2/tn/free),[x,z]=spot(t);
+// own: the player has looked around or zoomed. Then the view stays where it is until a new room comes: only frame() may be used, which fits it to
+// a changed screen, never aim()
+let own=false;const frame=()=>{const{x,y}=Q,was=own;aim();if(was){Q.x=x;Q.y=y;own=true}};
+const aim=(v=view,t=focus)=>{own=false;view=v;focus=t;const T=towers[t],a=vw/vh,tn=Math.tan(cam.fov*Math.PI/360),free=Math.max(.2,1-(pads[0]+pads[1])/vh),fit=(w,h)=>Math.max(w/2/tn/a,h/2/tn/free),[x,z]=spot(t);
  if(v==='room'){Q.x=x;Q.z=z;Q.y=Math.max(1.7,topY(T)-(T.n===PER?-1.2:1.5));if(T.n<PER)Q.y+=.75;Q.d=fit(5.7+1.7*Math.max(0,1-T.n/36),T.n===PER?9:6.4);Q.p=.27}
  if(v==='menu'&&towers.length<2){const h=Math.max(5,topY(T)+(T.n===PER?5:1.6));Q.x=x;Q.z=z;Q.y=h/2;Q.d=fit(7.6,h+.8);Q.p=.17}
  else if(v==='menu'){const n=towers.length,w=Math.min(n,5);Q.x=spot(n-1)[0]-(w-1)*3.7;Q.z=-1;Q.y=(HT+5)/2+(a<.8?1:0);Q.d=fit((w-1)*7.4+6.4,HT+8);Q.p=.13}dirty=true};
@@ -175,7 +178,7 @@ let high=0;const place=()=>{const d=P.d;{const hh=d*Math.tan(cam.fov*Math.PI/360
  scene.fog.near=d+5-high*2;scene.fog.far=d+(view==='room'?62:95)-high*34;scene.fog.color.set(L.fog).lerp(C.set(L.sky[1]).lerp(new THREE.Color(L.sky[0]),.35),high*.9);puffs.position.set(P.x,P.y,P.z);puffs.visible=high>.02;puffs.material.opacity=high*lerp(.95,.5,nf);
  if(k.top!==s){k.left=k.bottom=-s;k.right=k.top=s;k.near=1;k.far=160;k.updateProjectionMatrix()}sun.target.position.set(P.x,P.y,P.z);sun.position.set(P.x,P.y,P.z).add(sunDir)};
 const resize=()=>{vw=innerWidth;vh=innerHeight;const r=ratio();ren.setPixelRatio(r);ren.setSize(vw,vh,false);cam.aspect=vw/vh;const off=(pads[1]-pads[0])/2;cam.setViewOffset(vw,vh,0,off,vw,vh);cam.updateProjectionMatrix();
- if(!composer){const rt=new THREE.WebGLRenderTarget(vw*r,vh*r,{type:THREE.HalfFloatType,samples:most>2?2:4});composer=new EffectComposer(ren,rt);composer.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new THREE.Vector2(vw/2,vh/2),.34,.5,.8);composer.addPass(bloom);composer.addPass(new OutputPass());bloom.strength=.34*nf}composer.setPixelRatio(r);composer.setSize(vw,vh);bloom.setSize(vw*Math.min(r,1.6)/2,vh*Math.min(r,1.6)/2);aim();if(!act)Object.assign(P,Q)};
+ if(!composer){const rt=new THREE.WebGLRenderTarget(vw*r,vh*r,{type:THREE.HalfFloatType,samples:most>2?2:4});composer=new EffectComposer(ren,rt);composer.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new THREE.Vector2(vw/2,vh/2),.34,.5,.8);composer.addPass(bloom);composer.addPass(new OutputPass());bloom.strength=.34*nf}composer.setPixelRatio(r);composer.setSize(vw,vh);bloom.setSize(vw*Math.min(r,1.6)/2,vh*Math.min(r,1.6)/2);frame();if(!act)Object.assign(P,Q)};
 
 /* ---- sound ---- */
 let ac,combo=0;const NOTE=[0,2,4,7,9,12,14,16,19,21,24];
@@ -289,10 +292,10 @@ const loop=id=>{if(id!==running)return;requestAnimationFrame(()=>loop(id));const
 /* ---- hands: a sideways drag turns the tower, a tap goes close to its top and back ---- */
 const ptr=new Map();let moved=0;
 hands.addEventListener('pointerdown',e=>{wake();ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0});
-hands.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);if(!o||hover||act||crown)return;const p=[e.clientX,e.clientY],dx=p[0]-o[0],dy=p[1]-o[1];moved+=Math.hypot(dx,dy);ptr.set(e.pointerId,p);if(moved<6||ptr.size>1)return;const u=P.d*Math.tan(cam.fov*Math.PI/360)*2/vh;
+hands.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);if(!o||hover||act||crown)return;const p=[e.clientX,e.clientY],dx=p[0]-o[0],dy=p[1]-o[1];moved+=Math.hypot(dx,dy);ptr.set(e.pointerId,p);if(moved<6||ptr.size>1)return;own=true;const u=P.d*Math.tan(cam.fov*Math.PI/360)*2/vh;
  if(view==='menu'&&towers.length>1){Q.x=Math.min(spot(towers.length-1)[0]+3,Math.max(-3,Q.x-dx*u));P.x=Q.x}else towers[focus].want+=dx*.009;if(view==='room'){Q.y=Math.min(topY(towers[focus])+1,Math.max(1.5,Q.y+dy*u));P.y=Q.y}dirty=true});
 hands.addEventListener('pointercancel',e=>ptr.delete(e.pointerId));hands.addEventListener('pointerleave',e=>ptr.delete(e.pointerId));
-hands.addEventListener('pointerup',e=>{if(!ptr.delete(e.pointerId)||moved>5||hover||act||crown||!won)return;if(view==='room')aim('menu',curT());else{let best=1e9,b=0;for(const T of towers){const v=new THREE.Vector3(T.g.position.x,P.y,T.g.position.z).project(cam),d=Math.abs((v.x+1)/2*vw-e.clientX);if(d<best){best=d;b=T.t}}aim('room',b)}});
+hands.addEventListener('pointerup',e=>{if(!ptr.delete(e.pointerId)||moved>5||hover||act||crown||!won)return;if(view==='room')aim('menu',curT());else{let best=1e9,b=0;for(const T of towers){const v=new THREE.Vector3(T.g.position.x,P.y,T.g.position.z).project(cam),d=Math.abs((v.x+1)/2*vw-e.clientX);if(d<best){best=d;b=T.t}}aim('room',b)}own=true});
 
 /* ---- what the menu uses ---- */
 let clock=0,first=true;const sync=()=>{if(now()-clock>30&&!morph&&!act){clock=now();setTime(clockNow())}};setInterval(()=>running&&sync(),5000);setInterval(()=>running&&!document.hidden&&sized(),500);
@@ -301,9 +304,9 @@ const start=()=>{sized();sync();if(!running){running=now()+1;lt=now();up();skip=
 const pad=(top,bottom)=>{if(pads[0]===top&&pads[1]===bottom)return;pads=[top,bottom];const p={...P};resize();Object.assign(P,p)};
 const api={
  // the rooms in the order they were won, as game ids; known: see levels() in rules.js
- set(list,known){seq=list.map(kindOf);lvl=levels(list,known);won=seq.length;reset();hangAll();const T=towers[curT()];slotSpin(T,Math.max(0,T.n-1));T.spin=T.want;T.g.rotation.y=T.spin;T.top.rotation.y=-T.spin},
+ set(list,known){own=false;seq=list.map(kindOf);lvl=levels(list,known);won=seq.length;reset();hangAll();const T=towers[curT()];slotSpin(T,Math.max(0,T.n-1));T.spin=T.want;T.g.rotation.y=T.spin;T.top.rotation.y=-T.spin},
  // the view between two levels: close to the top of the tower. A tap shows everything built. top and bottom: how many pixels of the screen the menu covers there
- menu(top,bottom){if(hover||act||crown||morph||later.length)reset();const v=won?'room':'menu';aim(v,curT());pad(top,bottom);aim(v,curT());if(first){first=false;Object.assign(P,Q)}start()},
+ menu(top,bottom){if(hover||act||crown||morph||later.length)reset();if(own)return pad(top,bottom),frame(),start();const v=won?'room':'menu';aim(v,curT());pad(top,bottom);aim(v,curT());if(first){first=false;Object.assign(P,Q)}start()},
  // level won: el, the level's element, shrinks to a block and lands. coins: what the shops pay for it; level: its number, from 0 (as in noted(), rules.js); two: it builds two rooms, one after the other. Resolves when the player can choose
  land(el,id,coins,top,bottom,level,two){gain=coins;twin=two?1:0;more=two?()=>{if(act)finish();ahead(kindOf(id),still?.01:.3,level);after(still?.02:.32,()=>{const{T,l}=hover;hover=null;act={T,l,at:now(),fall:still?0:.3,hit:false}})}:null;ahead(kindOf(id),0,level);pad(top,bottom);wake();start();return new Promise(ok=>{done=ok;go(el,true,.52,()=>{const{T,l}=hover;hover=null;act={T,l,at:now()+.1,fall:still?0:.3,hit:false};after(.07,()=>el.style.visibility='hidden')})})},
  // level left without a win: it shrinks and flies off
