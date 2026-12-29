@@ -88,5 +88,11 @@ body:has(#stage iframe.moving) #stage iframe{pointer-events:none}#wipe{position:
 <div id="sure" hidden></div>
 <div id="probe"></div>
 <div id="note" role="status" hidden></div>
+<script>
+// Right after an update, files of two versions can meet, and then nothing starts: start again in a moment, when the rest has arrived (at most five times)
+(() => { const K = 'remix-again', up = () => document.getElementById('play')?.dataset.id; let n = 0, soon = false; try { n = +sessionStorage[K] || 0 } catch (e) { return }
+  addEventListener('error', e => { if (soon || n > 4 || up() || e.target !== self && e.target.type !== 'module') return; soon = true; setTimeout(() => { if (up()) return; sessionStorage[K] = n + 1; location.reload() }, 1000 * (n + 1)) }, true);
+  setTimeout(() => { if (up()) sessionStorage.removeItem(K) }, 9000) })();
+</script>
 <script type="module" src="remix.js"></script>
 </body></html>

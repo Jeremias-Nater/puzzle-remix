@@ -195,6 +195,13 @@ async function menu(city, part) {
   assert.deepEqual(part === 1 ? errors : [], []); console.log('menu ' + part + ' ok, ' + (city ? 'with' : 'without') + ' skyline'); await ctx.close(); close();
 }
 // the language of the menu and of the game in its frame, by the browser's languages or forced
+// files of two versions meet right after an update: it starts by itself a moment later, and doesn't try for ever
+async function mixed() {
+  const {url, close} = await serve(['one', 'two']);
+  for (const bad of [2, 99]) { const ctx = await b.newContext({serviceWorkers: 'block'}), p = await ctx.newPage(); let n = 0; await ctx.route('**/report.js', r => ++n > bad ? r.continue() : r.fulfill({contentType: 'text/javascript', body: 'export const old = 1'}));
+    if (bad < 9) { await p.goto(url + '#flat'); await p.waitForSelector('#play[data-id]', {timeout: 20000}); assert.equal(n, 3) } else { await p.clock.install(); await p.goto(url + '#flat'); for (let i = 0; i < 12; i++) { await p.clock.runFor(6000); await p.waitForTimeout(250) } assert.equal(n, 6) } await ctx.close() }
+  console.log('two versions ok'); close();
+}
 async function languages() {
   const {url, close} = await serve(['one', 'two']);
   for (const [list, query, want] of [[['fr-CH', 'de-AT', 'en'], '', 'de'], [['gsw-CH'], '', 'de'], [['en-GB', 'de-CH'], '', 'en'], [['fr'], '', 'en'], [['en'], '?lang=de', 'de'], [['de'], '?lang=en', 'en']]) {
@@ -205,6 +212,6 @@ async function languages() {
   console.log('languages ok'); close();
 }
 // a few at a time: every page draws with the processor here, and with all games at once the tests run out of time
-const jobs = [...(only || games ? [] : [() => menu(1, 1), () => menu(1, 2), () => menu(0, 1), () => menu(0, 2), languages]), ...(menus ? [] : ids).map(id => () => game(id))], work = async () => { while (jobs.length) { const t = performance.now(); await jobs.shift()(); console.log('  ' + Math.round((performance.now() - t) / 1000) + ' s') } };
+const jobs = [...(only || games ? [] : [() => menu(1, 1), () => menu(1, 2), () => menu(0, 1), () => menu(0, 2), languages, mixed]), ...(menus ? [] : ids).map(id => () => game(id))], work = async () => { while (jobs.length) { const t = performance.now(); await jobs.shift()(); console.log('  ' + Math.round((performance.now() - t) / 1000) + ' s') } };
 try { await Promise.all(Array.from({length: Math.max(2, Math.min(4, availableParallelism() - 1))}, work)) } finally { await b.close() }
 process.exit();
