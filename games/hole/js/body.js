@@ -58,10 +58,9 @@ const middle=(b,u)=>{ // small ones: a ball against a ball, or against an outlin
   else{const l=hypot(nx,nz)||1,k=1/(u.r*u.f);back(u,nx-nx/l*b.ball*.8,ny,nz-nz/l*b.ball*.8);if(!inside(u.s,tx*k,ty*k,tz*k))return;d=hit.d/k;turned(u,hit.x,hit.y,hit.z);nx=tx;ny=ty;nz=tz}
   const mb=b.awake?b.im:0,mu=u.awake?u.im:0;if(!mb||!mu)(mb?u:b).bump=1;const l=d/(mb+mu||1);b.x+=nx*l*mb;b.y+=ny*l*mb;b.z+=nz*l*mb;u.x-=nx*l*mu;u.y-=ny*l*mu;u.z-=nz*l*mu;
 };
-// All awake bodies for dt. me: the hole {x, z, R, vx, vz}; rim: how far it reaches in 48 directions, or nothing for a circle; pairs: [b, u, b, u, ...]
-export function run(list,pairs,me,dt,rim){
+// All awake bodies for dt. me: the hole {x, z, R, vx, vz}; pairs: [b, u, b, u, ...]
+export function run(list,pairs,me,dt){
   const R=me.R,n=ceil(dt/STEP-.01),h=dt/n,cap=.05*R;
-  const reach=(dx,dz)=>{if(!rim)return R;const a=(atan2(dz,dx)/(2*PI)+1)*48,i=a|0,f=a-i;return R*(rim[i%48]*(1-f)+rim[(i+1)%48]*f)};
   for(let q=0;q<n;q++){
     const left=(n-1-q)*h,X=me.x-me.vx*left,Z=me.z-me.vz*left,hx=me.vx*h,hz=me.vz*h;
     for(const b of list){b.X=b.x;b.Y=b.y;b.Z=b.z;b.o1=b.qx;b.o2=b.qy;b.o3=b.qz;b.o4=b.qw;b.hits=0;b.low=0;b.kick=0;b.vy-=G*R*h;b.x+=b.vx*h;b.y+=b.vy*h;b.z+=b.vz*h;turn(b,b.ax*h,b.ay*h,b.az*h)}
@@ -69,19 +68,19 @@ export function run(list,pairs,me,dt,rim){
     for(const b of list){
       const dX=b.x-X,dZ=b.z-Z,far=hypot(dX,dZ);
       if(b.ball){ // ground, rim and wall for a ball
-        const w=reach(dX,dZ),B=b.ball*b.f;if(b.y<B&&far>=w&&b.y>-.5*B){b.y=B;b.hits++;const v=hypot(b.x-b.X,b.z-b.Z),k=max(0,1-GRIP*G*R*h*h/(v+1e-12)*.4);b.x=b.X+(b.x-b.X)*k;b.z=b.Z+(b.z-b.Z)*k}
+        const w=R,B=b.ball*b.f;if(b.y<B&&far>=w&&b.y>-.5*B){b.y=B;b.hits++;const v=hypot(b.x-b.X,b.z-b.Z),k=max(0,1-GRIP*G*R*h*h/(v+1e-12)*.4);b.x=b.X+(b.x-b.X)*k;b.z=b.Z+(b.z-b.Z)*k}
         else if(b.y<B&&far>w-B){const g=w-far,c=dX/(far||1),e=dZ/(far||1);if(b.y>0){const l=hypot(g,b.y)||1,d=B-l;if(d>0){b.x-=c*g/l*d;b.z-=e*g/l*d;b.y+=b.y/l*d;b.hits++}}else{const d=B-g;b.x-=c*d;b.z-=e*d;b.hits++}}
         continue;
       }
       const s=b.s,r=b.r*b.f,p=s.p;
       if(b.y<r*s.size){table(b,M);for(let j=0;j<p.length;j+=3){
-        const a=p[j]*r,c=p[j+1]*r,e=p[j+2]*r,ry=M[3]*a+M[4]*c+M[5]*e,y=b.y+ry;if(y>=0)continue;const rx=M[0]*a+M[1]*c+M[2]*e,rz=M[6]*a+M[7]*c+M[8]*e,dx=b.x+rx-X,dz=b.z+rz-Z,d=hypot(dx,dz),w=reach(dx,dz);if(d<w){if(y<b.low)b.low=y;continue}
+        const a=p[j]*r,c=p[j+1]*r,e=p[j+2]*r,ry=M[3]*a+M[4]*c+M[5]*e,y=b.y+ry;if(y>=0)continue;const rx=M[0]*a+M[1]*c+M[2]*e,rz=M[6]*a+M[7]*c+M[8]*e,dx=b.x+rx-X,dz=b.z+rz-Z,d=hypot(dx,dz),w=R;if(d<w){if(y<b.low)b.low=y;continue}
         if(d-w<-y||y<-.25*R&&far<R)touch(b,rx,ry,rz,a,c,e,-dx/d,0,-dz/d,min(cap,d-w),hx,hz,EDGE);else touch(b,rx,ry,rz,a,c,e,0,1,0,min(cap,-y),0,0,GRIP);table(b,M);
       }}
       // the rim against its sides and its bottom
       if(far<R*1.45+r*s.size&&b.y>-s.size*r){const round=r>R*.8&&far<R*.6,mid=round?0:atan2(dZ,dX),span=r<R*.8?1.15*r/R:round?PI:PI*.92; // over the middle the places stay put, or it would tremble
         
-        for(let j=0;j<RIMS;j++){const a=mid+((j+.5)/RIMS*2-1)*span,c=cos(a),e=sin(a),w=reach(c,e),rx=X+c*w-b.x,rz=Z+e*w-b.z,ry=-b.y;
+        for(let j=0;j<RIMS;j++){const a=mid+((j+.5)/RIMS*2-1)*span,c=cos(a),e=sin(a),w=R,rx=X+c*w-b.x,rz=Z+e*w-b.z,ry=-b.y;
           back(b,rx,ry,rz);if(!inside(s,tx/r,ty/r,tz/r))continue;const lx=tx,ly=ty,lz=tz,deep=hit.d*r;turned(b,-hit.x,-hit.y,-hit.z);let nx=tx,ny=ty,nz=tz;
           if(ny<.05&&nx*c+nz*e>0){nx=nz=0;ny=1} // never outwards: the ground is there
           touch(b,rx,ry,rz,lx,ly,lz,nx,ny,nz,min(cap,deep),hx,hz,EDGE)}

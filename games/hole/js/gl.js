@@ -20,8 +20,7 @@ void main(){
 const GV=`#version 300 es
 layout(location=0) in vec3 p;uniform mat4 M;uniform vec4 at;out vec2 P;void main(){P=at.xy+p.xz*at.z;gl_Position=M*vec4(P.x,0,P.y,1);}`;
 const GF=`#version 300 es
-precision highp float;in vec2 P;uniform vec4 H[4];uniform vec3 A,B,O,T[4];uniform vec4 E;uniform float pat,V,done,time,over,night,rainbow,S[48];uniform vec2 wave;out vec4 o;
-float shape(vec2 v){float a=fract(atan(v.y,v.x)/6.2831853)*48.;int i=int(a)%48;return mix(S[i],S[(i+1)%48],fract(a));}
+precision highp float;in vec2 P;uniform vec4 H[4];uniform vec3 A,B,O,T[4];uniform vec4 E;uniform float pat,V,done,time,over,night,rainbow;uniform vec2 wave;out vec4 o;
 float h2(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float st(float x){float w=fwidth(x)+1e-4,f=abs(fract(x)-.5)*2.;return clamp((f-.5)/w*.5+.5,0.,1.);}
@@ -43,7 +42,7 @@ void main(){
   vec2 e=abs(P)-E.xy+E.z;float d=length(max(e,0.))+min(max(e.x,e.y),0.)-E.z;
   if(d>0.){c=O*(1.-.13*exp(-d/V*1.2))*(.97+.05*sin((P.x+P.y)/V*1.3+time));if(d<V*.28)c=mix(A,vec3(1),.55);}else c*=1.-.1*smoothstep(-V*1.2,0.,d);
   if(night>0.)c*=mix(vec3(1),mix(vec3(1.08,1.,.9),vec3(.13,.13,.3),smoothstep(2.2,5.6,distance(P,H[0].xy)/V)),night);
-  for(int i=0;i<4;i++){vec4 h=H[i];if(h.z<=0.)continue;vec2 v=P-h.xy;float r=length(v)/h.z,w=fwidth(r);if(i==0&&r<2.5)r/=shape(v);if(r<1.){if(over<.5)discard;continue;}
+  for(int i=0;i<4;i++){vec4 h=H[i];if(h.z<=0.)continue;vec2 v=P-h.xy;float r=length(v)/h.z,w=fwidth(r);if(r<1.){if(over<.5)discard;continue;}
     c*=1.-.28*exp(-(r-1.)*7.);
     float ring=1.-smoothstep(1.11-w,1.11+w,r);vec3 rc=T[i];
     if(i==0){float a=fract(atan(v.x,-v.y)/6.28318);if(rainbow>0.)rc=.6+.4*cos(6.28318*(a*2.-time*.8+vec3(0.,.33,.67)));rc=mix(vec3(.16,.1,.26),rc,step(a,done));if(wave.y>0.)c=mix(c,vec3(1),wave.y*(1.-smoothstep(0.,.35,abs(r-wave.x)/max(1.,wave.x*.35))));}
@@ -51,7 +50,7 @@ void main(){
   if(over>.5)discard;
   o=vec4(c,1);}`;
 const WV=`#version 300 es
-layout(location=0) in vec3 p;uniform mat4 M;uniform vec4 at;uniform float S[48];out float y;out vec3 n;void main(){y=p.y;n=p;float k=at.w>0.?S[int(fract(atan(p.z,p.x)/6.2831853+1e-4)*48.)%48]:1.;gl_Position=M*vec4(at.x+p.x*at.z*k,p.y*at.z*2.6,at.y+p.z*at.z*k,1);}`;
+layout(location=0) in vec3 p;uniform mat4 M;uniform vec4 at;out float y;out vec3 n;void main(){y=p.y;n=p;gl_Position=M*vec4(at.x+p.x*at.z,p.y*at.z*2.6,at.y+p.z*at.z,1);}`;
 const WF=`#version 300 es
 precision highp float;in float y;in vec3 n;uniform vec3 tint;out vec4 o;void main(){float t=clamp(-y,0.,1.);o=vec4(mix(tint*.62+.04,vec3(.035,.02,.07),smoothstep(0.,.62,t))*(.8+.2*n.x),1);}`;
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
@@ -99,16 +98,16 @@ export function renderer(cv){
   init();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',init);
   return{
     add,tip,height:k=>getMesh(k).h,
-    // s: {M, eye, at:[x,z], V, holes:[{x,z,R,color}], done, arena, ground, time, night, rainbow, shape: 48 radii, wave:[radius, strength]}
+    // s: {M, eye, at:[x,z], V, holes:[{x,z,R,color}], done, arena, ground, time, night, rainbow, wave:[radius, strength]}
     draw(s){
       if(g.isContextLost())return;
       const H=new Float32Array(16),T=new Float32Array(12);s.holes.slice(0,4).forEach((h,i)=>{H.set([h.x,h.z,h.R,0],i*4);T.set(rgb(h.color),i*3)});
       const O=rgb(s.ground[3]);g.viewport(0,0,cv.width,cv.height);g.clearColor(...O,1);g.clearStencil(0);g.depthMask(true);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT|g.STENCIL_BUFFER_BIT);
       g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.disable(g.CULL_FACE);g.disable(g.BLEND);upload();
       const ground=over=>{const {p,u}=progs.ground;g.useProgram(p);g.uniformMatrix4fv(u.M,false,s.M);g.uniform4f(u.at,...s.at,s.V*60,0);g.uniform4fv(u.H,H);g.uniform3fv(u.T,T);g.uniform3fv(u.A,rgb(s.ground[1]));g.uniform3fv(u.B,rgb(s.ground[2]));g.uniform3fv(u.O,O);
-        g.uniform4f(u.E,s.arena.hw,s.arena.hh,s.arena.c,0);g.uniform1f(u.pat,s.ground[0]);g.uniform1f(u.V,s.V);g.uniform1f(u.done,s.done);g.uniform1f(u.time,s.time);g.uniform1f(u.over,over);g.uniform1f(u.night,s.night);g.uniform1f(u.rainbow,s.rainbow);g.uniform1fv(u.S,s.shape);g.uniform2f(u.wave,...s.wave);g.bindVertexArray(bufs.quad.a);g.drawArrays(g.TRIANGLES,0,6)};
+        g.uniform4f(u.E,s.arena.hw,s.arena.hh,s.arena.c,0);g.uniform1f(u.pat,s.ground[0]);g.uniform1f(u.V,s.V);g.uniform1f(u.done,s.done);g.uniform1f(u.time,s.time);g.uniform1f(u.over,over);g.uniform1f(u.night,s.night);g.uniform1f(u.rainbow,s.rainbow);g.uniform2f(u.wave,...s.wave);g.bindVertexArray(bufs.quad.a);g.drawArrays(g.TRIANGLES,0,6)};
       ground(0);
-      {const {p,u}=progs.wall;g.useProgram(p);g.uniformMatrix4fv(u.M,false,s.M);g.uniform1fv(u.S,s.shape);g.bindVertexArray(bufs.wall.a);s.holes.forEach((h,i)=>{g.uniform4f(u.at,h.x,h.z,h.R,h.me?1:0);g.uniform3fv(u.tint,rgb(h.inside||h.color));g.drawArrays(g.TRIANGLES,0,bufs.wall.n)})}
+      {const {p,u}=progs.wall;g.useProgram(p);g.uniformMatrix4fv(u.M,false,s.M);g.bindVertexArray(bufs.wall.a);s.holes.forEach((h,i)=>{g.uniform4f(u.at,h.x,h.z,h.R,h.me?1:0);g.uniform3fv(u.tint,rgb(h.inside||h.color));g.drawArrays(g.TRIANGLES,0,bufs.wall.n)})}
       const depth=s.holes[0].R*2.4;
       g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);g.enable(g.STENCIL_TEST);g.stencilFunc(g.EQUAL,0,255);g.stencilOp(g.KEEP,g.KEEP,g.INCR);g.disable(g.DEPTH_TEST);
       things(s.M,s.eye,H,depth,1);things(s.M,s.eye,H,depth,1,0,1,front);g.disable(g.STENCIL_TEST);g.disable(g.BLEND);g.enable(g.DEPTH_TEST);
