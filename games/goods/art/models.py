@@ -305,4 +305,70 @@ def teapot():
 @good
 def piggy():
     K = mat('#ff9bb5', .1, coat=1, sss=.2); D = mat('#f2718f', .15, coat=1); sph(.38, K, 0, .02, .47, s=(1.12, 1, .95)); sph(.14, D, 0, -.36, .43, s=(1.1, .5, .82)); [sph(.03, '#a83a58', q * .055, -.425, .43, s=(.8, .5, 1.3)) for q in (-1, 1)]; [put(sph(.12, D), q * .24, -.12, .83, s=(.8, .4, 1.1), ry=q * .45) for q in (-1, 1)]; [cyl(.09, .2, K, q * .22, y, 0, b=.03) for q in (-1, 1) for y in (-.16, .2)]; box(.22, .04, .02, mat('#8f2f4c', .4), z=.822, r=.008); put(cyl(.15, .035, metal('#ffc832', .18), b=.01), 0, .02, .94, rx=pi / 2); eyes(.16, -.31, .58, .04); [sph(.05, D, q * .28, -.28, .46, s=(1, .4, .7)) for q in (-1, 1)]
+@good
+def pizza():
+    C, D = mat('#e59a45', .45, coat=.2, bump=(20, .3)), mat('#ffd04a', .3, coat=.5); plate([(-.4, .98), (0, .02), (.4, .98)], .16, D, .05); put(tube([(-.42, 0, 1.0), (-.2, 0, 1.07), (0, 0, 1.09), (.2, 0, 1.07), (.42, 0, 1.0)], .095, C, curve=True))
+    for x, z, r in ((-.17, .8, .1), (.16, .83, .095), (.02, .56, .1), (-.02, .27, .055)): put(cyl(r, .05, mat('#d9352b', .3, coat=.5), b=.02), x, -.07, z, rx=pi / 2)
+    for x, z, a in ((.0, .93, .4), (.17, .62, -.6), (-.14, .56, .9), (.04, .39, .2)): put(sph(.05, mat('#3fae3a', .3), s=(1.3, .5, .7)), x, -.1, z, ry=a)
+@good
+def grapes():
+    m = mat('#8a3fd1', .12, coat=1, sss=.2); n = mat('#a65ae6', .12, coat=1, sss=.2); random.seed(3)
+    for j, (z, k, r) in enumerate(((.14, 1, 0), (.3, 3, .13), (.48, 5, .22), (.67, 7, .29), (.85, 7, .27))): [sph(.135, [m, n][(i + j) % 2], r * math.cos(a), r * .8 * math.sin(a), z + random.uniform(-.02, .02)) for i, a in enumerate([-pi / 2 + (j % 2) * .4 + q * TAU / k for q in range(k)])]
+    tube([(0, 0, .9), (.02, 0, 1.08), (.1, 0, 1.2)], .032, matte('#7a5230'), curve=True); [put(plate(smooth([(0, 0), (.1, .15), (.24, .13), (.2, .24), (.3, .36), (.13, .36), (0, .5), (-.13, .36), (-.3, .36), (-.2, .24), (-.24, .13), (-.1, .15), (0, 0)], 4), .05, mat(c, .3, coat=.4), .02), .02 + .02 * q, -.2, 1.04, ry=q * 1.9, rx=-.2, s=.85) for q, c in ((-1, '#57b944'), (1, '#45a636'))]
+@good
+def corn():
+    Y = mat('#ffd02e', .15, coat=1, sss=.15); lathe(smooth([(0, .1), (.2, .2), (.23, .5), (.19, .95), (.09, 1.22), (0, 1.27)], 6), '#f2b21c')
+    for j in range(15):
+        z = .3 + j * .066; r = .225 - max(0, z - .5) ** 1.7 * .24; [sph(.05, Y, r * math.cos(a), r * math.sin(a), z, s=(1, 1, .8)) for a in [i * TAU / 14 + j * 0 for i in range(14)] if math.sin(a) < .3]
+    for a, l, c in ((-.42, .95, '#4fae3b'), (.42, .9, '#4fae3b'), (0, .55, '#7bcc50')): leaf(l, .34, mat(c, .4, coat=.2), .12, x=a * .32, y=-.2 if a == 0 else -.1, z=.02, ry=a, rz=a * 1.2)
+    cyl(.1, .16, mat('#7bcc50', .4), z=0)
+@good
+def pretzel():
+    m = mat('#b5651d', .2, coat=.9); P = [(-.1, -.08, .16), (-.3, -.05, .1), (-.17, -.04, .42), (.1, .02, .62), (.36, .03, .84), (.24, 0, 1.08), (0, 0, .98), (-.24, 0, 1.08), (-.36, -.03, .84), (-.1, -.09, .62), (.17, -.04, .42), (.3, -.05, .1)]; P = P[1:]
+    tube(P, .095, m, curve=True, radii=lambda t: .72 + .45 * math.sin(pi * t)); grp(mine(), s=(1.12, 1, 1)); random.seed(2); q = smooth(P, 6)
+    for i in range(6, len(q) - 5, 3): x, y, z = q[i]; box(.04, .03, .04, '#ffffff', x * 1.12 + random.uniform(-.04, .04), y - .1, z + random.uniform(-.03, .05), r=.01, ry=random.random())
+@good
+def penguin():
+    B, W_, O = mat('#2c3350', .3, coat=.6), mat('#ffffff', .4), mat('#ff9d1f', .25, coat=.6); lathe(smooth([(0, .05), (.27, .08), (.37, .3), (.35, .58), (.27, .82), (.26, .98), (.19, 1.14), (0, 1.2)], 7), B, sm=80); sph(.3, W_, 0, -.12, .4, s=(1, .9, 1.2)); [sph(.13, W_, q * .1, -.17, .97, s=(1, .75, 1.05)) for q in (-1, 1)]; eyes(.1, -.265, .98, .036); put(lathe([(.075, 0), (.05, .07), (0, .15)], O), y=-.25, z=.88, rx=pi / 2 + .15); [sph(.13, O, q * .16, -.17, .05, s=(1, 1.3, .4)) for q in (-1, 1)]; [put(sph(.22, B, s=(.35, .6, 1.25)), q * .39, 0, .52, ry=q * -.35) for q in (-1, 1)]
+    R = mat('#ee3a4f', .6, coat=.1); put(tor(.265, .065, R), z=.79, rx=pi / 2); box(.13, .06, .3, R, .14, -.3, .5, r=.03, ry=-.1)
+@good
+def frog():
+    F, L = mat('#5cc83f', .2, coat=.8), mat('#d9f5a0', .35); sph(.36, F, 0, .02, .34, s=(1.08, .95, .92)); sph(.27, L, 0, -.14, .29, s=(1, .85, .9)); sph(.34, F, 0, -.02, .72, s=(1.15, .92, .78)); [sph(.13, F, q * .2, -.06, .98) for q in (-1, 1)]; [sph(.1, '#ffffff', q * .2, -.13, 1.0, s=(1, .7, 1)) for q in (-1, 1)]; eyes(.2, -.2, 1.0, .05); tube([(-.22, -.275, .7), (-.11, -.33, .63), (0, -.35, .61), (.11, -.33, .63), (.22, -.275, .7)], .016, mat('#2e6b22', .4), curve=True); [sph(.05, mat('#ff9db0', .4), q * .29, -.24, .71, s=(1, .4, .7)) for q in (-1, 1)]
+    [sph(.19, F, q * .33, -.02, .18, s=(.75, 1.2, .95)) for q in (-1, 1)]; [sph(.1, mat('#48b02f', .2, coat=.8), q * (.2 + .09 * k), -.32, .05, s=(.7, 1.2, .5)) for q in (-1, 1) for k in (0, 1)]
+@good
+def car():
+    B = mat('#1fb6c9', .1, coat=1); W_ = mat('#d6f3ff', .05, coat=1); T, H = mat('#2a2838', .5), metal('#e7ecf2'); plate(rrect(.96, .36, .13, z=.14), .52, B, .06); plate(smooth([(-.32, .44), (-.24, .74), (-.12, .8), (.12, .8), (.24, .74), (.36, .44)], 6), .46, B, .05); [plate(l, .48, W_, .01) for l in ([(-.23, .5), (-.18, .71), (-.03, .73), (-.03, .5)], [(.03, .5), (.03, .73), (.17, .71), (.25, .5)])]
+    for x in (-.27, .27): put(cyl(.165, .14, T, b=.04), x, -.2, .165, rx=pi / 2); put(cyl(.09, .15, H, b=.02), x, -.205, .165, rx=pi / 2)
+    sph(.05, mat('#fff3a8', .1, glow=1), .45, -.17, .36, s=(.6, 1, 1)); box(.98, .5, .05, mat('#ffffff', .3), z=.25, r=.02); box(.5, .34, .04, H, z=.82, r=.015); [box(.05, .4, .05, H, q * .17, 0, .79, r=.012) for q in (-1, 1)]; box(.34, .28, .17, mat('#e98a3a', .4), z=.86, r=.03); box(.06, .29, .175, mat('#ffe2a8', .4), z=.86, r=.01)
+@good
+def umbrella():
+    n = 8; cs = ['#ff4f6d', '#ffd23f', '#38b6ff', '#57cf6a']; R = .5
+    for i in range(n):
+        def f(b):
+            g = []
+            for j in range(9): t = j / 8 * 1.35; g.append([b.verts.new((R * math.sin(t) / .976 * math.cos(a), R * math.sin(t) / .976 * math.sin(a), .72 + .62 * math.cos(t) - (.05 * math.sin(pi * k / 6) * -1 if j == 8 else 0))) for k, a in enumerate([(i + q / 6) * TAU / n + .39 for q in range(7)])])
+            for A, B in zip(g, g[1:]):
+                for k in range(6): b.faces.new((A[k], A[k + 1], B[k + 1], B[k])) if A is not g[0] else b.faces.new((A[0], B[k + 1], B[k])) if k == 0 else b.faces.new((A[k], B[k + 1], B[k]))
+        o = bm(f, mat(cs[i % 4], .3, coat=.5), 60); q = o.modifiers.new('t', 'SOLIDIFY'); q.thickness = .02
+    M1 = metal('#e7ecf2'); tube([(0, 0, .2), (0, 0, 1.4)], .022, M1); W_ = mat('#a5673f', .25, coat=.7); tube([(0, 0, .3), (0, 0, .13), (.05, 0, .055), (.13, 0, .055), (.18, 0, .13), (.18, 0, .17)], .04, W_, curve=True)
+@good
+def gumball():
+    R = mat('#e8323f', .12, coat=1); lathe(smooth([(0, 0), (.33, 0), (.34, .05), (.27, .12), (.24, .42), (.3, .5), (.3, .54)], 5), R, sm=60); box(.2, .1, .2, metal('#e7ecf2'), y=-.21, z=.17, r=.03); put(cyl(.055, .06, metal('#ffd873'), b=.01), y=-.26, z=.29, rx=pi / 2); random.seed(6); cs = ['#ff5f7e', '#ffd23f', '#4aa8ff', '#5fc24b', '#ff9a2e', '#b36bf0', '#ffffff']; done = []
+    for i in range(900):
+        a, u, q = random.random() * TAU, random.uniform(-1, .55), random.random() ** .33 * .28; p = Vector((q * math.sqrt(1 - u * u) * math.cos(a), q * math.sqrt(1 - u * u) * math.sin(a), .86 + q * u))
+        if all((p - o).length > .125 for o in done): done.append(p); sph(.07, mat(cs[len(done) % 7], .15, coat=1), *p)
+    C = mat('#e4f6ff', .03, coat=1).copy(); C.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = .16; sph(.36, C, z=.86); lathe(smooth([(.2, 1.15), (.24, 1.17), (.22, 1.23), (.08, 1.29), (0, 1.3)], 5), R, sm=60); sph(.05, metal('#ffd873'), z=1.32)
+@good
+def snowman():
+    S = mat('#f6faff', .6, sss=.2, bump=(40, .25)); K = mat('#262a3f', .4); sph(.36, S, z=.33, s=(1.05, 1, .92)); sph(.265, S, z=.83); eyes(.09, -.245, .9, .032); put(lathe([(.045, 0), (0, .22)], mat('#ff8a1f', .4)), y=-.24, z=.83, rx=pi / 2 + .08); [sph(.035, K, 0, y, z) for y, z in ((-.35, .46), (-.375, .3))]; [sph(.02, K, x, -.255 + abs(x) * .2, .735 + abs(x) * .3) for x in (-.09, -.045, 0, .045, .09)]
+    G1 = mat('#2fae66', .6, coat=.1); put(tor(.215, .065, G1), z=.63, rx=pi / 2); box(.13, .06, .28, G1, -.15, -.3, .36, r=.03, ry=.1); cyl(.27, .04, K, z=1.03); cyl(.18, .28, K, z=1.05); cyl(.186, .07, mat('#ee3a4f', .4), z=1.07, b=.005); [tube([(q * .32, 0, .45), (q * .42, -.02, .6), (q * .47, -.02, .74)], .022, matte('#7a5230'), curve=True) for q in (-1, 1)]
+@good
+def trophy():
+    Y = mat('#ffb81f', .16, metal=.35, coat=1); lathe(smooth([(.06, .32), (.1, .4), (.27, .55), (.33, .8), (.35, 1.1)], 7) + [(.38, 1.12), (.38, 1.15), (.33, 1.15), (.31, .85), (.2, .6), (0, .52)], Y, sm=60); lathe(smooth([(.17, .2), (.14, .24), (.06, .28), (.06, .34)], 5), Y); [tube([(q * .33, 0, 1.03), (q * .48, 0, 1.0), (q * .46, 0, .78), (q * .27, 0, .63)], .034, Y, curve=True) for q in (-1, 1)]; box(.46, .4, .2, mat('#5a34a8', .15, coat=1), r=.04); box(.24, .02, .09, Y, y=-.205, z=.055, r=.008)
+    plate([((.15 if i % 2 == 0 else .068) * math.sin(i * pi / 5), (.15 if i % 2 == 0 else .068) * math.cos(i * pi / 5)) for i in range(10)], .06, mat('#ffffff', .2, coat=1), .012, y=-.34, z=.86, rx=-.12)
+@good
+def octopus():
+    P, L = mat('#ff6fa8', .15, coat=1, sss=.15), mat('#ffb3cf', .2, coat=.8); sph(.37, P, 0, .04, .74, s=(1.02, .95, 1.05)); sph(.3, P, 0, 0, .42, s=(1.1, 1, .7))
+    for i, a in enumerate([-pi / 2 + (k - 2.5) * .52 for k in range(6)]): c, s_ = math.cos(a), math.sin(a); tube([(.16 * c, .16 * s_, .38), (.3 * c, .3 * s_, .2), (.4 * c, .38 * s_, .075), (.47 * c, .42 * s_, .12), (.46 * c, .4 * s_, .2)], .085, P, curve=True, radii=lambda t: 1.1 - .55 * t)
+    eyes(.14, -.29, .68, .055, white=True); tube([(-.07, -.35, .53), (0, -.362, .5), (.07, -.35, .53)], .015, mat('#a83a68', .4), curve=True); [sph(.05, mat('#ff4f8b', .4), q * .27, -.25, .57, s=(1, .4, .7)) for q in (-1, 1)]; [sph(r, L, x, y, z, s=(1, .5, .8)) for x, y, z, r in ((-.14, -.18, .98, .06), (.1, -.17, 1.02, .045), (.21, -.18, .92, .035))]
 ORDER = list(G)
