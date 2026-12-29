@@ -9,7 +9,8 @@ vec3 turn(vec3 v){float s=sin(B.w),k=cos(B.w);v.yz=vec2(v.y*k-v.z*s,v.y*s+v.z*k)
 const VS = HEAD + `out vec3 N,P;out vec4 C,X,Q;void main(){vec3 w=turn(p*B.xyz)+A.xyz;N=turn(n/B.xyz)*(length(n)/max(length(n/B.xyz),1e-5));w+=normalize(N)*hull;P=w;C=c;X=T;Q=S*vec4(w+normalize(N)*.05,1);gl_Position=M*vec4(w,1);}`;
 const FS = `#version 300 es
 precision highp float;precision highp sampler2DShadow;in vec3 N,P;in vec4 C,X,Q;uniform sampler2DShadow Z;uniform vec3 eye,L,ground;uniform float move,flat_;out vec4 o;
-float lit(){vec3 q=Q.xyz*.5+.5;float s=0.,t=1./2048.;for(int i=0;i<4;i++)s+=texture(Z,vec3(q.xy+vec2(i&1,i>>1)*1.8*t-.9*t,q.z-.0012));return s*.25;}
+float lit(){vec3 q=Q.xyz*.5+.5;if(any(lessThan(q,vec3(.001)))||any(greaterThan(q,vec3(.999))))return 1.; // outside the shadow map; its edge would stretch on for ever
+  float s=0.,t=1./2048.;for(int i=0;i<4;i++)s+=texture(Z,vec3(q.xy+vec2(i&1,i>>1)*1.8*t-.9*t,q.z-.0012));return s*.25;}
 void main(){
   float sh=lit();if(flat_>.5){vec3 g=ground*(1.12-.34*smoothstep(3.,15.,length(P.xz*vec2(1.,.72)-vec2(0.,2.))));o=vec4(mix(g*vec3(.62,.62,.74),g,sh),1);return;}
   if(flat_<-.5){o=vec4(mix(X.rgb*.2,ground,X.a<0.?-X.a:0.),1);return;} // the outline

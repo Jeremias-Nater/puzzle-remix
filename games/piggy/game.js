@@ -200,7 +200,7 @@ function frame() {
     for (let k = 0; k < BELT - belt.length; k++) put(chips, x - .47 + k * .285, .6, z, 0, .2, .16, 1.1, 0, c.map(v => v * .95)); for (let k = 0; k < 5; k++) put(chips, x, .2, z - 1.3 - k * .27, 0, 1.36, .1, .17, 0, [.96, .97, 1]);
   }
   const one = c => [0, 0, 0, 0, 1, 1, 1, 0, ...c, 0];
-  gl.draw({things: [['belt', one(THEME.belt), true], ['gate', gate, true], ['chip', chips, false], ['plate', plates, true], ['pit', pits, false], ['cube', cubes, false], ['block', cubes, 'only'], ['box', small, true], ['ball', dots, true], ['pig', pigs, true]], view, eye, center: [0, 0, (queueZ() + rows * row() - halfD() - 2) / 2], reach: 13.5, ground: THEME.ground, move: flow});
+  gl.draw({things: [['belt', one(THEME.belt), true], ['gate', gate, true], ['chip', chips, false], ['plate', plates, true], ['pit', pits, false], ['cube', cubes, false], ['block', cubes, 'only'], ['box', small, true], ['ball', dots, true], ['pig', pigs, true]], view, eye, center: [0, 0, (queueZ() + rows * row() - halfD() - 4) / 2], reach: 14, ground: THEME.ground, move: flow});
   g.lineCap = 'round'; g.globalCompositeOperation = 'lighter';
   for (const b of balls) if (n >= b.t) { // the glow and the tail of a shot
     const t = (n - b.t) / (b.end - b.t), at = t => project(b.from[0] + (b.to[0] - b.from[0]) * t, b.from[1] + (b.to[1] - b.from[1]) * t + Math.sin(t * Math.PI) * .25, b.from[2] + (b.to[2] - b.from[2]) * t), [x, y] = at(t), [u, v] = at(Math.max(0, t - .55)), r = Math.max(.42, cell) * px;
