@@ -1,11 +1,11 @@
 // The rules of Shelf Help, without a screen; also used by make-levels.mjs and the tests.
 // A level is "seconds;shelf|shelf|...". A shelf: column (0 to 8, in thirds of a shelf) row kind (w: three places, n: narrow, one place to take from, x: a cupboard door, only for looks), lock (*3: opens after three sets), then ":" and its layers from front to back, three goods each; "." is an empty place.
-export const COUNT = 1000, hard = l => l < 15 || l % 10 < 9 ? 0 : l % 50 === 49 ? 2 : 1;
-export const ABC = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'; // one letter for every kind of goods
+export const COUNT = 2000, hard = l => l < 15 || l % 10 < 9 ? 0 : l % 50 === 49 ? 2 : 1;
+export const ABC = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'; // one letter or digit for every kind of goods
 
 export function parse(line) {
   const [secs, rest] = line.split(';'), shelves = rest.split('|').map(q => {
-    const [, x, y, kind, lock, goods] = q.match(/^(\d)(\d)([wnx])(?:\*(\d+))?:([a-zA-Z.]*)$/), n = kind === 'n' ? 1 : 3, layers = []; for (let i = 0; i < goods.length; i += n) layers.push([...goods.slice(i, i + n)].map(c => c === '.' ? null : c));
+    const [, x, y, kind, lock, goods] = q.match(/^(\d)(\d)([wnx])(?:\*(\d+))?:([a-zA-Z0-9.]*)$/), n = kind === 'n' ? 1 : 3, layers = []; for (let i = 0; i < goods.length; i += n) layers.push([...goods.slice(i, i + n)].map(c => c === '.' ? null : c));
     return {x: +x, y: +y, kind, lock: +lock || 0, layers: kind === 'x' ? [] : layers.length ? layers : [Array(n).fill(null)]};
   });
   return {secs: +secs, shelves, sets: 0};

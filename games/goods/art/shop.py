@@ -4,7 +4,8 @@ from render import *; from kitb import *; import models
 BOARD = .14; PW, PH = 3.44, 1.84; NARROW = PW / 3; D0, D1 = -.52, 1.15; PX2 = 130; K, S_ = math.cos(TILT), math.sin(TILT)
 # wood, back wall, doors, awning a and b, knob
 LOOKS = {'oak': ('#e9a75c', '#7a4a2b', '#dd9850', '#ee3f4b', '#fff7ec', '#ffd873'), 'mint': ('#f6efe2', '#4aa597', '#8fd9c8', '#22b39b', '#fffdf5', '#ffd873'), 'berry': ('#f7b3c4', '#8e3f66', '#f093ad', '#e8457f', '#fff3f7', '#ffe9a8'),
-  'sky': ('#8cc4f2', '#2f5f9e', '#6fb0ea', '#2f7df0', '#f7fbff', '#ffd873'), 'walnut': ('#a5673f', '#4a2a1c', '#94592f', '#f59a23', '#fff3dd', '#ffd873'), 'plum': ('#b79cf0', '#51388f', '#a184e6', '#7a4be0', '#fbf7ff', '#ffd873')}
+  'sky': ('#8cc4f2', '#2f5f9e', '#6fb0ea', '#2f7df0', '#f7fbff', '#ffd873'), 'walnut': ('#a5673f', '#4a2a1c', '#94592f', '#f59a23', '#fff3dd', '#ffd873'), 'plum': ('#b79cf0', '#51388f', '#a184e6', '#7a4be0', '#fbf7ff', '#ffd873'),
+  'cherry': ('#b4483a', '#5a1f22', '#9c3a30', '#1f9d8b', '#fff4e4', '#ffd873'), 'snow': ('#f3f6fb', '#7f93b8', '#d6e0f0', '#e63b4c', '#ffffff', '#ffd873'), 'lime': ('#a9d46a', '#4d7430', '#94c455', '#ff8a2e', '#fffbe8', '#ffe9a8'), 'night': ('#4c5a94', '#232a52', '#414e86', '#f2b632', '#e9edff', '#ffe08a')}
 def wood(c, dark=.89, rough=.42, axis=0):
     m = mat(c, rough, coat=.25).copy(); t = m.node_tree; b = t.nodes['Principled BSDF']; co = t.nodes.new('ShaderNodeTexCoord'); mp = t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (.9, 9, 9) if axis == 0 else (9, 9, .9); n = t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 2.2; n.inputs['Detail'].default_value = 5; n.inputs['Distortion'].default_value = 1.1
     r = t.nodes.new('ShaderNodeValToRGB'); k = lin(c); r.color_ramp.elements[0].position = .3; r.color_ramp.elements[0].color = (*[x * dark ** 1.6 for x in k[:3]], 1); r.color_ramp.elements[1].position = .62; r.color_ramp.elements[1].color = k
