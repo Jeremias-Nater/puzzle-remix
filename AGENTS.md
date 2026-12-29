@@ -4,7 +4,7 @@ No build step, no dependencies. German and English, by the phone's language.
 
 ## First: rules for every game project (the owner's wish)
 
-1. **Only your own game.** A game project handles only what concerns its own game, in `games/<id>/`. Anything else belongs to the Puzzle Tower project: other games, the tower and its rooms, menu, coins and prices, share and feedback dialogs, the dashboard, releases. If the owner asks for such a thing in a game project, don't do it there: hand it to the Puzzle Tower project and tell him so in one line. The `room.js` of your own game stays in your folder and is yours.
+1. **Only your own game.** A game project handles only what concerns its own game, in `games/<id>/`. Anything else belongs to the Puzzle Tower project: other games, the tower and its rooms, menu, coins and prices, share and feedback dialogs, the dashboard, releases. If the owner asks for such a thing in a game project, don't do it there: hand it to the Puzzle Tower project and tell him so in one line. That includes the rooms of your own game: a new game brings a first `room.js` with its first version, later wishes and redesigns of rooms go to the Puzzle Tower project.
 2. **A new game starts with 100 levels.** Well refined and ready for release, so that the owner can play them. Not more at first, and no challenge levels. But build the generator, the checks and the saved format so that they can grow later to 2,000 levels and 1,000 challenge levels, without changing the numbers of levels that are out.
 
 | Path | What it is |
@@ -73,7 +73,7 @@ Everything a player reads comes in both, as in Swellrider.
 
 ## Who works where
 
-- A game project works only in its own `games/<id>/`: levels, rules, look, power-ups and their price steps, tests. The exception is that folder's copy of the kit (`kit.js`, `kit.css`), which the Puzzle Tower project updates with `--kit`; don't edit it. No other project touches that folder, and nothing in it may depend on another game.
+- A game project works only in its own `games/<id>/`: levels, rules, look, power-ups and their price steps, tests. The exceptions are that folder's copy of the kit (`kit.js`, `kit.css`), which the Puzzle Tower project updates with `--kit`, and `room.js` once the game is in the mix; don't edit them. Otherwise no other project touches that folder, and nothing in it may depend on another game.
 - Everything else (menu, coins, mix, `kit/`, `tools/`, `games.json`) belongs to the Puzzle Tower project. If a game needs a change there, ask that project.
 - Before pushing: `node tools/test.mjs --game <id>` and `git pull --rebase`. One game per commit.
 
