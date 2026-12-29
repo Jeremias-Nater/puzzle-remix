@@ -144,7 +144,7 @@ const alive=t=>{for(const q of lively.flat())if(q)q.count=0;for(const T of tower
    // tall: how high it is compared with its width
    const put=(u,y,r,roll,c,k=1,tall=1)=>{const n=q.count;if(n>=q.instanceMatrix.count)return;q.count++;k*=p;const g=(i+u)*STEP+T.spin,S=Math.sin(g),K=Math.cos(g),A=Math.cos(roll)*k,B=Math.sin(roll)*k,E=spare.elements;
     E[0]=K*A;E[1]=B;E[2]=-S*A;E[3]=0;E[4]=-K*B*tall;E[5]=A*tall;E[6]=S*B*tall;E[7]=0;E[8]=S*k;E[9]=0;E[10]=K*k;E[11]=0;E[12]=x+S*r*w;E[13]=BASE+(i+u)*RISE+.155+(y-.155)*p;E[14]=z+K*r*w;E[15]=1;q.setMatrixAt(n,spare);q.setColorAt(n,C.set(c))};
-   const about={t,q:i,k:o+i,l:s,e,w,lod,born:e===T.n-1?T.born:-1e9,colour:colourOf(a,o+s,o+i),put};for(let j=0;j<list.length;j++){q=list[j];ALIVE[a][j].draw(about)}}}l=e+1}}
+   const about={t,q:i,k:o+i,l:s,e,w,lod,born:e===T.n-1?T.born:-1e9,colour:colourOf(a,o+s,o+i),pic:!!albums[a]?.at[lvl[o+i]],put};for(let j=0;j<list.length;j++){q=list[j];ALIVE[a][j].draw(about)}}}l=e+1}}
  for(const q of lively.flat())if(q?.count){q.instanceMatrix.needsUpdate=true;q.instanceColor.needsUpdate=true}};
 
 /* ---- sharpness ---- */

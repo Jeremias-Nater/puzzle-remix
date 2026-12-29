@@ -131,7 +131,7 @@ export const figures=({put,T,seen=()=>true,a,l,e,n,o,t,pop,pic})=>{const id=o+l,
  for(let q=Math.max(l,T.lo);q<=Math.min(e,T.hi);q++){const z=BASE+q*RISE,w=wide(t,z+.3),g=q*STEP,last=q===n-1,p=last?Math.max(.001,Math.min(1.04,pop)):1,k=o+q;if(grows&&q>=e-1||!seen(q))continue;
   const c=pic(k,last),f=pick(K,l,e,q,k);
   // a gallery: the picture hangs on the wall, which stands further forward there, and a small figure looks after it
-  if(c){put(T,'board',g,1.725*w,z+.42,.72*Math.min(1,w*1.1),'#fff');put(T,'pic',g,1.725*w,z+.42,.72*Math.min(1,w*1.1),c);put(T,f.fixed,g+.19,(R-.13)*w,z+.157+.19/STEP*RISE,p*.36,'#fff');continue}
+  if(c){put(T,'board',g,1.725*w,z+.42,.72*Math.min(1,w*1.1),'#fff');put(T,'pic',g,1.725*w,z+.42,.72*Math.min(1,w*1.1),c);if(f.fixed)put(T,f.fixed,g+.19,(R-.13)*w,z+.157+.19/STEP*RISE,p*.36,'#fff');continue}
   const[s,d]=f.whole?[w,0]:fit(f.fixed,w),y=z+(f.whole?.155*(1-p):.157);if(f.skin)put(T,f.skin,g,d,y,s,shade(K.perRun?id:k),p*(f.whole?1:s));if(f.fixed)put(T,f.fixed,g,d,y,s,'#fff',p*(f.whole?1:s))}
  // the head of the snake; while the snake grows, its front end is made of beads
  if(a===0){const c=shade(id),end=grows?(e===l?l+BUILT.TAIL+.06+(BUILT.HEAD-BUILT.TAIL-.06)*pop:e-1+BUILT.HEAD+pop):e+BUILT.HEAD,pt=u=>{const y=BASE+u*RISE,[r,h]=BUILT.wave(u-Math.round(u));return[u*STEP,r*wide(t,y+.3),y+h]};
