@@ -97,17 +97,38 @@ export function rest(o,b,dt){
   if(b.still>.3&&b.f>.999||b.out>2.5)b.awake=false; // it stays as it lies
   return false;
 }
-// What is much too big only shows that it feels the hole: it leans over the rim a little, turning around the line where the rim
-// crosses its foot, and dips in as far as its real outline allows. o.a: angle, o.to: its direction, o.pv: distance of that line, o.dip
+// How far a thing can tip around the line pv (along ux, uz from its middle) before it hits the rim or the wall, looking a little
+// further than it is now. The hole's middle is d along that line and e beside it. Uses the whole outline, also where its sides pass the ground.
+const TOP=1.1,A0=new Float64Array(SL*DIR),B0=new Float64Array(SL*DIR);
+function room(s,r,yaw,ux,uz,pv,d,e,R,now){
+  const c=cos(yaw),n=sin(yaw),lx=ux*c-uz*n,lz=ux*n+uz*c; // the same direction as the thing sees it
+  for(let k=0;k<SL;k++)for(let i=0;i<DIR;i++){const w=s.w[k*DIR+i],a=i/DIR*2*PI,X=(s.x[k]+cos(a)*w)*r,Z=(s.z[k]+sin(a)*w)*r;A0[k*DIR+i]=X*lx+Z*lz-pv;B0[k*DIR+i]=X*lz-Z*lx-e}
+  const fits=(t,R)=>{const C=cos(t),N=sin(t),RR=R*R;for(let i=0;i<DIR;i++){let a0=0,y0=0,b0=0;for(let k=0;k<SL;k++){
+    const u=A0[k*DIR+i],h=s.y[k]*r,a=u*C+h*N+pv-d,y=h*C-u*N,b=B0[k*DIR+i];
+    if(y<-1e-3*r&&u>0&&a*a+b*b>RR)return false;
+    if(k&&y*y0<0&&u>0){const f=y0/(y0-y),q=a0+(a-a0)*f,g=b0+(b-b0)*f;if(q>pv-d+.02*r&&q*q+g*g>RR)return false}
+    a0=a;y0=y;b0=b}}return true};
+  let t=now;if(now<1e-3||fits(now,R*1.04)){for(let j=0;j<5&&fits(t+.02,R*.985);j++)t+=.02;return min(t,TOP)}
+  do t-=.04;while(t>0&&!fits(t,R*.985));return max(0,t);
+}
+// What is too big to go through still tips: once its weight hangs over the hole, that end drops in, around the line where the rim
+// crosses its foot, until it rests on the rim. When the hole leaves it comes up again. With no ground below its foot at all it dips
+// in as far as its outline allows. o.a: angle, o.to: its direction, o.pv: distance of that line, o.dip
 export function feel(o,me,dt,quiet){
-  const s=shape(o.kind),R=me.R,dx=me.x-o.x,dz=me.z-o.z,d=hypot(dx,dz),rb=max(.12,s.base)*o.r;let want=0,dip=0;
+  const s=shape(o.kind),R=me.R,dx=me.x-o.x,dz=me.z-o.z,d=hypot(dx,dz),rb=max(.12,s.base)*o.r;let want=0,dip=0,most=TOP;
   if(!quiet&&d<R+o.r&&d>1e-6){
     // the furthest place of the foot, towards the hole, that still has ground below it: that is where it turns
     const ux=dx/d,uz=dz/d,c=cos(o.yaw),n=sin(o.yaw);let pv=-9e9,end=-9e9;
-    for(let j=0;j<DIR*2;j++){const i=j>>1,w=j&1?(s.w[i]+s.w[(i+1)%DIR])/2*.985:s.w[i],a=j/DIR*PI,X=(s.x[0]+cos(a)*w)*o.r,Z=(s.z[0]+sin(a)*w)*o.r,x=X*c+Z*n,z=Z*c-X*n,t=x*ux+z*uz;if(t>end)end=t;if(t>pv&&hypot(x-dx,z-dz)>=R*.99)pv=t}
-    if(pv>-9e8&&end-pv>1e-4*o.r){const q=min(1,(end-pv)/(2*rb));want=4*q*(1-q)*min(.24,.22/s.h);o.to=atan2(dx,dz);const k=o.a>.002?1-exp(-25*dt):1;o.pv=max(pv-.05*o.r,(o.pv??pv)+(pv-(o.pv??pv))*k)}
-    const room=R-rb-d;if(room>0){let y=0;for(let k=1;k<SL;k++){if(s.wd[k]*o.r>R-d){const a=s.wd[k-1]*o.r,b=s.wd[k]*o.r;y=(s.y[k-1]+(s.y[k]-s.y[k-1])*max(0,min(1,(R-d-a)/(b-a))))*o.r;break}y=s.y[k]*o.r}dip=min(y,room*.9,.35*R)}
+    for(let q=0;q<s.low;q++)for(let j=0;j<DIR*2;j++){const i=j>>1,e=q*DIR,w=j&1?(s.w[e+i]+s.w[e+(i+1)%DIR])/2*.985:s.w[e+i],a=j/DIR*PI,X=(s.x[q]+cos(a)*w)*o.r,Z=(s.z[q]+sin(a)*w)*o.r,x=X*c+Z*n,z=Z*c-X*n,t=x*ux+z*uz;if(t>end)end=t;if(t>pv&&hypot(x-dx,z-dz)>=R*.99)pv=t} // flat things lie on more than their lowest slice
+    if(pv>-9e8){
+      const to=atan2(dx,dz);
+      if(end-pv>1e-4*o.r&&!(o.a>.02&&cos(to-o.to)<.5)){ // is the hole on another side now, it first comes up again
+        const mid=((s.mx*c+s.mz*n)*ux+(s.mz*c-s.mx*n)*uz)*o.r,t=max(0,min(1,1-(pv-mid)/(.6*max(end-mid,.1*o.r)))); // how much of its weight hangs over
+        const k=o.a>.002?1-exp(-25*dt):1;o.to=to;o.pv=max(pv-.05*o.r,(o.pv??pv)+(pv-(o.pv??pv))*k);want=TOP*t*t*(3-2*t)*min(1,d/(.6*R));
+      }
+    }else{const room=R-rb-d;if(room>0){let y=0;for(let k=1;k<SL;k++){if(s.wd[k]*o.r>R-d){const a=s.wd[k-1]*o.r,b=s.wd[k]*o.r;y=(s.y[k-1]+(s.y[k]-s.y[k-1])*max(0,min(1,(R-d-a)/(b-a))))*o.r;break}y=s.y[k]*o.r}dip=min(y,room*.9,.35*R)}}
   }
-  const a=o.a||0,v=((o.av||0)+(want-a)*420*dt)*exp(-26*dt);o.a=max(0,a+v*dt);o.av=o.a>0?v:0;if(o.a<1e-4&&!want)o.a=o.av=0;
+  if(want>0||o.a>1e-3){const ux=sin(o.to),uz=cos(o.to);most=room(s,o.r,o.yaw,ux,uz,o.pv,dx*ux+dz*uz,dx*uz-dz*ux,R,o.a||0)}
+  const a=o.a||0,v=max(-5,min(5,((o.av||0)+(want-a)*300*dt)*exp(-28*dt)));o.a=max(0,min(a+v*dt,max(most,a-14*dt)));o.av=o.a>0&&o.a<most?v:0;if(o.a<1e-4&&!want)o.a=o.av=0;
   const y=o.dip||0;if(dip<=y){o.dip=dip;o.dv=0}else{o.dv=min(6*R,(o.dv||0)+G*R*dt);o.dip=min(dip,y+o.dv*dt)}
 }

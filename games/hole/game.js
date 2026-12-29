@@ -150,9 +150,9 @@ function draw(dt) {
     if (lean) { const s = o.pv * (1 - Math.cos(lean)); X += Math.sin(o.to) * s; Z += Math.cos(o.to) * s; y += o.pv * Math.sin(lean) } y -= o.dip || 0; // leans over the rim, around the line where it touches
     if (want && !calm && !o.on && !y && sim.fits(o)) y = Math.max(0, Math.sin(T * 3.2 + o.hx * 2)) ** 3 * size * .3;
     const wob = o.walk && !lean ? Math.sin(T * 9 + o.hx) * .06 : 0;
-    if (o.r < me.R * 1.2 && !wob && Math.hypot(o.x - me.x, o.z - me.z) < me.R + o.r) gl.tip(k, X, y, Z, size, 0, Math.sin(o.yaw / 2), 0, Math.cos(o.yaw / 2), glow); // about to fall in: no rim line across it
+    if (lean > .03 || o.r < me.R * 2.2 && !wob && Math.hypot(o.x - me.x, o.z - me.z) < me.R + o.r) { const c = Math.cos(lean / 2), n = Math.sin(lean / 2), Y = Math.sin(o.yaw / 2), W = Math.cos(o.yaw / 2), ax = lean ? Math.cos(o.to) * n : 0, az = lean ? -Math.sin(o.to) * n : 0; gl.tip(k, X, y, Z, size, ax * W - az * Y, c * Y, az * W + ax * Y, c * W, glow) } // at the hole: no rim line across it
     else gl.add(k, X, y, Z, size, o.yaw, lean || wob, lean ? o.to : o.yaw + 1.57, 0, glow);
-    if (o.boss) gl.add(KIND.crown, o.x, y + (gl.height(o.kind) + .12 + Math.sin(T * 3) * .06) * o.r, o.z, o.r * .42, T, 0, 0, 0, 0);
+    if (o.boss) { const h = (gl.height(o.kind) + .12 + Math.sin(T * 3) * .06) * o.r, l = lean && Math.sin(lean) * h; gl.add(KIND.crown, X + l * Math.sin(o.to || 0), y + Math.cos(lean) * h, Z + l * Math.cos(o.to || 0), o.r * .42, T, 0, 0, 0, 0) }
   }
   for (const o of sim.falling) {
     if (o.b) { gl.tip(o.kind, ...foot(o.b), o.r * o.b.f, o.b.qx, o.b.qy, o.b.qz, o.b.qw); continue }
