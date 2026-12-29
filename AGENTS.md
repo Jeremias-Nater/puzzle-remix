@@ -8,7 +8,7 @@ No build step, no dependencies. German and English, by the phone's language.
 | `install.js`, `manifest.webmanifest`, `sw.js` | Install as an app (same steps as Swellrider) and offline play. The service worker finds the files of every game by following their links; files a game names only in code go in its `game.json`: `"offline": ["levels/0.json"]`. |
 | `tools/make-icons.mjs` | App icons: a photo of the skyline. With `dev`: those of the dev app. |
 | `tools/dev/` | The dev app's own manifest and icons. On the dev address they take the place of the files with the same names. |
-| `move.js` | Takes saves along from the old address to the new one. |
+| `move.js` | Takes saves along from the older addresses to puzzle-tower.app. Tested by `tools/test-move.mjs`. |
 | `mix.js` | Which game comes next (rules without a screen). |
 | `prices.js` | What power-ups and skipping cost, by levels won. |
 | `report.js` | Anonymous statistics on the phone: counts, keeps the sums while offline, sends them as one report when the server's last answer allows it. Only at the real addresses; `/?report` turns it on elsewhere. |
@@ -31,9 +31,9 @@ No build step, no dependencies. German and English, by the phone's language.
 - Skip asks: only this level (60 at first, free after 3 failed tries), or not this game for now (40 more than a skip at first). Undo right after gives the coins back and leads back into the level. In the background the game stays away for 30 levels and then just turns up again; sent away again without a win of it in between, for 60, then 120 (`rest` in `mix.js`). The player is not told about this. It isn't offered in the menu meanwhile. The last game left can't be sent away.
 - Leaving a level for the menu keeps it open; it goes on where it was, also after a level of another game (the last few open levels are kept).
 - Two addresses, both straight from this repo, uploaded by themselves after a push (`.github/workflows/site.yml`):
-  - https://dev.puzzle-remix.nater-web.ch is `main`, about a minute after a push; the `x-commit` header names the commit. Game projects push finished steps to `main` often and without asking the owner, as long as `node tools/test.mjs --game <id>` passes.
-  - https://puzzle-remix.nater-web.ch is `stable`, for players. Only the Puzzle Remix project moves it, to a commit of `main` that passed `node tools/test.mjs`: `git push origin <commit>:stable`. Back to an older state: a revert on `main`, then the same.
-  - Both keep their own saves. The old address (GitHub Pages) sends browsers to the stable one and hands their saves over (`move.js`).
+  - https://dev.puzzle-tower.app is `main`, about a minute after a push; the `x-commit` header names the commit. Game projects push finished steps to `main` often and without asking the owner, as long as `node tools/test.mjs --game <id>` passes.
+  - https://puzzle-tower.app is `stable`, for players. Only the Puzzle Remix project moves it, to a commit of `main` that passed `node tools/test.mjs`: `git push origin <commit>:stable`. Back to an older state: a revert on `main`, then the same.
+  - Both keep their own saves. The older addresses (puzzle-remix.nater-web.ch, its dev one, GitHub Pages) show the same files, send browsers to the new ones and hand their saves over; an app installed there shows a card (`move.js`).
 - Every game counts its own levels. The two buttons show the number (read from what the kit saves: `game-<id>-level`, `game-<id>-challenge-level`), and the level itself the same one. The number of rooms stands at the top, with the residents.
 - Simple comes first: few buttons, few words.
 - Coins come only from the shops of the tower: a win pays 1 coin per open shop, 1.5 times as much on a hard level (rounded up), twice on a super hard one. Stars pay nothing. Everybody starts with 100. Power-ups cost coins. A level can be skipped for coins, and for free after 3 failed tries. From 100 wins on prices grow in step with the shops (`prices.js`), so that things always cost about the same number of wins.
