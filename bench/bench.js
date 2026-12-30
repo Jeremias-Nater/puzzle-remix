@@ -18,7 +18,7 @@ import {meter} from '../lag.js'; import {levels as levelsOf} from '../skyline/ru
 const Q = new URLSearchParams(location.search), $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => performance.now();
 const [W, H, D] = Q.get('size')?.split('x').map(Number) || [innerWidth, innerHeight, devicePixelRatio], LEVEL = +(Q.get('level') ?? 48), LONG = +(Q.get('sec') || (Q.has('parts') ? 11 : Q.has('compare') ? 6 : 9)) * 1000;
 self.process = {argv: ['', 'bench'], env: {}, exit() {}, stdout: {write() {}}, on() {}, cwd: () => '/'};
-const games = (await (await fetch('../games.json')).json()).map(p => p.slice(6)), only = Q.get('only')?.split(','), LESS = Math.min(D, Math.floor(Math.sqrt(2.7e6 / W / H) * 100 - 1) / 100), COMPARE = Q.has('compare'), PARTS = Q.has('parts'), parts = PARTS ? ['blank', 'tower', 'tower-night', 'bus', 'marble', 'piggy', 'hole', 'rope', 'bus!', 'tower-night!', 'blank', 'blank-heat'].filter(p => !only || only.includes(p)) : COMPARE ? ['blank', 'blank@' + LESS, ...['bus', 'piggy', 'tower-night'].flatMap(x => ['old/' + x, x, 'old/' + x + '@' + LESS, x + '@' + LESS]), 'old/bus', 'bus'].filter(p => !only || only.some(o => p.split(/[/@]/).includes(o))) : ['tower', 'tower-night', 'tower-300', 'tower-1700', ...games].filter(p => only ? only.includes(p) : !/\d/.test(p));
+const games = (await (await fetch('../games.json')).json()).map(p => p.slice(6)), only = Q.get('only')?.split(','), LESS = Math.min(D, Math.floor(Math.sqrt(2.7e6 / W / H) * 100 - 1) / 100), COMPARE = Q.has('compare'), PARTS = Q.has('parts'), CLOSER = Q.get('parts') === '2', parts = PARTS ? CLOSER ? ['tower', 'tower-night', 'bus', 'marble', 'rope', 'piggy', 'hole', 'tower!'].filter(p => !only || only.includes(p)) : ['blank', 'tower', 'tower-night', 'bus', 'marble', 'piggy', 'hole', 'rope', 'bus!', 'tower-night!', 'blank', 'blank-heat'].filter(p => !only || only.includes(p)) : COMPARE ? ['blank', 'blank@' + LESS, ...['bus', 'piggy', 'tower-night'].flatMap(x => ['old/' + x, x, 'old/' + x + '@' + LESS, x + '@' + LESS]), 'old/bus', 'bus'].filter(p => !only || only.some(o => p.split(/[/@]/).includes(o))) : ['tower', 'tower-night', 'tower-300', 'tower-1700', ...games].filter(p => only ? only.includes(p) : !/\d/.test(p));
 const BROWSER = (u => /EdgiOS|Edg/.test(u) ? 'EDGE' : /CriOS/.test(u) ? 'CHROME' : /FxiOS|Firefox/.test(u) ? 'FIREFOX' : /Chrome/.test(u) ? 'CHROME' : /Safari/.test(u) ? 'SAFARI' : 'APP')(navigator.userAgent);
 const mid = (a, k = .5) => a.length ? +[...a].sort((x, y) => x - y)[Math.min(a.length - 1, a.length * k | 0)].toFixed(2) : null;
 
@@ -31,11 +31,21 @@ const heat = PARTS || COMPARE ? null : (() => {
 
 /* ---- ?parts ---- */
 // all: as it is. still: nothing is drawn, all else stays. tiny: every shape is one triangle. dot: only one pixel is painted. main: no shadows and no glow. side: only those. sent: no new data for shapes and pictures
-const LESS_WORK = ['all', 'still', 'tiny', 'dot', 'main', 'side', 'sent'], EACH = 9;
+// ?parts=2 looks closer at the painting. flat: every pixel gets a plain colour. hidden: nothing is painted, only worked out where it would be. half, eighth: only that part of each shape's triangles,
+// noenv: without the light from all around. noshade: without looking up shadows
+const LESS_WORK = CLOSER ? ['all', 'flat', 'hidden', 'half', 'eighth', 'noenv', 'noshade'] : ['all', 'still', 'tiny', 'dot', 'main', 'side', 'sent'], EACH = 9, KIND = {flat: 1, noenv: 2, noshade: 3};
+function branch(src) { // a fragment shader that can be told to leave out some of its work
+  const out = /\bout\s+(?:(?:highp|mediump|lowp)\s+)?vec4\s+(\w+)\s*;/.exec(src)?.[1]; if (!out) return src; const at = src.search(/\bvoid\s+main\s*\(/);
+  let t = src.slice(0, at) + src.slice(at).replace(/\{/, `{ if (benchLess == 1.) { ${out} = vec4(.5, .6, .7, 1.); return; }`);
+  t = t.replace(/(vec3 getIBL(?:Irradiance|Radiance)\([^)]*\)\s*\{)/g, '$1 if (benchLess == 2.) return vec3(.3);').replace(/(float getShadow\([^)]*\)\s*\{)/g, '$1 if (benchLess == 3.) return 1.;');
+  const cut = t.indexOf('\n') + 1; return t.slice(0, cut) + 'uniform highp float benchLess;\n' + t.slice(cut);
+}
 function dissect(g, c) {
   const S = {mode: 'all', n: 0, calls: 0, asks: 0, kb: 0, asked: {}, times: Object.fromEntries(LESS_WORK.map(m => [m, []])), js: [], count: 0}, P = Object.getPrototypeOf(g), size = new WeakMap(), bound = {}; let fb = null, view = [0, 0, 0, 0], cut = false;
   const wrap = (n, f) => { const was = P[n]; if (was) g[n] = function (...a) { S.calls++; return f(was, a) } };
   for (const n of Object.getOwnPropertyNames(P)) { const d = Object.getOwnPropertyDescriptor(P, n); if (typeof d.value !== 'function' || n === 'constructor') continue; const ask = /^(get|is|check|read|finish|clientWait)/.test(n); wrap(n, (was, a) => { if (ask) { S.asks++; S.asked[n] = (S.asked[n] || 0) + 1 } return was.apply(g, a) }) }
+  let prog = null; const where = new Map(), told = new Map(); if (CLOSER) { wrap('shaderSource', (w, a) => w.apply(g, P.getShaderParameter.call(g, a[0], g.SHADER_TYPE) === g.FRAGMENT_SHADER ? [a[0], branch(a[1])] : a)); wrap('useProgram', (w, a) => { prog = a[0]; return w.apply(g, a) }) }
+  const tell = m => { if (!prog) return; if (!where.has(prog)) where.set(prog, P.getUniformLocation.call(g, prog, 'benchLess')); const v = KIND[m] || 0; if (where.get(prog) && (told.get(prog) || 0) !== v) { P.uniform1f.call(g, where.get(prog), v); told.set(prog, v) } };
   wrap('bindFramebuffer', (w, a) => { fb = a[1]; return w.apply(g, a) }); wrap('viewport', (w, a) => { view = a; return w.apply(g, a) });
   for (const n of ['enable', 'disable']) wrap(n, (w, a) => { if (a[0] === g.SCISSOR_TEST) cut = n === 'enable'; return w.apply(g, a) });
   wrap('bindBuffer', (w, a) => { bound[a[0]] = a[1]; return w.apply(g, a) }); const bytes = x => x?.byteLength ?? (typeof x === 'number' ? x : 0);
@@ -43,6 +53,8 @@ function dissect(g, c) {
   wrap('bufferSubData', (w, a) => { S.kb += bytes(a[2]) / 1024; if (S.mode !== 'sent') return w.apply(g, a) }); wrap('texSubImage2D', (w, a) => { S.kb += bytes(a.at(-1)) / 1024; if (S.mode !== 'sent') return w.apply(g, a) });
   for (const [n, i, k] of [['drawArrays', 2], ['drawElements', 1], ['drawArraysInstanced', 2, 3], ['drawElementsInstanced', 1, 4]]) wrap(n, (w, a) => {
     S.draws = (S.draws || 0) + 1; S.tris = (S.tris || 0) + a[i] / 3 * (k ? a[k] : 1); const m = S.mode, side = fb && (Math.abs(view[2] - c.width) > 2 || Math.abs(view[3] - c.height) > 2);
+    if (!a[i] || k && !a[k]) return w.apply(g, a);
+    if (CLOSER) { tell(m); if (m === 'half' || m === 'eighth') a[i] = Math.max(3, Math.floor(a[i] / (m === 'half' ? 6 : 24)) * 3); if (m !== 'hidden') return w.apply(g, a); P.colorMask.call(g, false, false, false, false); w.apply(g, a); P.colorMask.call(g, true, true, true, true); return }
     if (m === 'still' || m === 'main' && side || m === 'side' && !side) return; if (m === 'tiny') { a[i] = 3; if (k) a[k] = 1 } if (m !== 'dot') return w.apply(g, a); if (cut) return w.apply(g, a); P.enable.call(g, g.SCISSOR_TEST); P.scissor.call(g, 0, 0, 1, 1); w.apply(g, a); P.disable.call(g, g.SCISSOR_TEST) });
   S.begin = () => { S.mode = LESS_WORK[(S.n / EACH | 0) % LESS_WORK.length]; S.before = S.draws || 0 };
   S.end = (from, js) => { if ((S.draws || 0) === S.before) return; const px = S.px ||= new Uint8Array(4), old = fb; P.bindFramebuffer.call(g, g.FRAMEBUFFER, null); P.readPixels.call(g, 0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); P.bindFramebuffer.call(g, g.FRAMEBUFFER, old); if (S.n++ % EACH > 2) S.times[S.mode].push(now() - from); S.js.push(js); S.count++ };
