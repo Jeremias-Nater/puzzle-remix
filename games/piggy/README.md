@@ -8,6 +8,7 @@ Tap a pig: it rides once around the picture and shoots the outermost cubes of it
 | `js/rules.js` | Rules and level format, without drawing, so node can run them. |
 | `js/gl.js`, `js/flat.js`, `js/meshes.js`, `js/colors.js` | WebGL 2 renderer with shadows, the numbers and the glow on top, the shapes (all built in code), the colours. |
 | `levels.txt`, `challenge.txt` | The normal and the challenge levels. One level per line, each with a known solution. Once levels are out: a level may be replaced, but never inserted, removed or moved. |
+| `js/pace.js` | Fewer pixels and coarser shadows in motion on devices that draw slowly. |
 | `room.js` | The room in the skyline. |
 | `tools/make-levels.mjs` | Made the levels. Adds only what `levels.txt` doesn't have yet, about 6 minutes for 1000 challenge levels on 4 cores, longer for normal ones. Needs playwright, npm and the font Noto Color Emoji. More levels: add a batch in `tools/pictures.mjs` and raise `COUNT`. |
 | `tools/pictures.mjs` | The pictures: a subject, or two that belong together, with an outline in front of a drawn scene. |

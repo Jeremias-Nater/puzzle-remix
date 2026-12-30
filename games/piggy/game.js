@@ -3,6 +3,7 @@ import {play, now, tone, buzz, calm} from './kit.js';
 import {COUNT, CHALLENGE, PLACES, BELT, grade, parse, stops, sight} from './js/rules.js';
 import {COLORS} from './js/colors.js';
 import {renderer, look, mul} from './js/gl.js';
+import {pace} from './js/pace.js';
 import {cube, slab, belt as conveyor, pig, sphere} from './js/meshes.js';
 
 const LAP = 4.8, HOP = .06, MOST = 7; // seconds for a lap; the jump onto the belt, in laps; places at the most
@@ -100,7 +101,8 @@ function step(dt) {
 
 /* ---------- where things are: the picture's middle is 0, x to the right, z to the front, a pig is about 1 wide ---------- */
 const SIDE = 1.75, HALF = .7, SPAN = 13.2; // from the picture to the middle of the belt; half its width; room for all waiting places, which leaves the counter at the gate free
-const SHARP = 2, MOST_PIXELS = 2.7e6; // screen pixels per css pixel; while something moves, a tablet draws at most so many pixels, and all of them when it stands still
+const SHARP = 2, STEPS = [[2.7e6, 1], [1.8e6, .75], [1.2e6, .5], [.8e6, .5]]; // screen pixels per css pixel. While something moves: at most so many pixels, and how fine the shadows are; slow devices go down step by step. When it stands still, everything is drawn finely
+const rate = pace(STEPS.length, {load() { try { return localStorage['game-piggy-pace'] } catch (e) {} }, save(x) { try { localStorage['game-piggy-pace'] = x } catch (e) {} }});
 let gl = null, W = 0, H = 0, k2 = 1, moved = 0, wake = 0, cell = .4, gap = .1, len = 1, rows = 3, view = null, eye = [0, 1, 0], built = '', px = 20, K = 1; // px: screen pixels per unit; K: pigs off the belt are bigger where there is room
 const halfW = () => w * cell / 2, halfD = () => h * cell / 2, waitZ = () => halfD() + SIDE + HALF + .72 + .95 * K, queueZ = () => waitZ() + 1.9 * K, row = () => 1.6 * K;
 const waitAt = i => { const n = wait.length, d = Math.min(2 * K, SPAN / n); return [(i - (n - 1) / 2) * d + (n > PLACES ? .7 : 0), .16, waitZ()] }, queueAt = (i, k) => [(i - (queues.length - 1) / 2) * 1.9 * K, 0, queueZ() + k * row()];
@@ -122,7 +124,7 @@ function resize() {
   W = innerWidth; H = innerHeight; if (!gl) setup(); layout(); dirty();
 }
 function sharpen(still) { // sets the size of the canvas
-  const full = Math.min(SHARP, devicePixelRatio || 1), less = Math.sqrt(MOST_PIXELS / (W * H)); k2 = still || less > full * .93 ? full : Math.max(1, less);
+  const full = Math.min(SHARP, devicePixelRatio || 1), less = Math.sqrt(STEPS[rate.step][0] / (W * H)); k2 = still || less > full * .93 ? full : Math.max(1, less);
   const a = Math.round(W * k2), b = Math.round(H * k2); if (kit.canvas.width !== a || kit.canvas.height !== b) { kit.canvas.width = a; kit.canvas.height = b } return k2 === full;
 }
 function setup() { gl = renderer(kit.canvas); built = ''; if (!gl) return kit.hint({en: 'This device can\'t show 3D pictures.', de: 'Dieses Gerät kann keine 3D-Bilder zeigen.'}); gl.set('cube', cube(.25, 5, false)); gl.set('loose', cube()); gl.set('box', cube(.1, 1)); gl.set('block', cube(.1, 1)); gl.set('pig', pig()); gl.set('line', pig(1)); gl.set('dark', pig(2)); gl.set('ball', sphere()); gl.set('plate', slab(1.6, 1.64, .36, .1, .04)); gl.set('pit', slab(1.5, 1.54, .32, .105, .004)); gl.set('gate', slab(2.1, 2, .3, .62, .1)); gl.set('chip', slab(1, 1, .3, 1, .12)) }
@@ -157,7 +159,7 @@ const ease = k => k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k), back = k => k <= 
 let queued = false, last = 0, flow = 0; // flow: how far the belt has moved
 const dirty = () => { if (!queued) { queued = true; requestAnimationFrame(frame) } }; // draws only when something moves: saves battery
 document.fonts?.load('700 20px Fredoka').then(() => { gl?.flat.fresh(); dirty() });
-function frame() {
+function frame(t) {
   queued = false; if (!gl) return; const n = now(); let more = false; if (!w) return;
   const real = last ? Math.min(.05, (n - last) / 1000) : 0, dt = real * speed, run = !over && !paused && kit.playing; last = n;
   if (run && (belt.length || rush)) { step(dt); if (belt.length) flow += dt / LAP * len * (rush ? 1.7 : 1); more = true }
@@ -203,8 +205,8 @@ function frame() {
   }
   const one = c => [0, 0, 0, 0, 1, 1, 1, 0, ...c, 0];
   if (n - shake < 300 || n - fresh < 260) more = true;
-  if (more) moved = n; const still = n - moved > 600, full = sharpen(still), F = gl.flat, size1 = px * .5 * 1.08;
-  gl.draw({things: [['belt', one(THEME.belt), true], ['gate', gate, true], ['chip', chips, false], ['pig', pigs, false], ['dark', pigs, 'only'], ['line', pigs, 'line'], ['cube', cubes, false], ['loose', loose, false], ['block', [...cubes, ...loose], 'only'], ['box', small, true], ['ball', dots, true], ['pit', pits, false], ['plate', plates, true]], view, eye, center: [0, 0, (queueZ() + rows * row() - halfD() - 4) / 2], reach: 14, ground: THEME.ground, move: flow});
+  if (more) { moved = n; rate.frame(t) } else rate.still(); const still = n - moved > 600, full = sharpen(still), F = gl.flat, size1 = px * .5 * 1.08;
+  gl.draw({things: [['belt', one(THEME.belt), true], ['gate', gate, true], ['chip', chips, false], ['pig', pigs, false], ['dark', pigs, 'only'], ['line', pigs, 'line'], ['cube', cubes, false], ['loose', loose, false], ['block', [...cubes, ...loose], 'only'], ['box', small, true], ['ball', dots, true], ['pit', pits, false], ['plate', plates, true]], view, eye, center: [0, 0, (queueZ() + rows * row() - halfD() - 4) / 2], reach: 14, ground: THEME.ground, move: flow, shade: still ? 1 : STEPS[rate.step][1]});
   F.begin([1.3, 1.2 * K, 1.1 * K, 1.12 * Math.min(K, SPAN / wait.length / 1.6), .85 * K / 1.08, .46 / .5 / 1.08].map(k => size1 * k), k2); // the sizes that numbers have when they stand still
   for (const b of balls) if (n >= b.t) {
     const t = (n - b.t) / (b.end - b.t), at = t => project(b.from[0] + (b.to[0] - b.from[0]) * t, b.from[1] + (b.to[1] - b.from[1]) * t + Math.sin(t * Math.PI) * .25, b.from[2] + (b.to[2] - b.from[2]) * t); F.shot(...at(t), ...at(Math.max(0, t - .55)), Math.max(.42, cell) * px);
