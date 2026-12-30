@@ -31,13 +31,14 @@ export const FULL=STEP/2+.001,FLOOR=.13,LINTEL=.11,TOP=FH-LINTEL,WALL=.021;const
 const band=(p,n=6,c='#fff',ends=true)=>{const P=[],N=[],nor=p.slice(1).map((q,i)=>{const x=q[0]-p[i][0],y=q[1]-p[i][1],l=Math.hypot(x,y);return[y/l,-x/l]}),mean=(a,b)=>{if(!a||!b||a[0]*b[0]+a[1]*b[1]<.6)return null;const x=a[0]+b[0],y=a[1]+b[1],l=Math.hypot(x,y);return[x/l,y/l]};
  const add=(i,j,m)=>{const t=-FULL+2*FULL*i/n,[r,y]=p[j];P.push(Math.sin(t)*r,y+t/STEP*RISE,Math.cos(t)*r);N.push(Math.sin(t)*m[0],m[1],Math.cos(t)*m[0])};
  for(let j=0;j<p.length-1;j++){const a=mean(nor[j-1],nor[j])||nor[j],b=mean(nor[j],nor[j+1])||nor[j];for(let i=0;i<n;i++){add(i,j,a);add(i+1,j,a);add(i+1,j+1,b);add(i,j,a);add(i+1,j+1,b);add(i,j+1,b)}}
- if(ends)for(const q of[0,n]){const t=q?FULL:-FULL,m=[Math.sin(t),Math.cos(t)];/* lit like the front, so that where two floors differ by a hair no line shows */for(let j=1;j<p.length-1;j++)for(const k of q?[0,j,j+1]:[0,j+1,j]){add(q,k,[0,0]);N.splice(-3,3,m[0],0,m[1])}}
+ if(ends)for(const q of[0,n]){const t=q?FULL:-FULL,m=[Math.sin(t),Math.cos(t)];/* lit like the front, so that where two floors differ by a hair no line shows */for(let j=1;j<p.length-1;j++)for(const k of q?[0,j+1,j]:[0,j,j+1]){add(q,k,[0,0]);N.splice(-3,3,m[0],0,m[1])}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(N),3));return paint(g,c)};
-const CEIL=[[1.05,TOP],[R+.02,TOP],[R+.043,TOP+.009],[R+.052,TOP+.032],[R+.052,FH],[1.05,FH]],BASEMENT=[[1.05,0],[R+.052,0],[R+.052,FLOOR-.032],[R+.043,FLOOR-.009],[R+.02,FLOOR],[1.05,FLOOR]];
-const post=(d,n=2)=>{const a=d*STEP/2;return sec(1.5,R+.03,WALL,TOP-FLOOR+.03,FLOOR-.015,'#fff',n>1?.012:0,n).rotateY(a).translate(0,a/STEP*RISE,0)};
-// the open end of the building, beside the last room and the first: one wall over the whole cut, so that nothing of the back wall, floor or ceiling shows there
-const end=q=>{const a=q*STEP/2;return at(paint(rbox(.07,FH-.02,.99,.012),'#fff'),Math.sin(a)*1.535,FH/2+a/STEP*RISE,Math.cos(a)*1.535,0,a,0)};
-const frame=mergeGeometries([band(BASEMENT),band(CEIL),sec(1.05,1.5,FULL,FH-.15,.1,'#999',0)]);
+const CEIL=[[1.05,TOP],[R+.02,TOP],[R+.043,TOP+.009],[R+.052,TOP+.032],[R+.052,FH],[1.05,FH],[1.05,TOP]],BASEMENT=[[1.05,0],[R+.052,0],[R+.052,FLOOR-.032],[R+.043,FLOOR-.009],[R+.02,FLOOR],[1.05,FLOOR],[1.05,0]];
+// the side walls: between two games, and flush with the end of the floor where the building is open
+const post=(d,open)=>{const a=d*(STEP/2-(open?WALL-.009:0));return sec(1.4,R+.03,WALL,TOP-FLOOR+.03,FLOOR-.015,'#fff',open?0:.012,2).rotateY(a).translate(0,a/STEP*RISE,0)};
+// what faces the open middle of the tower is dark
+const inside=g=>{const p=g.attributes.position,c=g.attributes.color;for(let i=0;i<p.count;i+=3){let o=1;for(let j=i;j<i+3;j++)if(Math.hypot(p.getX(j),p.getZ(j))>1.06)o=0;if(o)for(let j=i;j<i+3;j++)c.setXYZ(j,.319,.319,.319)}return g};
+const frame=inside(mergeGeometries([band(BASEMENT),band(CEIL),sec(1.05,1.5,FULL,TOP-FLOOR,FLOOR,'#fff',0)]));
 const dome=(x,y,z,r,c,sq=1,n=9)=>paint(at(sph(r,n,7),x,y,z,0,0,0,[1,sq,1]),c),stick=(x,y,z,r,h,c)=>paint(at(cyl(r,r,h,8),x,y+h/2,z),c);
 // something long that runs along the rooms, e.g. a snake: f(u) gives [distance from the middle of the tower, height, half depth, half height,
 // corners: 1 round, .4 a soft box] for u from -.5 to .5, the left and right border of a room. Where f fits at the borders, room follows room without a seam.
@@ -50,7 +51,7 @@ export const loft=(f,{from=-.5,to=.5,n=14,m=10,c='#fff',tint}={})=>{const P=[],I
 const along=(g,u)=>g.rotateY(u*STEP).translate(0,u*RISE,0);
 // flat things on the back wall
 const hang=(g,x,y,out=0)=>{const a=x/1.53;return at(g,Math.sin(a)*(1.525+out),y+x/(R*STEP)*RISE,Math.cos(a)*(1.525+out),0,a,0)};
-const wall=mergeGeometries([shade(sec(1.4,1.5+.02,FULL,FH-.19,.1,'#fff',0,5)),sec(1.5,1.535,FULL,.028,.33,'#fff',0,5),sec(1.5,1.525,FULL,.17,.155,'#d6cfdc',0,5)]);
+const wall=mergeGeometries([shade(sec(1.5,1.5+.02,FULL,TOP-FLOOR+.02,FLOOR-.01,'#fff',0,5)),sec(1.5,1.535,FULL,.028,.33,'#fff',0,5),sec(1.5,1.525,FULL,.17,.155,'#d6cfdc',0,5)]);
 // one stripe of an awning: a short roof in front of the lintel, so that it hides nothing of the room, with a round flap
 const strip=q=>{const a=q*STEP*.17,g=sector(R+.03,R+.19,STEP*.085,.04,.01,2),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)-Math.max(0,Math.hypot(p.getX(i),p.getZ(i))-R-.03)*.5);
  const flap=at(new THREE.CylinderGeometry(.095,.095,.03,8,1,false,Math.PI/2,Math.PI).rotateX(-Math.PI/2),0,-.055,R+.17,0,0,0,[1,.7,1]);const h=mergeGeometries([paint(g,'#fff'),paint(flap,'#e9e9e9')]);h.rotateY(a);h.translate(0,a/STEP*RISE,0);h.computeVertexNormals();return h};
@@ -70,7 +71,7 @@ const SIGN=[
  [pz(sph(.062,10,7),0,-.015,'#4fb3a2',[1.1,.9,.7]),pz(sph(.016,6,5),0,.055,'#2f8375',1,.02),pz(tor(.032,.01,5,10),-.075,-.01,'#4fb3a2',1,.02),pz(cyl(.01,.018,.06,7),.078,.005,'#4fb3a2',1,.02,0,-.8)],
  [...[-.052,.052].map(x=>pz(tor(.038,.009,5,14),x,-.025,'#2f2b45',1,.02)),pz(B(.075,.013,.013),0,.012,'#ff7a45',1,.02,0,.25),pz(B(.06,.013,.013),.0,-.02,'#ff7a45',1,.02),pz(B(.04,.012,.012),.045,.045,'#2f2b45',1,.02)]];
 export const G={
- frame,postL:post(-1),endL:end(-1),endR:end(1),wall,
+ frame,postL:post(-1),openL:post(-1,1),openR:post(1,1),wall,
  bead:paint(sph(1,12,8),'#fff'),
  // the snake's head: round, with two big eyes
  head:paint(sph(.168,20,14).scale(1.04,.94,.98),'#fff'),eyes:mergeGeometries([-1,1].flatMap(q=>[paint(at(sph(.069,14,10),q*.083,.072,.122),'#fff'),paint(at(sph(.041,10,8),q*.079,.078,.162),'#14201e'),paint(at(sph(.013,6,5),q*.079+.014,.095,.196),'#fff')])),
@@ -85,7 +86,7 @@ export const G={
  ...Object.fromEntries(SIGN.map((g,i)=>['sign'+i,mergeGeometries([stick(0,.13,-.02,.012,.1,'#5b4a68'),paint(at(cyl(.15,.15,.035,22),0,0,-.03,Math.PI/2),'#fffaf0'),paint(at(tor(.15,.018,6,24),0,0,-.015),'#5b4a68'),...g])]))};
 export const CAST=/^(frame|bead|head|awnC|awnW|fig\w+)$/;
 export const SIGNS=SIGN.length,AWN=['#f0506e','#3fa7e0','#ffb52e','#46b98a','#9a6fe0','#ff7f4d','#e868a8'];
-export const CAP={belt:RING*5,board:PER,pic:PER,awnC:60,awnW:60,deck:RING,pot:RING,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,endL:2,endR:2,wall:PER+1,bead:60,head:PER,eyes:PER};
+export const CAP={belt:RING*5,board:PER,pic:PER,awnC:60,awnW:60,deck:RING,pot:RING,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,openL:3,openR:3,wall:PER+1,bead:60,head:PER,eyes:PER};
 // roofs stand on y=0, about 4 high. They are the figures of the rooms, seven times as large: so they are built a second time from FINE, with more
 // corners, and only when a tower needs one. ROOFS: how each kind makes its own
 const swap={SphereGeometry:(r=1,a=32,b=16,...x)=>[r,more(a),more(b),...x],CylinderGeometry:(a=1,b=1,h=1,n=32,...x)=>[a,b,h,more(n),...x],ConeGeometry:(r=1,h=1,n=32,...x)=>[r,h,n<6?n:more(n),...x],TorusGeometry:(r=1,t=.4,a=12,b=48,...x)=>[r,t,more(a,22),more(b,72),...x],CircleGeometry:(r=1,n=32,...x)=>[r,n<4?n:more(n),...x],CapsuleGeometry:(r=1,l=1,c=4,n=8)=>[r,l,10,more(n)],LatheGeometry:(p,n=12,...x)=>[p,more(n,72),...x],ExtrudeGeometry:(p,o={})=>[p,{...o,curveSegments:Math.max(o.curveSegments||12,24),bevelSegments:o.bevelEnabled===false?0:Math.max(o.bevelSegments||3,6)}]};
