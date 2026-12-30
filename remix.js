@@ -1,6 +1,6 @@
 // Puzzle Tower: the menu, the coins and the order of the games. Every game runs in a frame of its own and is only spoken to
 // by messages (list in AGENTS.md). A game that breaks can't take the others with it.
-import {fresh, isPaused, active, rest, goTo, pick, offer, less, other, advance, inMode, hardOf, offers, QUIET, favourites} from './mix.js';
+import {fresh, isPaused, active, rest, goTo, pick, suggest, started, recentOf, less, other, advance, inMode, hardOf, offers, QUIET, favourites} from './mix.js';
 import {isDE, say, load, save, $} from './base.js';
 import {prices, swapPrice} from './prices.js';
 import {setupInstall} from './install.js';
@@ -61,14 +61,14 @@ for (const g of games) if (g.restart && state.restart?.[g.id] !== g.restart) {
   if (g.restart > 1 || !won.some(l => l >= at)) { forget(g.id); state.hard[g.id] = 0 } forget(g.id, true); delete state.mode[g.id]; (state.restart ??= {})[g.id] = g.restart; store();
 }
 state.played ??= Object.keys(state.last).sort((a, b) => state.last[b] - state.last[a])[0]; // saves from before `played`
-state.plays ??= {...state.wins}; // saves from before `plays`
+state.plays ??= {...state.wins}; state.recent ??= recentOf(state.plays); // saves from before them
 if (!ids.includes(state.current) || isPaused(state, state.current)) goTo(state, other(state, ids));
 
 /* ---------- menu ---------- */
 const I = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 // two ways on: more of the game played last (big), or another one: state.alt, which moves on after every level that is won or skipped
 const again = () => ids.includes(state.played) && !isPaused(state, state.played) ? state.played : state.current;
-const nextAlt = id => offer(state, active(state, ids), state.alt, id) || offer(state, ids, id, id);
+const nextAlt = id => suggest(state, ids, id);
 // how far a game is, as its kit saves it: normal and challenge levels are counted apart. On the buttons, and the same number in the level
 function levelOf(id, dare = inMode(state, id)) { try { return (+localStorage[`game-${id}-${dare ? 'challenge-' : ''}level`] || 0) + 1 } catch (e) { return 1 } }
 const levelText = id => t(inMode(state, id) ? 'tough' : 'level', levelOf(id));
@@ -290,7 +290,7 @@ async function show(id) {
 }
 function begin(f) {
   const info = {coins, sound, vib, others: others(), prices: prices(tower.length)}; frames.delete(f.id); frames.set(f.id, f); // the latest last
-  if (f.on) { send(f, 'pause', {on: false, ...info}); report.resume(f.id, inMode(state, f.id)) } else { f.on = true; state.plays[f.id] = (state.plays[f.id] || 0) + 1; send(f, 'start', {...info, city: true, insets: insets(), challenge: inMode(state, f.id)}) } state.played = f.id; store();
+  if (f.on) { send(f, 'pause', {on: false, ...info}); report.resume(f.id, inMode(state, f.id)) } else { f.on = true; started(state, f.id); send(f, 'start', {...info, city: true, insets: insets(), challenge: inMode(state, f.id)}) } state.played = f.id; store();
   if (report.possible) try { f.meter = meterOf(f.id, f.el.contentWindow); watch(f.el.contentWindow, () => f.meter, () => report.on && f === stage && !f.el.className && !document.hidden) } catch (e) {}
 }
 function broken(f) { close(f); note(t('broken', say(byId(f.id).name))); failed.push(f.id); const left = active(state, ids).filter(i => !failed.includes(i)); if (left.length) return show(left[0]); failed = []; home() }
@@ -359,6 +359,6 @@ addEventListener('message', e => {
 function refund(c) { coins += c; store() }
 const install = setupInstall(() => state.number > 0);
 drawHome();
-if (!state.played && !state.number && !tower.length) choose(ids, 'first', id => { pick(state, id); state.alt = null; show(id) }); // the first suggestions follow the order of games.json too
+if (!state.played && !state.number && !tower.length) choose(ids, 'first', id => { pick(state, id); state.alt = state.turn = null; show(id) }); // the first suggestions follow the order of games.json too
 self.offer = id => { state.alt = id; drawNext() }; // for tests
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active?.postMessage('more')).catch(() => {});
