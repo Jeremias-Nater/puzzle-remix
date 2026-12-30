@@ -944,6 +944,7 @@ material.roughness = min( material.roughness, 1.0 );
 	material.anisotropyB = tbn[ 1 ] * anisotropyV.x - tbn[ 0 ] * anisotropyV.y;
 #endif`,of=`#if ! defined( PHYSICAL ) && ! defined( USE_ENVMAP )
 	#define MATT
+	#define SHORT_LIGHT
 #endif
 struct PhysicalMaterial {
 	vec3 diffuseColor;
@@ -1023,6 +1024,12 @@ float D_GGX( const in float alpha, const in float dotNH ) {
 #endif
 #ifdef USE_CLEARCOAT
 	vec3 BRDF_GGX_Clearcoat( const in vec3 lightDir, const in vec3 viewDir, const in vec3 normal, const in PhysicalMaterial material) {
+	#ifdef SHORT_LIGHT
+		float sa = material.clearcoatRoughness * material.clearcoatRoughness, sa2 = sa * sa;
+		vec3 between = normalize( lightDir + viewDir );
+		float nh = saturate( dot( normal, between ) ), lh = saturate( dot( lightDir, between ) ), sd = nh * nh * ( sa2 - 1.0 ) + 1.0;
+		return material.clearcoatF0 * ( RECIPROCAL_PI * sa2 / ( sd * sd * max( 0.1, lh * lh ) * ( 4.0 * sa + 2.0 ) ) );
+	#else
 		vec3 f0 = material.clearcoatF0;
 		float f90 = material.clearcoatF90;
 		float roughness = material.clearcoatRoughness;
@@ -1036,14 +1043,15 @@ float D_GGX( const in float alpha, const in float dotNH ) {
 		float V = V_GGX_SmithCorrelated( alpha, dotNL, dotNV );
 		float D = D_GGX( alpha, dotNH );
 		return F * ( V * D );
-	}
+	#endif
+}
 #endif
 vec3 BRDF_GGX( const in vec3 lightDir, const in vec3 viewDir, const in vec3 normal, const in PhysicalMaterial material ) {
-	#ifdef MATT
-		float a = material.roughness * material.roughness, a2 = a * a;
+	#ifdef SHORT_LIGHT
+		float sa = material.roughness * material.roughness, sa2 = sa * sa;
 		vec3 between = normalize( lightDir + viewDir );
-		float nh = saturate( dot( normal, between ) ), lh = saturate( dot( lightDir, between ) ), d = nh * nh * ( a2 - 1.0 ) + 1.0;
-		return material.specularColor * ( RECIPROCAL_PI * a2 / ( d * d * max( 0.1, lh * lh ) * ( 4.0 * a + 2.0 ) ) );
+		float nh = saturate( dot( normal, between ) ), lh = saturate( dot( lightDir, between ) ), sd = nh * nh * ( sa2 - 1.0 ) + 1.0;
+		return material.specularColor * ( RECIPROCAL_PI * sa2 / ( sd * sd * max( 0.1, lh * lh ) * ( 4.0 * sa + 2.0 ) ) );
 	#else
 	vec3 f0 = material.specularColor;
 	float f90 = material.specularF90;
@@ -1176,11 +1184,15 @@ void computeMultiscattering( const in vec3 normal, const in vec3 viewDir, const 
 		vec3 Fr = specularColor;
 	#endif
 	vec3 FssEss = Fr * fab.x + specularF90 * fab.y;
-	float Ess = fab.x + fab.y;
+	#ifdef SHORT_LIGHT
+		singleScatter += FssEss;
+	#else
+		float Ess = fab.x + fab.y;
 	float Ems = 1.0 - Ess;
 	vec3 Favg = Fr + ( 1.0 - Fr ) * 0.047619;	vec3 Fms = FssEss * Favg / ( 1.0 - Ems * Favg );
 	singleScatter += FssEss;
 	multiScatter += Fms * Ems;
+	#endif
 }
 #if NUM_RECT_AREA_LIGHTS > 0
 	void RE_Direct_RectArea_Physical( const in RectAreaLight rectAreaLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
