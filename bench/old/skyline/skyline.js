@@ -2,7 +2,7 @@
 // The menu (remix.js) knows only what createSkyline() returns, listed at the end. Rules are in rules.js, shapes and colours in rooms.js.
 // While a level is played nothing here runs: stop() ends the drawing.
 import * as THREE from './three.js';
-import {EffectComposer,RenderPass,UnrealBloomPass,OutputPass} from './three.js';
+import {UnrealBloomPass} from './three.js';
 import {PER,second,RING,levels,shops,opens,people,rank,shopName,sunTimes} from './rules.js';
 import {rnd,FH,STEP,R,RISE,HT,BASE,wide,LOOK,paint,at,sph,cyl,tor,rbox,sector,G,CAP,CAST,roofOf,FINE,PARTS as MADE,ROOM,CONFETTI,KINDS,ALIAS,RUN,addRoom,arcade,TOOLS,figures,WEAR,BROLLY,AWN,SIGNS,PICS,SECOND,ALIVE,colourOf} from './rooms.js';
 import {PARTS,ARM,person} from './people.js';
@@ -25,7 +25,7 @@ let look='clay',L=LOOK.clay,nf=0,pads=[150,170];
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;ren.toneMapping=THREE.NeutralToneMapping;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.5,400),sun=new THREE.DirectionalLight(),hemi=new THREE.HemisphereLight();
 sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=5;sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;scene.add(sun,sun.target,hemi);scene.fog=new THREE.Fog('#fff',60,190);
-let composer,bloom,light=false;
+let light=false;
 // one material pair per tower; the landing wave runs down through the tower in the shader
 const make=fig=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8});m.userData={wt:{value:9},wy:{value:0},amp:{value:.1},gum:{value:0},glow:{value:0},pulse:{value:0},gold:{value:0}};
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData);
@@ -71,13 +71,14 @@ const lean=g=>{if(g.index)return g;const A=Object.values(g.attributes),w=A.map(x
 // wide). All sizes share their corners, only the list of triangles differs. They are made in small portions while nothing else is to do
 const SIZES=[0,.003,.007,.014,.026,.055],sizes=new Map(),wanted=[];let lod=0,simple=null;
 const family=g=>{lean(g);let s=sizes.get(g);if(!s){sizes.set(g,s=[g]);wanted.push(g)}return s},fitting=(g,more=0)=>{const s=family(g);return s[Math.min(lod+more,s.length-1)]};
-const shrink=(ms=5)=>{if(!simple||!wanted.length)return;const t0=performance.now();do{const g=wanted[0],s=sizes.get(g),A=g.attributes,n=A.position.count;if(s.length===SIZES.length){wanted.shift();continue}
- const c=(!g.userData.plain&&A.pale)||A.color||A.normal,z=c.itemSize,V=new Float32Array(n*6);for(let v=0;v<n;v++)for(let q=0;q<3;q++){V[v*6+q]=A.normal.array[v*3+q];V[v*6+3+q]=c.array[v*z+q%z]}
- const last=s.at(-1).index.array,idx=simple.simplifyWithAttributes(Uint32Array.from(last),A.position.array,3,V,6,[.02,.02,.02,.05,.05,.05],null,0,SIZES[s.length]*.8,['ErrorAbsolute','Prune','Permissive'])[0],h=new THREE.BufferGeometry();for(const k in A)h.setAttribute(k,A[k]);
- h.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(idx):idx,1));s.push(h)}while(wanted.length&&performance.now()-t0<ms);if(!wanted.length)reshape()};
+// made by a worker; where there is none, here, a few milliseconds at a time
+let maker=null,asked=0;const make5=(g,list)=>{const s=sizes.get(g);for(const idx of list){const h=new THREE.BufferGeometry();for(const k in g.attributes)h.setAttribute(k,g.attributes[k]);h.setIndex(new THREE.BufferAttribute(idx,1));s.push(h)}},task=g=>{const A=g.attributes,c=(!g.userData.plain&&A.pale)||A.color||A.normal;return{index:g.index.array,position:A.position.array,normal:A.normal.array,colour:c.array,items:c.itemSize,sizes:SIZES.slice(1)}};
+const alone=()=>{maker?.terminate?.();maker=0;import('./shrink.js').then(async m=>{const{MeshoptSimplifier:S}=await import('./meshopt.js');await S.ready;if(S.supported)simple=t=>m.simpler(S,t)}).catch(()=>{})}; // without it everything stays as fine as it is from near
+const shrink=(ms=5)=>{if(!wanted.length)return;if(maker===null)try{maker=new Worker(new URL('./shrink.js',import.meta.url),{type:'module'});maker.onerror=alone;maker.onmessage=({data:{id,list}})=>{if(id<0)return alone();make5(wanted[id],list);if(++asked===wanted.length){wanted.length=asked=0;maker.terminate();maker=null;reshape()}};maker.sent=0}catch{alone()}
+ if(maker){while(maker.sent<wanted.length){const id=maker.sent++;maker.postMessage({id,...task(wanted[id])})}return}
+ if(!simple)return;const t0=performance.now();do{const g=wanted[0];if(sizes.get(g).length===1)make5(g,simple(task(g)));wanted.shift()}while(wanted.length&&performance.now()-t0<ms);if(!wanted.length)reshape()};
 const least=m=>fitting(m.userData.full,Math.max(0,(m.userData.least||0)-lod)),sized3=(m,g=m.geometry,l=0)=>{m.userData.full=g;m.userData.least=l;m.geometry=least(m);return m}; // l: never finer than that size
 const reshape=()=>{scene.traverse(m=>{if(m.userData.full)m.geometry=least(m)});rest.ok=false;dirty=true};
-import('./meshopt.js').then(async m=>{await m.MeshoptSimplifier.ready;if(m.MeshoptSimplifier.supported)simple=m.MeshoptSimplifier}).catch(()=>{}); // without it everything stays as fine as it is from near
 // the back walls lie back by their slope: seen from the edge they would shine through what stands before them as thin lines
 const Tower=t=>{const g=new THREE.Group(),mb=make(),mf=make(1),mw=make(1),mp=framed(mf),I={},mesh=k=>{const m=new THREE.InstancedMesh(fitting(G[k]),k==='pic'?mp:k==='wall'?mw:/^(frame|post|open)/.test(k)?mb:mf,CAP[k]);m.userData.full=G[k];m.frustumCulled=false;m.castShadow=CAST.test(k);m.receiveShadow=true;m.count=0;m.setColorAt(0,C.set('#fff'));I[k]=m;g.add(m);return m};mw.userData=mf.userData;mw.polygonOffset=true;mw.polygonOffsetFactor=1;for(const k in G)mesh(k);
  const core=new THREE.Mesh(cyl(1,1,1,28).translate(0,.5,0),new THREE.MeshStandardMaterial({roughness:.9})),base=new THREE.Mesh(sector(.1,1,Math.PI*.9999,1,.1,48),new THREE.MeshStandardMaterial({roughness:.8}));
@@ -133,7 +134,7 @@ const setTime=h=>{hour=h;const[a,b]=sunTimes();const q=Math.min(h-a,b-h),k=q>=1.
  scene.fog.color.set(L.fog);ground.material.color.set(L.ground);far.material.color.set(L.far);wood.material.color.set(L.leaf);sun.color.set(L.sun[0]);sun.intensity=L.sun[1];hemi.color.set(L.hemi[0]);hemi.groundColor.set(L.hemi[1]);hemi.intensity=L.hemi[2];
  // the sun crosses from left to right and sinks; after dark the moon stands on the left
  const u=Math.min(1,Math.max(0,(h-a)/(b-a))),day=new THREE.Vector3(lerp(-44,44,u),16+34*Math.sin(u*Math.PI),40);sunDir.copy(day).lerp(new THREE.Vector3(-26,42,40),nf);
- lamps.material.color.set('#c3d6df').lerp(C.set('#ffcf7a'),Math.min(1,nf*2));glassM.color.set('#8cc3d6').lerp(C.set('#ffbe5c'),Math.min(1,nf*2)).multiplyScalar(1+.3*nf);stoneM.color.set('#fff').lerp(C.set('#c4bcdc'),nf);poolM.opacity=nf*(light?.4:1);poolM.visible=nf>.01;stars.material.opacity=nf;stars.visible=nf>.01;cloud.material.color.set('#fff').lerp(C.set('#3b2b86'),nf);cloud.material.emissiveIntensity=.25*(1-nf);puffs.material.color.copy(cloud.material.color);puffs.material.emissiveIntensity=.3*(1-nf);ren.toneMappingExposure=L.exp;bitsM.material.emissive.set('#ffc46b').multiplyScalar(nf);if(bloom)bloom.strength=.34*nf;
+ lamps.material.color.set('#c3d6df').lerp(C.set('#ffcf7a'),Math.min(1,nf*2));glassM.color.set('#8cc3d6').lerp(C.set('#ffbe5c'),Math.min(1,nf*2)).multiplyScalar(1+.3*nf);stoneM.color.set('#fff').lerp(C.set('#c4bcdc'),nf);poolM.opacity=nf*(light?.4:1);poolM.visible=nf>.01;stars.material.opacity=nf;stars.visible=nf>.01;cloud.material.color.set('#fff').lerp(C.set('#3b2b86'),nf);cloud.material.emissiveIntensity=.25*(1-nf);puffs.material.color.copy(cloud.material.color);puffs.material.emissiveIntensity=.3*(1-nf);ren.toneMappingExposure=L.exp;bitsM.material.emissive.set('#ffc46b').multiplyScalar(nf);
  for(const T of towers)dress(T);ren.shadowMap.needsUpdate=true;dirty=true};
 const dress=T=>{for(const m of[T.mb,T.mf]){const f=m===T.mf,u=m.userData;m.roughness=f?.55:lerp(.82,.3,nf);u.glow.value=f?lerp(.17,.42,nf):nf*.1;u.amp.value=still?0:lerp(.085,.04,nf);u.pulse.value=lerp(.12,f?.9:2.2,nf)}T.mw.roughness=T.mf.roughness;T.mp.userData.glow.value=lerp(.72,1,nf);if(aliveM.glow)aliveM.glow.value=lerp(.17,.42,nf);C.set(L.tower[T.t%5]);const c=C.clone();T.neck.material.color.copy(c);T.top?.tint(c);T.core.material.color.copy(c).multiplyScalar(L.core);T.plinth.material.color.copy(c).multiplyScalar(lerp(.86,1.1,nf));refresh(T)};
 const clockNow=()=>{const d=new Date();return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600};
@@ -168,14 +169,19 @@ const alive=t=>{for(const q of lively.flat())if(q)q.count=0;for(const T of tower
 
 /* ---- sharpness ---- */
 // As sharp as the screen whenever nothing moves. While something moves: a step down after a second of slow frames, first fewer pixels, then no
-// shadows and no glow, and up again after a while of fast ones. A step that was too slow is not tried again until the skyline is opened anew
+// shadows and no glow, and up again after a while of fast ones. 
 const most=Math.min(3,devicePixelRatio||1),steps=[most,...[2.5,2,1.5].filter(x=>x<most)].map(r=>({r}));steps.push({r:Math.min(1.5,most),light:true},{r:1,light:true});
-let level=0,best=0,sharp=false,frames=0,spent=0,fast=0,skip=60,calm=0,moves=0;const ratio=()=>sharp?most:steps[level].r;
+// a phone starts with the step that was right last time, a new one with about as many pixels as a weak phone can draw. What was too slow is tried
+// again after two days, and shadows and glow, if they were left out, after ten minutes
+const FEW='remix-sharp',dim=steps.findIndex(s=>s.light);let level=Math.max(0,steps.slice(0,dim).findIndex(s=>s.r*s.r*innerWidth*innerHeight<2.7e6)),best=0,since=0;if(!steps.slice(0,dim).some(s=>s.r*s.r*innerWidth*innerHeight<2.7e6))level=dim-1;
+try{const[l,b,at,m]=JSON.parse(localStorage.getItem(FEW));if(m===most&&Date.now()-at<1728e5){level=Math.min(l,dim-1);best=Math.min(b,dim-1);since=at}}catch{}
+const again=()=>{if(best>=dim&&Date.now()-since>6e5){best=dim-1;if(level>best)setLevel(best)}else if(Date.now()-since>1728e5)best=0},note=()=>{try{localStorage.setItem(FEW,JSON.stringify([level,best,since,most]))}catch{}};
+let sharp=false,frames=0,spent=0,fast=0,skip=60,calm=0,moves=0;const ratio=()=>sharp?most:steps[level].r;
 const redo=()=>{const p={...P};resize();Object.assign(P,p);skip=8;frames=spent=0};
 const setLevel=i=>{level=i;const l=!!steps[i].light;if(l!==light){light=l;poolM.opacity=nf*(l?.4:1);ren.shadowMap.enabled=sun.castShadow=!l;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});ren.shadowMap.needsUpdate=true}redo()};
 const measure=(busy,dt)=>{if(!busy){moves=0;calm+=dt;if(calm>.6&&!sharp&&level){sharp=true;redo();dirty=true}return}
  if(++moves<3)return;calm=0;if(sharp){sharp=false;redo()}if(skip>0){skip--;return}if(dt>.4)return;frames++;spent+=dt;if(spent<1||frames<6)return;const mean=spent/frames;frames=spent=0;
- if(mean>.024){fast=0;if(level<steps.length-1){best=level+1;setLevel(mean>.05?Math.min(steps.length-1,level+2):level+1)}}else if(mean<.0185&&level>best&&++fast>4){fast=0;setLevel(level-1)}};
+ if(mean>.024){fast=0;if(level<steps.length-1){best=level+1;since=Date.now();setLevel(mean>.05?Math.min(steps.length-1,level+2):level+1);note()}}else if(mean<.0185&&level>best&&++fast>4){fast=0;setLevel(level-1);note()}};
 
 /* ---- camera ---- */
 let view='menu',focus=0,vw=1,vh=1,dirty=true;const P={x:0,y:0,z:0,d:60,p:.1},Q={...P};
@@ -198,7 +204,7 @@ let high=0;const place=()=>{const d=P.d;{const hh=d*Math.tan(cam.fov*Math.PI/360
  scene.fog.near=d+5-high*2;scene.fog.far=d+(view==='room'?62:95)-high*34;scene.fog.color.set(L.fog).lerp(C.set(L.sky[1]).lerp(new THREE.Color(L.sky[0]),.35),high*.9);puffs.position.set(P.x,P.y,P.z);puffs.visible=high>.02;puffs.material.opacity=high*lerp(.95,.5,nf);
  if(k.top!==s){k.left=k.bottom=-s;k.right=k.top=s;k.near=1;k.far=160;k.updateProjectionMatrix()}sun.target.position.set(P.x,P.y,P.z);sun.position.set(P.x,P.y,P.z).add(sunDir)};
 const resize=()=>{vw=innerWidth;vh=innerHeight;const r=ratio();ren.setPixelRatio(r);ren.setSize(vw,vh,false);cam.aspect=vw/vh;const off=(pads[1]-pads[0])/2;cam.setViewOffset(vw,vh,0,off,vw,vh);cam.updateProjectionMatrix();
- if(!composer){const rt=new THREE.WebGLRenderTarget(vw*r,vh*r,{type:THREE.HalfFloatType,samples:most>2?2:4});composer=new EffectComposer(ren,rt);composer.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new THREE.Vector2(vw/2,vh/2),.34,.5,.8);composer.addPass(bloom);composer.addPass(new OutputPass());bloom.strength=.34*nf}composer.setPixelRatio(r);composer.setSize(vw,vh);bloom.setSize(vw*Math.min(r,1.6)/2,vh*Math.min(r,1.6)/2);frame();if(!act)Object.assign(P,Q)};
+ frame();if(!act)Object.assign(P,Q)};
 
 /* ---- sound ---- */
 let ac,combo=0;const NOTE=[0,2,4,7,9,12,14,16,19,21,24];
@@ -255,7 +261,13 @@ const step=(t,dt)=>{if(act){const e=Math.max(0,t-act.at);if(!act.hit&&t>=act.at+
 let lt=now(),lp=0,running=0;const up=()=>{touched=now();if(asleep){slept+=touched-asleep;asleep=0}};addEventListener('pointerdown',up,true);
 // the whole picture, or, while only people and clouds move (they are on layer 1), a copy of the rest with its depths and just them on top
 sun.layers.enable(1);hemi.layers.enable(1);cam.layers.enable(1);
-const rest={ok:false,size:new THREE.Vector2()},whole=()=>{if(nf>.02&&!light)composer.render();else ren.render(scene,cam)};
+const rest={ok:false,size:new THREE.Vector2()},whole=()=>{if(nf>.02&&!light)glowing();else ren.render(scene,cam)};
+// after dark bright things glow: the picture is drawn with its full range of light, its bright parts are blurred at a small size, and both go to the
+// screen in one step. Nothing of it exists by day
+const FULL=new THREE.Vector2();let glow=null;const glowing=()=>{const s=ren.getDrawingBufferSize(FULL),w=vw*Math.min(ratio(),1.6)/2,h=vh*Math.min(ratio(),1.6)/2;if(!glow){const m=new THREE.ShaderMaterial({uniforms:{c:{value:null},b:{value:null}},depthTest:false,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D c,b;varying vec2 u;void main(){gl_FragColor=vec4(texelFetch(c,ivec2(gl_FragCoord.xy),0).rgb+texture2D(b,u).rgb,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m),all=new THREE.Scene();q.frustumCulled=false;all.add(q);
+ glow={m,all,rt:new THREE.WebGLRenderTarget(s.x,s.y,{type:THREE.HalfFloatType,samples:most>2?2:4}),bloom:new UnrealBloomPass(new THREE.Vector2(w,h),.34,.5,.8),w:0,h:0,sink:new THREE.WebGLRenderTarget(1,1)};ren.setRenderTarget(glow.sink);Object.defineProperty(glow.sink,'texture',{get:()=>glow.rt.texture})} // sink: the pass reads the picture through it and has nothing to add to
+ const{m,all,rt,bloom,sink}=glow;if(rt.width!==s.x||rt.height!==s.y)rt.setSize(s.x,s.y);if(glow.w!==w||glow.h!==h){glow.w=w;glow.h=h;bloom.setSize(w,h)}bloom.strength=.34*nf;
+ ren.setRenderTarget(rt);ren.render(scene,cam);bloom.render(ren,null,sink);m.uniforms.c.value=rt.texture;m.uniforms.b.value=bloom.renderTargetsHorizontal[0].texture;ren.setRenderTarget(null);ren.render(all,cam)};
 // shadows are soft: the shapes that throw them are two sizes simpler, and from far away they are drawn in every second picture only
 {const S=ren.shadowMap,plain=S.render;S.render=(...a)=>{if(!S.needsUpdate)return plain.apply(S,a);const was=[];for(const o of hung)o.visible=true;for(const T of towers)if(T.g.visible)for(const k in T.I){const m=T.I[k];if(m.count&&m.castShadow){was.push(m,m.geometry);m.geometry=fitting(m.userData.full,2)}}plain.apply(S,a);for(let i=0;i<was.length;i+=2)was[i].geometry=was[i+1];for(const o of hung)o.visible=false}}
 let hung=[]; // parts of towers a picture stands for: they still throw shadows
@@ -323,7 +335,7 @@ if(view==='room')aim('menu',curT());else{let best=1e9,b=0;for(const T of towers)
 /* ---- what the menu uses ---- */
 let clock=0,first=true;const sync=()=>{if(now()-clock>30&&!morph&&!act){clock=now();setTime(clockNow())}};setInterval(()=>running&&sync(),5000);setInterval(()=>running&&!document.hidden&&sized(),500);
 const sized=()=>{if(innerWidth&&(vw!==innerWidth||vh!==innerHeight)){resize();return true}};addEventListener('resize',()=>{if(running)sized()});
-const start=()=>{sized();sync();if(!running){running=now()+1;lt=now();up();skip=60;best=0;dirty=true;loop(running)}},stop=()=>{running=0;on.still?.()};
+const start=()=>{sized();sync();if(!running){running=now()+1;lt=now();up();skip=60;again();dirty=true;loop(running)}},stop=()=>{running=0;on.still?.()};
 const pad=(top,bottom)=>{if(pads[0]===top&&pads[1]===bottom)return;pads=[top,bottom];const p={...P};resize();Object.assign(P,p)};
 // a level opens while the player has a view of their own: it is kept, and back() returns to it if no room came. At once if the scene stood still
 // meanwhile, otherwise it glides there

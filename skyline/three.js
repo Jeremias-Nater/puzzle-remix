@@ -854,8 +854,12 @@ void RE_IndirectDiffuse_BlinnPhong( const in vec3 irradiance, const in vec3 geom
 #define RE_Direct				RE_Direct_BlinnPhong
 #define RE_IndirectDiffuse		RE_IndirectDiffuse_BlinnPhong`,rf=`PhysicalMaterial material;
 material.diffuseColor = diffuseColor.rgb * ( 1.0 - metalnessFactor );
+#ifdef MATT
+	float geometryRoughness = 0.0;
+#else
 vec3 dxy = max( abs( dFdx( nonPerturbedNormal ) ), abs( dFdy( nonPerturbedNormal ) ) );
 float geometryRoughness = max( max( dxy.x, dxy.y ), dxy.z );
+#endif
 material.roughness = max( roughnessFactor, 0.0525 );material.roughness += geometryRoughness;
 material.roughness = min( material.roughness, 1.0 );
 #ifdef IOR
@@ -938,7 +942,10 @@ material.roughness = min( material.roughness, 1.0 );
 	material.alphaT = mix( pow2( material.roughness ), 1.0, pow2( material.anisotropy ) );
 	material.anisotropyT = tbn[ 0 ] * anisotropyV.x + tbn[ 1 ] * anisotropyV.y;
 	material.anisotropyB = tbn[ 1 ] * anisotropyV.x - tbn[ 0 ] * anisotropyV.y;
-#endif`,of=`struct PhysicalMaterial {
+#endif`,of=`#if ! defined( PHYSICAL ) && ! defined( USE_ENVMAP )
+	#define MATT
+#endif
+struct PhysicalMaterial {
 	vec3 diffuseColor;
 	float roughness;
 	vec3 specularColor;
@@ -1032,6 +1039,12 @@ float D_GGX( const in float alpha, const in float dotNH ) {
 	}
 #endif
 vec3 BRDF_GGX( const in vec3 lightDir, const in vec3 viewDir, const in vec3 normal, const in PhysicalMaterial material ) {
+	#ifdef MATT
+		float a = material.roughness * material.roughness, a2 = a * a;
+		vec3 between = normalize( lightDir + viewDir );
+		float nh = saturate( dot( normal, between ) ), lh = saturate( dot( lightDir, between ) ), d = nh * nh * ( a2 - 1.0 ) + 1.0;
+		return material.specularColor * ( RECIPROCAL_PI * a2 / ( d * d * max( 0.1, lh * lh ) * ( 4.0 * a + 2.0 ) ) );
+	#else
 	vec3 f0 = material.specularColor;
 	float f90 = material.specularF90;
 	float roughness = material.roughness;
@@ -1059,6 +1072,7 @@ vec3 BRDF_GGX( const in vec3 lightDir, const in vec3 viewDir, const in vec3 norm
 		float D = D_GGX( alpha, dotNH );
 	#endif
 	return F * ( V * D );
+#endif
 }
 vec2 LTC_Uv( const in vec3 N, const in vec3 V, const in float roughness ) {
 	const float LUT_SIZE = 64.0;
@@ -1213,6 +1227,7 @@ void RE_IndirectDiffuse_Physical( const in vec3 irradiance, const in vec3 geomet
 	reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
 }
 void RE_IndirectSpecular_Physical( const in vec3 radiance, const in vec3 irradiance, const in vec3 clearcoatRadiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight) {
+#ifndef MATT
 	#ifdef USE_CLEARCOAT
 		clearcoatSpecularIndirect += clearcoatRadiance * EnvironmentBRDF( geometryClearcoatNormal, geometryViewDir, material.clearcoatF0, material.clearcoatF90, material.clearcoatRoughness );
 	#endif
@@ -1232,6 +1247,7 @@ void RE_IndirectSpecular_Physical( const in vec3 radiance, const in vec3 irradia
 	reflectedLight.indirectSpecular += radiance * singleScattering;
 	reflectedLight.indirectSpecular += multiScattering * cosineWeightedIrradiance;
 	reflectedLight.indirectDiffuse += diffuse * cosineWeightedIrradiance;
+#endif
 }
 #define RE_Direct				RE_Direct_Physical
 #define RE_Direct_RectArea		RE_Direct_RectArea_Physical
