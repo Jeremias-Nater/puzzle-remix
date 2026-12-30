@@ -90,7 +90,7 @@ export const car = T => {
   const lids = mergeGeometries([-1, 1].flatMap(q => [paint(at(sph(.06, 12, 9), q * .068, 0, 0, 0, 0, 0, [.97, 1.1, .95]), W), paint(at(new THREE.TorusGeometry(.03, .0055, 5, 12, Math.PI), q * .066, .004, .051, 0, 0, Math.PI), INK)]));
   const draw = ({put, t, q, l, e, lod, colour}) => { if (lod > 3) return; (l === e ? [0] : [-.25, .25]).forEach((u, i) => { const x = (t + rnd(q * 3 + i) * 8) % (2.9 + rnd(q * 7 + i) * 3), s = l === e ? 1.12 : .98; if (x < .17) put(u, Y + .285 * s, 1.765 + .052 * s, 0, colour, s) }) };
   // several levels in a row: a full car park, two cars in every room
-  return {alive: {shape: lids, most: 2, draw}, wall: '#b98876', colours: ['#25c9d0', '#f0384f', '#3566ea', '#ffc21f', '#ff6fb1', '#8a4df0', '#35b84b', '#f4f4f8', '#ff8428'], solo: park([0], 1.12), row: [park([-.25, .25], .98)], last: park([-.25, .25], .98),
+  return {toy: car, alive: {shape: lids, most: 2, draw}, wall: '#b98876', colours: ['#25c9d0', '#f0384f', '#3566ea', '#ffc21f', '#ff6fb1', '#8a4df0', '#35b84b', '#f4f4f8', '#ff8428'], solo: park([0], 1.12), row: [park([-.25, .25], .98)], last: park([-.25, .25], .98),
     decor: mergeGeometries([sec(1.45, R - .02, FULL, .03, .125, '#48558f', 0, 6), line(-.492), line(0), line(.492), ...brick])};
 };
 

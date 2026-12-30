@@ -4,9 +4,10 @@
 import * as THREE from './three.js';
 import {EffectComposer,RenderPass,UnrealBloomPass,OutputPass} from './three.js';
 import {PER,second,RING,levels,shops,opens,people,rank,shopName,sunTimes} from './rules.js';
-import {rnd,FH,STEP,R,RISE,HT,BASE,wide,LOOK,paint,at,sph,cyl,tor,rbox,sector,G,CAP,CAST,roofOf,FINE,ROOM,CONFETTI,KINDS,ALIAS,RUN,addRoom,arcade,TOOLS,figures,WEAR,BROLLY,AWN,SIGNS,PICS,SECOND,ALIVE,colourOf} from './rooms.js';
+import {rnd,FH,STEP,R,RISE,HT,BASE,wide,LOOK,paint,at,sph,cyl,tor,rbox,sector,G,CAP,CAST,roofOf,FINE,PARTS as MADE,ROOM,CONFETTI,KINDS,ALIAS,RUN,addRoom,arcade,TOOLS,figures,WEAR,BROLLY,AWN,SIGNS,PICS,SECOND,ALIVE,colourOf} from './rooms.js';
 import {PARTS,ARM,person} from './people.js';
-import {makeTop,night as topNight} from './tops.js';
+import {night as topNight} from './tops.js';
+import {makeTop} from './machines.js';
 import {SQUARE,CRANE,FLAGS,TREE} from './square.js';
 
 // canvas; hands: the element that is touched to turn the towers; games: [{id, name, color, room, path}]; sound() and vib(): switched on?
@@ -104,7 +105,7 @@ const build=(T,n,{dy=0,sq=1,fall=false,pop=1}={})=>{const{t,I}=T;T.n=n;T.pop=pop
 
 /* ---- what stands on a finished tower, see tops.js ---- */
 const cast={},figure=(k,h,w)=>cast[k+' '+h]??=(()=>{const g=roofOf(k).clone();g.computeBoundingBox();const b=g.boundingBox,s=Math.min(h/b.max.y,w/(b.max.x-b.min.x),w/(b.max.z-b.min.z));return g.translate(-(b.max.x+b.min.x)/2,-b.min.y,-(b.max.z+b.min.z)/2).scale(s,s,s)})();
-const crownTop=T=>{if(T.topOf===T.best)return;T.topOf=T.best;if(T.top)T.roof.remove(T.top.box);const top=T.top=makeTop(T.t,{fig:(h,w)=>figure(T.best,h,w),tone:(a,b,l,v)=>tone2(a,b,l,v,'triangle')}),box=top.box=new THREE.Group();box.position.y=.5;box.rotation.y=FRONT;box.add(top.group);box.traverse(o=>{if(o.isMesh)sized3(o)});top.far=null;top.tint(C.set(L.tower[T.t%5]));T.roof.add(box);top.step(0,.016,0,0);nearTop(T)};
+const crownTop=T=>{if(T.topOf===T.best)return;T.topOf=T.best;if(T.top)T.roof.remove(T.top.box);const top=T.top=makeTop([...kinds].find(x=>x[1]===T.best)?.[0],{fig:(h,w)=>figure(T.best,h,w),room:MADE[T.best],tone:(a,b,l,v,w)=>tone2(a,b,l,v,'triangle',w)}),box=top.box=new THREE.Group();box.position.y=.5;box.rotation.y=FRONT;box.add(top.group);box.traverse(o=>{if(o.isMesh&&!o.userData.soft)sized3(o)});top.far=null;top.tint(C.set(L.tower[T.t%5]));T.roof.add(box);top.step(0,.016,0,0);nearTop(T)};
 // near by it moves all the time and is drawn like the people; from far away it stands still in the kept picture
 const nearTop=T=>{const far=lod>3;if(T.top.far===far)return;T.top.far=far;T.top.box.traverse(o=>o.layers.set(far?0:1));rest.ok=false;dirty=true};
 const spinTops=(t,dt)=>{topNight.value=nf;let live=false;for(const T of towers){const d=Math.max(dt,.004),w=T.w+((T.spin-T.was)/d-T.w)*Math.min(1,dt*22),a=(w-T.w)/d;T.was=T.spin;T.w=w;if(!T.top||T.n!==PER)continue;nearTop(T);if(!T.top.far&&T.g.visible&&T.roof.visible&&T.hi>=PER)live=T.top.step(t,dt,w,a)||live}return live};
