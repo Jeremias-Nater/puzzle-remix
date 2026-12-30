@@ -181,7 +181,7 @@ try{const[l,b,at,m]=JSON.parse(localStorage.getItem(FEW));if(m===most&&Date.now(
 const again=()=>{if(best>=dim&&Date.now()-since>6e5){best=dim-1;if(level>best)setLevel(best)}else if(Date.now()-since>1728e5)best=0},note=()=>{try{localStorage.setItem(FEW,JSON.stringify([level,best,since,most]))}catch{}};
 let sharp=false,frames=0,spent=0,fast=0,skip=60,calm=0,moves=0;const ratio=()=>sharp?most:steps[level].r;
 const redo=()=>{const p={...P};resize();Object.assign(P,p);skip=8;frames=spent=0};
-const setLevel=i=>{level=i;const l=!!steps[i].light;if(l!==light){light=l;poolM.opacity=nf*(l?.4:1);ren.shadowMap.enabled=sun.castShadow=!l;anew();ren.shadowMap.needsUpdate=true}redo()};
+const setLevel=i=>{level=i;const l=!!steps[i].light;if(l!==light){light=l;poolM.opacity=nf*(l?.4:1);sun.shadow.intensity=l?0:1;/* not castShadow: that needs other shaders, and making them stops everything for most of a second */ren.shadowMap.needsUpdate=true}redo()};
 const measure=(busy,dt)=>{if(!busy){moves=0;calm+=dt;if(calm>.6&&!sharp&&level){sharp=true;redo();dirty=true}return}
  if(++moves<3)return;calm=0;if(sharp){sharp=false;redo()}if(skip>0){skip--;return}if(dt>.4)return;frames++;spent+=dt;if(spent<1||frames<6)return;const mean=spent/frames;frames=spent=0;
  if(mean>.024){fast=0;if(level<steps.length-1){best=level+1;since=Date.now();setLevel(mean>.05?Math.min(steps.length-1,level+2):level+1);note()}}else if(mean<.0185&&level>best&&++fast>4){fast=0;setLevel(level-1);note()}};
@@ -200,7 +200,7 @@ const aim=(v=view,t=focus)=>{own=false;view=v;focus=t;const T=towers[t],a=vw/vh,
  if(v==='menu'&&towers.length<2){const h=Math.max(5,topY(T)+(T.n===PER?5:1.6));Q.x=x;Q.z=z;Q.y=h/2;Q.d=fit(7.6,h+.8);Q.p=.17}
  else if(v==='menu'){const n=towers.length,w=Math.min(n,5);Q.x=spot(n-1)[0]-(w-1)*3.7;Q.z=-1;Q.y=(HT+5)/2+(a<.8?1:0);Q.d=fit((w-1)*7.4+6.4,HT+8);Q.p=.13}fitted=[vw,vh,pads,v,t,towers.length].join();dirty=true};
 // high: 0 to 1, close to the top of a tall tower; the haze takes the colour of the sky and clouds hang around
-let high=0;const place=()=>{const d=P.d;{const hh=d*Math.tan(cam.fov*Math.PI/360),low=vh/2/hh<34,dots=vh/2/hh*ratio(),was=lod;/* no corner is off by more than about one pixel of the picture as it is drawn now */lod=SIZES.findLastIndex(e=>e*dots<1.05);if(was!==lod)reshape();corners(lod>1);
+let away=false,high=0;const place=()=>{const d=P.d;{const hh=d*Math.tan(cam.fov*Math.PI/360),low=vh/2/hh<34,dots=vh/2/hh*ratio(),was=lod;/* no corner is off by more than about one pixel of the picture as it is drawn now */lod=SIZES.findLastIndex(e=>e*dots<1.05);if(was!==lod)reshape();/* by the distance alone, so that nothing changes when the sharpness does */corners(away=SIZES[2]*vh/2/hh<1.05);
  // only what the camera can see
  for(const T of towers){T.g.visible=T.foot.visible=Math.abs(T.g.position.x-P.x)<hh*vw/vh*1.12+3.6;let a=0,b=PER;if(T.lo<0&&!T.g.visible)continue;if(!low){a=Math.floor(((P.y-hh*1.5-BASE)/RISE-6)/12)*12;b=Math.ceil(((P.y+hh*1.6-BASE)/RISE+6)/12)*12}a=Math.max(0,Math.min(PER,a));b=Math.max(12,Math.min(PER,b));if(T.g.visible&&(a!==T.lo||b!==T.hi)){T.lo=a;T.hi=b;refresh(T)}}}
  cam.position.set(P.x,P.y+Math.sin(P.p)*d,P.z+Math.cos(P.p)*d);cam.lookAt(P.x,P.y,P.z);const s=Math.min(40,Math.max(7,d*.36)),k=sun.shadow.camera;
@@ -272,7 +272,7 @@ const FULL=new THREE.Vector2();let glow=null;const glowing=()=>{const s=ren.getD
  const{m,all,rt,bloom,sink}=glow;if(rt.width!==s.x||rt.height!==s.y)rt.setSize(s.x,s.y);if(glow.w!==w||glow.h!==h){glow.w=w;glow.h=h;bloom.setSize(w,h)}bloom.strength=.34*nf;
  ren.setRenderTarget(rt);ren.render(scene,cam);bloom.render(ren,null,sink);m.uniforms.c.value=rt.texture;m.uniforms.b.value=bloom.renderTargetsHorizontal[0].texture;ren.setRenderTarget(null);ren.render(all,cam)};
 // shadows are soft: the shapes that throw them are two sizes simpler, and from far away they are drawn in every second picture only
-{const S=ren.shadowMap,plain=S.render;S.render=(...a)=>{if(!S.needsUpdate)return plain.apply(S,a);const was=[];for(const o of hung)o.visible=true;for(const T of towers)if(T.g.visible)for(const k in T.I){const m=T.I[k];if(m.count&&m.castShadow){was.push(m,m.geometry);m.geometry=fitting(m.userData.full,2)}}plain.apply(S,a);for(let i=0;i<was.length;i+=2)was[i].geometry=was[i+1];for(const o of hung)o.visible=false}}
+{const S=ren.shadowMap,plain=S.render;S.render=(...a)=>{if(light)S.needsUpdate=false;if(!S.needsUpdate)return plain.apply(S,a);const was=[];for(const o of hung)o.visible=true;for(const T of towers)if(T.g.visible)for(const k in T.I){const m=T.I[k];if(m.count&&m.castShadow){was.push(m,m.geometry);m.geometry=fitting(m.userData.full,2)}}plain.apply(S,a);for(let i=0;i<was.length;i+=2)was[i].geometry=was[i+1];for(const o of hung)o.visible=false}}
 let hung=[]; // parts of towers a picture stands for: they still throw shadows
 // from far away the camera may slide a few steps before the shadows have to be drawn again: they cover more than can be seen
 const lit={x:0,y:0,d:0},shade=()=>{if(lod>2&&Math.abs(P.x-lit.x)<4&&Math.abs(P.y-lit.y)<4&&Math.abs(P.d/lit.d-1)<.08)return;Object.assign(lit,{x:P.x,y:P.y,d:P.d});ren.shadowMap.needsUpdate=true};
@@ -323,10 +323,9 @@ const keep=()=>{const s=ren.getDrawingBufferSize(new THREE.Vector2());if(!rest.q
  scene.background=null;scene.overrideMaterial=rest.dark;ren.setRenderTarget(rest.deep);ren.render(scene,cam);ren.setRenderTarget(null);scene.overrideMaterial=null;scene.background=skyT;cam.layers.enable(1);rest.ok=true};
 const quick=()=>{if(!rest.ok)keep();ren.render(rest.quad,cam);scene.background=null;ren.autoClear=false;cam.layers.set(1);ren.render(scene,cam);cam.layers.enable(0);ren.autoClear=true;scene.background=skyT};
 // every shader is made with the first picture. Otherwise the tower stops for a moment at the first rest, the first umbrellas, the first confetti
-let ripe=false;const ripen=()=>{ripe=dirty=true;ren.compile(scene,cam);if(glow&&nf>.02&&!light){ren.setRenderTarget(glow.rt);ren.compile(scene,cam);ren.setRenderTarget(null)}quick();setTimeout(warm,900)};
-// then those for the other distance, and on a device that has been slow before also those without shadows, so that nothing stops when they are needed
-const warm=(i=0)=>{const on=lod>1,S=ren.shadowMap,want=S.needsUpdate,dark=i>0;if(!running||light||dark&&!level)return;if(busyNow()){setTimeout(warm,400,i);return}
- if(dark){S.enabled=sun.castShadow=false;anew()}corners(i<2?!on:on);ren.compile(scene,cam);corners(on);if(dark){S.enabled=sun.castShadow=true;anew();S.needsUpdate=want}if(i<2)setTimeout(warm,400,i+1)},busyNow=()=>!!(act||hover||morph||ptr.size),anew=()=>scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});
+let ripe=false;const shaders=()=>{ren.compile(scene,cam);if(glow&&nf>.02&&!light){ren.setRenderTarget(glow.rt);ren.compile(scene,cam);ren.setRenderTarget(null)}},ripen=()=>{ripe=dirty=true;shaders();quick();setTimeout(warm,900)};
+// then those for the other distance, so that nothing stops when they are needed
+const warm=()=>{if(!running)return;if(act||hover||morph||ptr.size){setTimeout(warm,400);return}corners(!away);shaders();corners(away)};
 const loop=(id,at)=>{if(id!==running)return;requestAnimationFrame(at=>loop(id,at));const t=now(),real=t-lt,dt=Math.min(.04,real);lt=t;if(asleep&&(act||hover||later.length||morph))up();shrink(calm?10:4);const lively=!asleep&&spinTops(t-slept,dt),crowd=!asleep&&folk(t),flowing=flowStep(t),busy=step(t,dt)||flowing||crowd;if(id!==running)return;
  measure(busy||dirty,real);if(at)on.frame?.(at,busy||dirty);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty||owed){draw();lp=t;dirty=false;if(!ripe)ripen()}else if(t-touched>120){if(!asleep)asleep=t}else if(lively||t-lp>(lod>3?.048:.032)){if(towers.every(T=>T.mb.userData.wt.value>=4)){quick();ready()}else draw();lp=t}};
 
