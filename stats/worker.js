@@ -6,7 +6,8 @@ import page from './page.html';
 import {ASKS} from '../asks.js';
 import {WISHES, LONG} from '../wishes.js';
 import {pace, EVERY} from './pace.js';
-import icon180 from './icon-180.png'; import icon192 from './icon-192.png'; import icon512 from './icon-512.png'; import iconMaskable from './icon-maskable.png';
+import {tell, devices, SW} from './push.js';
+import icon180 from './icon-180.png'; import icon192 from './icon-192.png'; import icon512 from './icon-512.png'; import iconMaskable from './icon-maskable.png'; import badge from './badge.png';
 const json = (x, status = 200) => new Response(typeof x === 'string' ? x : JSON.stringify(x), {status, headers: {'content-type': 'application/json', 'cache-control': 'no-store'}});
 const LIVE = ['puzzle-tower.app'], GAME = [...LIVE, ...LIVE.map(h => 'dev.' + h)], V = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], sums = V.map(i => `sum(coalesce(v${i}, 0)) AS v${i}`).join(', '), vs = V.map(i => 'v' + i).join(', ');
 // Against floods, from the outside in: 1. a rate limiting rule of the zone (more than 10 requests to /report in 10 s from one address are
@@ -53,16 +54,18 @@ async function wishes(q, env, url) {
   const [windows, texts] = await env.DB.batch([ask("SELECT w, count(*) AS n FROM messages WHERE env = ?1 GROUP BY w"), ask("SELECT * FROM messages WHERE env = ?1 ORDER BY at DESC LIMIT 300")]);
   return json({windows: windows.results, texts: texts.results, titles: WISHES.map(w => ({id: w.id, title: w.en[0]}))});
 }
-async function report(q, env, url) {
+async function report(q, env, url, after) {
   const origin = q.headers.get('origin'); if (origin && origin !== url.origin) return json({next: 3600});
   const wait = await tooMany(q, env); if (wait) return later(wait);
   if (+q.headers.get('content-length') > 6e4) return json({next: 3600});
   const now = Math.floor(Date.now() / 1000), text = await body(q); if (/^\{"i":\d+,"m":/.test(text)) { const w = letter(text); return w ? write(w, env, url, now) : json({got: true}) } // got: it can never be used, the phone may forget it
   const m = clean(text, Math.floor(now / 86400)); if (!m) return json({next: 3600}); // nothing to keep: the phone may forget it
-  const [, p] = await env.DB.batch([ // a report that was taken already changes nothing
+  const fresh = LIVE.includes(url.hostname) && m.rows.some(r => r[2] === 'new'); // somebody plays for the first time
+  const got = await env.DB.batch([ // a report that was taken already changes nothing
     env.DB.prepare('INSERT OR IGNORE INTO reports SELECT ?1, ?2, ?3, ?4 WHERE (SELECT full FROM pace) = 0 AND NOT EXISTS (SELECT 1 FROM seen WHERE hour = ?5 AND instr(ids, ?6))').bind(m.id, now, LIVE.includes(url.hostname) ? 'live' : 'dev', JSON.stringify(m.rows), Math.floor(m.id / 2 ** 20 / 3600), `,${m.id},`),
+    ...(fresh ? [env.DB.prepare('UPDATE news SET n = n + 1 WHERE changes() > 0')] : []),
     env.DB.prepare('SELECT next, full FROM pace'),
-  ]);
+  ]), p = got.at(-1); if (fresh && got[1].meta.changes) after(tell(env).catch(e => console.error(e)));
   const {next, full} = p.results[0]; return full ? later(86400 - now % 86400 + 60) : json({next});
 }
 // every 10 minutes: how often phones may report from now on; once an hour the reports become sums
@@ -102,15 +105,17 @@ async function setup(q, env) {
   const key = await body(q); if (!env.SETUP || env.SETUP.length < 20 || await hash(bearer(q)) !== await hash(env.SETUP) || !/^[\w-]{32,64}$/.test(key)) return json({error: 'link'}, 401);
   const {meta} = await env.DB.prepare('INSERT OR IGNORE INTO door VALUES (1, ?1)').bind(await hash(key)).run(); return meta.changes ? json({ok: true}) : json({error: 'used'}, 409);
 }
-const ICONS = {'/icon-180.png': icon180, '/icon-192.png': icon192, '/icon-512.png': icon512, '/icon-maskable.png': iconMaskable}, APP = JSON.stringify({id: '/', name: 'Puzzle reports', short_name: 'Reports', start_url: '/', display: 'standalone', background_color: '#f5f3f6', theme_color: '#f5f3f6', icons: [['192', 'any'], ['512', 'any'], ['maskable', 'maskable']].map(([n, purpose]) => ({src: `/icon-${n}.png`, sizes: n === '192' ? '192x192' : '512x512', type: 'image/png', purpose}))});
+const ICONS = {'/icon-180.png': icon180, '/icon-192.png': icon192, '/icon-512.png': icon512, '/icon-maskable.png': iconMaskable, '/badge.png': badge}, APP = JSON.stringify({id: '/', name: 'Puzzle reports', short_name: 'Reports', start_url: '/', display: 'standalone', background_color: '#f5f3f6', theme_color: '#f5f3f6', icons: [['192', 'any'], ['512', 'any'], ['maskable', 'maskable']].map(([n, purpose]) => ({src: `/icon-${n}.png`, sizes: n === '192' ? '192x192' : '512x512', type: 'image/png', purpose}))});
 export default {
-  async fetch(q, env) {
+  async fetch(q, env, ctx) {
     const url = new URL(q.url);
     try {
-      if (url.pathname === '/report') return q.method === 'POST' ? await report(q, env, url) : json({}, 405);
+      if (url.pathname === '/report') return q.method === 'POST' ? await report(q, env, url, p => ctx.waitUntil(p)) : json({}, 405);
       if (url.pathname === '/data') return await allowed(q, env) ? await data(env, url) : json({error: 'key'}, 401);
       if (GAME.includes(url.hostname)) return json({}, 404);
       if (url.pathname === '/wishes') return await allowed(q, env) ? await wishes(q, env, url) : json({error: 'key'}, 401);
+      if (url.pathname === '/push') return await allowed(q, env) ? await devices(q, env, q.method === 'GET' ? '' : await body(q), json) : json({error: 'key'}, 401);
+      if (url.pathname === '/sw.js') return new Response(SW, {headers: {'content-type': 'text/javascript', 'cache-control': 'no-cache'}});
       if (url.pathname === '/setup' && q.method === 'POST') return await setup(q, env);
       if (url.pathname === '/app.webmanifest') return new Response(APP, {headers: {'content-type': 'application/manifest+json'}});
       if (ICONS[url.pathname]) return new Response(ICONS[url.pathname], {headers: {'content-type': 'image/png', 'cache-control': 'max-age=86400'}});
@@ -118,5 +123,5 @@ export default {
       return json({}, 404);
     } catch (e) { console.error(e); return json({error: 'later'}, 503) } // e.g. a daily limit: the phone keeps the report
   },
-  async scheduled(e, env) { await tick(env, Math.floor(Date.now() / 1000), new Date(e.scheduledTime).getUTCMinutes() < 10) },
+  async scheduled(e, env) { await tick(env, Math.floor(Date.now() / 1000), new Date(e.scheduledTime).getUTCMinutes() < 10); await tell(env) },
 };
