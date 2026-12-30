@@ -3,6 +3,7 @@
 import * as T from './three.js';
 import {RoomEnvironment, RoundedBoxGeometry, mergeGeometries} from './three.js';
 import {R, N} from './ropes.js';
+const MOST = [2.7e6, 1.9e6, 1.3e6]; // pixels of the picture while something moves: the first number, and fewer on a slow device
 export const COLORS = ['#e8283c', '#2f6bf2', '#24a845', '#ffcd00', '#9a35e6', '#ff7a14', '#19bfe0', '#ff62b4', '#8a5a34', '#a2d729'];
 const THEMES = [ // the table, the board, its edge
   {sky: '#2f6f8f', board: '#f1e3cf', edge: '#c98f55'}, {sky: '#4b4a8f', board: '#e4e2f2', edge: '#7d74c9'}, {sky: '#2f7a62', board: '#e9efdc', edge: '#b98a54'}, {sky: '#8a4a5e', board: '#f6e2da', edge: '#c4788a'},
@@ -105,7 +106,7 @@ export function createScene(canvas) {
   let set = null, W = {w: 3, h: 3}; const cloth = picture(512, 512, (g, w) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, w); let k = 9; const r = () => (k = k * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,255'},${r() * .06})`; g.fillRect(r() * w, r() * w, 1 + r() * 2, 1 + r() * 2) } });
   cloth.wrapS = cloth.wrapT = 1000;
   function build(w, level) {
-    W = w; if (set) { set.traverse(m => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose() } }); scene.remove(set) } set = new T.Group(); scene.add(set); const th = THEMES[(level / 10 | 0) % THEMES.length], X = (w.w - 1) / 2, Z = (w.h - 1) / 2, add = (g, m, cast = true) => { const q = new T.Mesh(g, m); q.castShadow = cast; q.receiveShadow = true; set.add(q); return q };
+    W = w; if (set) { set.traverse(m => { if (m.isMesh) { m.geometry.dispose(); if (m.material.map !== cloth) m.material.map?.dispose(); m.material.dispose() } }); scene.remove(set) } set = new T.Group(); scene.add(set); const th = THEMES[(level / 10 | 0) % THEMES.length], X = (w.w - 1) / 2, Z = (w.h - 1) / 2, add = (g, m, cast = true) => { const q = new T.Mesh(g, m); q.castShadow = cast; q.receiveShadow = true; set.add(q); return q };
     scene.background = new T.Color(th.sky).multiplyScalar(.75);
     const table = picture(1024, 1024, (g, n) => { const q = g.createRadialGradient(n / 2, n / 2, 60, n / 2, n / 2, n * .42); q.addColorStop(0, '#fff'); q.addColorStop(1, '#77778c'); g.fillStyle = q; g.fillRect(0, 0, n, n); g.fillStyle = 'rgba(255,255,255,.1)'; for (let y = 0; y < 33; y++) for (let x = 0; x < 33; x++) { g.beginPath(); g.arc(x * 32 + (y % 2) * 16, y * 32, 4.5, 0, 7); g.fill() } });
     add(new T.PlaneGeometry(34, 34).rotateX(-Math.PI / 2).translate(X, -.42, Z), std({color: th.sky, map: table, roughness: .95}), false);
@@ -118,15 +119,24 @@ export function createScene(canvas) {
   }
 
   /* camera: the board fits into the given part of the screen */
-  let light = false, vw = 1, vh = 1; const UP = 1.26, v = new T.Vector3();
+  let step = 0, full = 0, vw = 1, vh = 1; const UP = 1.26, v = new T.Vector3();
   const place = (d, x, z) => { cam.position.set(x, Math.sin(UP) * d, z + Math.cos(UP) * d); cam.lookAt(x, 0, z); cam.updateMatrixWorld() }, screen = (x, z, y = 0) => { v.set(x, y, z).project(cam); return [(v.x + 1) / 2 * vw, (1 - v.y) / 2 * vh] };
   function fit(area, w, h) {
-    vw = w; vh = h; ren.setPixelRatio(Math.min(light ? 1.25 : 2.5, devicePixelRatio || 1)); ren.setSize(w, h, false); cam.aspect = w / h; cam.near = 1; cam.far = 300; cam.updateProjectionMatrix(); const X = (W.w - 1) / 2, Z = (W.h - 1) / 2, a = W.w / 2 + .43, b = W.h / 2 + .43, pts = [[X - a, Z - b], [X + a, Z - b], [X - a, Z + b], [X + a, Z + b]]; let d = 24, x = X, z = Z;
+    vw = w; vh = h; full = 0; sharp(true); cam.aspect = w / h; cam.near = 1; cam.far = 300; cam.updateProjectionMatrix(); const X = (W.w - 1) / 2, Z = (W.h - 1) / 2, a = W.w / 2 + .43, b = W.h / 2 + .43, pts = [[X - a, Z - b], [X + a, Z - b], [X - a, Z + b], [X + a, Z + b]]; let d = 24, x = X, z = Z;
     for (let k = 0; k < 18; k++) { place(d, x, z); const l = pts.map(p => screen(p[0], p[1], .1)), x0 = Math.min(...l.map(p => p[0])), x1 = Math.max(...l.map(p => p[0])), y0 = Math.min(...l.map(p => p[1])), y1 = Math.max(...l.map(p => p[1])), px = vh / (2 * d * Math.tan(10 * Math.PI / 180)); x += ((x0 + x1) / 2 - area.x - area.w / 2) / px; z += ((y0 + y1) / 2 - area.y - area.h / 2) / px / Math.sin(UP); d = Math.max(16, d * Math.max((x1 - x0) / area.w, (y1 - y0) / area.h)) } place(d, x, z);
     const k = sun.shadow.camera, e = Math.max(a, b) + 1.2; sun.position.set(X - 4.2, 11, Z - 4.6); sun.target.position.set(X, 0, Z); k.left = k.bottom = -e; k.right = k.top = e; k.near = 2; k.far = 24; k.updateProjectionMatrix(); cam.near = Math.max(1, d - 8); cam.far = d + 40; cam.updateProjectionMatrix();
   }
   const ray = (x, y, h = 0) => { v.set(x / vw * 2 - 1, 1 - y / vh * 2, .5).unproject(cam).sub(cam.position); const k = (h - cam.position.y) / v.y; return [cam.position.x + v.x * k, cam.position.z + v.z * k] }; // the point on the board under a finger
   const cut = (x, z, y, turn, open) => { shears.visible = true; shears.position.set(x, y, z); shears.rotation.set(0, turn, 0); left.rotation.y = open; right.rotation.y = -open };
-  const simple = () => { if (light) return false; light = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; return true }; // for slow phones
-  return {live, build, fit, put, begin, end, label, burst, sparks, drawRope, cut, screen, ray, simple, LIFT, render: () => ren.render(scene, cam), restore: shine, forget() { for (const k in texts) { texts[k].map.dispose(); delete texts[k] } }};
+  // at rest the picture has every pixel; while something moves only as many as the device can draw in time
+  function sharp(rest) { const best = Math.min(2.5, devicePixelRatio || 1), k = rest ? best : Math.max(1, Math.min(best, Math.sqrt(MOST[Math.min(step, MOST.length - 1)] / vw / vh))); if (Math.abs(k - full) < .02) return false; full = k; ren.setPixelRatio(k); ren.setSize(vw, vh, false); return true }
+  // for slow devices: fewer pixels first, then a smaller shadow picture, only for very slow ones
+  const simple = very => { if (step >= MOST.length || step === MOST.length - 1 && !very) return false; if (++step === MOST.length) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null } return true };
+  // the shaders of everything there is, made side by side before the first level: one after the other in the first picture they stop the game for half a second
+  async function warm() {
+    build({w: 3, h: 3, closed: [0]}, 0); const p = new Float64Array((N + 1) * 3); for (let i = 0; i <= N; i++) p[i * 3] = i / N; drawRope(99, p, N + 1, 0); tagged = 0; label('1', 0, 0, 0, .1); shears.visible = true; for (const k in S) S[k].visible = true;
+    fit({x: 0, y: 0, w: 8, h: 8}, 8, 8); await Promise.race([ren.compileAsync(scene, cam), new Promise(ok => setTimeout(ok, 3000))]); ren.render(scene, cam); begin(); end(new Set());
+    scene.remove(set); set.traverse(m => { if (m.isMesh) { m.geometry.dispose(); if (m.material.map !== cloth) m.material.map?.dispose() } }); set = null; // the materials stay: with the last one of a kind its shader would go too
+  }
+  return {live, build, fit, put, begin, end, label, burst, sparks, drawRope, cut, screen, ray, simple, sharp, warm, LIFT, render: () => ren.render(scene, cam), restore: shine, forget() { for (const k in texts) { texts[k].map.dispose(); delete texts[k] } }};
 }
