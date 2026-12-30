@@ -34,11 +34,20 @@ const band=(p,n=6,c='#fff',ends=true)=>{const P=[],N=[],nor=p.slice(1).map((q,i)
  if(ends)for(const q of[0,n]){const t=q?FULL:-FULL,m=[Math.sin(t),Math.cos(t)];/* lit like the front, so that where two floors differ by a hair no line shows */for(let j=1;j<p.length-1;j++)for(const k of q?[0,j+1,j]:[0,j,j+1]){add(q,k,[0,0]);N.splice(-3,3,m[0],0,m[1])}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(N),3));return paint(g,c)};
 const CEIL=[[1.05,TOP],[R+.02,TOP],[R+.043,TOP+.009],[R+.052,TOP+.032],[R+.052,FH],[1.05,FH],[1.05,TOP]],BASEMENT=[[1.05,0],[R+.052,0],[R+.052,FLOOR-.032],[R+.043,FLOOR-.009],[R+.02,FLOOR],[1.05,FLOOR],[1.05,0]];
-// the side walls: between two games, and flush with the end of the floor where the building is open
-const post=(d,open)=>{const a=d*(STEP/2-(open?WALL-.009:0));return sec(1.4,R+.03,WALL,TOP-FLOOR+.03,FLOOR-.015,'#fff',open?0:.012,2).rotateY(a).translate(0,a/STEP*RISE,0)};
+// without the faces that lie at the distance r and that nobody can see
+const without=(g,r)=>{const p=g.attributes.position,keep=[];for(let i=0;i<p.count;i+=3)if([0,1,2].some(j=>Math.abs(Math.hypot(p.getX(i+j),p.getZ(i+j))-r)>.01))keep.push(i,i+1,i+2);for(const k in g.attributes){const a=g.attributes[k];g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(keep.flatMap(i=>[a.getX(i),a.getY(i),a.getZ(i)])),3))}return g};
+// the side walls between two games
+const post=(d,n=0)=>{const a=d*(STEP/2-n);return without(sec(1.4,R+.03,WALL,TOP-FLOOR+.03,FLOOR-.015,'#fff',n?0:.012,2),1.4).rotateY(a).translate(0,a/STEP*RISE,0)};
+// where the building is open: a side wall, and floor, wall and ceiling cut off in one flat face, lit from the side. The cut lies END behind the
+// last room, because edges of what stands right behind a face shine through it as thin lines
+const END=.012,open=d=>{const A=FULL+END,L=[[1.05,0],[R+.052,0],[R+.052,FLOOR-.032],[R+.043,FLOOR-.009],[R+.03,FLOOR-.003],[R+.03,TOP+.003],[R+.043,TOP+.009],[R+.052,TOP+.032],[R+.052,FH],[1.05,FH],[1.05,0]],P=[],N=[];
+ const add=(a,[r,y],n)=>{P.push(Math.sin(a)*r,y+a/STEP*RISE,Math.cos(a)*r);N.push(...n)},side=[d*Math.cos(A),0,-Math.sin(A)],from=d>0?FULL-.001:-A,to=d>0?A:.001-FULL;
+ for(let i=1;i<L.length;i++){const p=L[i-1],q=L[i],x=q[0]-p[0],y=q[1]-p[1],l=Math.hypot(x,y),n=a=>[Math.sin(a)*y/l,-x/l,Math.cos(a)*y/l];for(const[a,v]of[[from,p],[to,p],[to,q],[from,p],[to,q],[from,q]])add(a,v,n(a));
+  if(i>1&&i<9){const o=[1.05,p[1]],u=[1.05,q[1]];for(const v of d>0?[o,q,p,o,u,q]:[o,p,q,o,q,u])add(d*A,v,side)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(N),3));return mergeGeometries([post(d,WALL+.003),inside(paint(g,'#fff'))])};
 // what faces the open middle of the tower is dark
 const inside=g=>{const p=g.attributes.position,c=g.attributes.color;for(let i=0;i<p.count;i+=3){let o=1;for(let j=i;j<i+3;j++)if(Math.hypot(p.getX(j),p.getZ(j))>1.06)o=0;if(o)for(let j=i;j<i+3;j++)c.setXYZ(j,.319,.319,.319)}return g};
-const frame=inside(mergeGeometries([band(BASEMENT),band(CEIL),sec(1.05,1.5,FULL,TOP-FLOOR,FLOOR,'#fff',0)]));
+const frame=inside(mergeGeometries([band(BASEMENT),band(CEIL),without(sec(1.05,1.5,FULL,TOP-FLOOR,FLOOR,'#fff',0),1.5)]));
 const dome=(x,y,z,r,c,sq=1,n=9)=>paint(at(sph(r,n,7),x,y,z,0,0,0,[1,sq,1]),c),stick=(x,y,z,r,h,c)=>paint(at(cyl(r,r,h,8),x,y+h/2,z),c);
 // something long that runs along the rooms, e.g. a snake: f(u) gives [distance from the middle of the tower, height, half depth, half height,
 // corners: 1 round, .4 a soft box] for u from -.5 to .5, the left and right border of a room. Where f fits at the borders, room follows room without a seam.
@@ -71,7 +80,7 @@ const SIGN=[
  [pz(sph(.062,10,7),0,-.015,'#4fb3a2',[1.1,.9,.7]),pz(sph(.016,6,5),0,.055,'#2f8375',1,.02),pz(tor(.032,.01,5,10),-.075,-.01,'#4fb3a2',1,.02),pz(cyl(.01,.018,.06,7),.078,.005,'#4fb3a2',1,.02,0,-.8)],
  [...[-.052,.052].map(x=>pz(tor(.038,.009,5,14),x,-.025,'#2f2b45',1,.02)),pz(B(.075,.013,.013),0,.012,'#ff7a45',1,.02,0,.25),pz(B(.06,.013,.013),.0,-.02,'#ff7a45',1,.02),pz(B(.04,.012,.012),.045,.045,'#2f2b45',1,.02)]];
 export const G={
- frame,postL:post(-1),openL:post(-1,1),openR:post(1,1),wall,
+ frame,postL:post(-1),openL:open(-1),openR:open(1),wall,
  bead:paint(sph(1,12,8),'#fff'),
  // the snake's head: round, with two big eyes
  head:paint(sph(.168,20,14).scale(1.04,.94,.98),'#fff'),eyes:mergeGeometries([-1,1].flatMap(q=>[paint(at(sph(.069,14,10),q*.083,.072,.122),'#fff'),paint(at(sph(.041,10,8),q*.079,.078,.162),'#14201e'),paint(at(sph(.013,6,5),q*.079+.014,.095,.196),'#fff')])),
