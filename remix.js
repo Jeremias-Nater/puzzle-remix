@@ -1,6 +1,6 @@
 // Puzzle Tower: the menu, the coins and the order of the games. Every game runs in a frame of its own and is only spoken to
 // by messages (list in AGENTS.md). A game that breaks can't take the others with it.
-import {fresh, isPaused, active, rest, goTo, pick, offer, less, other, advance, inMode, hardOf, offers, QUIET} from './mix.js';
+import {fresh, isPaused, active, rest, goTo, pick, offer, less, other, advance, inMode, hardOf, offers, QUIET, favourites} from './mix.js';
 import {isDE, say, load, save, $} from './base.js';
 import {prices, swapPrice} from './prices.js';
 import {setupInstall} from './install.js';
@@ -24,6 +24,7 @@ const T = {
   calm: {en: 'End the challenge', de: 'Challenge beenden'}, calmAsk: {en: 'End the challenge?', de: 'Challenge beenden?'}, calmStay: {en: 'Stay in', de: 'Dranbleiben'}, calmOpen: {en: 'The level in progress ends too.', de: 'Das laufende Level endet auch.'},
   calmText: {en: '{0} goes on with normal levels. You keep your coins and rooms.', de: '{0} geht mit normalen Leveln weiter. Münzen und Zimmer behältst du.'},
   swap: {en: 'Suggest another game', de: 'Anderes Spiel vorschlagen'}, once: {en: 'Skip this time', de: 'Diesmal überspringen'}, less: {en: 'Show less often', de: 'Seltener zeigen'}, rarely: {en: '{0} now shows up less often.', de: '{0} kommt jetzt seltener.'},
+  first: {en: 'What do you want to start with?', de: 'Womit fängst du an?'}, instead: {en: 'Which game instead?', de: 'Welches Spiel stattdessen?'}, unplayed: {en: 'New', de: 'Neu'},
   sound: {en: 'Sound', de: 'Ton'}, vib: {en: 'Vibration', de: 'Vibration'}, set: {en: 'Settings', de: 'Einstellungen'}, close: {en: 'Close', de: 'Schliessen'}, resets: {en: 'Start again', de: 'Von vorne anfangen'}, cancel: {en: 'Cancel', de: 'Abbrechen'},
   dareAt: {en: 'Challenge {0}', de: 'Challenge {0}'}, reset: {en: 'Reset', de: 'Zurücksetzen'}, resetTower: {en: 'Reset tower', de: 'Turm zurücksetzen'}, openToo: {en: 'The level in progress is lost.', de: 'Das laufende Level geht verloren.'}, final: {en: 'This can’t be undone.', de: 'Das lässt sich nicht rückgängig machen.'},
   levelAsk: {en: 'Reset {0}?', de: '{0} zurücksetzen?'}, levelText: {en: 'You go back from level {0} to level 1. Your tower, coins and challenge stay.', de: 'Du fängst statt bei Level {0} wieder bei Level 1 an. Turm, Münzen und Challenge bleiben.'},
@@ -59,6 +60,7 @@ for (const g of games) if (g.restart && state.restart?.[g.id] !== g.restart) {
   if (g.restart > 1 || !won.some(l => l >= at)) { forget(g.id); state.hard[g.id] = 0 } forget(g.id, true); delete state.mode[g.id]; (state.restart ??= {})[g.id] = g.restart; store();
 }
 state.played ??= Object.keys(state.last).sort((a, b) => state.last[b] - state.last[a])[0]; // saves from before `played`
+state.plays ??= {...state.wins}; // saves from before `plays`
 if (!ids.includes(state.current) || isPaused(state, state.current)) goTo(state, other(state, ids));
 
 /* ---------- menu ---------- */
@@ -86,8 +88,22 @@ $('play').onclick = () => { sky?.wake(); show(again()) };
 function choice(on) { $('choice').hidden = !on; $('swap').ariaExpanded = on }
 function swap(rarely) {
   const fee = swapPrice(tower.length); if (coins < fee) return; coins -= fee; purse(coins - due); report.spent(state.alt, rarely ? 'less' : 'swap', fee);
-  const was = state.alt, back = rarely && less(state, was); state.alt = nextAlt(again()); store(); drawNext(); sky?.wake();
-  if (rarely) note(t('rarely', say(byId(was).name)), () => { back(); state.alt = was; refund(fee); report.spent(was, 'less', -fee, -1); if (!$('home').hidden) { drawNext(); purse(coins - due) } }); else noNote();
+  const was = state.alt, back = rarely && less(state, was); state.alt = nextAlt(again()); store(); drawNext(); sky?.wake(); noNote();
+  const told = () => { if (rarely) note(t('rarely', say(byId(was).name)), () => { back(); state.alt = was; refund(fee); report.spent(was, 'less', -fee, -1); if (!$('home').hidden) { drawNext(); purse(coins - due) } }) };
+  const list = favourites(state, active(state, ids).filter(id => id !== was && id !== again())); if (list.length < 2) return told(); // closed without a choice: the next one in turn is offered, as set above
+  choose(list, 'instead', id => { if (id) { state.alt = id; store(); drawNext() } told() });
+}
+// all games as pictures, only at two moments: somebody new starts with one of them, and whoever paid for another suggestion takes one.
+// done(id), or done() when it was closed, which the first choice can't be
+let pickShut = null;
+function choose(list, title, done) {
+  const e = $('pick'), first = title === 'first', from = performance.now(), end = id => { if (performance.now() - from < 350) return; e.hidden = true; e.innerHTML = ''; pickShut = null; done(id) }; // the tap that led here is not for a game
+  e.className = first ? 'first' : ''; e.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="pick-t"><div class="head">${first ? '<b>Puzzle Tower</b>' : ''}<h2 id="pick-t">${t(title)}</h2>${first ? '' : `<button aria-label="${t('close')}">${I('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`}</div><div class="list"></div></div>`;
+  list.forEach((id, i) => {
+    const g = byId(id), b = document.createElement('button'); b.dataset.id = id; b.innerHTML = `<img alt="" ${i < 9 ? '' : 'loading="lazy" '}src="${g.path}/${g.cover}"><b></b>` + (first ? '' : '<small></small>'); b.querySelector('b').textContent = say(g.name);
+    if (!first) { b.lastChild.textContent = state.plays[id] ? t(inMode(state, id) ? 'dareAt' : 'level', levelOf(id)) : t('unplayed'); b.classList.toggle('fire', inMode(state, id)) } b.onclick = () => end(id); e.querySelector('.list').append(b);
+  });
+  if (!first) { pickShut = () => end(); e.querySelector('.head button').onclick = pickShut } e.onclick = x => { if (x.target === e) pickShut?.() }; e.hidden = false;
 }
 $('swap').innerHTML = I('<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>'); $('swap').ariaLabel = t('swap'); $('swap').onclick = () => choice($('choice').hidden);
 $('once').onclick = () => swap(false); $('less').onclick = () => swap(true);
@@ -273,7 +289,7 @@ async function show(id) {
 }
 function begin(f) {
   const info = {coins, sound, vib, others: others(), prices: prices(tower.length)}; frames.delete(f.id); frames.set(f.id, f); // the latest last
-  if (f.on) { send(f, 'pause', {on: false, ...info}); report.resume(f.id, inMode(state, f.id)) } else { f.on = true; send(f, 'start', {...info, city: true, insets: insets(), challenge: inMode(state, f.id)}) } state.played = f.id; store();
+  if (f.on) { send(f, 'pause', {on: false, ...info}); report.resume(f.id, inMode(state, f.id)) } else { f.on = true; state.plays[f.id] = (state.plays[f.id] || 0) + 1; send(f, 'start', {...info, city: true, insets: insets(), challenge: inMode(state, f.id)}) } state.played = f.id; store();
   if (report.possible) try { watch(f.el.contentWindow, meterOf(f.id), () => report.on && f === stage && !f.el.className && !document.hidden) } catch (e) {}
 }
 function broken(f) { close(f); note(t('broken', say(byId(f.id).name))); failed.push(f.id); const left = active(state, ids).filter(i => !failed.includes(i)); if (left.length) return show(left[0]); failed = []; home() }
@@ -313,7 +329,7 @@ function home() {
 }
 // the back button of the phone leads to the menu too
 let leaving = false;
-addEventListener('popstate', () => { if ($('home').hidden) home(); else if (askShut) askShut(); else $('dare').hidden = $('set').hidden = $('sure').hidden = true });
+addEventListener('popstate', () => { if ($('home').hidden) home(); else if (askShut) askShut(); else if (pickShut) pickShut(); else $('dare').hidden = $('set').hidden = $('sure').hidden = true });
 function goHome() { if (leaving || !$('home').hidden) return; let back = false; try { back = history.state?.game } catch (e) {} if (back) { leaving = true; history.back() } else home() }
 addEventListener('resize', () => stage && send(stage, 'insets', {insets: insets()}));
 addEventListener('message', e => {
@@ -342,5 +358,6 @@ addEventListener('message', e => {
 function refund(c) { coins += c; store() }
 const install = setupInstall(() => state.number > 0);
 drawHome();
+if (!state.played && !state.number && !tower.length) choose(ids, 'first', id => { pick(state, id); state.alt = null; show(id) }); // the first suggestions follow the order of games.json too
 self.offer = id => { state.alt = id; drawNext() }; // for tests
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active?.postMessage('more')).catch(() => {});

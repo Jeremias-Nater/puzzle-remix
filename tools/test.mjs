@@ -26,6 +26,7 @@ const worker = (name, code) => () => new Promise((ok, no) => new Worker(code, {e
 { const ids = ['a', 'b', 'c', 'd', 'e'], s = M.fresh(), lv = {}, at = []; M.goTo(s, 'a'); const hard = l => l % 10 === 9 ? 1 : 0;
   for (let i = 0; i < 1000; i++) { const id = s.current, l = lv[id] = (lv[id] ?? -1) + 1; if (hard(l)) at.push(i); M.advance(s, ids, true, undefined, hard(l + 1)) } assert(at.length > 80); for (let i = 1; i < at.length; i++) assert(at[i] - at[i - 1] >= M.HARD_GAP, at[i - 1] + ' ' + at[i]); assert(Object.values(lv).every(l => l > 150)) }
 // the challenge of a game: offered after a hard win, not again for two hard wins after a "not now", and only by games that have one
+{ const s = M.fresh(), l = ['a', 'b', 'c', 'd']; assert.deepEqual(M.favourites(s, l), l); s.plays = {d: 2, b: 5}; assert.deepEqual(M.favourites(s, l), ['b', 'd', 'a', 'c']) }
 { const ids = ['a', 'b'], s = M.fresh(); s.hard.a = 1; assert(!M.offers(s, 'a')); s.tough.a = 1; assert(M.offers(s, 'a')); s.quiet.a = M.QUIET; assert.deepEqual([1, 2, 3].map(() => M.offers(s, 'a')), [false, false, true]); s.hard.a = 0; assert(!M.offers(s, 'a')); assert.equal(M.hardOf(s, 'a'), 0);
   s.mode.a = 1; assert.equal(M.hardOf(s, 'a'), 1); assert(!M.offers(s, 'a')); M.goTo(s, 'a'); M.advance(s, ids, true, undefined, 0, 2); assert.equal(M.hardOf(s, 'a'), 2); assert.equal(s.lastHard, 1); s.tough.a = 0; assert(!M.inMode(s, 'a')) }
 assert.deepEqual([[30, 1, true], [30, 2, true]].map(a => S.pay(...a)), [20, 30]); assert.match(readFileSync(root + 'kit/kit.js', 'utf8'), new RegExp('TOUGH = \\[' + S.TOUGH.join(', ') + '\\]'));
@@ -79,7 +80,7 @@ async function player(name, more) {
   const ctx = await b.newContext({...more, viewport: {width: 390, height: 844}, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'de-CH'}), p = await ctx.newPage(), errors = []; let k = 0;
   p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text() + ' ' + m.location().url));
   // plays this game from the menu: the big button, or the other one, which is made to show it
-  const choose = async id => { if (await p.getAttribute('#play', 'data-id') === id) return p.tap('#play'); await p.evaluate(id => offer(id), id); assert.equal(await p.getAttribute('#other', 'data-id'), id); await p.tap('#other') };
+  const choose = async id => { if (await p.isVisible('#pick')) { await p.waitForTimeout(400); return p.tap(`#pick [data-id="${id}"]`) } if (await p.getAttribute('#play', 'data-id') === id) return p.tap('#play'); await p.evaluate(id => offer(id), id); assert.equal(await p.getAttribute('#other', 'data-id'), id); await p.tap('#other') };
   return {ctx, p, errors, choose, wait: ms => p.waitForTimeout(ms), shot: async n => shots && p.screenshot({path: `${shots}/${name}-${String(++k).padStart(2, '0')}-${n}.png`}), coins: () => p.evaluate(() => +localStorage['remix-purse']), st: () => p.evaluate(() => JSON.parse(localStorage['remix-state'])),
     frame: async () => { await p.waitForFunction(() => document.querySelector('#home').hidden && !document.querySelector('#wipe.on') && [...document.querySelectorAll('#stage iframe')].some(f => !f.className), null, {timeout: 25000}); await p.waitForTimeout(150); return (await p.$('#stage iframe:not(.wait):not(.park):not(.moving)')).contentFrame() }};
 }
@@ -105,6 +106,9 @@ async function menu(city, part) {
   let c, n;
   if (part === 1) {
   await visit(); await shot('first');
+  // somebody new picks the first game, in the order of games.json; it can't be closed and comes once. The other one offered then is the best of the rest
+  const listed = () => p.$$eval('#pick .list button', l => l.map(b => b.dataset.id)); assert.deepEqual(await listed(), names); assert.equal(await p.textContent('#pick h2'), 'Womit fängst du an?'); await p.evaluate(() => dispatchEvent(new PopStateEvent('popstate'))); assert(await p.isVisible('#pick'));
+  { const s = await p.evaluate(() => JSON.stringify(localStorage)); await choose('three'); f = await frame(); assert.equal((await st()).current, 'three'); assert.equal(await f.textContent('#k-level span'), 'Level 1'); await win(); assert.equal(await p.getAttribute('#other', 'data-id'), 'one'); assert(!await p.isVisible('#pick')); await p.reload(); await visit(); assert(!await p.isVisible('#pick')); await p.evaluate(s => { localStorage.clear(); Object.assign(localStorage, JSON.parse(s)) }, s); await p.reload(); await visit(); assert(await p.isVisible('#pick')); wins = 0; await choose('one'); f = await frame(); await p.goBack(); await wait(500); assert(!await p.isVisible('#pick')) }
   // sharing always gives the players' address, also from dev
   await p.evaluate(() => Object.defineProperty(navigator, 'share', {configurable: true, value: async d => { self.shared = d }})); await p.tap('#b-share'); assert.equal(await p.evaluate(() => self.shared?.url), 'https://puzzle-tower.app/'); // without statistics there is no code in it
   await p.evaluate(() => localStorage['remix-purse'] = 150); await p.reload(); await visit(); await choose('two'); f = await frame(); assert.equal((await st()).current, 'two');
@@ -229,16 +233,25 @@ async function restarted() {
   }
   console.log('start again once ok');
 }
+// after paying for another suggestion the player picks it: the most played first, then those never played in their order, without the one sent away and the one on the big button
+async function picked() {
+  const {url, close} = await serve(['one', 'two', 'three', 'four', 'five', 'six']), {ctx, p, errors, wait, shot, coins, st} = await player('picked', {serviceWorkers: 'block'}), alt = () => p.getAttribute('#other', 'data-id'), list = () => p.$$eval('#pick .list button', l => l.map(b => b.dataset.id)), open = () => p.isVisible('#pick'), pay = async how => { await p.tap('#swap'); await p.tap(how); await wait(400) };
+  await p.goto(url + 'base.js'); await p.evaluate(s => { localStorage['remix-state'] = JSON.stringify(s); localStorage['remix-purse'] = 300; localStorage['game-five-level'] = 6 }, {number: 9, won: 9, current: 'two', played: 'two', alt: 'one', wins: {two: 3, five: 5, four: 1}, last: {two: 9}, paused: {six: 30}, breaks: {}}); await p.goto(url + '#flat'); await p.waitForSelector('#play[data-id]'); assert(!await open()); const fee = swapPrice(9);
+  await pay('#once'); assert.deepEqual(await list(), ['five', 'four', 'three']); await shot('list'); assert.deepEqual(await p.$$eval('#pick small', l => l.map(e => e.textContent)), ['Level 7', 'Level 1', 'Neu']); await p.tap('#pick [data-id="five"]'); assert(!await open()); assert.equal(await alt(), 'five'); assert.equal((await st()).alt, 'five'); assert.equal(await coins(), 300 - fee);
+  await pay('#once'); assert.deepEqual(await list(), ['four', 'one', 'three']); await p.tap('#pick .head button'); assert(!await open()); const next = await alt(); assert(!['five', 'two', 'six'].includes(next), 'closed without a choice: the next one'); assert.equal(await coins(), 300 - 2 * fee);
+  await pay('#less'); assert(!(await list()).includes(next)); await p.evaluate(() => dispatchEvent(new PopStateEvent('popstate'))); assert(!await open(), 'back button'); assert.match(await p.textContent('#note'), /seltener/); assert.deepEqual(Object.keys((await st()).less), [next]); await p.tap('#note button'); assert.equal(await alt(), next); assert.deepEqual((await st()).less, {}); assert.equal(await coins(), 300 - 2 * fee);
+  await pay('#less'); await p.reload(); await p.waitForSelector('#play[data-id]'); assert(!await open()); assert(await alt() !== next); assert.deepEqual(errors, []); await ctx.close(); close(); console.log('picking another game ok');
+}
 async function languages() {
   const {url, close} = await serve(['one', 'two']);
   for (const [list, query, want] of [[['fr-CH', 'de-AT', 'en'], '', 'de'], [['gsw-CH'], '', 'de'], [['en-GB', 'de-CH'], '', 'en'], [['fr'], '', 'en'], [['en'], '?lang=de', 'de'], [['de'], '?lang=en', 'en']]) {
     const {ctx, p, errors, frame} = await player('lang'), of = f => f.evaluate(() => document.documentElement.lang); await ctx.addInitScript(l => Object.defineProperty(navigator, 'languages', {get: () => l}), list);
-    await p.goto(url + query + '#flat'); await p.waitForSelector('#play[data-id]'); assert.equal(await of(p), want, list + query); assert.match(await p.textContent('#play'), want === 'de' ? /^\s*Spielen/ : /^\s*Play/); await p.tap('#play'); const f = await frame();
+    await p.goto(url + query + '#flat'); await p.waitForSelector('#play[data-id]'); assert.equal(await of(p), want, list + query); assert.match(await p.textContent('#play'), want === 'de' ? /^\s*Spielen/ : /^\s*Play/); assert.equal(await p.textContent('#pick h2'), want === 'de' ? 'Womit fängst du an?' : 'What do you want to start with?'); await p.waitForTimeout(400); await p.tap('#pick .list button'); const f = await frame();
     assert.equal(await of(f), want, list + query + ' in the game'); assert.match(await f.textContent('#k-hint'), want === 'de' ? /Tippe auf die Punkte/ : /Tap the dots/); assert.deepEqual(errors, []); await ctx.close();
   }
   console.log('languages ok'); close();
 }
 // a few at a time: every page draws with the processor here, and with all games at once the tests run out of time
-const jobs = [...(only || games ? [] : [() => menu(1, 1), () => menu(1, 2), () => menu(0, 1), () => menu(0, 2), languages, mixed, gone, restarted]), ...(menus ? [] : ids).map(id => () => game(id))], work = async () => { while (jobs.length) { const t = performance.now(); await jobs.shift()(); console.log('  ' + Math.round((performance.now() - t) / 1000) + ' s') } };
+const jobs = [...(only || games ? [] : [() => menu(1, 1), () => menu(1, 2), () => menu(0, 1), () => menu(0, 2), languages, picked, mixed, gone, restarted]), ...(menus ? [] : ids).map(id => () => game(id))], work = async () => { while (jobs.length) { const t = performance.now(); await jobs.shift()(); console.log('  ' + Math.round((performance.now() - t) / 1000) + ' s') } };
 try { await Promise.all(Array.from({length: Math.max(2, Math.min(4, availableParallelism() - 1))}, work)) } finally { await b.close() }
 process.exit();
