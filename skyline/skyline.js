@@ -3,6 +3,7 @@
 // While a level is played nothing here runs: stop() ends the drawing.
 import * as THREE from './three.js';
 import {UnrealBloomPass} from './three.js';
+import {soft,far as corners} from './corner.js';
 import {PER,second,RING,levels,shops,opens,people,rank,shopName,sunTimes} from './rules.js';
 import {rnd,FH,STEP,R,RISE,HT,BASE,wide,LOOK,paint,at,sph,cyl,tor,rbox,sector,G,CAP,CAST,roofOf,FINE,PARTS as MADE,ROOM,CONFETTI,KINDS,ALIAS,RUN,addRoom,arcade,TOOLS,figures,WEAR,BROLLY,AWN,SIGNS,PICS,SECOND,ALIVE,colourOf} from './rooms.js';
 import {PARTS,ARM,person} from './people.js';
@@ -38,7 +39,7 @@ float wd=max(0.,wy-q.y),wf=wt*17.;vW=exp(-(wd-wf)*(wd-wf)*.45)*exp(-wf*.085);q.x
 float wo=amp*exp(-wt*3.6)*sin(wt*21.)*exp(-wd*.18);q.x+=wo*.9;
 vec4 mvPosition=modelViewMatrix*q;gl_Position=projectionMatrix*mvPosition;`);
  s.fragmentShader='uniform float gum,glow,pulse,gold;varying float vW;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`float rim=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),2.);
-totalEmissiveRadiance+=diffuseColor.rgb*(gum*(.04+rim*.9)+glow+vW*pulse)+vec3(1.,.62,.12)*vW*gold;`)};return m};
+totalEmissiveRadiance+=diffuseColor.rgb*(gum*(.04+rim*.9)+glow+vW*pulse)+vec3(1.,.62,.12)*vW*gold;`)};return soft(m)};
 // the pictures of the levels: all in one texture of 32 by 32 fields with 32 by 32 pixels. A room's instance colour says which field, how many
 // pixels wide, and how much of it is there already (0 to 1)
 const picC=document.createElement('canvas');picC.width=picC.height=1024;const picT=new THREE.CanvasTexture(picC);picT.flipY=false;picT.colorSpace=THREE.SRGBColorSpace;picT.magFilter=1003;picT.anisotropy=4;
@@ -61,7 +62,7 @@ const ramp=(()=>{const g=sector(1.05,R,Math.PI*.9997,1,0,72),p=g.attributes.posi
 // what closes the last turn below the roof: it starts at the ceilings of the rooms, so nothing of it stands in a room
 const wedge=(()=>{const g=sector(1.05,R+.05,Math.PI*.9997,1,0,72),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getX(i),p.getZ(i)),y=p.getY(i)-a/STEP*RISE;p.setY(i,y>.5?.12:Math.min(.118,(.5-(Math.PI-a)/STEP)*RISE+.01))}const N=g.attributes.normal;for(let i=0;i<p.count;i+=3){let o=1;for(let j=i;j<i+3;j++)if(Math.hypot(p.getX(j),p.getZ(j))<R)o=0;if(o)for(let j=i;j<i+3;j++){const l=Math.hypot(p.getX(j),p.getZ(j));N.setXYZ(j,p.getX(j)/l,0,p.getZ(j)/l)}}return g.rotateY((PER-.5)*STEP-Math.PI)})();
 const FRONT=(PER-1)*STEP-.12; // the figure on the roof looks the way of the last room, and turns with the tower
-const stoneM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8}),glassM=new THREE.MeshBasicMaterial({vertexColors:true}),poolM=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:2,fog:false}),squareM={stone:stoneM,glass:glassM,pools:poolM};
+const stoneM=soft(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8})),glassM=new THREE.MeshBasicMaterial({vertexColors:true}),poolM=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:2,fog:false}),squareM={stone:stoneM,glass:glassM,pools:poolM};
 const towers=[],spare=new THREE.Matrix4(),C=new THREE.Color();
 const spot=t=>[t*7.4,-(t%2)*2.6];
 // corners that are the same are kept once: the phone then works out about a quarter as many points
@@ -82,9 +83,9 @@ const least=m=>fitting(m.userData.full,Math.max(0,(m.userData.least||0)-lod)),si
 const reshape=()=>{scene.traverse(m=>{if(m.userData.full)m.geometry=least(m)});rest.ok=false;dirty=true};
 // the back walls lie back by their slope: seen from the edge they would shine through what stands before them as thin lines
 const Tower=t=>{const g=new THREE.Group(),mb=make(),mf=make(1),mw=make(1),mp=framed(mf),I={},mesh=k=>{const m=new THREE.InstancedMesh(fitting(G[k]),k==='pic'?mp:k==='wall'?mw:/^(frame|post|open)/.test(k)?mb:mf,CAP[k]);m.userData.full=G[k];m.frustumCulled=false;m.castShadow=CAST.test(k);m.receiveShadow=true;m.count=0;m.setColorAt(0,C.set('#fff'));I[k]=m;g.add(m);return m};mw.userData=mf.userData;mw.polygonOffset=true;mw.polygonOffsetFactor=1;for(const k in G)mesh(k);
- const core=new THREE.Mesh(cyl(1,1,1,28).translate(0,.5,0),new THREE.MeshStandardMaterial({roughness:.9})),base=new THREE.Mesh(sector(.1,1,Math.PI*.9999,1,.1,48),new THREE.MeshStandardMaterial({roughness:.8}));
- const foot=new THREE.Group(),plinth=new THREE.Mesh(SQUARE.trim,new THREE.MeshStandardMaterial({roughness:.8})),crane=sized3(new THREE.Mesh(CRANE,stoneM));for(const k in squareM)foot.add(sized3(new THREE.Mesh(SQUARE[k],squareM[k])));foot.add(plinth);foot.children[0].castShadow=foot.children[0].receiveShadow=crane.castShadow=true;
- const roof=new THREE.Group(),lid=new THREE.Mesh(new THREE.LatheGeometry([[0,.5],[2,.5],[2.16,.42],[2.16,.1],[2.05,0],[0,0]].reverse().map(p=>new THREE.Vector2(...p)),44),base.material);const neck=new THREE.Mesh(wedge,new THREE.MeshStandardMaterial({roughness:.8}));roof.add(lid,neck,sized3(new THREE.Mesh(FLAGS,stoneM)));
+ const core=new THREE.Mesh(cyl(1,1,1,28).translate(0,.5,0),soft(new THREE.MeshStandardMaterial({roughness:.9}))),base=new THREE.Mesh(sector(.1,1,Math.PI*.9999,1,.1,48),soft(new THREE.MeshStandardMaterial({roughness:.8})));
+ const foot=new THREE.Group(),plinth=new THREE.Mesh(SQUARE.trim,soft(new THREE.MeshStandardMaterial({roughness:.8}))),crane=sized3(new THREE.Mesh(CRANE,stoneM));for(const k in squareM)foot.add(sized3(new THREE.Mesh(SQUARE[k],squareM[k])));foot.add(plinth);foot.children[0].castShadow=foot.children[0].receiveShadow=crane.castShadow=true;
+ const roof=new THREE.Group(),lid=new THREE.Mesh(new THREE.LatheGeometry([[0,.5],[2,.5],[2.16,.42],[2.16,.1],[2.05,0],[0,0]].reverse().map(p=>new THREE.Vector2(...p)),44),base.material);const neck=new THREE.Mesh(wedge,soft(new THREE.MeshStandardMaterial({roughness:.8})));roof.add(lid,neck,sized3(new THREE.Mesh(FLAGS,stoneM)));
  for(const m of[core,plinth,lid,neck])m.castShadow=m.receiveShadow=true;const rise=new THREE.Mesh(ramp,base.material);rise.position.y=BASE;const rw=wide(t,BASE+.4);rise.scale.set(rw,1,rw);rise.castShadow=rise.receiveShadow=true;g.add(core,rise,roof,crane);const[x,z]=spot(t);g.position.set(x,0,z);foot.position.copy(g.position);scene.add(g,foot);return towers[t]={t,g,foot,born:-1e9,crane,rise,swing:0,I,mesh,mb,mf,mw,mp,core,plinth,roof,neck,top:null,n:0,was:.4,w:0,lo:0,hi:PER,spin:.4,want:.4}};
 const put=(T,k,a,rad,y,s,c,sy=s,sx=s)=>{const m=T.I[k]||T.mesh(k),i=m.count++;const cs=Math.cos(a),sn=Math.sin(a),e=spare.elements;e[0]=cs*sx;e[1]=0;e[2]=-sn*sx;e[3]=0;e[4]=0;e[5]=sy;e[6]=0;e[7]=0;e[8]=sn*s;e[9]=0;e[10]=cs*s;e[11]=0;e[12]=sn*rad;e[13]=y;e[14]=cs*rad;e[15]=1;m.setMatrixAt(i,spare);C.set(c);m.setColorAt(i,C)};
 // after dark some rooms have warm light, best seen from far away
@@ -116,7 +117,7 @@ const spinTops=(t,dt)=>{topNight.value=nf;let live=false;for(const T of towers){
 /* ---- surroundings ---- */
 // in rings: triangles that reach from the tower to the horizon are drawn inexactly and cut through its base
 const ground=new THREE.Mesh(new THREE.LatheGeometry([260,120,60,32,18,10,5,0].map(r=>new THREE.Vector2(r,0)),48),new THREE.MeshStandardMaterial({roughness:1}));ground.receiveShadow=true;scene.add(ground);
-const far=new THREE.InstancedMesh(rbox(1,1,1,.06).translate(0,.5,0),new THREE.MeshStandardMaterial({roughness:.9}),150),wood=new THREE.InstancedMesh(TREE,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}),70),lamps=new THREE.InstancedMesh(new THREE.PlaneGeometry(.34,.5),new THREE.MeshBasicMaterial({color:'#ffcf7a'}),900),cloud=new THREE.InstancedMesh(sph(1,16,12),new THREE.MeshStandardMaterial({roughness:1,emissive:'#fff',emissiveIntensity:.25}),40);
+const far=new THREE.InstancedMesh(rbox(1,1,1,.06).translate(0,.5,0),new THREE.MeshStandardMaterial({roughness:.9}),150),wood=new THREE.InstancedMesh(TREE,soft(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85})),70),lamps=new THREE.InstancedMesh(new THREE.PlaneGeometry(.34,.5),new THREE.MeshBasicMaterial({color:'#ffcf7a'}),900),cloud=new THREE.InstancedMesh(sph(1,16,12),new THREE.MeshStandardMaterial({roughness:1,emissive:'#fff',emissiveIntensity:.25}),40);
 wood.castShadow=wood.receiveShadow=true;sized3(wood);const FS1=new THREE.Vector3();{let li=0;const M=new THREE.Matrix4();for(let i=0;i<150;i++){const x=-85+rnd(i)*195,z=-42-rnd(i+300)*50,w=3+rnd(i+60)*4,h=3+rnd(i+90)**2*20;M.makeScale(w,h,w).setPosition(x,0,z);far.setMatrixAt(i,M);for(let j=0;j<6;j++){M.makeTranslation(x+(Math.floor(rnd(i*9+j)*4)-1.5)*w*.21,1+Math.floor(rnd(i*7+j*3)*(h-1.5)),z+w/2+.03);lamps.setMatrixAt(li++*7%900,M)}}
  for(let i=0;i<70;i++){let x=-22+rnd(i+500)*66;const z=i<30?6.5+rnd(i+700)*4:-7-rnd(i+700)*11;if(i<30)x=(Math.floor(i/3)-3)*7.4+3.7+(rnd(i+500)-.5)*1.2;const s=(.7+rnd(i+800)*.75)*(i<30&&Math.abs(x)<5?.4:1);M.makeRotationY(rnd(i+900)*6).scale(FS1.set(s,s*1.1,s)).setPosition(x,0,z);wood.setMatrixAt(i,M)}
  for(let i=0;i<40;i++){const c=Math.floor(i/5),j=i%5;const s=[2.6,2,1.7,1.4,1.2][j];M.makeScale(s*1.15,s*.8,s*.8).setPosition(-38+c*14+[0,2.6,-2.4,4.6,-4.3][j],10+rnd(c+40)*19-[0,.5,.4,.8,.7][j],-24-rnd(c+20)*14);cloud.setMatrixAt(i,M)}}
@@ -141,7 +142,7 @@ const dress=T=>{for(const m of[T.mb,T.mf]){const f=m===T.mf,u=m.userData;m.rough
 const clockNow=()=>{const d=new Date();return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600};
 
 /* ---- people: a crowd on the open top of the tower, walkers round every tower, newcomers on umbrellas ---- */
-const crowdOf=(g,n,m)=>{const x=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,...m}),n);x.layers.set(1);x.frustumCulled=false;x.count=0;x.setColorAt(0,C.set('#fff'));sized3(x);scene.add(x);return x};
+const crowdOf=(g,n,m)=>{const x=new THREE.InstancedMesh(g,soft(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,...m})),n);x.layers.set(1);x.frustumCulled=false;x.count=0;x.setColorAt(0,C.set('#fff'));sized3(x);scene.add(x);return x};
 const MOST=258,wear={};for(const k in PARTS)wear[k]=crowdOf(PARTS[k],k==='arm'||k==='hand'?MOST*2:MOST);const brolly=crowdOf(BROLLY,16,{side:THREE.DoubleSide}),crowds=[...Object.values(wear),brolly];let there=0;
 const FM=new THREE.Matrix4(),FQ=new THREE.Quaternion(),FP=new THREE.Vector3(),FS=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);const AM=new THREE.Matrix4(),AZ=new THREE.Matrix4();let touched=0,asleep=0,slept=0,cheer=-9,guests=[],hitAt=-9,hitL=0;
 const into=(m,M,c)=>{m.setMatrixAt(m.count,M);m.setColorAt(m.count++,c)};
@@ -160,7 +161,7 @@ const folk=t=>{alive(t-slept);there=0;for(const m of crowds)m.count=0;const e=t-
 const aliveM={},lively=ALIVE.map(list=>list?.map(x=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5});m.onBeforeCompile=s=>{s.uniforms.glow=aliveM.glow??={value:.17};s.vertexShader='attribute float pale;varying float vPale;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPale=pale;');
  s.fragmentShader='uniform float glow;varying float vPale;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),vPale);').replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=diffuseColor.rgb*glow${x.glass?'+vec3(.8)*smoothstep(.955,.975,dot(normal,normalize(vec3(-.4,.62,.68))))':''};`)};
  if(!x.shape.attributes.pale){x.shape.setAttribute('pale',new THREE.BufferAttribute(new Float32Array(x.shape.attributes.position.count),1));x.shape.userData.plain=true}
- const q=new THREE.InstancedMesh(fitting(x.shape),m,Math.min(1500,x.most*PER));q.userData.full=x.shape;q.frustumCulled=false;q.count=0;q.setColorAt(0,C.set('#fff'));q.layers.set(1);q.receiveShadow=true;q.castShadow=!!x.cast;scene.add(q);return q}));
+ if(!x.glass)soft(m);const q=new THREE.InstancedMesh(fitting(x.shape),m,Math.min(1500,x.most*PER));q.userData.full=x.shape;q.frustumCulled=false;q.count=0;q.setColorAt(0,C.set('#fff'));q.layers.set(1);q.receiveShadow=true;q.castShadow=!!x.cast;scene.add(q);return q}));
 const alive=t=>{for(const q of lively.flat())if(q)q.count=0;for(const T of towers){if(!T.g.visible)continue;const o=T.t*PER,turn=facing(T),hi=Math.min(T.n-1,T.hi),x=T.g.position.x,z=T.g.position.z;let l=Math.max(0,T.lo);while(l<=hi){const a=seq[o+l],list=lively[a];let e=l;while(e+1<T.n&&seq[o+e+1]===a)e++;if(list){let s=l;while(s>0&&seq[o+s-1]===a)s--;
   for(let i=l;i<=Math.min(e,hi);i++){if(Math.cos(i*STEP+turn)<0)continue;const w=wide(T.t,BASE+i*RISE+.3),p=i===T.n-1?Math.max(.001,Math.min(1,T.pop??1)):1;let q;
    // tall: how high it is compared with its width
@@ -180,7 +181,7 @@ try{const[l,b,at,m]=JSON.parse(localStorage.getItem(FEW));if(m===most&&Date.now(
 const again=()=>{if(best>=dim&&Date.now()-since>6e5){best=dim-1;if(level>best)setLevel(best)}else if(Date.now()-since>1728e5)best=0},note=()=>{try{localStorage.setItem(FEW,JSON.stringify([level,best,since,most]))}catch{}};
 let sharp=false,frames=0,spent=0,fast=0,skip=60,calm=0,moves=0;const ratio=()=>sharp?most:steps[level].r;
 const redo=()=>{const p={...P};resize();Object.assign(P,p);skip=8;frames=spent=0};
-const setLevel=i=>{level=i;const l=!!steps[i].light;if(l!==light){light=l;poolM.opacity=nf*(l?.4:1);ren.shadowMap.enabled=sun.castShadow=!l;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});ren.shadowMap.needsUpdate=true}redo()};
+const setLevel=i=>{level=i;const l=!!steps[i].light;if(l!==light){light=l;poolM.opacity=nf*(l?.4:1);ren.shadowMap.enabled=sun.castShadow=!l;anew();ren.shadowMap.needsUpdate=true}redo()};
 const measure=(busy,dt)=>{if(!busy){moves=0;calm+=dt;if(calm>.6&&!sharp&&level){sharp=true;redo();dirty=true}return}
  if(++moves<3)return;calm=0;if(sharp){sharp=false;redo()}if(skip>0){skip--;return}if(dt>.4)return;frames++;spent+=dt;if(spent<1||frames<6)return;const mean=spent/frames;frames=spent=0;
  if(mean>.024){fast=0;if(level<steps.length-1){best=level+1;since=Date.now();setLevel(mean>.05?Math.min(steps.length-1,level+2):level+1);note()}}else if(mean<.0185&&level>best&&++fast>4){fast=0;setLevel(level-1);note()}};
@@ -199,7 +200,7 @@ const aim=(v=view,t=focus)=>{own=false;view=v;focus=t;const T=towers[t],a=vw/vh,
  if(v==='menu'&&towers.length<2){const h=Math.max(5,topY(T)+(T.n===PER?5:1.6));Q.x=x;Q.z=z;Q.y=h/2;Q.d=fit(7.6,h+.8);Q.p=.17}
  else if(v==='menu'){const n=towers.length,w=Math.min(n,5);Q.x=spot(n-1)[0]-(w-1)*3.7;Q.z=-1;Q.y=(HT+5)/2+(a<.8?1:0);Q.d=fit((w-1)*7.4+6.4,HT+8);Q.p=.13}fitted=[vw,vh,pads,v,t,towers.length].join();dirty=true};
 // high: 0 to 1, close to the top of a tall tower; the haze takes the colour of the sky and clouds hang around
-let high=0;const place=()=>{const d=P.d;{const hh=d*Math.tan(cam.fov*Math.PI/360),low=vh/2/hh<34,dots=vh/2/hh*ratio(),was=lod;/* no corner is off by more than about one pixel of the picture as it is drawn now */lod=SIZES.findLastIndex(e=>e*dots<1.05);if(was!==lod)reshape();
+let high=0;const place=()=>{const d=P.d;{const hh=d*Math.tan(cam.fov*Math.PI/360),low=vh/2/hh<34,dots=vh/2/hh*ratio(),was=lod;/* no corner is off by more than about one pixel of the picture as it is drawn now */lod=SIZES.findLastIndex(e=>e*dots<1.05);if(was!==lod)reshape();corners(lod>1);
  // only what the camera can see
  for(const T of towers){T.g.visible=T.foot.visible=Math.abs(T.g.position.x-P.x)<hh*vw/vh*1.12+3.6;let a=0,b=PER;if(T.lo<0&&!T.g.visible)continue;if(!low){a=Math.floor(((P.y-hh*1.5-BASE)/RISE-6)/12)*12;b=Math.ceil(((P.y+hh*1.6-BASE)/RISE+6)/12)*12}a=Math.max(0,Math.min(PER,a));b=Math.max(12,Math.min(PER,b));if(T.g.visible&&(a!==T.lo||b!==T.hi)){T.lo=a;T.hi=b;refresh(T)}}}
  cam.position.set(P.x,P.y+Math.sin(P.p)*d,P.z+Math.cos(P.p)*d);cam.lookAt(P.x,P.y,P.z);const s=Math.min(40,Math.max(7,d*.36)),k=sun.shadow.camera;
@@ -322,7 +323,10 @@ const keep=()=>{const s=ren.getDrawingBufferSize(new THREE.Vector2());if(!rest.q
  scene.background=null;scene.overrideMaterial=rest.dark;ren.setRenderTarget(rest.deep);ren.render(scene,cam);ren.setRenderTarget(null);scene.overrideMaterial=null;scene.background=skyT;cam.layers.enable(1);rest.ok=true};
 const quick=()=>{if(!rest.ok)keep();ren.render(rest.quad,cam);scene.background=null;ren.autoClear=false;cam.layers.set(1);ren.render(scene,cam);cam.layers.enable(0);ren.autoClear=true;scene.background=skyT};
 // every shader is made with the first picture. Otherwise the tower stops for a moment at the first rest, the first umbrellas, the first confetti
-let ripe=false;const ripen=()=>{ripe=dirty=true;ren.compile(scene,cam);if(glow&&nf>.02&&!light){ren.setRenderTarget(glow.rt);ren.compile(scene,cam);ren.setRenderTarget(null)}quick()};
+let ripe=false;const ripen=()=>{ripe=dirty=true;ren.compile(scene,cam);if(glow&&nf>.02&&!light){ren.setRenderTarget(glow.rt);ren.compile(scene,cam);ren.setRenderTarget(null)}quick();setTimeout(warm,900)};
+// then those for the other distance, and on a device that has been slow before also those without shadows, so that nothing stops when they are needed
+const warm=(i=0)=>{const on=lod>1,S=ren.shadowMap,want=S.needsUpdate,dark=i>0;if(!running||light||dark&&!level)return;if(busyNow()){setTimeout(warm,400,i);return}
+ if(dark){S.enabled=sun.castShadow=false;anew()}corners(i<2?!on:on);ren.compile(scene,cam);corners(on);if(dark){S.enabled=sun.castShadow=true;anew();S.needsUpdate=want}if(i<2)setTimeout(warm,400,i+1)},busyNow=()=>!!(act||hover||morph||ptr.size),anew=()=>scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});
 const loop=(id,at)=>{if(id!==running)return;requestAnimationFrame(at=>loop(id,at));const t=now(),real=t-lt,dt=Math.min(.04,real);lt=t;if(asleep&&(act||hover||later.length||morph))up();shrink(calm?10:4);const lively=!asleep&&spinTops(t-slept,dt),crowd=!asleep&&folk(t),flowing=flowStep(t),busy=step(t,dt)||flowing||crowd;if(id!==running)return;
  measure(busy||dirty,real);if(at)on.frame?.(at,busy||dirty);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty||owed){draw();lp=t;dirty=false;if(!ripe)ripen()}else if(t-touched>120){if(!asleep)asleep=t}else if(lively||t-lp>(lod>3?.048:.032)){if(towers.every(T=>T.mb.userData.wt.value>=4)){quick();ready()}else draw();lp=t}};
 
@@ -361,6 +365,6 @@ const api={
  open(el){el.style.visibility='';return new Promise(ok=>go(el,false,.46,()=>{shape(el,0);ok()}))},
  stop,wake,tone:tone2,get running(){return!!running},get won(){return won},
  // for tests and demo.html
- setTime(h){clock=1e9;setTime(h)},T:{shrink,get able(){return able},ready,shade,off,take,get pics(){return pictures},get lod(){return lod},get wanted(){return wanted.length},lean,build,folk,draw,quick,go(v){aim(v,curT());Object.assign(P,Q);place();folk(now())},towers,P,Q,ren,scene,get light(){return light},get sharp(){return[level,ratio()]},get view(){return view}},
+ setTime(h){clock=1e9;setTime(h)},T:{shrink,level:setLevel,get able(){return able},ready,shade,off,take,get pics(){return pictures},get lod(){return lod},get wanted(){return wanted.length},lean,build,folk,draw,quick,go(v){aim(v,curT());Object.assign(P,Q);place();folk(now())},towers,P,Q,ren,scene,get light(){return light},get sharp(){return[level,ratio()]},get view(){return view}},
 };
 Tower(0);resize();setTime(clockNow());clock=now();return api}
