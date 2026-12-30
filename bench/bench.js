@@ -2,6 +2,7 @@
 // solve() of their own test.mjs, with saves of their own, so nobody's levels or coins change.
 //   ?only=tower,bus        only these. ?level=49: the level that is played, counted from 0
 //   ?size=820x1180x2       as on a screen of that size and pixel density (not given: this one)
+//   ?send                  the result goes to our own statistics, as letters of the dev address (stats/worker.js), so that nobody has to copy it
 //   ?ops                   counts what games on a flat canvas (2d) draw per frame: calls, blurred shadows, megapixels of pictures. Slows them down
 //   ?go                    starts without a tap. The result is also in self.result
 // Per part: frames, lost (as in lag.js), script (ms per frame in the page's own code, usual and the slowest twentieth), longest, graphics
@@ -10,9 +11,9 @@
 // the chip was: compare gpu / ref, never gpu alone.
 import {meter} from '../lag.js'; import {levels as levelsOf} from '../skyline/rules.js';
 const Q = new URLSearchParams(location.search), $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => performance.now();
-const [W, H, D] = Q.get('size')?.split('x').map(Number) || [innerWidth, innerHeight, devicePixelRatio], LEVEL = +(Q.get('level') ?? 48), LONG = +(Q.get('sec') || 16) * 1000;
-self.process = {argv: [], env: {}, exit() {}, stdout: {write() {}}, on() {}, cwd: () => '/'};
-const games = (await (await fetch('../games.json')).json()).map(p => p.slice(6)), only = Q.get('only')?.split(','), parts = ['tower', 'tower-night', 'tower-300', 'tower-1700', ...games].filter(p => !only || only.includes(p));
+const [W, H, D] = Q.get('size')?.split('x').map(Number) || [innerWidth, innerHeight, devicePixelRatio], LEVEL = +(Q.get('level') ?? 48), LONG = +(Q.get('sec') || 9) * 1000;
+self.process = {argv: ['', 'bench'], env: {}, exit() {}, stdout: {write() {}}, on() {}, cwd: () => '/'};
+const games = (await (await fetch('../games.json')).json()).map(p => p.slice(6)), only = Q.get('only')?.split(','), parts = ['tower', 'tower-night', 'tower-300', 'tower-1700', ...games].filter(p => only ? only.includes(p) : !/\d/.test(p));
 const mid = (a, k = .5) => a.length ? +[...a].sort((x, y) => x - y)[Math.min(a.length - 1, a.length * k | 0)].toFixed(2) : null;
 
 /* ---- the fixed picture ---- */
@@ -78,13 +79,25 @@ async function tower(rooms, hour) {
   await part('rest', () => sleep(2500)); await part('turning', drag);
   await part('level won', async () => { const el = rec.win.document.getElementById('level'); el.style.visibility = 'visible'; await city.land(el, 'bus', 30, 60, 170, 5); await sleep(1500) });
   await part('zooming', async () => { for (let i = 0; i < 2; i++) { await page.touchscreen.tap(W / 2, H * .6); await sleep(1500) } });
-  out.sharp = city.T.sharp.join(' x'); rec.done(); return out;
+  out.sharp = city.T.sharp.join(' x');
+  // how long one picture takes in all, at three sizes: reading a pixel back waits for the graphics chip, and that works everywhere
+  city.stop(); const ren = city.T.ren, g = ren.getContext(), px = new Uint8Array(4), one = f => { f(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px) }, cost = async f => { const l = []; for (let i = 0; i < 14; i++) { const a = now(); one(f); if (i > 3) l.push(now() - a); await sleep(4) } return Math.round(mid(l) * 10) / 10 };
+  const each = {}; for (const k of [D, 1.5, 1]) { ren.setPixelRatio(k); ren.setSize(W, H, false); each['x' + k] = await cost(() => { ren.shadowMap.needsUpdate = false; city.T.draw() }) } each['x1 and shadows'] = await cost(() => { ren.shadowMap.needsUpdate = true; city.T.draw() }); ren.setPixelRatio(D); ren.setSize(W, H, false); city.T.quick(); each.rest = await cost(() => city.T.quick()); out.cost = {ms: each};
+  rec.done(); return out;
 }
 
+async function send(result) {
+  const n = x => x == null ? '' : +x, lines = [`${result.screen} ${result.agent.replace(/^.*?\((.*?)\).*?(Version\/\S+|Chrome\/\S+).*$/, '$1 $2')} ${heat ? '' : 'no timer'}`, ...Object.entries(result.parts).map(([k, p]) => k + ' ' + (p.ms ? Object.entries(p.ms).map(x => x.join('=')).join(' ') : p.sharp || [p.fps, p['lost %'], p.script, p['script 95'], p.longest, p['start longest'], p.errors?.[0]?.slice(0, 40)].map(x => typeof x === 'string' ? x : n(x)).join('/')))];
+  const texts = ['']; for (const l of lines) if (texts.at(-1).length + l.length > 280) texts.push(l); else texts[texts.length - 1] += (texts.at(-1) && '; ') + l;
+  const say = document.createElement('p'); $('card').prepend(say); say.textContent = 'Sending ...'; const id = Math.floor(Date.now() / 1000) * 2 ** 20; let ok = 0;
+  for (let i = 0; i < texts.length; i++) try { const r = await fetch('../report', {method: 'POST', credentials: 'omit', cache: 'no-store', body: JSON.stringify({i: id + i, m: {w: 0, text: `SPEED ${i + 1}/${texts.length} ` + texts[i], de: 0, n: 0}})}); if ((await r.json()).got) ok++ } catch (e) {}
+  say.textContent = ok === texts.length ? 'Sent. Thank you, you can close this page.' : 'Not everything could be sent. Please take a screenshot of this page.';
+}
 async function run() {
+  try { await navigator.wakeLock?.request('screen') } catch (e) {}
   $('card').hidden = true; $('now').hidden = false; const result = self.result = {screen: [W, H, D].join(' x '), agent: navigator.userAgent.replace(/^Mozilla\/5\.0 /, ''), level: LEVEL + 1, parts: {}};
   for (const p of parts) { $('now').textContent = `${parts.indexOf(p) + 1} / ${parts.length}  ${p}`; try { const T = {tower: [40, 12], 'tower-night': [40, 21], 'tower-300': [300, 12], 'tower-1700': [1700, 12]}[p], r = await within(T ? tower(...T) : game(p), 90000); if (T) for (const k in r) result.parts[p + ' ' + k] = typeof r[k] === 'string' ? {sharp: r[k]} : r[k]; else result.parts[p] = r } catch (e) { result.parts[p] = {errors: [e.message]}; document.querySelectorAll('iframe').forEach(f => f.remove()) } await sleep(300) }
   const cols = ['fps', 'lost %', 'script', 'script 95', 'longest', 'gpu/ref', 'calls', 'k tris', 'Mpx']; $('now').hidden = true; $('card').hidden = false; $('card').innerHTML = `<b>Done.</b> <span></span><table></table>`; $('card').querySelector('span').textContent = result.screen;
-  const t = $('card').querySelector('table'), row = (l, k = 'td') => { const r = t.insertRow(); for (const x of l) r.append(Object.assign(document.createElement(k), {textContent: x ?? ''})) }; row(['', ...cols], 'th'); for (const p in result.parts) row([p, ...cols.map(c => result.parts[p][c])]); result.done = true;
+  const t = $('card').querySelector('table'), row = (l, k = 'td') => { const r = t.insertRow(); for (const x of l) r.append(Object.assign(document.createElement(k), {textContent: x ?? ''})) }; row(['', ...cols], 'th'); for (const p in result.parts) row([p, ...cols.map(c => result.parts[p][c])]); result.done = true; if (Q.has('send')) await send(result);
 }
-self.go = run; if (Q.has('go')) run(); else { $('card').innerHTML = '<p>Plays the tower and every game by itself, about 6 minutes. Please keep this page open and don\'t touch the screen. Your levels and coins stay as they are.</p><button>Start</button>'; $('card').querySelector('button').onclick = run }
+self.go = run; if (Q.has('go')) run(); else { $('card').innerHTML = '<p>Plays the tower and every game by itself, about 5 minutes. Please keep this page open and don\'t touch the screen. Your levels and coins stay as they are.</p><button>Start</button>'; $('card').querySelector('button').onclick = run }
