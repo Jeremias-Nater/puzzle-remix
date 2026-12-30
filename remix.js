@@ -5,7 +5,7 @@ import {isDE, say, load, save, $} from './base.js';
 import {prices, swapPrice} from './prices.js';
 import {setupInstall} from './install.js';
 import {pageReporter, pageMailer} from './report.js';
-import {meter, watch, kind, towerSize} from './lag.js';
+import {meter, watch, version, kind, towerSize} from './lag.js';
 import {ASKS, dueAt, pickAsk, adTime} from './asks.js';
 import {WISHES, wishDue, wishAt, EACH} from './wishes.js';
 import {wishBox} from './wishbox.js';
@@ -46,8 +46,9 @@ let tower = rooms(unpack(load('tower', '')), state.wins); // one room for every 
 let known = {}; try { known = JSON.parse(load('levels', '{}')) || {} } catch (e) {} // per game the levels that were won, for the pictures in the rooms
 const report = pageReporter(tower.length > 0, load, save); // anonymous sums for the developer, see report.js. Nothing waits for it
 const mail = pageMailer(load, save); // what players write to us, also with the statistics turned off
-// lost frames, see lag.js: one meter for each game and one for the tower
-const meters = {}, meterOf = id => meters[id] ||= meter(), smooth = () => { for (const id in meters) { const s = meters[id].take(); if (s) report.lag(id, kind(navigator) + (id ? '' : '-' + towerSize(tower.length)), s) } };
+// lost frames, see lag.js: one meter for each game and one for the tower, and another one if a game was loaded again in another version
+const meters = {}, meterOf = (id, win) => { const v = version(win), k = id + '@' + v; return meters[k] ||= Object.assign(meter(), {id, v}) }, smooth = () => { for (const k in meters) { const m = meters[k], s = m.take(); if (s) report.lag(m.id, kind(navigator) + (m.id ? '' : '-' + towerSize(tower.length)), s, m.v) } };
+let sight = null; // the tower's meter while it is on the screen
 const store = () => { save('levels', JSON.stringify(known)); save('state', JSON.stringify(state)); save('purse', coins); save('tower', pack(tower)) };
 state.won ??= ids.reduce((n, id) => { const l = Array.isArray(known[id]) ? known[id] : [], dare = l.filter(x => x < 0).length; return n + tower.filter(x => x === id).length - dare + new Set(l.filter(x => x < 0)).size }, 0) | 0; // levels won, never reset. Saves from before it: counted from the rooms
 for (const g of games) if (g.challenge === false) noChallenge(g.id); // the game had challenge levels once and has none any more
@@ -240,7 +241,7 @@ const cityMenu = () => { if (sky) { sky.menu(...PADS); $('sky').hidden = false }
   try {
     const {createSkyline} = await import('./skyline/skyline.js'); if (location.hash === '#flat') return; // #flat: the way it looks without WebGL
     while (!innerWidth || !innerHeight) await pause(100); // opened in the background: no size yet
-    const s = await createSkyline({canvas: $('sky'), hands: $('hands'), games, sound: () => sound, vib: () => vib, on: {frame: (t, moves) => { if (report.possible) moves ? meterOf('').frame(t) : meterOf('').still() }, still: () => { meters['']?.stop(); smooth() }, say: tellCity, people: folk, coin: flyCoin, night: on => document.body.classList.toggle('night', on), rank: promoted}});
+    const s = await createSkyline({canvas: $('sky'), hands: $('hands'), games, sound: () => sound, vib: () => vib, on: {frame: (t, moves) => { if (report.possible) moves ? (sight ||= meterOf('', self)).frame(t) : sight?.still() }, still: () => { sight?.stop(); sight = null; smooth() }, say: tellCity, people: folk, coin: flyCoin, night: on => document.body.classList.toggle('night', on), rank: promoted}});
     if (!s) return; s.set(tower, known); sky = s; $('sky').className = 'on'; $('home').className = 'city'; self.skyline = s; // for tests
     $('sky').addEventListener('webglcontextlost', () => { gone = true; fresher() });
     if (!$('home').hidden) cityMenu();
@@ -252,7 +253,7 @@ let gone = false; const fresher = () => { if (!gone || document.hidden || $('hom
 // back from the background: the sizes are measured again
 const back = () => { if (document.hidden || fresher()) return; if (stage) send(stage, 'insets', {insets: insets()}); if (!$('home').hidden && !$('next').className) cityMenu() };
 document.addEventListener('visibilitychange', back);
-const seen = on => { if (on) { if (stage?.on && $('home').hidden) report.back(stage.id); report.send() } else { report.leave(); for (const id in meters) meters[id].stop(); smooth(); report.send(true) } }; document.addEventListener('visibilitychange', () => seen(!document.hidden)); addEventListener('pagehide', () => seen(false)); setTimeout(() => seen(true), 4000);
+const seen = on => { if (on) { if (stage?.on && $('home').hidden) report.back(stage.id); report.send() } else { report.leave(); for (const k in meters) meters[k].stop(); smooth(); report.send(true) } }; document.addEventListener('visibilitychange', () => seen(!document.hidden)); addEventListener('pagehide', () => seen(false)); setTimeout(() => seen(true), 4000);
  addEventListener('pageshow', e => e.persisted && back());
 
 /* ---------- the frames: one on the stage, the next one loading behind it, and levels that were left open ---------- */
@@ -290,7 +291,7 @@ async function show(id) {
 function begin(f) {
   const info = {coins, sound, vib, others: others(), prices: prices(tower.length)}; frames.delete(f.id); frames.set(f.id, f); // the latest last
   if (f.on) { send(f, 'pause', {on: false, ...info}); report.resume(f.id, inMode(state, f.id)) } else { f.on = true; state.plays[f.id] = (state.plays[f.id] || 0) + 1; send(f, 'start', {...info, city: true, insets: insets(), challenge: inMode(state, f.id)}) } state.played = f.id; store();
-  if (report.possible) try { watch(f.el.contentWindow, meterOf(f.id), () => report.on && f === stage && !f.el.className && !document.hidden) } catch (e) {}
+  if (report.possible) try { f.meter = meterOf(f.id, f.el.contentWindow); watch(f.el.contentWindow, () => f.meter, () => report.on && f === stage && !f.el.className && !document.hidden) } catch (e) {}
 }
 function broken(f) { close(f); note(t('broken', say(byId(f.id).name))); failed.push(f.id); const left = active(state, ids).filter(i => !failed.includes(i)); if (left.length) return show(left[0]); failed = []; home() }
 // the same with the skyline: the level on the stage flies off, the block of the next one comes and opens
