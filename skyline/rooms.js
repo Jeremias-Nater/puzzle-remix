@@ -35,6 +35,8 @@ const band=(p,n=6,c='#fff',ends=true)=>{const P=[],N=[],nor=p.slice(1).map((q,i)
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(N),3));return paint(g,c)};
 const CEIL=[[1.05,TOP],[R+.02,TOP],[R+.043,TOP+.009],[R+.052,TOP+.032],[R+.052,FH],[1.05,FH]],BASEMENT=[[1.05,0],[R+.052,0],[R+.052,FLOOR-.032],[R+.043,FLOOR-.009],[R+.02,FLOOR],[1.05,FLOOR]];
 const post=(d,n=2)=>{const a=d*STEP/2;return sec(1.5,R+.03,WALL,TOP-FLOOR+.03,FLOOR-.015,'#fff',n>1?.012:0,n).rotateY(a).translate(0,a/STEP*RISE,0)};
+// the open end of the building, beside the last room and the first: one wall over the whole cut, so that nothing of the back wall, floor or ceiling shows there
+const end=q=>{const a=q*STEP/2;return at(paint(rbox(.07,FH-.02,.99,.012),'#fff'),Math.sin(a)*1.535,FH/2+a/STEP*RISE,Math.cos(a)*1.535,0,a,0)};
 const frame=mergeGeometries([band(BASEMENT),band(CEIL),sec(1.05,1.5,FULL,FH-.15,.1,'#999',0)]);
 const dome=(x,y,z,r,c,sq=1,n=9)=>paint(at(sph(r,n,7),x,y,z,0,0,0,[1,sq,1]),c),stick=(x,y,z,r,h,c)=>paint(at(cyl(r,r,h,8),x,y+h/2,z),c);
 // something long that runs along the rooms, e.g. a snake: f(u) gives [distance from the middle of the tower, height, half depth, half height,
@@ -68,7 +70,7 @@ const SIGN=[
  [pz(sph(.062,10,7),0,-.015,'#4fb3a2',[1.1,.9,.7]),pz(sph(.016,6,5),0,.055,'#2f8375',1,.02),pz(tor(.032,.01,5,10),-.075,-.01,'#4fb3a2',1,.02),pz(cyl(.01,.018,.06,7),.078,.005,'#4fb3a2',1,.02,0,-.8)],
  [...[-.052,.052].map(x=>pz(tor(.038,.009,5,14),x,-.025,'#2f2b45',1,.02)),pz(B(.075,.013,.013),0,.012,'#ff7a45',1,.02,0,.25),pz(B(.06,.013,.013),.0,-.02,'#ff7a45',1,.02),pz(B(.04,.012,.012),.045,.045,'#2f2b45',1,.02)]];
 export const G={
- frame,postL:post(-1),postR:post(1),wall,
+ frame,postL:post(-1),endL:end(-1),endR:end(1),wall,
  bead:paint(sph(1,12,8),'#fff'),
  // the snake's head: round, with two big eyes
  head:paint(sph(.168,20,14).scale(1.04,.94,.98),'#fff'),eyes:mergeGeometries([-1,1].flatMap(q=>[paint(at(sph(.069,14,10),q*.083,.072,.122),'#fff'),paint(at(sph(.041,10,8),q*.079,.078,.162),'#14201e'),paint(at(sph(.013,6,5),q*.079+.014,.095,.196),'#fff')])),
@@ -83,7 +85,7 @@ export const G={
  ...Object.fromEntries(SIGN.map((g,i)=>['sign'+i,mergeGeometries([stick(0,.13,-.02,.012,.1,'#5b4a68'),paint(at(cyl(.15,.15,.035,22),0,0,-.03,Math.PI/2),'#fffaf0'),paint(at(tor(.15,.018,6,24),0,0,-.015),'#5b4a68'),...g])]))};
 export const CAST=/^(frame|bead|head|awnC|awnW|fig\w+)$/;
 export const SIGNS=SIGN.length,AWN=['#f0506e','#3fa7e0','#ffb52e','#46b98a','#9a6fe0','#ff7f4d','#e868a8'];
-export const CAP={belt:RING*5,board:PER,pic:PER,awnC:60,awnW:60,deck:RING,pot:RING,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,postR:3,wall:PER+1,bead:60,head:PER,eyes:PER};
+export const CAP={belt:RING*5,board:PER,pic:PER,awnC:60,awnW:60,deck:RING,pot:RING,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,endL:2,endR:2,wall:PER+1,bead:60,head:PER,eyes:PER};
 // roofs stand on y=0, about 4 high. They are the figures of the rooms, seven times as large: so they are built a second time from FINE, with more
 // corners, and only when a tower needs one. ROOFS: how each kind makes its own
 const swap={SphereGeometry:(r=1,a=32,b=16,...x)=>[r,more(a),more(b),...x],CylinderGeometry:(a=1,b=1,h=1,n=32,...x)=>[a,b,h,more(n),...x],ConeGeometry:(r=1,h=1,n=32,...x)=>[r,h,n<6?n:more(n),...x],TorusGeometry:(r=1,t=.4,a=12,b=48,...x)=>[r,t,more(a,22),more(b,72),...x],CircleGeometry:(r=1,n=32,...x)=>[r,n<4?n:more(n),...x],CapsuleGeometry:(r=1,l=1,c=4,n=8)=>[r,l,10,more(n)],LatheGeometry:(p,n=12,...x)=>[p,more(n,72),...x],ExtrudeGeometry:(p,o={})=>[p,{...o,curveSegments:Math.max(o.curveSegments||12,24),bevelSegments:o.bevelEnabled===false?0:Math.max(o.bevelSegments||3,6)}]};
