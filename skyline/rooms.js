@@ -126,6 +126,7 @@ export const RUN=[n=>({en:`Your snake is ${n} levels long`,de:`Deine Schlange is
 export const ALIVE=[]; // what moves in a kind's rooms all the time, see AGENTS.md
 export const SECOND={}; // kinds whose second room of a win looks different
 export const ROOM=[],PICS={}; // the colours of the back walls; kinds with a picture for every level: how to load them
+const made=[];export const PARTS=[]; // what a kind's room is made of, with fine shapes
 const ROOMS=[]; // what each kind's figures are called and how they are used
 // What a room is made of, see AGENTS.md: {wall, decor, roof, pictures, figure, skin, alive, whole, row, last, solo, first, colours, perRun}.
 // Only figure is needed. again: makes the same once more, with finer shapes for the roof. It returns the room's number
@@ -134,7 +135,7 @@ export const addRoom=(x,again)=>{const a=ROOM.length,K={row:[],colours:x.colours
  const add=(name,p)=>{if(!p)return;const f={whole:p.whole};if(p.figure){f.fixed='fig'+a+name;G[f.fixed]=p.figure;CAP[f.fixed]=PER}if(p.skin){f.skin='fig'+a+name+'_skin';G[f.skin]=p.skin;CAP[f.skin]=PER}return f};
  K.solo=add('solo',x.solo||own);K.row=(x.row||[]).map((p,i)=>add('row'+i,p));K.first=add('first',x.first);K.last=add('last',x.last);
  if(x.second){const p=x.second,f='fig'+a+'second';K.second=[f];G[f]=p.figure;CAP[f]=PER;p.tints.forEach((g,i)=>{G[f+i]=g;CAP[f+i]=PER;K.second.push(f+i)});G['dec'+a+'second']=p.decor||G['dec'+a];CAP['dec'+a+'second']=PER;SECOND[a]=true}ROOMS.push(K);
- ROOFS[a]??=()=>{const y=again?.()||x;return y.roof||at(y.figure.clone(),0,0,0,0,0,0,5)};return a};
+ PARTS[a]=()=>made[a]??=again?.()||x;ROOFS[a]??=()=>{const y=PARTS[a]();return y.roof||at(y.figure.clone(),0,0,0,0,0,0,5)};return a};
 // the figure of room q in a run from l to e
 const pick=(K,l,e,q,k)=>K.row.length&&(e>l||K.any)?q===e&&K.last||q===l&&K.first||(q===e&&!K.any?K.solo:K.row[k%K.row.length]):K.solo;
 // for games without a room: an arcade machine in the colour of the game
@@ -142,7 +143,7 @@ export const arcade=color=>{const m=(w,h,d,x,y,z,c,b=.03,rx=0)=>paint(at(rbox(w,
  figure:mergeGeometries([m(.4,.58,.26,0,.29,0,color),m(.44,.1,.3,0,.56,.01,'#ffd23f'),m(.3,.2,.03,0,.41,.13,'#1b1238',.01,-.12),m(.09,.09,.03,0,.41,.15,'#7ef0c0',.01,-.12),m(.4,.05,.14,0,.25,.17,'#fff',.02,.2),paint(at(sph(.03,8,6),-.1,.31,.18),'#ff4d6d'),paint(at(sph(.022,8,6),.06,.285,.19),'#5cc4ff'),paint(at(sph(.022,8,6),.13,.285,.19),'#ffd23f')])}};
 // what a game's own room.js gets to build with
 export const TOOLS={THREE,mergeGeometries,paint,at,sph,cyl,tor,rbox,dome,stick,sec,loft,hang,along,rnd,R,FLOOR,FULL,STEP,RISE};
-Object.assign(FINE,{...TOOLS,...FINE});for(const id of KINDS)addRoom(BUILT[id](TOOLS));
+Object.assign(FINE,{...TOOLS,...FINE});for(const id of KINDS)addRoom(BUILT[id](TOOLS),()=>BUILT[id](FINE));
 
 // a game's figure is made as large as fits between floor, ceiling and walls, and stands near the front edge: its size and its distance from the middle
 const boxes={},fit=(f,w)=>{const b=boxes[f]??=(G[f].computeBoundingBox(),G[f].boundingBox),s=Math.min(1.1,.54/b.max.y,.4*w/Math.max(b.max.x,-b.min.x),.4*w/(b.max.z-b.min.z));return[s,(R-.04)*w-b.max.z*s]};
