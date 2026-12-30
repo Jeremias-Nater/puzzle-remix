@@ -1773,6 +1773,7 @@ gl_Position = projectionMatrix * mvPosition;`,zf=`#ifdef DITHERING
 		return occlusion;
 	}
 	float getShadow( highp sampler2DShadow shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
+		if ( shadowIntensity <= 0.0 ) return 1.0;
 		shadowCoord.xyz /= shadowCoord.w;
 		shadowCoord.z += shadowBias;
 		if ( shadowCoord.x < 0.0 || shadowCoord.x > 1.0 || shadowCoord.y < 0.0 || shadowCoord.y > 1.0 || shadowCoord.z > 1.0 ) return 1.0;
