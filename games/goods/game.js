@@ -2,7 +2,7 @@
 // The pictures come from art/ (Blender). Lengths on the board are in places: one of the goods is 1 wide.
 import {play, now, tone, buzz, quiet} from './kit.js';
 import {COUNT, CHALLENGE, ABC, hard, tough, parse, open, move, won, stuck, front, left as goodsLeft, canPut, canTake, fetch3, tidy, room} from './rules.js';
-import {SHEET, COLORS} from './goods.js';
+import {GOODS, COLORS} from './goods.js';
 import {gather} from './player.js';
 
 const PW = 3.44, PH = 1.84, BOARD = .14, GAP = 1.08, FLOOR = .117, BEHIND = .165, SPRITE = {w: 1.24, h: 1.6, lift: .13}; // from art/shop.py and art/render.py: distance of the shelves, thickness of a board, distance of the goods; where the middle of the floor and the second row are seen
@@ -21,14 +21,17 @@ const HINTS = {
 const NEW = [['lock', {en: 'The shutter opens after that many sets of three.', de: 'Das Rollo geht nach so vielen Dreiern auf.'}], ['narrow', {en: 'From the narrow shelves you can only take.', de: 'Aus den schmalen Fächern kannst du nur nehmen.'}]];
 
 /* ---------- pictures ---------- */
-const files = {}, picture = n => files[n] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete files[n]; no(Error(n)) }; i.src = `pictures/${n}.webp` });
+// Bitmaps are ready to be drawn. An <img> is only unpacked when it is drawn for the first time, and the frame waits for it
+const files = {}, unpack = b => self.createImageBitmap ? createImageBitmap(b) : new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(b) });
+const picture = n => files[n] ||= fetch(`pictures/${n}.webp`).then(r => { if (!r.ok) throw Error(n); return r.blob() }).then(unpack).catch(e => { delete files[n]; throw e });
 const lines = {}, load = f => lines[f] ||= fetch(f).then(r => { if (!r.ok) throw Error(r.status); return r.text() }).then(t => t.trim().split('\n')).catch(e => { delete lines[f]; throw e });
 let pics = {}; // the pictures of this level by name
 const later = ms => new Promise(ok => setTimeout(ok, ms));
 async function fetchAll(l, ch) { // on a bad connection it keeps trying
   for (let wait = 500; ; wait = Math.min(8000, wait * 2)) try {
-    const all = await load(ch ? 'challenge.txt' : 'levels.txt'), s = parse(all[l]), look = lookOf(l, ch), cols = Math.round((Math.max(...s.shelves.map(q => q.x)) + 1.5) / 3), n = look[0], need = {goods: 'goods', lamp: 'lamp', plant: 'plant', crate: 'crate', shelf: 'shelf-' + n, awning: `awning${cols}-${cols === 1 ? 'oak' : n}`};
+    const all = await load(ch ? 'challenge.txt' : 'levels.txt'), s = parse(all[l]), look = lookOf(l, ch), cols = Math.round((Math.max(...s.shelves.map(q => q.x)) + 1.5) / 3), n = look[0], need = {lamp: 'lamp', plant: 'plant', crate: 'crate', shelf: 'shelf-' + n, awning: `awning${cols}-${cols === 1 ? 'oak' : n}`};
     if (s.shelves.some(q => q.kind === 'n')) need.narrow = 'narrow-' + n; if (s.shelves.some(q => q.kind === 'x')) need.door = 'door-' + n; if (s.shelves.some(q => q.lock)) { need.shutter = 'shutter'; need.padlock = 'padlock' }
+    for (const k of new Set(s.shelves.flatMap(q => q.layers.flat()))) if (k) need[k] = 'goods/' + GOODS[ABC.indexOf(k)]; // by its letter
     const list = await Promise.all(Object.values(need).map(picture)); return {s, look, cols, pics: Object.fromEntries(Object.keys(need).map((k, i) => [k, list[i]]))};
   } catch (e) { await later(wait) }
 }
@@ -51,19 +54,22 @@ kit.slot.innerHTML = '<div id="clock"><i></i><u></u><u></u><svg class="i" viewBo
 const box = kit.slot.firstChild;
 
 let c = null, s = null, lv = 0, ch = false, rank = 0, cols = 2, rows = 1, look = LOOKS[0], U = 40, X = 0, Y = 0, K = 1; // lv, ch: number of the level, and whether it is one of the challenge levels; rank: 0 to 2, how hard; U: pixels per place, X and Y: the upper left corner of the cabinet
-let things = [], gone = [], sparks = [], shut = {}, still = null; // things[shelf][layer][place], like the shelves in s: what is seen of the goods
+let todo = [], things = [], gone = [], sparks = [], shut = {}, still = null; // things[shelf][layer][place], like the shelves in s: what is seen of the goods
 let drag = null, chosen = null, over = false, lostBy = 'time', revived = false, tries = 0, tried = -1, asked = 0, combo = 0, lastSet = -1e9, touched = 0, hand = null;
 let left = 0, frozen = 0, running = false, paused = false, last = now();
 const STARS = [[.36, .15], [.2, .07], [.12, .04]]; // the share of the clock that has to be left for three and for two stars: normal, hard, super hard
 
 async function start(l, challenge = false) {
-  const own = ++asked; s = null; drag = chosen = hand = null; draw(); const got = await fetchAll(l, challenge); if (own !== asked) return;
+  const own = ++asked; s = null; todo = []; drag = chosen = hand = null; draw(); const got = await fetchAll(l, challenge); if (own !== asked) return;
   s = got.s; look = got.look; pics = got.pics; cols = got.cols; rows = Math.max(...s.shelves.map(q => q.y)) + 1; lv = l; ch = challenge; rank = (ch ? tough : hard)(l); if (tried !== name()) { tried = name(); tries = 0 }
   s.secs = Math.round(s.secs * (1 + .15 * Math.min(3, tries)) / 5) * 5; // a little more time after every lost try
   left = s.secs; frozen = combo = 0; lastSet = -1e9; running = over = revived = false; gone = []; sparks = []; shut = {}; touched = now();
-  const t = now(); things = s.shelves.map((q, a) => q.layers.map((g, d) => g.map((k, i) => k && {k, ...spot(a, i, d), dim: d ? 1 : 0, born: t + (q.x / 3 + q.y) * 45 + i * 25, land: 0, hold: 0})));
+  things = s.shelves.map((q, a) => q.layers.map((g, d) => g.map((k, i) => k && {k, ...spot(a, i, d), dim: d ? 1 : 0, born: Infinity, turn: (q.x / 3 + q.y) * 45 + i * 25, land: 0, hold: 0})));
   ['bg', 'panel', 'btn', 'line', 'muted'].forEach((k, i) => document.documentElement.style.setProperty('--' + k, look[1][i])); const st = STARS[rank]; box.querySelectorAll('u').forEach((u, i) => u.style.left = st[i] * 100 + '%');
   box.style.visibility = s.secs ? '' : 'hidden'; clock(); tip(); layout();
+  // The first frames draw wall and cabinet, the next ones do one of these each. Goods appear in turn, as soon as their picture is ready
+  const kinds = {}; for (const g of things.flat(2)) if (g) (kinds[g.k] ||= []).push(g); const first = k => Math.min(...kinds[k].map(g => g.turn)); let t0 = 0;
+  todo = [t => { t0 = t; lid ||= canopy() }, ...Object.keys(kinds).sort((a, b) => first(a) - first(b)).map(k => t => { good(k); good(k, true); for (const g of kinds[k]) g.born = Math.max(t, t0 + g.turn) })];
 }
 function tip() {
   let text = !ch && HINTS[lv]; if (!text) for (const [k, x] of NEW) if (pics[k === 'lock' ? 'shutter' : 'narrow'] && !seen(k)) { text = x; break }
@@ -137,7 +143,7 @@ function aim(x, y, from) { // the free place that is meant: the nearest one on t
   const a = shelfAt(x, y, .5); if (a < 0) return null; let best = null, far = 1e9; for (let j = 0; j < 3; j++) if (canPut(s, a, j)) { const f = Math.abs(spot(a, j, 0).x - x); if (f < far) { far = f; best = {b: a, j} } } if (best && from && best.b === from.a && Math.abs(spot(from.a, from.i, 0).x - x) < far) return null; return best;
 }
 kit.canvas.addEventListener('pointerdown', e => {
-  if (!s || over || !kit.playing || drag) return; const [x, y] = at(e), p = under(x, y); touched = now();
+  if (!s || over || !kit.playing || drag || todo.length) return; const [x, y] = at(e), p = under(x, y); touched = now();
   if (chosen) {
     const q = chosen, to = aim(x, y); chosen = null; if (!things[q.a][0][q.i]) return wake();
     if (p && p.g === q.g) return wake(); if (to && (!p || p.g.k === q.g.k)) { q.g.fly = now(); q.g.fx = q.g.x; q.g.fy = q.g.y - .15; shift(q.a, q.i, to.b, to.j); return } wake(); if (!p) return;
@@ -169,27 +175,36 @@ function shade(k) { // a soft shadow in the shape of one of the goods, half as l
   const n = k + '_'; if (cut[n]) return cut[n]; const g = good(k), p = document.createElement('canvas'), w = p.width = Math.ceil(g.width * .75), h = p.height = Math.ceil(g.height * .75), q = p.getContext('2d'); q.shadowColor = '#1a080090'; q.shadowBlur = .12 * U * K; q.shadowOffsetX = w * 2; q.drawImage(g, w / 6 - w * 2, h / 6, g.width / 2, g.height / 2); return cut[n] = p;
 }
 function good(k, dim) {
-  const n = k + (dim ? '-' : ''); if (cut[n]) return cut[n]; const i = ABC.indexOf(k), p = document.createElement('canvas'), z = 1.12, w = p.width = Math.max(1, Math.round(SPRITE.w * U * K * z)), h = p.height = Math.max(1, Math.round(SPRITE.h * U * K * z)), q = p.getContext('2d'); q.imageSmoothingQuality = 'high';
-  q.drawImage(pics.goods, i % SHEET.cols * SHEET.w, (i / SHEET.cols | 0) * SHEET.h, SHEET.w, SHEET.h, 0, 0, w, h); if (dim) { q.globalCompositeOperation = 'source-atop'; q.fillStyle = '#1d0d08'; q.globalAlpha = .52; q.fillRect(0, 0, w, h) } return cut[n] = p;
+  const n = k + (dim ? '-' : ''); if (cut[n]) return cut[n]; const p = document.createElement('canvas'), z = 1.12, w = p.width = Math.max(1, Math.round(SPRITE.w * U * K * z)), h = p.height = Math.max(1, Math.round(SPRITE.h * U * K * z)), q = p.getContext('2d'); q.imageSmoothingQuality = 'high';
+  q.drawImage(pics[k], 0, 0, w, h); if (dim) { q.globalCompositeOperation = 'source-atop'; q.fillStyle = '#1d0d08'; q.globalAlpha = .52; q.fillRect(0, 0, w, h) } return cut[n] = p;
 }
-// wall, floor, cabinet: only drawn again when something about it changes
-function room_() {
+// wall, floor, cabinet: only drawn again when something about it changes. At the start of a level in three steps, one per frame
+function room_() { const steps = paintRoom(); still = steps.next().value; if (todo.length) todo.unshift(() => steps.next(), () => steps.next()); else for (const _ of steps); }
+function* paintRoom() {
   const p = document.createElement('canvas'); p.width = Math.round(innerWidth * K); p.height = Math.round(innerHeight * K); const q = p.getContext('2d'), W = cols * PW + BOARD, H = rows * PH + BOARD, [top, low, stripe, floor, skirt] = look[2]; q.imageSmoothingQuality = 'high'; q.scale(K, K);
   const g = q.createLinearGradient(0, 0, 0, innerHeight); g.addColorStop(0, top); g.addColorStop(1, low); q.fillStyle = g; q.fillRect(0, 0, innerWidth, innerHeight); q.fillStyle = stripe; const step = Math.max(26, innerWidth / 13); for (let x = innerWidth / 2 - step * 40.25; x < innerWidth; x += step) q.fillRect(x, 0, step / 2, innerHeight);
   const l = q.createRadialGradient(innerWidth / 2, Y, 0, innerWidth / 2, Y, Math.max(innerWidth, innerHeight) * .7); l.addColorStop(0, '#ffffff66'); l.addColorStop(1, '#ffffff00'); q.fillStyle = l; q.fillRect(0, 0, innerWidth, innerHeight);
   const fy = Y + U * (H - .35), f = q.createLinearGradient(0, fy, 0, innerHeight); f.addColorStop(0, floor); f.addColorStop(1, look[1][1]); q.fillStyle = f; q.fillRect(0, fy, innerWidth, innerHeight); q.fillStyle = skirt; q.fillRect(0, fy - U * .26, innerWidth, U * .26); q.fillStyle = '#00000022'; q.fillRect(0, fy - 1.5, innerWidth, 3);
+  yield p;
   // what stands around, where there is room for it: lamps above, a plant and a crate below
   const a = kit.area(), over = Y - U - 6, under = a.y + a.h - Y - U * H, thing = (n, x, y, w, h, u) => { const i = pics[n]; q.drawImage(i, x - w * u / 2, y - h * u, w * u, h * u) }, wide = Math.min(innerWidth / 2 - 24, 230);
   if (over - a.y > 34) for (const d of [-1, 1]) { const x = innerWidth / 2 + d * wide * .62, u = Math.min(46, U); q.strokeStyle = '#5a4636'; q.lineWidth = 2; q.beginPath(); q.moveTo(x, 0); q.lineTo(x, over - 2 * u); q.stroke(); const g = q.createRadialGradient(x, over, 0, x, over, u * 2.6); g.addColorStop(0, '#fffbe0cc'); g.addColorStop(1, '#fffbe000'); q.fillStyle = g; q.fillRect(x - u * 3, over - u * 3, u * 6, u * 6); thing('lamp', x, over, 1, 3, u) }
   if (under > 44) { const u = Math.min(52, under / 1.75), y = a.y + a.h + 4; q.fillStyle = '#00000026'; for (const [d, r] of [[-1, .42], [1, .75]]) { q.beginPath(); q.ellipse(innerWidth / 2 + d * wide * .74, y - u * .1, r * u, r * u * .2, 0, 0, 7); q.fill() } thing('plant', innerWidth / 2 - wide * .74, y, 2.5, 1.9, u); thing('crate', innerWidth / 2 + wide * .74, y, 1.5, 1.15, u) }
-  q.save(); q.translate(X, Y); q.scale(U, U); q.save(); q.shadowColor = '#3a1c0a88'; q.shadowBlur = .5 * U * K; q.shadowOffsetY = .16 * U * K; q.fillStyle = '#3a1c0a'; q.fillRect(.03, .03, W - .06, H - .04); q.restore();
+  q.save(); q.translate(X, Y); q.scale(U, U); haze(q, W, H, 1.2, .5, .16, '#3a1c0a88', p => { p.fillStyle = '#3a1c0a'; p.fillRect(.03, .03, W - .06, H - .04) });
+  yield p;
   for (const s_ of s.shelves) { const x = s_.x * PW / 3, y = s_.y * PH, n = s_.kind === 'n'; q.drawImage(s_.kind === 'x' ? pics.door : n ? pics.narrow : pics.shelf, x, y, (n ? PW / 3 : PW) + BOARD, PH + BOARD) }
-  q.restore(); return p;
+  q.restore();
 }
-function awning() { // drawn over the goods in every frame, so its shadow is made only once
-  const w = cols * PW + BOARD + .34, h = 1.36, m = .4; if (!lid) { const p = document.createElement('canvas'); p.width = Math.ceil((w + 2 * m) * U * K); p.height = Math.ceil((h + 2 * m) * U * K); const q = p.getContext('2d'); q.imageSmoothingQuality = 'high'; q.scale(U * K, U * K); q.shadowColor = '#00000055'; q.shadowBlur = .22 * U * K; q.shadowOffsetY = .1 * U * K; q.drawImage(pics.awning, m, m, w, h); lid = p }
-  c.drawImage(lid, -.17 - m, -1.06 - m, w + 2 * m, h + 2 * m);
+// The shadow of what paint() draws within 0, 0, w, h, and then the thing itself. m: how far the shadow reaches. It is soft, so a quarter of the size is enough, and a wide blur costs a sixteenth
+function haze(q, w, h, m, blur, down, color, paint) {
+  const k = U * K / 4, p = document.createElement('canvas'); p.width = Math.ceil((w + 2 * m) * k); p.height = Math.ceil((h + 2 * m) * k); const g = p.getContext('2d'), far = p.width + 9; g.shadowColor = color; g.shadowBlur = blur * k; g.shadowOffsetX = far; g.shadowOffsetY = down * k; g.setTransform(k, 0, 0, k, m * k - far, m * k); paint(g);
+  q.drawImage(p, -m, -m, p.width / k, p.height / k); paint(q);
 }
+const lidW = () => cols * PW + BOARD + .34, LID = 1.36, RIM = .4;
+function canopy() { // the awning is drawn over the goods in every frame, so its shadow is made only once
+  const w = lidW(), p = document.createElement('canvas'); p.width = Math.ceil((w + 2 * RIM) * U * K); p.height = Math.ceil((LID + 2 * RIM) * U * K); const q = p.getContext('2d'); q.imageSmoothingQuality = 'high'; q.scale(U * K, U * K); q.translate(RIM, RIM); haze(q, w, LID, RIM, .22, .1, '#00000055', g => g.drawImage(pics.awning, 0, 0, w, LID)); return p;
+}
+function awning() { lid ||= canopy(); c.drawImage(lid, -.17 - RIM, -1.06 - RIM, lidW() + 2 * RIM, LID + 2 * RIM) }
 let asleep = true, frame = now();
 function wake() { if (asleep) { asleep = false; requestAnimationFrame(draw) } }
 const ease = p => p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p), back = p => p >= 1 ? 1 : p <= 0 ? 0 : 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2;
@@ -204,7 +219,8 @@ function burst(x, y, k, n) { if (quiet) n = n / 3 | 0; const col = COLORS[ABC.in
 
 function draw() {
   asleep = true; if (!c) return; const t = now(), dt = Math.min(.05, (t - frame) / 1000); frame = t; let live = false; if (!s) { c.clearRect(0, 0, innerWidth, innerHeight); return }
-  still ||= room_(); c.drawImage(still, 0, 0, innerWidth, innerHeight); c.save(); c.translate(X, Y); c.scale(U, U);
+  if (!still) room_(); else if (todo.length) todo.shift()(t);
+  if (todo.length) live = true; c.drawImage(still, 0, 0, innerWidth, innerHeight); c.save(); c.translate(X, Y); c.scale(U, U);
   const f = 1 - Math.exp(-dt * 17);
   s.shelves.forEach((q, a) => {
     if (q.kind === 'x') return; const n = q.kind === 'n', x0 = q.x * PW / 3 + BOARD, y0 = q.y * PH + BOARD, w = (n ? PW / 3 : PW) - BOARD, h = PH - BOARD, closed = !open(s, q), rise = shut[a] ? (t - shut[a]) / 420 : closed ? 0 : 1, small = n ? .9 : 1;
@@ -225,7 +241,7 @@ function draw() {
     c.restore();
     if (rise >= 1 && things[a].length > 2) { const m = things[a].length - 2, y = (q.y + 1) * PH + BOARD / 2; for (let i = 0; i < m; i++) { c.fillStyle = '#00000040'; c.beginPath(); c.arc(x0 + w / 2 + (i - (m - 1) / 2) * .17, y + .012, .05, 0, 7); c.fill(); c.fillStyle = '#ffffffd9'; c.beginPath(); c.arc(x0 + w / 2 + (i - (m - 1) / 2) * .17, y, .042, 0, 7); c.fill() } } // so many more layers than one can see
   });
-  awning();
+  if (lid || !todo.length) awning();
   // on their way to a place
   s.shelves.forEach((q, a) => things[a].forEach((l, d) => l.forEach((g, i) => {
     if (!g || drag?.g === g || !open(s, q)) return; const p = spot(a, i, d); if (g.fly) { const v = (t - g.fly) / 330; live = true; if (v >= 1) { Object.assign(g, p, {fly: 0, land: t, dim: d ? 1 : 0}); return } const e = ease(v); g.x = g.fx + (p.x - g.fx) * e; g.y = g.fy + (p.y - g.fy) * e - Math.sin(e * Math.PI) * .05 } else if (d > 1 || Math.hypot(p.x - g.x, p.y - g.y) <= .35) return;
@@ -249,4 +265,4 @@ function draw() {
 function guide() { let best = null; for (const k of new Set(front(s).map(p => p[2]))) s.shelves.forEach((q, b) => { if (q.kind !== 'w') return; const g = gather(s, k, b); if (g && (!best || g.way.length < best.length)) best = g.way }); if (!best) return null; const [a, i, b, j] = best[0]; return [spot(a, i, 0), spot(b, j, 0), s.shelves[a].layers[0][i]] }
 document.fonts?.load('700 20px Fredoka').then(wake).catch(() => {});
 // for the tests: the level, and where on the screen a place is
-self.test = {mirror: () => s.shelves.every((q, a) => q.layers.length === things[a].length && q.layers.every((l, d) => l.every((k, i) => (k || null) === (things[a][d][i]?.k || null)))), ready: (l, challenge = false) => !!s && lv === l && ch === challenge && kit.playing, spot: (a, i) => { const p = spot(a, i, 0); return [X + p.x * U, Y + (p.y - .5) * U] }, state: () => s.shelves.map(q => q.layers.map(l => l.map(k => k || '.').join('')).join('/')), left: () => goodsLeft(s), room: () => room(s), clock: n => { left = n; clock() }, info: () => ({U, X, Y, over, frozen, left, stuck: stuck(s)})};
+self.test = {mirror: () => s.shelves.every((q, a) => q.layers.length === things[a].length && q.layers.every((l, d) => l.every((k, i) => (k || null) === (things[a][d][i]?.k || null)))), ready: (l, challenge = false) => !!s && lv === l && ch === challenge && kit.playing && !todo.length, spot: (a, i) => { const p = spot(a, i, 0); return [X + p.x * U, Y + (p.y - .5) * U] }, state: () => s.shelves.map(q => q.layers.map(l => l.map(k => k || '.').join('')).join('/')), left: () => goodsLeft(s), room: () => room(s), clock: n => { left = n; clock() }, info: () => ({U, X, Y, over, frozen, left, stuck: stuck(s)})};
