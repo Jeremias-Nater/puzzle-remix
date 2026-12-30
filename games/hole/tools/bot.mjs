@@ -1,21 +1,35 @@
-// Test players. normal: goes to the most worthwhile thing. fast: the same with perfect steering.
-// casual: slower, looks up less often, and often just takes the next thing that fits.
-// attentive: a person who pays attention but reacts late, steers a little off, is distracted now and then and does not
-// always pick the best thing. Every seed is another try. The win rates of the levels are measured with this one.
+// Test players. attentive: a person. Sees only what is on the screen, needs a moment to notice things, walks along what is not yet explored
+// and eats on the way, reacts late, steers a little off. sharp: the same without mistakes. Every seed is another try.
 import {Sim} from '../js/sim.js';
-import {rng} from '../js/levels.js';
-const STYLE={normal:{v:.8,look:.2,stray:0},fast:{v:1,look:.1,stray:0},casual:{v:.62,look:.5,stray:.4},attentive:{v:.88,look:.35,stray:.25,late:.22,off:.3,pause:.05}};
-export function play(n,{limit=400,timed=false,style='normal',seed=0,time=0,each}={}){
-  const s=new Sim(n),{v,look,stray,late=0,off=0,pause=0}=STYLE[style],r=rng(n+99+seed*7907);if(!timed)s.time=1e9;if(time)s.time=time;const had=s.time;
-  let aim=null,think=0,frenzy=0,rain=0,least=0,turn=0,rest=0,gone=0,last=[0,0];const sizes=[],dt=1/30;
+import {edge,rng} from '../js/levels.js';
+const STYLE={sharp:{v:1,look:.12,notice:.9,late:0,off:0,pause:0},attentive:{v:.88,look:.35,notice:.5,late:.2,off:.3,pause:.05},careless:{v:.7,look:.5,notice:.3,late:.3,off:.4,pause:.1}};
+const {hypot,max,min,cos,sin}=Math;
+export function play(n,{limit=400,timed=false,style='attentive',seed=0,time=0,each}={}){
+  const s=new Sim(n),me=s.me,{v,look,notice,late,off,pause}=STYLE[style],r=rng(n+99+seed*7907);if(!timed)s.time=1e9;if(time)s.time=time;const had=s.time;
+  const {hw,hh}=s.L.arena,G=8,been=new Set(),seen=new Set(),out={sizes:[],finds:[],how:[],eats:[],helped:0,rain:0};
+  const cells=[];for(let i=0;i<G;i++)for(let j=0;j<G;j++){const x=((i+.5)/G*2-1)*hw,z=((j+.5)/G*2-1)*hh;if(edge(s.L.arena,x,z)<0)cells.push({x,z,i:cells.length})}
+  let aim=null,way=null,think=0,least=0,turn=0,rest=0,gone=0,last=[0,0],held=0,shake=0;const dt=1/30;
   while(!s.over&&s.t<limit){
     if(late&&aim?.gone&&!gone)gone=late*(.6+.8*r()); // notices a moment later that the thing is gone, and drifts on until then
     if(gone>0&&(gone-=dt)<=0){gone=0;aim=null}
-    if(!gone&&((think-=dt)<=0||!aim||aim.gone)){aim=s.target();think=late?look*(.6+.8*r()):look;turn=(r()+r()-1)*off;if(pause&&r()<pause)rest=.3+.5*r();
-      if(stray&&r()<stray){let b=1e9;for(const o of s.items){if(o.bomb||o.on||o.drop>0||!s.fits(o))continue;const d=Math.hypot(o.x-s.me.x,o.z-s.me.z)*(1+r());if(d<b){b=d;aim=o}}}}
-    let dx=0,dz=0;if(gone)[dx,dz]=last;else if(rest>0)rest-=dt;else if(aim){dx=aim.x-s.me.x;dz=aim.z-s.me.z;const d=Math.hypot(dx,dz)||1,k=Math.min(1,d/(s.me.R*.5))*v,c=Math.cos(turn),q=Math.sin(turn);[dx,dz]=[(dx*c-dz*q)/d*k,(dx*q+dz*c)/d*k]}
-    last=[dx,dz];each?.(s);s.step(dt,dx,dz);least=Math.max(least,s.t-(s.time-had));for(const e of s.events){if(e.type==='size')sizes.push(+s.t.toFixed(1));if(e.type==='power'&&e.power==='frenzy')frenzy++;if(e.type==='rain')rain++;}s.events.length=0;
+    if(!gone&&((think-=dt)<=0||!aim||aim.gone)){
+      think=look*(.6+.8*r());turn=(r()+r()-1)*off;if(r()<pause)rest=.3+.5*r();
+      const V=s.V,on=o=>Math.abs(o.x-me.x)<4.7*V&&o.z-me.z<8*V&&o.z-me.z>-8.5*V;
+      for(const c of cells)if(on(c))been.add(c.i);
+      let best=null,bs=1e9,open=0;for(const o of s.items){if(o.drop>0||!s.want(o))continue;if(!seen.has(o)&&on(o)&&r()<notice)seen.add(o);if(seen.has(o)&&s.fits(o)&&!o.on){open++;const d=hypot(o.x-me.x,o.z-me.z);if(d<bs){bs=d;best=o}}}
+      if(!best&&s.t-(s.found||0)>12){best=s.seek();if(best)out.helped++} // the arrow
+      if(!best){ // on the way to a place not seen yet, or, when all is seen, to more food
+        if(!way||been.has(way.i)){way=null;let b=1e9;for(const c of cells)if(!been.has(c.i)){const d=hypot(c.x-me.x,c.z-me.z)*(1+.3*r());if(d<b){b=d;way=c}}if(!way)been.clear()}
+        const w=way||me,l=hypot(w.x-me.x,w.z-me.z)||1,full=me.tier>=s.L.n;let b=1e9;
+        if(!full)for(const o of s.items){if(o.on||o.drop>0||!s.fits(o)||s.want(o))continue;const dx=o.x-me.x,dz=o.z-me.z,d=hypot(dx,dz);if(d>7*me.R)continue;const c=way?(dx*(w.x-me.x)+dz*(w.z-me.z))/((d||1)*l):0,q=(d+me.R*.5)*(1.6-c)/((o.r/me.R)**1.2+.05);if(q<b){b=q;best=o}}
+        best??=way;}
+      aim=best;}
+    let dx=0,dz=0;if(gone)[dx,dz]=last;else if(rest>0)rest-=dt;else if(aim){dx=aim.x-me.x;dz=aim.z-me.z;const d=hypot(dx,dz)||1,k=min(1,d/(me.R*.5))*v,c=cos(turn),q=sin(turn);[dx,dz]=[(dx*c-dz*q)/d*k,(dx*q+dz*c)/d*k]}
+    held=aim&&!aim.gone&&aim!==way&&hypot(aim.x-me.x,aim.z-me.z)<me.R*.7?held+dt:0;if(held>1.5){held=0;shake=.8;turn=r()*6.283} // something plugs the hole: moves off and comes back
+    if(shake>0){shake-=dt;dx=cos(turn);dz=sin(turn)}
+    last=[dx,dz];each?.(s,dx,dz);s.step(dt,dx,dz);least=max(least,s.t-(s.time-had));
+    for(const e of s.events){if(e.type==='size')out.sizes.push(+s.t.toFixed(1));if(e.type==='eat'){out.eats.push(s.t);if(e.goal)out.finds.push(+s.t.toFixed(1))}if(e.type==='rain')out.rain++}s.events.length=0;
   }
-  // need: the time limit that would just have been enough, with the seconds won by clocks (only those picked up before the time was over) and lost by bombs
-  return{won:s.over==='won',t:s.t+(timed?0:s.lost||0),need:s.over==='won'?least:1e9,sizes,s,frenzy,rain};
+  // need: the time limit that would just have been enough, with the seconds won by clocks
+  return{won:s.over==='won',t:s.t,need:s.over==='won'?least:1e9,s,...out};
 }
