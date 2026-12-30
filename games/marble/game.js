@@ -20,10 +20,10 @@ const POWERS = [
   {id: 'pull', name: {en: 'Bring matching trays to the front', de: 'Passende Schalen nach vorn holen'}, price: 25, icon: svg('<rect x="3" y="5" width="14" height="9" rx="3" fill="#ffd21c"/><rect x="21" y="24" width="14" height="9" rx="3" fill="#2fae3e"/><path d="M23 9h7v9M27 15l3 3 3-3M15 29H8v-9M5 23l3-3 3 3"/>')},
   {id: 'sweep', name: {en: 'Clear the belt', de: 'Band leeren'}, price: 50, icon: svg('<rect x="3" y="21" width="32" height="13" rx="6.5"/><circle cx="12" cy="9" r="4.500" fill="#ee2b3b"/><circle cx="26" cy="9" r="4.500" fill="#2a5cf0"/>')},
 ];
-let s = null, level = 0, tough = false, tip = null, taps = 0, used = false, most = 0, picking = null, helpful = new Set(), waiting = null, ending = 0, paused = false, open = new Set(), frame = 0, last = 0, slow = 0, built = '', run = 0, note = 0, noteAt = 0, clinkAt = 0;
+let s = null, level = 0, tough = false, tip = null, taps = 0, used = false, most = 0, picking = null, helpful = new Set(), waiting = null, ending = 0, paused = false, open = new Set(), frame = 0, last = 0, built = '', run = 0, note = 0, noteAt = 0, clinkAt = 0;
 const kit = play({
   id: 'marble', name: {en: 'Marble Run', de: 'Murmelbahn'}, levels: LEVELS.length, hard: level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1, challenge: CHALLENGE.length,
-  start(l, challenge) { level = l; tough = !!challenge; tip = (tough ? LATER : TIPS)[l]; run++; s = parse((tough ? CHALLENGE : LEVELS)[l]); taps = 0; used = false; most = ending = 0; if (tip) kit.hint(tip); layout(); show.reset(s); look(); wake() },
+  start(l, challenge) { level = l; tough = !!challenge; tip = (tough ? LATER : TIPS)[l]; run++; s = parse((tough ? CHALLENGE : LEVELS)[l]); taps = 0; used = false; most = ending = 0; if (tip) kit.hint(tip); layout(); show.reset(s); look(); wake(); return prepared ? undefined : view.ready },
   resize() { if (s) { layout(); wake() } },
   pause(on) { paused = on; if (!on) wake() },
   powers: POWERS, power, cancel() { if (waiting) { const w = waiting; waiting = null; w(false) } if (picking) { const p = picking; picking = null; kit.hint(''); layout(); p(false) } },
@@ -63,10 +63,19 @@ function finish() {
   else if (ending === 2 && show.stuck()) { ending = 4; show.halt(true); tone(300, 90, 0, .5, .12, 'sawtooth'); const own = run; setTimeout(() => { if (own === run) kit.lose({en: 'The belt is full', de: 'Das Band ist voll'}, {en: 'No marble on it fits a front tray.', de: 'Keine Murmel darauf passt in eine vordere Schale.'}) }, 700) }
 }
 
-function wake() { if (!frame) { last = now(); frame = requestAnimationFrame(tick) } }
+// Slow devices get fewer pixels, and only the very slow ones lose the shadows. Quick ones get every pixel while nothing rolls.
+let frames = [], total = 0, before = 0, fixed = false, tried = false, quick = 0;
+function pace(real) {
+  frames.push(real); total += real; if (frames.length < 45 && (total < 1.2 || frames.length < 6)) return; const t = frames.sort((a, b) => a - b)[frames.length * .65 | 0], was = before; frames = []; total = before = 0;
+  if (was && t > was * .92) { fixed = true; if (view.pixels(-1)) layout(); if (t < .042) return } // fewer pixels didn't help: something else sets the pace, such as a phone that saves power
+  if (t < .0185) { if (!tried && ++quick > 4 && show.idle()) { tried = true; if (view.pixels(-1)) layout() } return } quick = 0; if (t < .024) return;
+  if (!fixed && view.pixels(1)) { tried = true; before = t; layout() } else if (t > .042 && view.simple()) { while (view.pixels(1)); fixed = true; layout() }
+}
+let prepared = false; view.ready.then(() => { prepared = true; built = ''; if (s) layout(); wake() });
+function wake() { if (prepared && !frame) { last = now(); frame = requestAnimationFrame(tick) } }
 function tick() { // the belt never stops, so every frame is drawn, except while the player is somewhere else
   frame = 0; if (!s || paused) return; const t = now(), real = (t - last) / 1000, dt = Math.min(.05, real); last = t;
-  if (real > .042 && real < 1) { if ((slow += real > .12 ? 5 : 1) > 40 && view.simple()) layout() } else if (slow) slow -= .5;
+  if (real < 1) pace(real);
   show.advance(dt * self.test.speed * (waiting ? 3 : 1)); show.draw(open, picking && helpful, s.n); view.sparks(dt); view.end(); view.render(); finish(); if (waiting && show.idle()) { const w = waiting; waiting = null; w(true) } frame = requestAnimationFrame(tick);
 }
 
