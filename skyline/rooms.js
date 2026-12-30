@@ -84,16 +84,26 @@ export const G={
 export const CAST=/^(frame|bead|head|awnC|awnW|fig\w+)$/;
 export const SIGNS=SIGN.length,AWN=['#f0506e','#3fa7e0','#ffb52e','#46b98a','#9a6fe0','#ff7f4d','#e868a8'];
 export const CAP={belt:RING*5,board:PER,pic:PER,awnC:60,awnW:60,deck:RING,pot:RING,...Object.fromEntries(SIGN.map((_,i)=>['sign'+i,20])),frame:PER+1,postL:PER+1,postR:3,wall:PER+1,bead:60,head:PER,eyes:PER};
-// roofs stand on y=0, about 4 high
-const coil=[];for(let i=0;i<70;i++){const u=i/69,a=u*Math.PI*5.2,r=1.35*(1-u*.72);coil.push(paint(at(sph(.42-.1*u,12,9),Math.sin(a)*r,.4+u*2.3,Math.cos(a)*r),i%8<4?'#8fdc4e':'#ffd23f'))}
-{const h=mergeGeometries([paint(sph(.27,18,14),'#8fdc4e'),...eyes(0,.09,.2,1.1,.12)]);coil.push(at(h,0,3.05,.35,0,0,0,2.2))}
-export const ROOF=[mergeGeometries(coil),
- mergeGeometries([paint(at(cyl(.16,.3,1.3,14),0,.65,0),'#8a63e6'),paint(at(tor(1.65,.3,14,44),0,1.8,0,Math.PI/2-.32),'#ffcf3f'),paint(at(new THREE.CylinderGeometry(1.6,1.2,.3,36),0,1.78,0,-.32),'#12082a'),paint(at(tor(1.05,.09,8,36),0,1.92,.05,Math.PI/2-.32),'#7a4be0'),at(G.berry.clone(),.1,1.95,0,0,0,.3,2.6)]),
+// roofs stand on y=0, about 4 high. They are the figures of the rooms, seven times as large: so they are built a second time from FINE, with more
+// corners, and only when a tower needs one. ROOFS: how each kind makes its own
+const swap={SphereGeometry:(r=1,a=32,b=16,...x)=>[r,more(a),more(b),...x],CylinderGeometry:(a=1,b=1,h=1,n=32,...x)=>[a,b,h,more(n),...x],ConeGeometry:(r=1,h=1,n=32,...x)=>[r,h,n<6?n:more(n),...x],TorusGeometry:(r=1,t=.4,a=12,b=48,...x)=>[r,t,more(a,22),more(b,72),...x],CircleGeometry:(r=1,n=32,...x)=>[r,n<4?n:more(n),...x],CapsuleGeometry:(r=1,l=1,c=4,n=8)=>[r,l,10,more(n)],LatheGeometry:(p,n=12,...x)=>[p,more(n,72),...x],ExtrudeGeometry:(p,o={})=>[p,{...o,curveSegments:Math.max(o.curveSegments||12,24),bevelSegments:o.bevelEnabled===false?0:Math.max(o.bevelSegments||3,6)}]};
+const more=(n,max=44)=>n<=6?n:Math.max(n,Math.min(max,Math.round(n*2.6))),FT={...THREE};for(const k in swap)if(THREE[k])FT[k]=class extends THREE[k]{constructor(...a){super(...swap[k](...a))}};
+export const FINE={THREE:FT,mergeGeometries,paint,at,sph:(r,a=14,b=10)=>new FT.SphereGeometry(r,a,b),cyl:(a,b,h,n=16)=>new FT.CylinderGeometry(a,b,h,n),tor:(r,t,a=8,b=26,arc=Math.PI*2)=>new FT.TorusGeometry(r,t,a,b,arc),rbox:(x,y,z,r)=>new RoundedBoxGeometry(x,y,z,6,r)};
+const merge=mergeGeometries,ROOFS=[
+ // the snake, coiled up: one smooth body
+ ({sph,at,paint})=>{const n=260,m=22,P=[],K=[],I=[],A=new THREE.Color('#8fdc4e'),B=new THREE.Color('#ffd23f'),pt=u=>{const a=u*Math.PI*5.2,r=1.35*(1-u*.72);return new THREE.Vector3(Math.sin(a)*r,.4+u*2.3,Math.cos(a)*r)},up=new THREE.Vector3(0,1,0);
+  for(let i=0;i<=n;i++){const u=i/n,c=pt(u),d=pt(u+.002).sub(pt(u-.002)).normalize(),x=new THREE.Vector3().crossVectors(up,d).normalize(),y=new THREE.Vector3().crossVectors(d,x),t=(.42-.1*u)*Math.sqrt(Math.min(1,1-(1-Math.min(1,u*14+.004))**2)),k=(Math.cos(u*Math.PI*17.5)+.12)*9,q=A.clone().lerp(B,Math.min(1,Math.max(0,.5-k/2)));for(let j=0;j<=m;j++){const v=j/m*Math.PI*2;P.push(...c.clone().addScaledVector(x,Math.cos(v)*t).addScaledVector(y,Math.sin(v)*t));K.push(q.r,q.g,q.b)}}
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const o=i*(m+1)+j;I.push(o,o+1,o+m+1,o+1,o+m+2,o+m+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(K),3));g.setIndex(I);g.computeVertexNormals();
+  // the seam: both of its rows get the same normal
+  const N=g.attributes.normal;for(let i=0;i<=n;i++){const a=i*(m+1),b=a+m,v=new THREE.Vector3(N.getX(a)+N.getX(b),N.getY(a)+N.getY(b),N.getZ(a)+N.getZ(b)).normalize();N.setXYZ(a,v.x,v.y,v.z);N.setXYZ(b,v.x,v.y,v.z)}
+  const e=[-1,1].flatMap(q=>[paint(at(sph(.0935,10,8),q*.12,.09,.2),'#fff'),paint(at(sph(.055,8,6),q*.12+.013,.09,.257),'#1d1430'),paint(at(sph(.018,6,7),q*.12+.03,.115,.303),'#fff')]);return merge([g.toNonIndexed(),at(merge([paint(sph(.27,18,14),'#8fdc4e'),...e]),0,3.05,.35,0,0,0,2.2)])},
+ ({sph,cyl,tor,at,paint})=>merge([paint(at(cyl(.16,.3,1.3,14),0,.65,0),'#8a63e6'),paint(at(tor(1.65,.3,14,44),0,1.8,0,Math.PI/2-.32),'#ffcf3f'),paint(at(cyl(1.6,1.2,.3,36),0,1.78,0,-.32),'#12082a'),paint(at(tor(1.05,.09,8,36),0,1.92,.05,Math.PI/2-.32),'#7a4be0'),
+  at(merge([paint(at(cyl(.2,.03,.34,14),0,.17,0),'#f0394f'),paint(at(sph(.2,14,8),0,.33,0,0,0,0,[1,.5,1]),'#f0394f'),paint(at(new THREE.ConeGeometry(.17,.13,5),0,.45,0),'#3fa355')]),.1,1.95,0,0,0,.3,2.6)]),
  // the glasses of Fluid Sort: a sorted one with cork and face between two others
- mergeGeometries([[-1.15,[['#23a455',.5,.75],['#9a55f5',1.25,.75],['#ff8a1f',2,.6]],.12],[1.15,[['#ffdf3d',.5,.95],['#3fa9ff',1.45,.95]],-.12],[0,[['#ff7fbf',.5,2.3]],0]].flatMap(([x,l,z])=>[...l.map(([c,y,h],i)=>at(mergeGeometries([paint(at(cyl(.5,.5,h,20),0,y+h/2,0),c),...(i?[]:[paint(at(sph(.5,20,10),0,.5,0),c)])]),x,0,x?-.35:0,0,0,z)),at(mergeGeometries([paint(at(cyl(.54,.54,.5,20),0,2.95,0),'#cbb9e6'),paint(at(tor(.54,.1,8,26),0,3.25,0,Math.PI/2),'#f3ecff')]),x,0,x?-.35:0,0,0,z)]).concat([paint(at(cyl(.42,.36,.6,18),0,3.45,0),'#d9a066'),...[-1,1].map(q=>paint(at(new THREE.TorusGeometry(.11,.035,6,12,Math.PI),q*.2,2.1,.47,0,q*.4,0),'#2b1638')),paint(at(new THREE.CircleGeometry(.14,14,Math.PI,Math.PI),0,1.95,.515),'#2b1638'),paint(at(cyl(1.75,1.75,.12,30),0,.06,0),'#8f6fd0')])),
- (()=>{const c=BUILT.toy({THREE,mergeGeometries,paint,at,sph,cyl,rbox});return at(mergeGeometries([paint(c.skin,'#f0384f'),c.figure]),0,0,0,0,.4,0,7.5)})(),
- mergeGeometries([paint(at(cyl(.62,.5,2.4,20),0,1.2,0),'#c5cedd'),...[.35,.85,1.35,1.85].map(y=>paint(at(tor(.62,.1,8,26),0,y,0,Math.PI/2+.12),'#eef2f8')),paint(at(cyl(1.5,.7,.6,30),0,2.65,0),'#f4f6fb'),paint(at(new THREE.BoxGeometry(2,.12,.4),0,2.95,0),'#6b7488'),paint(at(new THREE.BoxGeometry(.4,.12,2),0,2.951,0),'#6b7488')])];
-ROOF.forEach(g=>g.computeBoundingSphere());
+ ({THREE,sph,cyl,tor,at,paint})=>merge([[-1.15,[['#23a455',.5,.75],['#9a55f5',1.25,.75],['#ff8a1f',2,.6]],.12],[1.15,[['#ffdf3d',.5,.95],['#3fa9ff',1.45,.95]],-.12],[0,[['#ff7fbf',.5,2.3]],0]].flatMap(([x,l,z])=>[...l.map(([c,y,h],i)=>at(merge([paint(at(cyl(.5,.5,h,20),0,y+h/2,0),c),...(i?[]:[paint(at(sph(.5,20,10),0,.5,0),c)])]),x,0,x?-.35:0,0,0,z)),at(merge([paint(at(cyl(.54,.54,.5,20),0,2.95,0),'#cbb9e6'),paint(at(tor(.54,.1,8,26),0,3.25,0,Math.PI/2),'#f3ecff')]),x,0,x?-.35:0,0,0,z)]).concat([paint(at(cyl(.42,.36,.6,18),0,3.45,0),'#d9a066'),...[-1,1].map(q=>paint(at(new THREE.TorusGeometry(.11,.035,7,12,Math.PI),q*.2,2.1,.47,0,q*.4,0),'#2b1638')),paint(at(new THREE.CircleGeometry(.14,14,Math.PI,Math.PI),0,1.95,.515),'#2b1638'),paint(at(cyl(1.75,1.75,.12,30),0,.06,0),'#8f6fd0')])),
+ T=>{const c=BUILT.toy(T);return T.at(merge([T.paint(c.skin,'#f0384f'),c.figure]),0,0,0,0,.4,0,7.5)},
+ ({THREE,cyl,tor,at,paint})=>merge([paint(at(cyl(.62,.5,2.4,20),0,1.2,0),'#c5cedd'),...[.35,.85,1.35,1.85].map(y=>paint(at(tor(.62,.1,8,26),0,y,0,Math.PI/2+.12),'#eef2f8')),paint(at(cyl(1.5,.7,.6,30),0,2.65,0),'#f4f6fb'),paint(at(new THREE.BoxGeometry(2,.12,.4),0,2.95,0),'#6b7488'),paint(at(new THREE.BoxGeometry(.4,.12,2),0,2.951,0),'#6b7488')])],roofs=[];
+export const roofOf=a=>roofs[a]??=(()=>{const g=ROOFS[a](FINE);g.computeBoundingSphere();return g})();
 export const CONFETTI=['#ff6b6b','#ffd23f','#5cc4ff','#8be04e','#ff9ad5','#ffffff'];
 
 /* ---- which room belongs to which game ---- */
@@ -106,13 +116,13 @@ export const SECOND={}; // kinds whose second room of a win looks different
 export const ROOM=[],PICS={}; // the colours of the back walls; kinds with a picture for every level: how to load them
 const ROOMS=[]; // what each kind's figures are called and how they are used
 // What a room is made of, see AGENTS.md: {wall, decor, roof, pictures, figure, skin, alive, whole, row, last, solo, first, colours, perRun}.
-// Only figure is needed. It returns the room's number
-export const addRoom=x=>{const a=ROOM.length,K={row:[],colours:x.colours,perRun:x.perRun,any:x.any},own={figure:x.figure,skin:x.skin,whole:x.whole};ROOM.push(x.wall||'#b9a7d6');if(x.pictures)PICS[a]=x.pictures;ALIVE[a]=x.alive&&[x.alive].flat();
+// Only figure is needed. again: makes the same once more, with finer shapes for the roof. It returns the room's number
+export const addRoom=(x,again)=>{const a=ROOM.length,K={row:[],colours:x.colours,perRun:x.perRun,any:x.any},own={figure:x.figure,skin:x.skin,whole:x.whole};ROOM.push(x.wall||'#b9a7d6');if(x.pictures)PICS[a]=x.pictures;ALIVE[a]=x.alive&&[x.alive].flat();
  G['dec'+a]=x.decor||sec(1.45,R-.02,FULL,.03,.125,'#f3ecff',0);CAP['dec'+a]=PER+1;
  const add=(name,p)=>{if(!p)return;const f={whole:p.whole};if(p.figure){f.fixed='fig'+a+name;G[f.fixed]=p.figure;CAP[f.fixed]=PER}if(p.skin){f.skin='fig'+a+name+'_skin';G[f.skin]=p.skin;CAP[f.skin]=PER}return f};
  K.solo=add('solo',x.solo||own);K.row=(x.row||[]).map((p,i)=>add('row'+i,p));K.first=add('first',x.first);K.last=add('last',x.last);
  if(x.second){const p=x.second,f='fig'+a+'second';K.second=[f];G[f]=p.figure;CAP[f]=PER;p.tints.forEach((g,i)=>{G[f+i]=g;CAP[f+i]=PER;K.second.push(f+i)});G['dec'+a+'second']=p.decor||G['dec'+a];CAP['dec'+a+'second']=PER;SECOND[a]=true}ROOMS.push(K);
- ROOF[a]??=x.roof||at(x.figure.clone(),0,0,0,0,0,0,5);ROOF[a].computeBoundingSphere();return a};
+ ROOFS[a]??=()=>{const y=again?.()||x;return y.roof||at(y.figure.clone(),0,0,0,0,0,0,5)};return a};
 // the figure of room q in a run from l to e
 const pick=(K,l,e,q,k)=>K.row.length&&(e>l||K.any)?q===e&&K.last||q===l&&K.first||(q===e&&!K.any?K.solo:K.row[k%K.row.length]):K.solo;
 // for games without a room: an arcade machine in the colour of the game
@@ -120,7 +130,7 @@ export const arcade=color=>{const m=(w,h,d,x,y,z,c,b=.03,rx=0)=>paint(at(rbox(w,
  figure:mergeGeometries([m(.4,.58,.26,0,.29,0,color),m(.44,.1,.3,0,.56,.01,'#ffd23f'),m(.3,.2,.03,0,.41,.13,'#1b1238',.01,-.12),m(.09,.09,.03,0,.41,.15,'#7ef0c0',.01,-.12),m(.4,.05,.14,0,.25,.17,'#fff',.02,.2),paint(at(sph(.03,8,6),-.1,.31,.18),'#ff4d6d'),paint(at(sph(.022,8,6),.06,.285,.19),'#5cc4ff'),paint(at(sph(.022,8,6),.13,.285,.19),'#ffd23f')])}};
 // what a game's own room.js gets to build with
 export const TOOLS={THREE,mergeGeometries,paint,at,sph,cyl,tor,rbox,dome,stick,sec,loft,hang,along,rnd,R,FLOOR,FULL,STEP,RISE};
-for(const id of KINDS)addRoom(BUILT[id](TOOLS));
+Object.assign(FINE,{...TOOLS,...FINE});for(const id of KINDS)addRoom(BUILT[id](TOOLS));
 
 // a game's figure is made as large as fits between floor, ceiling and walls, and stands near the front edge: its size and its distance from the middle
 const boxes={},fit=(f,w)=>{const b=boxes[f]??=(G[f].computeBoundingBox(),G[f].boundingBox),s=Math.min(1.1,.54/b.max.y,.4*w/Math.max(b.max.x,-b.min.x),.4*w/(b.max.z-b.min.z));return[s,(R-.04)*w-b.max.z*s]};
