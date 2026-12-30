@@ -1,6 +1,8 @@
 // What stands on a finished tower, one machine for every game: it does what one does in the game, with the shapes and colours of the game. How a
 // machine is written and what it gets (X): see tops.js
 import * as THREE from './three.js';
+import {toy} from './kinds.js';
+import {TOOLS} from './rooms.js';
 import {merge, paint, at, sph, cyl, tor, rbox, TAU, GOLD, RAIN, PLINK, lathe, clamp, mix, hue, gloss, mesh, glass, spring, band, once, enamel, metal, jelly, many, flywheel, sweep, disc} from './tops.js';
 const {sin, cos, PI, abs, sqrt, min, max, floor, exp, sign, hypot} = Math, W = '#ffffff', INK = '#1b1e3c', wrap = x => ((x % 1) + 1) % 1, soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x) }, rnd = n => wrap(sin(n * 127.1 + 11.7) * 43758.5453);
 const shiny = () => once('shiny', () => gloss({shine: .9, roughness: .35})), track = () => once('track', () => gloss({side: 2, shine: .35}));
@@ -52,7 +54,7 @@ const run = X => {
 const ROAD = u => [u * 2.75 * TAU + .6, 1.24, mix(2.72, .32, clamp(u, 0, 1))], DRIVE = p => { const a = p < .04 ? 0 : p > .96 ? 1 : (p - .04) / .92, [A, r, y] = ROAD(a), k = p < .04 ? soft(p / .04) : p > .96 ? soft((1 - p) / .04) : 1; return [A, mix(.32, r, k), y, k] };
 const LANE = u => ROAD(mix(-.028, 1.028, u));
 const parking = X => {
-  const group = new THREE.Group(), D = disc(1.68, .24), P = X.room(), N = 23, S = 1.24, J = jelly(X.fig(1.15, 1.45), 1.3), paintOf = P.colours, skins = many(P.toy.skin, N, shiny(), paintOf), rest = many(P.toy.figure, N, shiny()), H = hops(N), fly = flywheel(.014, .02, .12, .7), sway = spring(70, 5);
+  const group = new THREE.Group(), D = disc(1.68, .24), car = once('toy', () => toy(TOOLS)), N = 23, S = 1.24, J = jelly(X.fig(1.15, 1.45), 1.3), paintOf = X.room().colours, skins = many(car.skin, N, shiny(), paintOf), rest = many(car.figure, N, shiny()), H = hops(N), fly = flywheel(.014, .02, .12, .7), sway = spring(70, 5);
   const [a0, , y0] = ROAD(0), [a1, , y1] = ROAD(1), door = (a, y) => [paint(at(rbox(.72, .7, .1, .04), 0, y + .33, .73).rotateY(a), GOLD), paint(at(rbox(.58, .6, .1, .04), 0, y + .3, .755).rotateY(a), '#232848')];
   const house = mesh(once('carpark', () => merge([paint(lathe([[.74, .2], [.74, 3.32], [.8, 3.36], [1.02, 3.38], [1.05, 3.42], [1.05, 3.48], [1.02, 3.52], [0, 3.52]]), '#f3f0fa'), ...door(a0, y0), ...door(a1, y1), ...Array.from({length: 26}, (_, i) => { const [a, , y] = ROAD((i + .5) / 26); return paint(at(cyl(.028, .028, .06, 8), 0, y + .66, .745, PI / 2).rotateY(a), '#ffe9a0') })])), enamel());
   const road = mesh(once('road', () => merge([sweep(LANE, [[-.5, -.05], [.36, -.05], [.36, .05], [-.5, .05]], 220, '#59618f'), ...Array.from({length: 60}, (_, i) => sweep(u => { const [a, r, y] = ROAD((i + .2 + u * .5) / 60); return [a, r, y] }, [[-.02, .05], [.02, .05], [.02, .058], [-.02, .058]], 3, W))])), track());
