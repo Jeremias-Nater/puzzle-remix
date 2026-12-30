@@ -1,0 +1,1 @@
+{"id": "piggy", "name": {"en": "Piggy Pixels", "de": "Piggy Pixels"}, "color": "#7a70c4", "cover": "cover.svg", "room": "room.js", "offline": ["levels.txt", "challenge.txt"]}
