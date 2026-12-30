@@ -11,8 +11,11 @@
 //   wish:<id> [shown, sent, closed]  a window for wishes and feedback, see wishes.js; 0 is the one in the settings. What was written goes by itself, see mailer
 //   in:<code>-<id> [1, 1, 1]  this phone is new here through a shared link: opened, won a level, won ten. The code is the random one in the link
 //   lag:<kind>[-<rooms>][@<version>] [...]  how smoothly it moved on this kind of phone, the numbers are L in lag.js; game '' is the tower, with its size
+//   got:<levels> [1, late]  this phone has won so many levels (STEPS), once each, counted for the day it played first. late: it is from before this was counted, so others of that day may be missing
+//   tower:<rooms> [1]     a phone that played today has a tower of this many rooms or more (SIZES). When it grows on the same day it is taken back and counted for the new size
 //   phone                 this game was played on this phone today   use:<what> [times, coins]  power-ups, skip, rest, stay, revive, swap, less
 export const F = ['begun', 'tries', 'first', 'won', 'lost', 'again', 'skipped', 'left', 'seconds', 'coins']; // first: won without failing. left: not gone on with after going to the menu or closing the game
+export const STEPS = [1, 5, 10, 25, 50, 100, 250, 500, 1000], SIZES = [0, 10, 25, 50, 100, 250, 500, 1000];
 const MOST = 300, WAITING = 3000, LONGEST = 36e5; // rows per report; rows kept without a network; the longest wait after an error
 // env: {get, set, post, now, day, random}   get, set: the saved text   post(text) -> {next (seconds), keep}, throws without an answer
 export function reporter(env, playedBefore) {
@@ -23,7 +26,7 @@ export function reporter(env, playedBefore) {
   const count = (name, n = 1, day = today(), r = run) => { const i = F.indexOf(name); add(day, r.game, r.key, ...Array(i).fill(0), n) };
   const clock = on => { if (at && run) count('seconds', Math.min(1800, Math.round((env.now() - at) / 1000))); at = on ? env.now() : 0 };
   function here(game) { // the first thing on a day
-    const d = today(); if (s.day !== d) { add(d, '', s.first === null ? playedBefore ? 'old' : 'new' : s.first < 0 ? 'old' : 'back:' + Math.max(0, d - s.first), 1); s.first ??= playedBefore ? -1 : d; s.day = d; s.games = [] }
+    const d = today(); if (s.day !== d) { add(d, '', s.first === null ? playedBefore ? 'old' : 'new' : s.first < 0 ? 'old' : 'back:' + Math.max(0, d - s.first), 1); if (s.first === null) { s.first = playedBefore ? -1 : d; s.steps = 0 } s.day = d; s.games = [] }
     if (game && !s.games.includes(game)) { s.games.push(game); add(d, game, 'phone', 1) }
   }
   const cur = () => run && s.cur[run.game + run.key[0]], stay = c => { if (c.left != null) { count('left', -1, c.left); c.left = null } };
@@ -46,6 +49,11 @@ export function reporter(env, playedBefore) {
     wish(id, what) { here(); add(today(), '', 'wish:' + id, ...Array(what).fill(0), 1); store() },
     came(from, what) { here(); add(today(), '', 'in:' + from, ...Array(what).fill(0), 1); store() },
     lag(game, key, sums, version) { here(); add(today(), game, 'lag:' + key + (version ? '@' + version : ''), ...sums); store() }, // it stays with the version it was measured in, however late it is sent
+    progress(won, rooms) { // after a try has begun and after a win
+      if (s.first === null || s.day !== today()) return; const size = SIZES.findLast(x => rooms >= x), was = s.size?.[0] === s.day ? s.size[1] : null;
+      if (s.first >= 0) { if (s.steps == null) { s.steps = 0; s.late = 1 } for (const n of STEPS) if (n > s.steps && won >= n) { add(s.first, '', 'got:' + n, 1, s.late || 0); s.steps = n } } // -1: already played before there were statistics, nobody knows since when
+      if (size !== was) { if (was !== null) add(s.day, '', 'tower:' + was, -1); add(s.day, '', 'tower:' + size, 1); s.size = [s.day, size] } store();
+    },
     // closing: the app goes to the background, maybe for good. Then a fifth of the wait is enough
     async send(closing) {
       const t = env.now(); if (busy) return; if (s.next - t > 2 * 864e5) s.next = 0; // the phone's clock was changed
@@ -80,7 +88,7 @@ export function pageReporter(playedBefore, load, save) {
   for (const k of Object.keys(real)) api[k] = (...a) => { if (on) try { return real[k](...a) } catch (e) {} };
   return api;
 }
-const stub = Object.fromEntries(['begin', 'fail', 'won', 'skipped', 'leave', 'back', 'resume', 'spent', 'earned', 'ask', 'wish', 'came', 'lag', 'send', 'online', 'off'].map(k => [k, () => {}]));
+const stub = Object.fromEntries(['begin', 'fail', 'won', 'skipped', 'leave', 'back', 'resume', 'spent', 'earned', 'ask', 'wish', 'came', 'lag', 'progress', 'send', 'online', 'off'].map(k => [k, () => {}]));
 
 // What players write to us (wishes.js): each message goes by itself to the same address, {i, m: {w: window, text, de, n: levels won}}.
 // Nothing connects it with the statistics or with another message. It waits on the phone until the server says that it has it.
