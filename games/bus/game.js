@@ -21,7 +21,7 @@ const POWERS = [
 ];
 
 let s = null, own = 0, level = 0, hardSet = false, taps = 0, tight = false, used = false, placed = false, picking = null, ending = false, paused = false;
-let men = [], buses = [], freeAt = [], shiftEnd = 0, until = 0, frame = 0, last = 0, skip = 0, slow = 0, shake = {}, hops = {}, open = new Set(), events = [], built = '';
+let men = [], buses = [], freeAt = [], shiftEnd = 0, until = 0, frame = 0, last = 0, skip = 0, ran = false, shake = {}, hops = {}, open = new Set(), events = [], built = '';
 const sec = () => now() / 1000;
 
 const left = el('div', {id: 'left'}, '<svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="6" r="4.300"/><path d="M4 22v-4a8 7 0 0 1 16 0v4z"/></svg><b></b>');
@@ -33,7 +33,7 @@ const kit = play({
   powers: POWERS, power, cancel() { if (picking) { const p = picking; picking = null; kit.hint(''); p(false); layout(); wake(.1) } },
   revive: {name: {en: MORE + ' more places', de: MORE + ' Plätze mehr'}, price: 40, go() { ending = false; used = true; s.slots.push(...Array(MORE).fill(-1)); wake(.1) }},
 });
-kit.slot.append(left); const view = createScene(kit.canvas);
+kit.slot.append(left); const view = createScene(kit.canvas); setTimeout(() => { if (!own) view.warm(() => !own) }, 60);
 
 function power(id) {
   if (ending) return false;
@@ -124,8 +124,8 @@ function wake(d) { until = Math.max(until, sec() + d); if (!frame) { last = sec(
 function tick() {
   frame = 0; if (!s) return; const t = sec(), dt = Math.min(.05, t - last), due = events.filter(e => e.t <= t); if (due.length) { events = events.filter(e => e.t > t); for (const e of due) if (e.own === own) e.f() }
   const busy = t < until || events.length > 0; if (paused && !busy) return;
-  if (busy && t - last > .042 && t - last < 1) { if ((slow += t - last > .12 ? 5 : 1) > 30 && view.simple()) layout() } else if (busy && slow) slow -= .5;
-  if (busy || skip++ % 3 === 0) { draw(t, dt, busy); last = t } if (busy || !calm && !view.light) frame = requestAnimationFrame(tick);
+  if (busy) { if (ran) view.pace((t - last) * 1000); view.move(true) } ran = busy; const sharp = !busy && t - until > .7 && view.move(false);
+  if (busy || sharp || skip++ % 3 === 0) { draw(t, dt, busy); last = t } if (t - until < 1 || events.length || !calm && !view.light) frame = requestAnimationFrame(tick);
 }
 // where passenger i is and what they do
 function pose(i, t) {

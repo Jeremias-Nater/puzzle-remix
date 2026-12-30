@@ -10,9 +10,9 @@ const sph = (r, a = 18, b = 14) => new T.SphereGeometry(r, a, b), cyl = (a, b, h
 const shade = (c, f) => { const k = new T.Color(c); return f < 0 ? k.multiplyScalar(1 + f) : k.lerp(new T.Color('#fff'), f) };
 const bar = (x0, y0, z0, x1, y1, z1, r, c) => { const a = new T.Vector3(x0, y0, z0), b = new T.Vector3(x1, y1, z1), d = b.clone().sub(a), g = cyl(r, r, d.length(), 8); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize())); return paint(g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), c) };
 const poly = l => { const s = new T.Shape(); l.forEach((p, i) => i ? s.lineTo(...p) : s.moveTo(...p)); s.closePath(); return s };
-export function slab(w, d, r, h, bev = .05) { // a plate with round corners, its top at y = 0
+export function slab(w, d, r, h, bev = .05, fine = true) { // a plate with round corners, its top at y = 0
   const s = new T.Shape(), a = w / 2 - bev, b = d / 2 - bev; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -Math.PI / 2, 0); s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, Math.PI / 2); s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI); s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, Math.PI * 1.5);
-  return new T.ExtrudeGeometry(s, {depth: h - bev, bevelSize: bev, bevelThickness: bev, bevelSegments: 3, curveSegments: 8}).rotateX(-Math.PI / 2).translate(0, -h, 0);
+  return new T.ExtrudeGeometry(s, {depth: h - bev, bevelSize: bev, bevelThickness: bev, bevelSegments: fine ? 3 : 2, curveSegments: fine ? 8 : 5}).rotateX(-Math.PI / 2).translate(0, -h, 0);
 }
 
 /* ---------- people ---------- */
@@ -61,7 +61,9 @@ export function bus(color) {
 export const AXLE = mergeGeometries([-.56, .56].flatMap(z => [paint(at(cyl(.235, .235, .2, 22), 0, 0, z, Math.PI / 2), '#232a3b'), paint(at(cyl(.135, .135, .22, 14), 0, 0, z, Math.PI / 2), '#d9e2ee'), ...[0, 1, 2, 3, 4].map(i => paint(at(cyl(.025, .025, .235, 6), Math.sin(i * 1.257) * .085, Math.cos(i * 1.257) * .085, z, Math.PI / 2), '#8494ad'))]));
 
 /* ---------- square and town ---------- */
-export const TILE = at(slab(.93, .93, .15, .06, .025), 0, .035, 0), PAD = at(slab(1, 1, .2, .09, .035), 0, .045, 0);
+// there are many of these and they cast no shadow, so they have fewer corners and no underside
+const upper = g => { const p = g.attributes.position.array, n = g.attributes.normal.array, P = [], N = []; for (let i = 0; i < n.length; i += 9) if (n[i + 1] > -.9) { P.push(...p.slice(i, i + 9)); N.push(...n.slice(i, i + 9)) } g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(N), 3)); return g };
+export const TILE = upper(at(slab(.93, .93, .15, .06, .025, false), 0, .035, 0)), PAD = upper(at(slab(1, 1, .2, .09, .035, false), 0, .045, 0));
 const blob = (x, y, z, r, c, s = [1, .85, 1]) => paint(at(sph(r, ...(r < .08 ? [6, 4] : [12, 8])), x, y, z, 0, 0, 0, s), c);
 export function planter(k, th) {
   const green = th.wood === tree ? {leaf: '#43a94a', leaf2: '#63c153'} : th, f = [['#ffffff', '#ffd23f'], ['#ff7fb4', '#fff3b0'], ['#ffd84a', '#ff9a3d']][k % 3], l = [paint(at(rbox(.96, .34, .96, .12, 3), 0, .14, 0), '#e9b98a'), paint(at(rbox(.8, .1, .8, .05), 0, .3, 0), '#8a5a3c'), blob(-.17, .42, -.13, .25, green.leaf), blob(.2, .4, -.1, .23, green.leaf2), blob(.02, .4, .2, .26, green.leaf)];

@@ -1,6 +1,6 @@
 // Draws All Aboard in 3D. game.js says where everybody is; this file knows camera, light and materials, not the rules.
 import * as T from './three.js';
-import {RoomEnvironment} from './three.js';
+import * as L from './light.js';
 import * as M from './models.js';
 export const ROAD = -3.95, WAIT = -1.72, CURB = -2.72; // depth of the road, the waiting places and the kerb; the crowd's first row is at 0
 const MAX = 72, SKY = 24, UP = .97; // people, field of view, how steep the camera looks down
@@ -10,7 +10,9 @@ export function createScene(canvas) {
   const ren = new T.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'}); ren.toneMapping = T.NeutralToneMapping; ren.toneMappingExposure = 1.02; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; ren.localClippingEnabled = true;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(SKY, 1, 1, 120), sun = new T.DirectionalLight('#fff3df', 2.35), hemi = new T.HemisphereLight('#eef4ff', '#c9b8d8', 1.15); scene.add(sun, sun.target, hemi);
   sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.radius = 4; sun.shadow.bias = -.0005; sun.shadow.normalBias = .03;
-  const shine = () => { const p = new T.PMREMGenerator(ren); scene.environment = p.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55; p.dispose() }; shine(); // the light from all around; it lives only on the graphics chip
+  // the light from all around, ready-made (make-light.mjs): in the layout of three's PMREMGenerator with faces of 16 x 16, so the picture counts as 64 high. Only for materials with a roughness of .21 or more
+  const glow = new Uint32Array(L.W * L.H * 2); glow.set(new Uint32Array(Uint8Array.from(atob(L.LIGHT), c => c.charCodeAt(0)).buffer));
+  scene.environment = Object.assign(new T.DataTexture(glow, L.W, L.H * 2, T.RGBFormat, T.UnsignedInt5999Type, T.CubeUVReflectionMapping), {magFilter: T.LinearFilter, minFilter: T.LinearFilter, needsUpdate: true}); scene.environmentIntensity = .55;
   const mat = (o = {}) => new T.MeshStandardMaterial({vertexColors: true, roughness: .3, ...o}), skin = mat({roughness: .24}), dull = mat({roughness: .75}), paint = mat({roughness: .26, metalness: .02}), flat = (color, o) => new T.MeshStandardMaterial({color, roughness: .8, ...o});
 
   /* people, as instances of a few parts */
@@ -77,15 +79,36 @@ export function createScene(canvas) {
   const place = (d, x, z) => { look.set(x, 0, z); cam.position.set(x, Math.sin(UP) * d, z + Math.cos(UP) * d); cam.lookAt(look); cam.updateMatrixWorld() };
   const screen = (x, y, z) => { v.set(x, y, z).project(cam); return [(v.x + 1) / 2 * vw, (1 - v.y) / 2 * vh] };
   function fit(area, w, h, crowd) { // crowd: on a wide screen the part for the crowd alone
-    vw = w; vh = h; ren.setPixelRatio(Math.min(light ? 1 : 2, devicePixelRatio || 1)); ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+    vw = w; vh = h; ren.setPixelRatio(ratio()); ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
     const c = W.c / 2 + .4, half = Math.max(c, 3.3), pts = W.wide ? [[-c, 0, -.6], [c, 0, W.r - .35], [-c, 0, W.r - .35], [W.ox + 3.6, 0, W.oz + WAIT], [W.ox + 3.6, 1.2, W.oz + ROAD - 1], [-c, 1, -.3]] : [[-half, 1.3, ROAD - .9], [half, 1.3, ROAD - .9], [-c, 0, W.r - .35], [c, 0, W.r - .35], [-half, 0, WAIT + .5], [half, 0, WAIT + .5]];
     const bounds = l => { l = l.map(p => screen(...p)); const a = Math.min(...l.map(p => p[0])), b = Math.max(...l.map(p => p[0])), t = Math.min(...l.map(p => p[1])), u = Math.max(...l.map(p => p[1])); return {w: b - a, h: u - t, x: (a + b) / 2, y: (t + u) / 2} };
     let d = 30, x = 0, z = W.r / 2 - 2; for (let k = 0; k < 16; k++) { place(d, x, z); const b = bounds(pts), q = crowd ? bounds([...pts.slice(0, 3), pts[5]]) : b, e = crowd || area, px = vh / (2 * d * Math.tan(SKY * Math.PI / 360)); x += (q.x - e.x - e.w / 2) / px; z += (q.y - e.y - e.h / 2) / px / Math.sin(UP); d *= Math.max(q.w / e.w, q.h / e.h, crowd ? (W.ox + 3.6 + c) * px / (area.x + area.w - crowd.x) : 0) } place(d, x, z);
     const k = sun.shadow.camera, s = Math.max(6, W.r * .72 + 2.4, W.wide ? W.c + 4 : 0); sun.position.set(x - 5, 13, z + 3.5); sun.target.position.set(x, 0, z); k.left = -s; k.right = s; k.top = s; k.bottom = -s; k.near = 1; k.far = 34; k.updateProjectionMatrix(); ren.shadowMap.needsUpdate = true;
   }
   const cell = () => { const a = screen(0, 0, 1), b = screen(1, 0, 1); return b[0] - a[0] };
+  /* sharpness: as sharp as the screen (up to 2) at rest. While something moves no more than SOME pixels; if that is still slow two steps down, and only then no shadows */
+  const SOME = 2.7e6, STEP = .8, SLOW = 24, CRAWL = 42, KEY = 'game-bus-sharp', gaps = []; let step = 0, moving = false, before = 0, settled = false, wait = 6;
+  try { const [s, at] = JSON.parse(localStorage.getItem(KEY)); if (Date.now() - at < 1728e5) step = Math.min(2, s) } catch (e) {} // what was right last time counts for two days
+  const ratio = () => { const most = Math.min(2, devicePixelRatio || 1); return light ? Math.min(1, most) : step || moving ? Math.max(Math.min(1, most), Math.min(most, Math.sqrt(SOME / (vw * vh))) * (moving ? STEP ** step : 1)) : most };
+  const redo = () => { const r = ratio(); if (Math.abs(r - ren.getPixelRatio()) > .01) { ren.setPixelRatio(r); wait = 6 } gaps.length = 0 }; // the caller draws right after it
+  const setStep = s => { step = s; redo(); try { localStorage.setItem(KEY, JSON.stringify([s, Date.now()])) } catch (e) {} };
+  const move = on => { if (moving !== on) { moving = on; redo(); return true } return false };
+  // ms from one moving picture to the next
+  function pace(ms) {
+    if (light || ms > 1000) return; if (wait > 0) { wait--; return } gaps.push(ms); if (gaps.length < 24) return; const mid = gaps.sort((a, b) => a - b)[12]; gaps.length = 0;
+    if (before && mid > before * .92 && mid < CRAWL) { settled = true; before = 0; return setStep(step - 1) } // fewer pixels didn't help, e.g. a phone that saves power and draws 30 a second: back again
+    if (mid > CRAWL && step > 1) { light = true; ren.shadowMap.enabled = false; sun.castShadow = false; hemi.intensity = 1.4; return redo() }
+    if (step < 2 && (mid > CRAWL || mid > SLOW && !settled)) { before = mid; setStep(step + 1) } else before = 0;
+  }
+  // While the game is loaded behind another one: the shaders and the shapes that every level needs, so that the first picture comes at once.
+  // In small steps, so that what is on the screen meanwhile goes on moving. free(): no level has been started yet
+  function warm(free) {
+    const kinds = Object.keys(M.COLOR), rest = kinds.slice(1), next = () => { if (!free()) return; const k = rest.pop(); if (k) { busShapes[k] ||= M.bus(k); setTimeout(next, 30) } };
+    build({c: 3, r: 3, beds: [[0, 0]], tunnels: [{x: 1, z: 1, dir: 'u'}], buses: [{color: 'a'}], level: 0, wide: innerWidth > innerHeight * 1.25}); buses[0].g.visible = true; slots(1, 1, false); labels([[0, 1, 0, 1, label('?', '')]]);
+    people(kinds.map((color, i) => ({x: i, y: 0, z: 0, color, out: true})).concat({x: 0, y: 0, z: 1, color: 'a', hidden: true})); burst(0, 1, 0, 1, '#ffffff'); sparks(.01); place(30, 0, 0); sun.position.set(-5, 13, 3.5); scene.updateMatrixWorld();
+    ren.compileAsync(scene, cam).then(() => { live.length = 0; if (!free()) return; ren.setPixelRatio(1); ren.setSize(16, 16, false); render(true); setTimeout(next, 30) }, () => {});
+  }
   const render = shadows => { if (shadows && !light) ren.shadowMap.needsUpdate = true; ren.render(scene, cam) };
-  const simple = () => { if (light) return false; light = true; ren.shadowMap.enabled = false; sun.castShadow = false; hemi.intensity = 1.4; return true }; // for slow phones
-  const restore = () => { shine(); ren.shadowMap.needsUpdate = true }; // after the browser took the graphics away and gave them back
-  return {restore, build, fit, people, labels, label, burst, sparks, slots, slotAt, moveBus, screen, cell, render, simple, get w() { return W }, get light() { return light }, forget() { for (const k in texts) delete texts[k] }};
+  const restore = () => { ren.shadowMap.needsUpdate = true }; // after the browser took the graphics away and gave them back
+  return {restore, build, fit, people, labels, label, burst, sparks, slots, slotAt, moveBus, screen, cell, render, move, pace, warm, get w() { return W }, get light() { return light }, forget() { for (const k in texts) delete texts[k] }};
 }
