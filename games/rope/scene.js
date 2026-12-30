@@ -21,6 +21,7 @@ function frame(w, h, r) {
 const lathe = (l, n = 40) => new T.LatheGeometry(l.map(p => new T.Vector2(...p)), n);
 const picture = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t };
 
+const UP = 1.26; // how steep the camera looks down
 export function createScene(canvas) {
   const ren = new T.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'}); ren.toneMapping = T.NeutralToneMapping; ren.toneMappingExposure = 1.02; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 1, 200), sun = new T.DirectionalLight('#fff0dc', 2.5), hemi = new T.HemisphereLight('#f2f6ff', '#c9b79a', .55); scene.add(sun, sun.target, hemi);
@@ -34,10 +35,19 @@ export function createScene(canvas) {
       s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec2 at; float seen(vec3 d, float r) { return textureCubeUV(envMap, d, r).g; } void main() {').replace('#include <opaque_fragment>', 'float l = dot(at, at); vec3 d = vec3(2. * at.x, 1. - l, 2. * at.y) / (1. + l); gl_FragColor = vec4(seen(d, 1.), seen(d, .72), seen(d, .62), seen(d, .3)); return;') };
     ren.setRenderTarget(soft); ren.render(s, cam); ren.setRenderTarget(null); q.geometry.dispose(); m.dispose();
   }
+  /* The sun never moves and the camera always looks from the same side. So how bright a matt surface is depends only on where it faces: three's own light is
+     worked out once for all directions, per roughness. Red: colour from around, green: shine from around, blue and alpha: the same two from the sun. */
+  const READY = [.62, .72, .95].map(r => ({r, to: new T.WebGLRenderTarget(128, 128, {type: T.HalfFloatType, depthBuffer: false})})), SUN = {value: sun.color.clone().multiplyScalar(sun.intensity)};
+  function ready() {
+    const s = new T.Scene(), lamp = new T.DirectionalLight('#fff', 1), eye = new T.PerspectiveCamera(20, 1, 1, 9), m = new T.MeshStandardMaterial(), q = new T.Mesh(new T.PlaneGeometry(2, 2), m); lamp.position.set(-4.2, 11, -4.6); eye.position.set(0, Math.sin(UP), Math.cos(UP)); eye.lookAt(0, 0, 0); s.environment = scene.environment; s.environmentIntensity = scene.environmentIntensity; q.frustumCulled = false; s.add(lamp, q);
+    m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec2 at; void main() { at = position.xy * 2.;') + '\n'; s.vertexShader = s.vertexShader.replace(/\}\s*$/, 'gl_Position = vec4(position.xy, 0., 1.); vViewPosition = vec3(0., 0., 1.); }');
+      s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec2 at; void main() {').replace('#include <normal_fragment_maps>', 'float l = dot(at, at); normal = normalize((viewMatrix * vec4(2. * at.x, 1. - l, 2. * at.y, 0.)).xyz);').replace('#include <opaque_fragment>', 'gl_FragColor = vec4(reflectedLight.indirectDiffuse.g, reflectedLight.indirectSpecular.g, reflectedLight.directDiffuse.g, reflectedLight.directSpecular.g); return;') };
+    for (const {r, to} of READY) { m.roughness = r; ren.setRenderTarget(to); ren.render(s, eye) } ren.setRenderTarget(null); q.geometry.dispose(); m.dispose();
+  }
   // a material that uses it. Shiny ones mirror the whole surroundings, on a slow device (PLAIN) only the soft ones
   function lit(m, more) {
     const r = m.roughness, from = r > .8 ? 'r' : r > .66 ? 'g' : r > .5 ? 'b' : ''; m.customProgramCacheKey = () => 'lit' + from + (more ? '+' : '');
-    m.onBeforeCompile = s => { more?.(s); s.uniforms.soft = SOFT; s.uniforms.plain = PLAIN; s.fragmentShader = s.fragmentShader.replace('#include <envmap_physical_pars_fragment>', `#ifdef USE_ENVMAP
+    m.onBeforeCompile = s => { more?.(s); s.uniforms.soft = SOFT; s.uniforms.plain = PLAIN; if (from) { s.uniforms.ready = {value: READY.reduce((a, b) => Math.abs(b.r - r) < Math.abs(a.r - r) ? b : a).to.texture}; s.uniforms.sunny = SUN; matt(s) } s.fragmentShader = s.fragmentShader.replace('#include <envmap_physical_pars_fragment>', `#ifdef USE_ENVMAP
       uniform sampler2D soft; uniform float plain; vec4 around(vec3 d) { vec2 p = d.xz / (1. + max(d.y, -.6)); if (d.y < -.6) p *= .8 / max(length(d.xz), .01); return texture2D(soft, p * .25 + .5); } // from below: as from the edge
       vec3 getIBLIrradiance(const in vec3 normal) { return vec3(PI * around(inverseTransformDirection(normal, viewMatrix)).r * envMapIntensity); }
       vec3 getIBLRadiance(const in vec3 viewDir, const in vec3 normal, const in float roughness) {
@@ -45,10 +55,17 @@ export function createScene(canvas) {
         ${from ? `return vec3(around(d).${from} * envMapIntensity);` : 'if (plain > .5) return vec3(around(d).a * envMapIntensity); return textureCubeUV(envMap, d, roughness).rgb * envMapIntensity;'} }
       #endif`) }; return m;
   }
+  const matt = s => { s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D ready; uniform vec3 sunny;\nvoid main() {').replace('#include <lights_physical_fragment>', '').replace('#include <lights_fragment_maps>', '').replace('#include <lights_fragment_end>', '').replace('#include <lights_fragment_begin>', `
+      vec3 up = inverseTransformDirection(normal, viewMatrix); vec2 p = up.xz / (1. + max(up.y, -.6)); if (up.y < -.6) p *= .8 / max(length(up.xz), .01); vec4 k = texture2D(ready, p * .25 + .5); float open = 1.;
+      #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+        if (receiveShadow) open = getShadow(directionalShadowMap[0], directionalLightShadows[0].shadowMapSize, directionalLightShadows[0].shadowIntensity, directionalLightShadows[0].shadowBias, directionalLightShadows[0].shadowRadius, vDirectionalShadowCoord[0]);
+      #endif
+      reflectedLight.indirectDiffuse = diffuseColor.rgb * (k.r + RECIPROCAL_PI * mix(hemisphereLights[0].groundColor, hemisphereLights[0].skyColor, .5 + .5 * up.y));
+      reflectedLight.indirectSpecular = vec3(k.g); reflectedLight.directDiffuse = diffuseColor.rgb * sunny * (open * k.b); reflectedLight.directSpecular = sunny * (open * k.a);`) };
   // two shapes in one: the fine one is seen, the coarse one throws the shadow
   const twice = (fine, coarse) => { const n = (fine.index || fine.attributes.position).count, g = mergeGeometries([fine, coarse]); g.setDrawRange(0, n); g.userData = {fine: n, all: (g.index || g.attributes.position).count}; return g };
   const shadowOf = m => { const g = m.geometry, {fine, all} = g.userData; if (fine) { m.onBeforeShadow = () => g.setDrawRange(fine, all - fine); m.onAfterShadow = () => g.setDrawRange(0, fine) } return m };
-  const shine = () => { const p = new T.PMREMGenerator(ren); scene.environment = p.fromScene(new RoomEnvironment(), .03).texture; scene.environmentIntensity = .48; p.dispose(); soften() }; shine();
+  const shine = () => { const p = new T.PMREMGenerator(ren); scene.environment = p.fromScene(new RoomEnvironment(), .03).texture; scene.environmentIntensity = .48; p.dispose(); soften(); ready() }; shine();
   const cols = COLORS.map(c => new T.Color(c));
 
   /* ropes: a tube that is laid along the points in every frame. The strands and their fibres are carved by the shader, the outline by the corners too */
@@ -147,7 +164,7 @@ export function createScene(canvas) {
   }
 
   /* camera: the board fits into the given part of the screen */
-  let step = 0, full = 0, vw = 1, vh = 1; const UP = 1.26, v = new T.Vector3();
+  let step = 0, full = 0, vw = 1, vh = 1; const v = new T.Vector3();
   const place = (d, x, z) => { cam.position.set(x, Math.sin(UP) * d, z + Math.cos(UP) * d); cam.lookAt(x, 0, z); cam.updateMatrixWorld() }, screen = (x, z, y = 0) => { v.set(x, y, z).project(cam); return [(v.x + 1) / 2 * vw, (1 - v.y) / 2 * vh] };
   function fit(area, w, h) {
     vw = w; vh = h; full = 0; sharp(true); cam.aspect = w / h; cam.near = 1; cam.far = 300; cam.updateProjectionMatrix(); const X = (W.w - 1) / 2, Z = (W.h - 1) / 2, a = W.w / 2 + .43, b = W.h / 2 + .43, pts = [[X - a, Z - b], [X + a, Z - b], [X - a, Z + b], [X + a, Z + b]]; let d = 24, x = X, z = Z;
