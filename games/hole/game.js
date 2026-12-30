@@ -3,7 +3,7 @@ import {play, say, el, now, tone, buzz, calm, quiet as steady} from './kit.js';
 import {Sim, LASTS} from './js/sim.js';
 import {COUNT, WORLDS, rank} from './js/levels.js';
 import {foot} from './js/body.js';
-import {KINDS, KIND, bit} from './js/things.js';
+import {KINDS, KIND, bit, height} from './js/things.js';
 import {renderer, view} from './js/gl.js';
 import {SKINS} from './js/skins.js';
 
@@ -109,12 +109,12 @@ function finish() {
 // per world: colours of the little balls, falling speed (negative rises), size
 const AIR = {Winter: [[8], 1, .05], Forest: [[3, 1], .6, .045], Orchard: [[7, 8], .6, .045], Garden: [[7, 2, 8], .5, .045], Jungle: [[2], -.12, .035], Spooky: [[3], -.25, .04], 'Magic school': [[2, 6], -.3, .04], 'Coral reef': [[8, 5], -.9, .06], Bathroom: [[8, 5], -.5, .06], 'Candy land': [[7, 2, 5], .8, .04], 'Music hall': [[2, 7], -.3, .035], 'Above the clouds': [[8], -.15, .05], Fiesta: [[0, 2, 3, 7], .7, .045], 'Living room': [[2], -.12, .03], 'Viking village': [[8], .6, .04], 'Fairy tale': [[2, 7], -.2, .035], Camping: [[2], -.12, .035], Party: [[0, 2, 5, 7], .7, .045], 'Polar sea': [[8], 1, .05], 'Sushi bar': [[7], .6, .045], Railway: [[8], -.3, .04], Funfair: [[0, 2, 5, 7], .7, .045], 'Sports day': [[0, 2, 5], .7, .045]};
 const air = Array.from({length: 34}, (_, i) => ({x: Math.random(), y: Math.random(), z: Math.random(), p: i * 2.4}));
-function drawAir(dt, V, T) {
+function drawAir(dt, V, T, px) {
   if (calm) return; const a = AIR[WORLDS[sim.L.world].id]; if (!a) return; const [colors, fall, size] = a;
   for (const b of air) {
     b.y = (b.y - fall * .16 * dt + 1) % 1;
     const X = 12 * V, x = ((b.x * X - cam.x) % X + X) % X - X / 2, z = ((b.z * X * 1.6 - cam.z) % (X * 1.6) + X * 1.6) % (X * 1.6) - X * .8, edge = Math.min(1, b.y * 8, (1 - b.y) * 8);
-    gl.add(KIND['bit' + colors[b.p * 10 % colors.length | 0]], cam.x + x + Math.sin(T * .9 + b.p) * V * .25, b.y * 5 * V, cam.z + z, size * V * edge, 0, 0, 0, 0, .3);
+    gl.add(gl.of(KIND['bit' + colors[b.p * 10 % colors.length | 0]], size * V * px), cam.x + x + Math.sin(T * .9 + b.p) * V * .25, b.y * 5 * V, cam.z + z, size * V * edge, 0, 0, 0, 0, .3);
   }
 }
 
@@ -142,22 +142,23 @@ function draw(dt) {
   const {me, L} = sim, q = k => 1 - Math.exp(-k * dt), T = now() / 1000; cam.x += (me.x - cam.x) * q(9); cam.z += (me.z - cam.z) * q(9); cam.V += (sim.V - cam.V) * q(4); shake = Math.max(0, shake - dt * 2.2);
   const V = cam.V, asp = W / H, tan = Math.tan(FOV / 2), dist = V * Math.max(5.2 / (tan * Math.min(asp, 1.5)), 6.8 / tan), tilt = 1.07, s = steady ? 0 : shake * shake * V * .35;
   const cx = cam.x + Math.sin(T * 61) * s, cz = cam.z + Math.cos(T * 53) * s + dist * .015, eye = [cx, dist * Math.sin(tilt), cz + dist * Math.cos(tilt)], M = view(eye, [cx, 0, cz], FOV, asp);
-  const px = H / (2 * dist * tan), hw = dist * tan * asp * 1.45, hu = dist * 1.25, hd = dist * .62; // what can be in the picture
+  const px = H / (2 * dist * tan), len = i => Math.hypot(M[3] + i[0], M[7] + i[1], M[11] + i[2]), X = [M[0], M[4], M[8]], Y = [M[1], M[5], M[9]], lx = len(X), ly = len(Y);
+  const seen = (x, z, r) => { const w = M[3] * x + M[11] * z + M[15], a = Math.abs(M[0] * x + M[8] * z + M[12]), b = M[1] * x + M[9] * z + M[13]; return a < w + r * lx && b < w + r * ly && -b < w + r * ly }; // can a thing (r: how far it and its shadow reach) be in the picture
   if (wave) { wave += dt * 1.6; if (wave > 1) wave = 0 }
   gulpV += (-gulp * 260 - gulpV * 16) * dt; gulp = Math.max(-.02, Math.min(.2, gulp + gulpV * dt)); moveBalls(dt);
-  for (const b of balls) gl.add(KIND['bit' + b.c], b.x, b.y, b.z, b.r * Math.min(1, (.9 - b.t) * 4), 0, 0, 0, 0, .15);
-  drawAir(dt, V, T);
+  for (const b of balls) gl.add(gl.of(KIND['bit' + b.c], b.r * px), b.x, b.y, b.z, b.r * Math.min(1, (.9 - b.t) * 4), 0, 0, 0, 0, .15);
+  drawAir(dt, V, T, px);
   for (const o of sim.items) {
     const want = sim.want(o), hint = want && helping(); if (o.r * px < 1.1 && !want) continue;
-    const x = o.x - cx, z = o.z - cz, r = o.r * 3; if (x < -hw - r || x > hw + r || z < -hu - r || z > hd + r) continue;
-    const k = o.kind + (o.r * px < 13 ? 1 : o.r * px < 40 ? 2 : 0) * KINDS.length, size = want ? Math.max(o.r, 8 / px) : o.r, glow = hint ? .4 + .25 * Math.sin(T * 5) : 0; // what is on the list never gets too small to see; it glows and hops only as a hint
+    if (!o.b && !seen(o.x, o.z, o.r * (1 + 1.3 * height(KINDS[o.kind])) + (o.y || 0) * 1.5)) continue;
+    const size = want ? Math.max(o.r, 8 / px) : o.r, k = gl.of(o.kind, size * px), glow = hint ? .4 + .25 * Math.sin(T * 5) : 0; // what is on the list never gets too small to see; it glows and hops only as a hint
     if (o.b) { const b = o.b, [x, y, z] = foot(b); gl.tip(k, x, y, z, o.r * b.f, b.qx, b.qy, b.qz, b.qw, glow); continue }
     let y = o.y || 0;
     if (hint && !o.on && !y && sim.fits(o)) y = Math.max(0, Math.sin(T * 3.2 + o.hx * 2)) ** 3 * size * .3;
     if (!o.walk && Math.hypot(o.x - me.x, o.z - me.z) < me.R * 1.1 + o.r * 1.3) gl.tip(k, o.x, y, o.z, size, 0, Math.sin(o.yaw / 2), 0, Math.cos(o.yaw / 2), glow); // at the hole: no rim line across it
     else gl.add(k, o.x, y, o.z, size, o.yaw, o.walk ? Math.sin(T * 9 + o.hx) * .06 : 0, o.yaw + 1.57, 0, glow);
   }
-  for (const o of sim.falling) { const b = o.b; gl.tip(o.kind, ...foot(b), o.r * b.f, b.qx, b.qy, b.qz, b.qw) }
+  for (const o of sim.falling) { const b = o.b; gl.tip(gl.of(o.kind, o.r * px), ...foot(b), o.r * b.f, b.qx, b.qy, b.qz, b.qw) }
   for (const b of sim.bubbles) { const e = Math.min(1, b.t * 3, b.left * 2) * (b.left < 3 ? .9 + .1 * Math.sin(T * 14) : 1); gl.add(KIND[b.power], b.x, b.r * (.45 + .2 * Math.sin(T * 4)), b.z, b.r * 1.25 * e, Math.sin(T * 2) * .6, 0, 0, 0, .35) }
   const S = SKINS[skin];
   gl.draw({M, eye, at: [cx, cz], V, px, hole: {x: me.x, z: me.z, R: me.R * (1 + gulp), color: S.ring, inside: S.inside}, done: me.tier >= L.n ? 1 : Math.min(1, me.pts / L.need[me.tier]), arena: L.arena, ground: WORLDS[L.world].g, time: T,
