@@ -3,8 +3,9 @@
 //   ?only=tower,bus        only these. ?level=49: the level that is played, counted from 0
 //   ?size=820x1180x2       as on a screen of that size and pixel density (not given: this one)
 //   ?send                  the result goes to our own statistics, as letters of the dev address (stats/worker.js), so that nobody has to copy it
-//   ?compare               about 2 minutes: the tower after dark, bus and piggy as they are now and as they were before Dec 30, 2026, 18:30 (bench/old), each as sharp as the screen
-//                          and with the pixels of 2.7 million (@), and an empty canvas. To find out what an iPad is slow at
+//   ?compare               about 3 minutes: the tower after dark, bus and piggy as they are now and as they were before Dec 30, 2026, 18:30 (bench/old), each as sharp as the screen
+//                          and with the pixels of 2.7 million (@), and an empty canvas. As now, a canvas changes its size between moving and rest; with @ it never does.
+//                          So of each four: old and new at the same size show the drawing, now with and without @ the changes of size
 //   ?ops                   counts what games on a flat canvas (2d) draw per frame: calls, blurred shadows, megapixels of pictures. Slows them down
 //   ?go                    starts without a tap. The result is also in self.result
 // Per part: frames, lost (as in lag.js), script (ms per frame in the page's own code, usual and the slowest twentieth), longest, graphics
@@ -15,7 +16,7 @@ import {meter} from '../lag.js'; import {levels as levelsOf} from '../skyline/ru
 const Q = new URLSearchParams(location.search), $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => performance.now();
 const [W, H, D] = Q.get('size')?.split('x').map(Number) || [innerWidth, innerHeight, devicePixelRatio], LEVEL = +(Q.get('level') ?? 48), LONG = +(Q.get('sec') || (Q.has('compare') ? 6 : 9)) * 1000;
 self.process = {argv: ['', 'bench'], env: {}, exit() {}, stdout: {write() {}}, on() {}, cwd: () => '/'};
-const games = (await (await fetch('../games.json')).json()).map(p => p.slice(6)), only = Q.get('only')?.split(','), LESS = Math.min(D, Math.round(Math.sqrt(2.7e6 / W / H) * 100) / 100), COMPARE = Q.has('compare'), parts = COMPARE ? ['blank', 'blank@' + LESS, 'old/tower-night', 'tower-night', 'old/tower-night@' + LESS, 'old/bus', 'bus', 'old/bus@' + LESS, 'old/piggy', 'piggy', 'old/piggy@' + LESS, 'old/bus'] : ['tower', 'tower-night', 'tower-300', 'tower-1700', ...games].filter(p => only ? only.includes(p) : !/\d/.test(p));
+const games = (await (await fetch('../games.json')).json()).map(p => p.slice(6)), only = Q.get('only')?.split(','), LESS = Math.min(D, Math.floor(Math.sqrt(2.7e6 / W / H) * 100 - 1) / 100), COMPARE = Q.has('compare'), parts = COMPARE ? ['blank', 'blank@' + LESS, ...['bus', 'piggy', 'tower-night'].flatMap(x => ['old/' + x, x, 'old/' + x + '@' + LESS, x + '@' + LESS]), 'old/bus', 'bus'].filter(p => !only || only.some(o => p.split(/[/@]/).includes(o))) : ['tower', 'tower-night', 'tower-300', 'tower-1700', ...games].filter(p => only ? only.includes(p) : !/\d/.test(p));
 const mid = (a, k = .5) => a.length ? +[...a].sort((x, y) => x - y)[Math.min(a.length - 1, a.length * k | 0)].toFixed(2) : null;
 
 /* ---- the fixed picture ---- */
@@ -103,4 +104,4 @@ async function run() {
   const cols = ['fps', 'lost %', 'script', 'script 95', 'longest', 'gpu/ref', 'calls', 'k tris', 'Mpx']; $('now').hidden = true; $('card').hidden = false; $('card').innerHTML = `<b>Done.</b> <span></span><table></table>`; $('card').querySelector('span').textContent = result.screen;
   const t = $('card').querySelector('table'), row = (l, k = 'td') => { const r = t.insertRow(); for (const x of l) r.append(Object.assign(document.createElement(k), {textContent: x ?? ''})) }; row(['', ...cols], 'th'); for (const p in result.parts) row([p, ...cols.map(c => result.parts[p][c])]); result.done = true; if (Q.has('send')) await send(result);
 }
-self.go = run; if (Q.has('go')) run(); else { $('card').innerHTML = '<p>Plays the tower and every game by itself, about ' + (COMPARE ? 2 : 5) + ' minutes. Please keep this page open and don\'t touch the screen. Your levels and coins stay as they are.</p><button>Start</button>'; $('card').querySelector('button').onclick = run }
+self.go = run; if (Q.has('go')) run(); else { $('card').innerHTML = '<p>Plays the tower and every game by itself, about ' + (COMPARE ? 3 : 5) + ' minutes. Please keep this page open and don\'t touch the screen. Your levels and coins stay as they are.</p><button>Start</button>'; $('card').querySelector('button').onclick = run }
