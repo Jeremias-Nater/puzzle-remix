@@ -45,7 +45,7 @@ async function send(lines) {
   for (let i = 0; i < texts.length; i++) try { const r = await fetch('../report', {method: 'POST', credentials: 'omit', cache: 'no-store', body: JSON.stringify({i: id + i, m: {w: 0, text: `SPEED ${i + 1}/${texts.length} ` + texts[i], de: 0, n: 0}})}); if ((await r.json()).got) ok++ } catch (e) {} return ok === texts.length;
 }
 async function run() {
-  try { await navigator.wakeLock?.request('screen') } catch (e) {} const lines = [`canvas ${innerWidth} x ${innerHeight} x ${D} ${navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 170)}`], n = Object.keys(ways).length; let i = 0; await sleep(1500);
+  try { await navigator.wakeLock?.request('screen') } catch (e) {} const lines = [`canvas ${innerWidth} x ${innerHeight} x ${D} ${navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 180)} ${matchMedia('(display-mode: browser)').matches ? '' : 'installed'}`], n = Object.keys(ways).length; let i = 0; await sleep(1500);
   const speed = async s => { const a = count(); let b; try { b = await chip() } catch (e) { b = [e.message] } lines.push(`${s}: count ${a}, chip ${b.join('/')}`) }; await speed('begin');
   for (const k in ways) { $('now').textContent = `${++i} / ${n}  ${k}`; let r; try { r = await measure(ways[k]) } catch (e) { r = [e.message.slice(0, 40)] } lines.push(`${k} ${r.join('/')}`) } await speed('end');
   $('now').textContent = 'Done.\n' + lines.join('\n'); self.result = lines; if (Q.has('send')) $('now').textContent = (await send(lines) ? 'Sent. Thank you, you can close this page.\n\n' : 'Could not be sent. Please take a screenshot.\n\n') + lines.join('\n');

@@ -91,7 +91,7 @@ async function tower(rooms, hour, dir = '../', size = D) {
 }
 
 async function send(result) {
-  const n = x => x == null ? '' : +x, lines = [`${result.screen} ${result.agent.replace(/^.*?\((.*?)\).*?(Version\/\S+|Chrome\/\S+).*$/, '$1 $2')} ${heat ? '' : 'no timer'}`, ...Object.entries(result.parts).map(([k, p]) => k + ' ' + (p.ms ? Object.entries(p.ms).map(x => x.join('=')).join(' ') : p.sharp || [p.fps, p['lost %'], p.script, p['script 95'], p.longest, p['start longest'], p.errors?.[0]?.slice(0, 40)].map(x => typeof x === 'string' ? x : n(x)).join('/')))];
+  const n = x => x == null ? '' : +x, lines = [`${result.screen} ${result.agent.slice(0, 190)} ${matchMedia('(display-mode: browser)').matches ? '' : 'installed'} ${heat ? '' : 'no timer'}`, ...Object.entries(result.parts).map(([k, p]) => k + ' ' + (p.ms ? Object.entries(p.ms).map(x => x.join('=')).join(' ') : p.sharp || [p.fps, p['lost %'], p.script, p['script 95'], p.longest, p['start longest'], p.errors?.[0]?.slice(0, 40)].map(x => typeof x === 'string' ? x : n(x)).join('/')))];
   const texts = ['']; for (const l of lines) if (texts.at(-1).length + l.length > 280) texts.push(l); else texts[texts.length - 1] += (texts.at(-1) && '; ') + l;
   const say = document.createElement('p'); $('card').prepend(say); say.textContent = 'Sending ...'; const id = Math.floor(Date.now() / 1000) * 2 ** 20; let ok = 0;
   for (let i = 0; i < texts.length; i++) try { const r = await fetch('../report', {method: 'POST', credentials: 'omit', cache: 'no-store', body: JSON.stringify({i: id + i, m: {w: 0, text: `SPEED ${i + 1}/${texts.length} ` + texts[i], de: 0, n: 0}})}); if ((await r.json()).got) ok++ } catch (e) {}
