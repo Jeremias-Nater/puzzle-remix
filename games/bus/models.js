@@ -15,21 +15,29 @@ export function slab(w, d, r, h, bev = .05, fine = true) { // a plate with round
   return new T.ExtrudeGeometry(s, {depth: h - bev, bevelSize: bev, bevelThickness: bev, bevelSegments: fine ? 3 : 2, curveSegments: fine ? 8 : 5}).rotateX(-Math.PI / 2).translate(0, -h, 0);
 }
 
+// only the triangles with a corner that faces a way that can be seen: test(x, y, z) of its normal
+const keep = (g, test) => { g = g.index ? g.toNonIndexed() : g; const p = g.attributes.position.array, n = g.attributes.normal.array, P = [], N = []; for (let i = 0; i < n.length; i += 9) if ([0, 3, 6].some(k => test(n[i + k], n[i + k + 1], n[i + k + 2]))) { P.push(...p.slice(i, i + 9)); N.push(...n.slice(i, i + 9)) } g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(N), 3)); return g };
+// one shape with two parts: what is drawn and what throws the shadow, because a shadow needs fewer corners. seen: only drawn, both, dark: only for the shadow
+const count = l => l.reduce((s, g) => s + g.attributes.position.count, 0);
+const cast = (seen, both, dark = []) => { const g = mergeGeometries([...seen, ...both, ...dark]); g.userData = {seen: count(seen) + count(both), cast: [count(seen), count(both) + count(dark)]}; g.setDrawRange(0, g.userData.seen); return g };
+
 /* ---------- people ---------- */
 const HIP = .33;
-const torso = new T.LatheGeometry([[0, .27], [.12, .275], [.205, .33], [.225, .42], [.2, .55], [.15, .67], [.09, .74], [0, .76]].map(p => new T.Vector2(...p)), 16);
+const lathe = (l, n) => new T.LatheGeometry(l.map(p => new T.Vector2(...p)), n), torso = lathe([[0, .27], [.12, .275], [.205, .33], [.225, .42], [.2, .55], [.15, .67], [.09, .74], [0, .76]], 16);
 const head = at(sph(.262, 20, 14), 0, .945, 0, 0, 0, 0, [1, .97, .98]);
 export const HEAD = .945;
-export const BODY = mergeGeometries([paint(torso.clone(), '#fff'), paint(head.clone(), '#fff')]);
-export const LEG = paint(at(cap(.088, .15), 0, -.12, 0), '#fff'); { const foot = paint(at(sph(.1, 10, 6), 0, -.255, .045, 0, 0, 0, [.95, .72, 1.4]), '#fff'); LEG.foot = foot }
-export const LEGS = mergeGeometries([LEG, LEG.foot]), ARM = paint(at(cap(.066, .2), 0, -.12, 0), '#fff'), JOINT = {leg: [.105, HIP, 0], arm: [.172, .66, 0]};
+export const BODY = cast([paint(torso.clone(), '#fff'), paint(head.clone(), '#fff')], [], [paint(lathe([[0, .27], [.21, .33], [.225, .42], [.15, .67], [0, .76]], 9), '#fff'), paint(at(sph(.266, 12, 8), 0, .945, 0, 0, 0, 0, [1, .97, .98]), '#fff')]);
+export const LEG = paint(at(cap(.088, .15, 8), 0, -.12, 0), '#fff'); { const foot = paint(at(sph(.1, 10, 6), 0, -.255, .045, 0, 0, 0, [.95, .72, 1.4]), '#fff'); LEG.foot = foot }
+const limb = (r, h, y) => paint(at(cyl(r, r, h, 6), 0, y, 0), '#fff'); // for shadows
+export const LEGS = cast([LEG], [LEG.foot], [limb(.09, .3, -.12)]), arm = paint(at(cap(.066, .2, 8), 0, -.12, 0), '#fff'), ARM = cast([arm], [], [limb(.068, .31, -.12)]), JOINT = {leg: [.105, HIP, 0], arm: [.172, .66, 0]};
 // eyes and smile sit high on the head because one looks down on it
-const face = (el, az, g) => { const e = new T.Euler(-el, az, 0, 'YXZ'), q = new T.Quaternion().setFromEuler(e); g.translate(0, 0, .25); g.applyQuaternion(q); return g.translate(0, .945, 0) };
+const face = (el, az, g) => { g = keep(g, (x, y, z) => z > -.05); // without the back, which is inside the head
+  const e = new T.Euler(-el, az, 0, 'YXZ'), q = new T.Quaternion().setFromEuler(e); g.translate(0, 0, .25); g.applyQuaternion(q); return g.translate(0, .945, 0) };
 export const FACE = mergeGeometries([...[-1, 1].flatMap(q => [paint(face(.42, q * .36, at(sph(.074, 12, 7), 0, 0, 0, 0, 0, 0, [.88, 1.12, .42])), '#ffffff'), paint(face(.42, q * .34, at(sph(.045, 10, 6), 0, 0, .023, 0, 0, 0, [.9, 1.1, .4])), '#1a1a33'), paint(face(.47, q * .31, at(sph(.014, 5, 4), 0, 0, .042)), '#ffffff')]),
   paint(face(.05, 0, at(new T.TorusGeometry(.055, .013, 5, 9, Math.PI * .8), 0, .03, .008, 0, 0, Math.PI * 1.1)), '#1a1a33')]);
 // the dark line around those who can go: the same parts, a little fatter, seen from inside
 const fatter = list => { const g = mergeGeometries(list.map(g => { g = g.index ? g.toNonIndexed() : g.clone(); for (const k of ['uv', 'color']) if (g.attributes[k]) g.deleteAttribute(k); return g })), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * .034, p.getY(i) + n.getY(i) * .034, p.getZ(i) + n.getZ(i) * .034); return g };
-export const HULL = {body: fatter([torso, head]), leg: fatter([LEGS]), arm: fatter([ARM])};
+export const HULL = {body: fatter([torso, head]), leg: fatter([LEG, LEG.foot]), arm: fatter([arm])};
 
 // every colour has its sign, so that nobody has to tell the colours apart: on the head of the passengers and on the roof of the bus
 const star = Array.from({length: 10}, (_, i) => { const a = i * Math.PI / 5 + Math.PI / 2, q = i % 2 ? .48 : 1.1; return [Math.cos(a) * q, Math.sin(a) * q] });
@@ -62,12 +70,12 @@ export const AXLE = mergeGeometries([-.56, .56].flatMap(z => [paint(at(cyl(.235,
 
 /* ---------- square and town ---------- */
 // there are many of these and they cast no shadow, so they have fewer corners and no underside
-const upper = g => { const p = g.attributes.position.array, n = g.attributes.normal.array, P = [], N = []; for (let i = 0; i < n.length; i += 9) if (n[i + 1] > -.9) { P.push(...p.slice(i, i + 9)); N.push(...n.slice(i, i + 9)) } g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(N), 3)); return g };
+const upper = g => keep(g, (x, y) => y > -.9);
 export const TILE = upper(at(slab(.93, .93, .15, .06, .025, false), 0, .035, 0)), PAD = upper(at(slab(1, 1, .2, .09, .035, false), 0, .045, 0));
 const blob = (x, y, z, r, c, s = [1, .85, 1]) => paint(at(sph(r, ...(r < .08 ? [6, 4] : [12, 8])), x, y, z, 0, 0, 0, s), c);
 export function planter(k, th) {
-  const green = th.wood === tree ? {leaf: '#43a94a', leaf2: '#63c153'} : th, f = [['#ffffff', '#ffd23f'], ['#ff7fb4', '#fff3b0'], ['#ffd84a', '#ff9a3d']][k % 3], l = [paint(at(rbox(.96, .34, .96, .12, 3), 0, .14, 0), '#e9b98a'), paint(at(rbox(.8, .1, .8, .05), 0, .3, 0), '#8a5a3c'), blob(-.17, .42, -.13, .25, green.leaf), blob(.2, .4, -.1, .23, green.leaf2), blob(.02, .4, .2, .26, green.leaf)];
-  for (const [x, y, z] of [[-.2, .62, -.02], [.2, .6, 0], [.02, .6, .28], [-.26, .5, .24], [.3, .48, .25]]) { for (let i = 0; i < 5; i++) l.push(blob(x + Math.sin(i * 1.257) * .058, y, z + Math.cos(i * 1.257) * .058, .04, f[0], [1, .6, 1])); l.push(blob(x, y + .015, z, .036, f[1])) } return mergeGeometries(l);
+  const green = th.wood === tree ? {leaf: '#43a94a', leaf2: '#63c153'} : th, f = [['#ffffff', '#ffd23f'], ['#ff7fb4', '#fff3b0'], ['#ffd84a', '#ff9a3d']][k % 3], l = [paint(at(rbox(.96, .34, .96, .12, 3), 0, .14, 0), '#e9b98a'), paint(at(rbox(.8, .1, .8, .05), 0, .3, 0), '#8a5a3c'), blob(-.17, .42, -.13, .25, green.leaf), blob(.2, .4, -.1, .23, green.leaf2), blob(.02, .4, .2, .26, green.leaf)], flowers = [];
+  for (const [x, y, z] of [[-.2, .62, -.02], [.2, .6, 0], [.02, .6, .28], [-.26, .5, .24], [.3, .48, .25]]) { for (let i = 0; i < 5; i++) flowers.push(blob(x + Math.sin(i * 1.257) * .058, y, z + Math.cos(i * 1.257) * .058, .04, f[0], [1, .6, 1])); flowers.push(blob(x, y + .015, z, .036, f[1])) } return cast(flowers, l);
 }
 export function subway(dir) { // stairs going down; the way out is towards dir
   const l = [paint(at(rbox(1, .1, 1, .04), 0, .03, 0), '#7c8bab')]; for (let i = 0; i < 4; i++) l.push(paint(new T.BoxGeometry(.21, .02 + i * .012, .7).translate(-.32 + i * .21, .09, 0), ['#1b2338', '#33405f', '#536389', '#7f90b6'][i]));
@@ -92,7 +100,8 @@ export function town(th, rnd, {x0, x1, z0, z1, road, open}) {
   if (open) l.push(...stop(open, road - 1.45));
   const free = (x, z, r) => x + r < x0 || x - r > x1 || z - r > z1, put = []; for (let i = 0; i < 150 && put.length < 34; i++) { const x = (rnd() - .5) * 17, z = z0 + rnd() * (z1 - z0 + 4), s = .75 + rnd() * .5, r = i < 60 ? .75 * s : .3; if (!free(x, z, r) || z < z0 + r || put.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + r)) continue; put.push([x, z, r]);
     if (i < 60) l.push(...th.wood(x, z, s, th)); else if (rnd() < .5) l.push(blob(x, .0, z, .26, th.leaf), blob(x + .2, -.03, z + .08, .18, th.leaf2)); else for (let j = 0; j < 3; j++) l.push(blob(x + (rnd() - .5) * .5, -.09, z + (rnd() - .5) * .5, .055, ['#fff', '#ff8ab8', '#ffd84a'][j])) }
-  return mergeGeometries(l.map(g => g.index ? g.toNonIndexed() : g));
+  // in strips from left to right, so that what is off the screen isn't drawn
+  const strips = {}; for (const g of l) { g.computeBoundingBox(); (strips[Math.floor((g.boundingBox.min.x + g.boundingBox.max.x) / 6)] ||= []).push(g.index ? g.toNonIndexed() : g) } return Object.values(strips).map(q => mergeGeometries(q));
 }
 export const PUFF = sph(1, 10, 8), RING = new T.TorusGeometry(.42, .035, 6, 28).rotateX(Math.PI / 2), SHADOW = new T.CircleGeometry(.36, 20).rotateX(-Math.PI / 2);
 export const PORTAL = mergeGeometries([paint(at(rbox(.5, 2.1, .4, .1), 0, .9, -1.35), '#8b9bc0'), paint(at(rbox(.5, 2.1, .4, .1), 0, .9, 1.0), '#8b9bc0'), paint(at(rbox(.6, .5, 2.9, .12), 0, 2, -.15), '#ffffff'), paint(new T.BoxGeometry(.05, 1.9, 2).translate(-.2, .85, -.15), '#1a2138')]);
