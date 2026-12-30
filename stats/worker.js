@@ -4,6 +4,7 @@
 // .github/workflows/stats.yml uploads changes. No IP address, no browser name and no id of a person or phone is stored.
 import page from './page.html';
 import {ASKS} from '../asks.js';
+import {STEPS, SIZES} from '../report.js';
 import {WISHES, LONG} from '../wishes.js';
 import {pace, EVERY} from './pace.js';
 import {tell, devices, SW} from './push.js';
@@ -27,7 +28,7 @@ const LAG = x => { const [s, frames, lost, jerks, thirty, rough] = x.slice(3); r
 const MOST = [100, 500, 100, 100, 500, 500, 100, 100, 43200, 50000], ONCE = /^(new|old|back:.*)$/;
 export function clean(text, today) {
   let m; try { m = JSON.parse(text) } catch (e) { return null } if (!m || !Number.isSafeInteger(m.i) || m.i < 1 || !Array.isArray(m.r)) return null;
-  const r = m.r.slice(0, 400).filter(x => Array.isArray(x) && x.length > 3 && x.length < 14 && Number.isInteger(x[0]) && x[0] > today - 400 && typeof x[1] === 'string' && /^[a-z0-9-]{0,20}$/.test(x[1]) && typeof x[2] === 'string' && /^([nc]\d{1,5}|new|old|earned|phone|back:\d{1,4}|use:[\w-]{1,20}|lag:[adi]\d?(-\d{1,4})?(@([0-9a-f]{7}|mix))?|ask:\d{1,3}|wish:\d{1,3}|in:[a-z0-9]{8}-\d{1,3})$/.test(x[2]) && (/^(ask|wish|in):/.test(x[2]) ? SHARED(x) : /^lag:/.test(x[2]) ? LAG(x) : /^[nc]\d/.test(x[2]) ? x.slice(3).every((n, i) => Number.isInteger(n) && Math.abs(n) <= MOST[i]) : ONCE.test(x[2]) ? x.length === 4 && x[3] === 1 && !x[1] : x[2] === 'phone' ? x.length === 4 && x[3] === 1 && x[1] : x.length < 6 && x.slice(3).every(n => Number.isInteger(n) && Math.abs(n) <= 50000)));
+  const r = m.r.slice(0, 400).filter(x => Array.isArray(x) && x.length > 3 && x.length < 14 && Number.isInteger(x[0]) && x[0] > today - 400 && typeof x[1] === 'string' && /^[a-z0-9-]{0,20}$/.test(x[1]) && typeof x[2] === 'string' && /^([nc]\d{1,5}|new|old|earned|phone|back:\d{1,4}|use:[\w-]{1,20}|lag:[adi]\d?(-\d{1,4})?(@([0-9a-f]{7}|mix))?|got:\d{1,4}|tower:\d{1,4}|ask:\d{1,3}|wish:\d{1,3}|in:[a-z0-9]{8}-\d{1,3})$/.test(x[2]) && (/^(ask|wish|in):/.test(x[2]) ? SHARED(x) : /^lag:/.test(x[2]) ? LAG(x) : /^got:/.test(x[2]) ? STEPS.includes(+x[2].slice(4)) && !x[1] && x.length === 5 && x[3] === 1 && (x[4] === 0 || x[4] === 1) : /^tower:/.test(x[2]) ? SIZES.includes(+x[2].slice(6)) && !x[1] && x.length === 4 && Math.abs(x[3]) === 1 : /^[nc]\d/.test(x[2]) ? x.slice(3).every((n, i) => Number.isInteger(n) && Math.abs(n) <= MOST[i]) : ONCE.test(x[2]) ? x.length === 4 && x[3] === 1 && !x[1] : x[2] === 'phone' ? x.length === 4 && x[3] === 1 && x[1] : x.length < 6 && x.slice(3).every(n => Number.isInteger(n) && Math.abs(n) <= 50000)));
   if (new Set(r.map(x => /^lag:.*@(.*)/.exec(x[2])?.[1])).size > 21) return null; // no phone saw so many versions between two reports
   if (r.filter(x => x[2] === 'new' || x[2] === 'old').length > 1 || new Set(r.filter(x => x[2].startsWith('in:')).map(x => x[2])).size > 1 || new Set(r.map(x => x.slice(0, 3).join('|'))).size < r.length) return null; // one phone is new once, came through one link, and names a level once a day
   return r.length ? {id: m.i, rows: r.map(x => [Math.min(x[0], today + 1), ...x.slice(1)])} : null;
@@ -85,18 +86,19 @@ export async function tick(env, now = Math.floor(Date.now() / 1000), hourly = no
 async function data(env, url) {
   const which = url.searchParams.get('env') === 'dev' ? 'dev' : 'live', days = Math.max(1, Math.min(400, +url.searchParams.get('days') || 30)), today = Math.floor(Date.now() / 864e5), from = today - days + 1;
   const all = `(SELECT * FROM kept WHERE env = ?1 AND day >= ?2 UNION ALL SELECT * FROM fresh WHERE env = ?1 AND day >= ?2)`, ask = (sql, day = from) => env.DB.prepare(sql).bind(which, day);
-  const [keys, byDay, phones, p, asks, links, codes, lag] = await env.DB.batch([
+  const [keys, byDay, phones, p, asks, links, codes, lag, far] = await env.DB.batch([
     ask(`SELECT game, json_group_array(json_array(k, ${vs})) AS data FROM (SELECT game, k, ${sums} FROM ${all} WHERE game <> '' GROUP BY game, k) GROUP BY game`),
     ask(`SELECT json_group_array(json_array(day, game, won, seconds, phones)) AS data FROM (SELECT day, game, sum(iif(k GLOB '[nc][0-9]*', v3, 0)) AS won, sum(iif(k GLOB '[nc][0-9]*', v8, 0)) AS seconds, sum(iif(k = 'phone', v0, 0)) AS phones FROM ${all} WHERE game <> '' GROUP BY day, game)`),
-    ask(`SELECT json_group_array(json_array(day, k, n)) AS data FROM (SELECT day, k, sum(v0) AS n FROM ${all} WHERE game = '' AND k NOT GLOB 'ask:*' AND k NOT GLOB 'in:*' AND k NOT GLOB 'lag:*' AND k NOT GLOB 'wish:*' GROUP BY day, k)`, from - 31), // a month more, for who came back
+    ask(`SELECT json_group_array(json_array(day, k, n)) AS data FROM (SELECT day, k, sum(v0) AS n FROM ${all} WHERE game = '' AND k NOT GLOB 'ask:*' AND k NOT GLOB 'in:*' AND k NOT GLOB 'lag:*' AND k NOT GLOB 'wish:*' AND k NOT GLOB 'got:*' AND k NOT GLOB 'tower:*' GROUP BY day, k)`, from - 31), // a month more, for who came back
     env.DB.prepare('SELECT next, used, day, full, at, (SELECT count(*) FROM reports) AS waiting, (SELECT max(at) FROM reports) AS latest FROM pace'),
     ask(`SELECT CAST(substr(k, 5) AS INTEGER) AS id, sum(v0) AS shown, sum(v1) AS tapped, sum(v2) AS shared, sum(v3) AS closed FROM ${all} WHERE game = '' AND k GLOB 'ask:*' GROUP BY id`),
     ask(`SELECT CAST(substr(k, 13) AS INTEGER) AS id, sum(v0) AS came, sum(v1) AS won, sum(v2) AS ten FROM ${all} WHERE game = '' AND k GLOB 'in:*' GROUP BY id`),
     ask(`SELECT code, came, won, ten, count(*) OVER () AS codes FROM (SELECT substr(k, 4, 8) AS code, sum(v0) AS came, sum(v1) AS won, sum(v2) AS ten FROM ${all} WHERE game = '' AND k GLOB 'in:*' GROUP BY code) ORDER BY came DESC, won DESC LIMIT 20`),
     ask(`SELECT json_group_array(json_array(k, ${vs})) AS data FROM (SELECT k, ${sums} FROM ${all} WHERE game = '' AND k GLOB 'lag:*' GROUP BY k)`), // the tower
+    ask(`SELECT k, sum(v0) AS n, sum(v1) AS late FROM ${all} WHERE game = '' AND (k GLOB 'got:*' OR k GLOB 'tower:*') GROUP BY k`), // how far new players got, how big towers are
   ]);
   const share = {}; for (const r of [...asks.results, ...links.results]) Object.assign(share[r.id] ||= {title: ASKS.find(a => a.id === r.id)?.en[0].replace(/\{\w\}/g, '…') || ''}, r); // per question, what it led to
-  return json(`{"share":${JSON.stringify({asks: Object.values(share), codes: codes.results})},"tower":${lag.results[0].data},"today":${today},"from":${from},"pace":${JSON.stringify(p.results[0])},"days":${byDay.results[0].data},"phones":${phones.results[0].data},"games":{${keys.results.map(r => JSON.stringify(r.game) + ':' + r.data).join()}}}`);
+  return json(`{"far":${JSON.stringify(far.results)},"share":${JSON.stringify({asks: Object.values(share), codes: codes.results})},"tower":${lag.results[0].data},"today":${today},"from":${from},"pace":${JSON.stringify(p.results[0])},"days":${byDay.results[0].data},"phones":${phones.results[0].data},"games":{${keys.results.map(r => JSON.stringify(r.game) + ':' + r.data).join()}}}`);
 }
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 // the developer's key is made on their own device with a link that works once, so it stands nowhere else: not here, not in a chat
