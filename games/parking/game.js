@@ -21,11 +21,12 @@ const kit = play({
     {id: 'mix', name: {en: 'Mix the colours', de: 'Farben mischen'}, icon: ICON.mix, price: PRICE.mix},
     {id: 'magnet', name: {en: 'Fetch three cars', de: 'Drei Autos holen'}, icon: ICON.magnet, price: PRICE.magnet},
   ],
-  power(id) {
+  cancel() { task++; busy = false },
+  async power(id) {
     if (over || !s) return false;
     if (id === 'undo') { if (!past.length) return false; s = past.pop(); jobs = []; sync(true); draw(); return true }
-    if (id === 'mix') { const old = R.copy(s); if (!R.shuffle(s, Math.random)) { kit.hint({en: 'Mixing doesn\'t help here.', de: 'Mischen hilft hier nicht.'}, 3000); return false } past.push(old); const t = now(); s.grid.forEach((v, i) => { const k = R.isCar(v) && cars.get(s.id[i]); if (k && k.c !== v - R.CAR) { k.old = k.c; k.c = v - R.CAR; k.flip = t + Math.random() * 180 } }); draw(); return true }
-    const old = R.copy(s), before = new Set(old.id), out = R.magnet(s); if (!out) return false; past.push(old);
+    if (id === 'mix') { const old = R.copy(s); const ok = await spread(R.mixing(s, Math.random)); if (ok === undefined) return false; if (!ok) { kit.hint({en: 'Mixing doesn\'t help here.', de: 'Mischen hilft hier nicht.'}, 3000); return false } past.push(old); const t = now(); s.grid.forEach((v, i) => { const k = R.isCar(v) && cars.get(s.id[i]); if (k && k.c !== v - R.CAR) { k.old = k.c; k.c = v - R.CAR; k.flip = t + Math.random() * 180 } }); draw(); return true }
+    const old = R.copy(s), before = new Set(old.id), out = await spread(R.fetching(s)); if (!out) return false; past.push(old);
     for (const x of out) if (!cars.has(x.id)) { const p = spotOf(x.from ?? s.tunnels[(x.id / 1000 | 0) - 1].at); cars.set(x.id, sprite(x, p.x, p.y)) }
     for (const x of out) { const k = cars.get(x.id); k.box = false; k.way = []; k.mode = 'lift' }
     row = row.filter(id => !out.some(x => x.id === id)); trio(out); sync(); draw(); return true;
@@ -35,7 +36,7 @@ const kit = play({
 
 let s = null, past = [], over = false; // the level, earlier states, no more taps
 let cars = new Map(), row = [], jobs = [], fades = []; // drawings of the cars, who stands in the spaces from left to right, trains, things that disappear
-let c = null, back = null, stamps = new Map(), puffs = [], U = 40, S = 40, gx = 0, gy = 0, lane = 0, sy = 0, ty = 0, W = 0, H = 0, queued = false, last = 0, turn = 0, asleep = false, rail = 1; // rail: the clock of the trains, twice as fast while others wait
+let c = null, back = null, stamps = new Map(), puffs = [], U = 40, S = 40, gx = 0, gy = 0, lane = 0, sy = 0, ty = 0, W = 0, H = 0, queued = false, last = 0, turn = 0, asleep = false, rail = 1, warm = 0, task = 0, busy = false; // rail: the clock of the trains, twice as fast while others wait
 const chunks = {}, load = k => chunks[k] ||= fetch(`levels/${k}.json`).then(r => r.json()).catch(e => { delete chunks[k]; throw e });
 const TIPS = {
   0: {en: 'Tap a car that can drive out at the bottom. Three of one colour take the train.', de: 'Tippe auf ein Auto, das unten hinausfahren kann. Drei gleiche nehmen den Zug.'},
@@ -44,9 +45,14 @@ const TIPS = {
   10: {en: 'More cars wait in the tunnel. The number says how many.', de: 'Im Tunnel warten weitere Autos. Die Zahl sagt, wie viele.'},
 };
 
+// does a piece of work over several frames, 5 ms in each. Undefined if it was called off. Meanwhile no car can be tapped
+async function spread(work) {
+  const own = ++task; busy = true;
+  try { for (let t = now(); ;) { const x = work.next(); if (x.done) return x.value; if (now() - t < 5) continue; await new Promise(requestAnimationFrame); if (own !== task) return; t = now() } } finally { if (own === task) busy = false }
+}
 async function start(level, challenge) {
   const n = challenge ? R.COUNT + level : level;
-  const mine = ++turn; s = null; over = true; cars.clear(); puffs = []; row = []; jobs = []; fades = []; past = []; draw();
+  const mine = ++turn; task++; busy = false; s = null; over = true; cars.clear(); puffs = []; row = []; jobs = []; fades = []; past = []; draw();
   let list; for (let wait = 500; !list; wait = Math.min(8000, wait * 2)) try { [list] = await Promise.all([load(n / R.CHUNK | 0), A.pics()]) } catch (e) { if (mine !== turn) return; kit.hint({en: 'Loading the level …', de: 'Level wird geladen …'}); await new Promise(r => setTimeout(r, wait)) }
   if (mine !== turn) return;
   s = R.read(list[n % R.CHUNK]); over = false; kit.hint(TIPS[n] || ''); layout(); draw(); return {hard: s.hard};
@@ -59,17 +65,31 @@ function layout() {
   const rows = s.h + 1.3, under = S * 2.75; U = Math.min((a.w - 24) / s.w, (a.h - under) / rows, 66); // the cars in the first row stick out at the top
   const y0 = a.y + Math.max(0, a.h - U * rows - under) * .62; gx = W / 2 - s.w * U / 2; gy = y0 + U * .5; lane = gy + (s.h + .36) * U; sy = gy + (s.h + .8) * U + S * .62; ty = sy + S * 1.62;
   // without a size, because the game is hidden, there is nothing to paint; frame() waits for a ground
-  stamps.clear(); jobs = []; puffs = []; back = Math.min(U, S) < 1 || !W || !H ? null : A.ground({c, W, H, U, S, gx, gy, lane, sy, ty, s, slotX, free: document.getElementById('powers').getBoundingClientRect().top}); sync(true);
+  stamps.clear(); jobs = []; puffs = []; back = Math.min(U, S) < 1 || !W || !H ? null : A.ground({c, W, H, U, S, gx, gy, lane, sy, ty, s, slotX, free: document.getElementById('powers').getBoundingClientRect().top}); sync(true); if (back) prepare();
+}
+const cut = (sheet, col, row, size) => { const key = sheet + col + '/' + row + '/' + size; let im = stamps.get(key); if (!im) stamps.set(key, im = A.cut(sheet, col, row, size * c.getTransform().a)); return im };
+// cuts what this level is going to need, a little at a time while nothing is due, so that no car has to wait for its pictures
+function* needed() {
+  const cs = [...new Set([...s.grid.filter(R.isCar).map(v => v - R.CAR), ...s.grid.filter(R.isBox).map(v => v - R.BOX), ...s.tunnels.flatMap(t => t.q), ...s.hold.map(x => x.c)])];
+  for (const c of cs) for (let k = 1; k < 5; k++) yield ['drive', c, k, U]; for (const c of cs) yield ['cars', c, 0, U]; for (const c of cs) for (const k of [0, 1]) yield ['train', c, k, S];
+  for (const c of cs) for (let k = 5; k < 9; k++) yield ['drive', c, k, U]; for (const c of cs) for (const k of [1, 2]) yield ['cars', c, k, U];
+}
+function prepare() {
+  clearTimeout(warm); const list = needed(), some = () => { const t = now(); do { const x = list.next(); if (x.done) return; cut(...x.value) } while (now() - t < 2); warm = setTimeout(some, 20) }; warm = setTimeout(some, 150);
 }
 // a picture, kept for the current size. The point it stands on lands at x, y
 function stamp(sheet, col, row, size, x, y, scale = 1, sx = 1, alpha = 1, sy = 1, turn = 0) {
-  const q = c.getTransform().a, key = sheet + col + '/' + row + '/' + size; let im = stamps.get(key); if (!im) stamps.set(key, im = A.cut(sheet, col, row, size * q));
-  const [w, h, base] = A.SHEETS[sheet], z = size * scale; c.globalAlpha = alpha; if (sx !== 1 || sy !== 1 || turn) { c.save(); c.translate(x, y); if (turn) c.rotate(turn); c.scale(sx, sy); c.drawImage(im, -w * z / 2, -h * base * z, w * z, h * z); c.restore() } else c.drawImage(im, x - w * z / 2, y - h * base * z, w * z, h * z); c.globalAlpha = 1;
+  const im = cut(sheet, col, row, size), [w, h, base] = A.SHEETS[sheet], z = size * scale; c.globalAlpha = alpha; if (sx !== 1 || sy !== 1 || turn) { c.save(); c.translate(x, y); if (turn) c.rotate(turn); c.scale(sx, sy); c.drawImage(im, -w * z / 2, -h * base * z, w * z, h * z); c.restore() } else c.drawImage(im, x - w * z / 2, y - h * base * z, w * z, h * z); c.globalAlpha = 1;
 }
+// the number on a tunnel, painted once like the pictures
 function badge(x, y, text, fill, edge, ink) {
-  const r = U * .235, w = Math.max(2 * r, r * (.9 + String(text).length * .62)); c.fillStyle = 'rgba(10,14,40,.35)'; c.beginPath(); c.roundRect(x - w / 2 - 2, y - r + 1, w + 4, 2 * r + 4, r + 2); c.fill();
-  c.fillStyle = edge; c.beginPath(); c.roundRect(x - w / 2 - 2, y - r - 2, w + 4, 2 * r + 4, r + 2); c.fill(); const g = c.createLinearGradient(0, y - r, 0, y + r); g.addColorStop(0, fill[0]); g.addColorStop(1, fill[1]); c.fillStyle = g; c.beginPath(); c.roundRect(x - w / 2, y - r, w, 2 * r, r); c.fill();
-  c.fillStyle = ink; c.font = `700 ${r * 1.55}px Fredoka,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x, y + r * .08);
+  const r = U * .235, w = Math.max(2 * r, r * (.9 + String(text).length * .62)), q = c.getTransform().a, mx = w / 2 + 4, my = r + 5, key = 'badge' + text; let im = stamps.get(key);
+  if (!im) {
+    stamps.set(key, im = new OffscreenCanvas(Math.ceil(2 * mx * q), Math.ceil(2 * my * q))); const b = im.getContext('2d'), pill = (dx, y, h, rad, f) => { b.fillStyle = f; b.beginPath(); b.roundRect(-w / 2 - dx, y, w + 2 * dx, h, rad); b.fill() }; b.scale(q, q); b.translate(mx, my);
+    pill(2, 1 - r, 2 * r + 4, r + 2, 'rgba(10,14,40,.35)'); pill(2, -r - 2, 2 * r + 4, r + 2, edge); const g = b.createLinearGradient(0, -r, 0, r); g.addColorStop(0, fill[0]); g.addColorStop(1, fill[1]); pill(0, -r, 2 * r, r, g);
+    b.fillStyle = ink; b.font = `700 ${r * 1.55}px Fredoka,sans-serif`; b.textAlign = 'center'; b.textBaseline = 'middle'; b.fillText(text, 0, r * .08);
+  }
+  c.globalAlpha = 1; c.drawImage(im, Math.round((x - mx) * q) / q, Math.round((y - my) * q) / q, im.width / q, im.height / q);
 }
 
 /* ---------- the drawings follow the rules ---------- */
@@ -87,7 +107,7 @@ function sync(jump) {
   const dist = R.roads(s); s.grid.forEach((v, i) => { if (R.isCar(v)) { const k = cars.get(s.id[i]); const was = k.free; k.free = R.canGo(s, i, dist); if (was === false && k.free && !jump) k.hop = t + 90 + Math.random() * 120; if (jump) k.dim = k.free ? 0 : 1 } });
 }
 kit.canvas.addEventListener('pointerdown', e => {
-  if (!kit.playing || over || !s) return; const x = Math.floor((e.clientX - gx) / U), y = (e.clientY - gy) / U + .16; if (x < 0 || x >= s.w || y < -.45 || y >= s.h + .2) return;
+  if (!kit.playing || over || !s || busy) return; const x = Math.floor((e.clientX - gx) / U), y = (e.clientY - gy) / U + .16; if (x < 0 || x >= s.w || y < -.45 || y >= s.h + .2) return;
   // the cars are taller than their cell, so a tap on a free cell can mean the roof of the car below it
   const cell = y => y >= 0 && y < s.h ? y * s.w + x : -1, hit = i => i >= 0 && (R.isCar(s.grid[i]) || R.isBox(s.grid[i])); let i = cell(Math.min(s.h - 1, Math.floor(y))); if (!hit(i) && y % 1 > .5 || y < 0) i = cell(Math.floor(y) + 1); if (!hit(i)) return;
   if (!R.canGo(s, i)) { cars.get(s.id[i]).shake = now(); tone(200, 150, 0, .12, .13, 'triangle'); buzz(12); return draw() }
@@ -189,5 +209,5 @@ function frame() {
 }
 // now and then a car that is awake blinks or hops
 if (!calm) setInterval(() => { if (asleep || over || !s || document.hidden) return; const awake = [...cars.values()].filter(k => !k.box && (k.mode === 'park' || k.mode === 'lot' && k.free)), k = awake[Math.random() * awake.length | 0]; if (!k) return; if (Math.random() < .22) k.hop = now(); else k.blink = now(); draw(); setTimeout(draw, 140) }, 750);
-document.fonts?.load('700 20px Fredoka').then(draw, () => {});
+document.fonts?.load('700 20px Fredoka').then(() => { for (const key of stamps.keys()) if (key.startsWith('badge')) stamps.delete(key); draw() }, () => {});
 self.test = {spot: i => { const p = spotOf(i); return [p.x, p.y - U * .1] }, state: () => s}; // for tools/test.mjs
