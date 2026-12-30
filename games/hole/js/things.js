@@ -3,16 +3,27 @@
 // Boxes and cylinders stand on y; balls and rings are centred on it. x is right, z is towards the player.
 const hex=h=>h.length<7?hex(h.replace(/\w/g,'$&$&')):[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // low: few corners. Else px says how big one unit of the thing gets on the screen, and small parts get only as many corners as can be seen (0: all)
-const SIDES=Array.from({length:13},(_,i)=>((i/3|0)*90+[18,45,72][i%3])/360),RINGS=[0,18,45,72,108,135,162,180].map(d=>d/180); // a box with soft edges needs corners only at its edges
+const net=(...a)=>a.map(d=>d/360),SIDES=net(...[0,90,180,270].flatMap(a=>[a,a+18,a+45,a+72]),360),RINGS=net(0,36,90,144,180,216,270,324,360); // a box with soft edges needs corners only at its edges
 function pen(low,px=0){
   const P=[],N=[],C=[],I=[];
+  const turning=(a,b,d)=>{
+    if(!a&&!b&&!d)return p=>p;const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cd=Math.cos(d),sd=Math.sin(d);
+    return([x,y,z])=>{const X=x*cd-y*sd,q=x*sd+y*cd,Y=q*ca-z*sa,Z=q*sa+z*ca;return[X*cb+Z*sb,Y,-X*sb+Z*cb]};
+  };
+  // a small box: its six sides, and slants between them (44 triangles)
+  function block(color,x,y,z,a,b,d,e,o){
+    const k=2*Math.pow(.5,e/2)-1,base=P.length/3,c=hex(color),turn=turning(...(o.rot||[0,0,0])),at=(n,s,t,u)=>base+n*8+(s>0?4:0)+(t>0?2:0)+(u>0?1:0),S=[-1,1]; // at: corner s, t, u of the box, on the side that faces along axis n
+    for(let n=0;n<3;n++)for(const s of S)for(const t of S)for(const u of S){const v=[s,t,u],p=turn([a*s*(n===0?1:k),b*t*(n===1?1:k),d*u*(n===2?1:k)]),q=turn(v.map((w,i)=>w*(i===n?1:.12)/[a,b,d][i])),l=Math.hypot(...q);P.push(p[0]+x,p[1]+y,p[2]+z);N.push(q[0]/l,q[1]/l,q[2]/l);C.push(...c)}
+    const four=(a,b,c,d)=>I.push(a,b,c,c,b,d);
+    for(const s of S){four(at(0,s,-1,-1),at(0,s,1,-1),at(0,s,-1,1),at(0,s,1,1));four(at(1,-1,s,-1),at(1,1,s,-1),at(1,-1,s,1),at(1,1,s,1));four(at(2,-1,-1,s),at(2,1,-1,s),at(2,-1,1,s),at(2,1,1,s));
+      for(const t of S){four(at(0,s,t,-1),at(1,s,t,-1),at(0,s,t,1),at(1,s,t,1));four(at(1,-1,s,t),at(2,-1,s,t),at(1,1,s,t),at(2,1,s,t));four(at(0,s,-1,t),at(2,s,-1,t),at(0,s,1,t),at(2,s,1,t));for(const u of S)I.push(at(0,s,t,u),at(1,s,t,u),at(2,s,t,u))}}
+  }
   // a (u, v) grid of points; f gives position and normal in the shape's own space
   function grid(nu,nv,f,color,x,y,z,o,size=0){
-    let us=null,vs=null;if(px&&nu===20&&nv===10){if(size*px<25){us=SIDES;vs=RINGS;nu=12;nv=7}}else if(px&&nu>8){const m=Math.max(8,Math.ceil(2*Math.sqrt(size*px))*2);if(m<nu){if(nv>4)nv=Math.min(nv,Math.max(4,Math.ceil(nv*m/nu/2)*2));nu=m}}
+    let us=null,vs=null;if(px){if(nv===10&&nu===20&&(o.e||.22)<.3){us=SIDES;vs=RINGS;nu=16;nv=8}else if(nu>8){const m=Math.max(6,Math.ceil(2*Math.sqrt(size*px))*2);if(m<nu){if(nv>4)nv=Math.min(nv,Math.max(4,Math.ceil(nv*m/nu/2)*2));nu=m}}}
     if(low&&nu>8){nu=Math.max(7,nu*.42|0);if(nv>4)nv=Math.max(4,nv*.5|0)}
     const base=P.length/3,c=hex(color),[a,b,d]=o.rot||[0,0,0];
-    const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cd=Math.cos(d),sd=Math.sin(d);
-    const turn=([X,Y,Z])=>{[X,Y]=[X*cd-Y*sd,X*sd+Y*cd];[Y,Z]=[Y*ca-Z*sa,Y*sa+Z*ca];[X,Z]=[X*cb+Z*sb,-X*sb+Z*cb];return[X,Y,Z]};
+    const turn=turning(a,b,d);
     for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){
       const [p,n]=f(us?us[i]:i/nu,vs?vs[j]:j/nv),q=turn(p),r=turn(n),l=Math.hypot(...r)||1;
       P.push(q[0]+x,q[1]+y,q[2]+z);N.push(r[0]/l,r[1]/l,r[2]/l);C.push(...c);
@@ -28,7 +39,7 @@ function pen(low,px=0){
   },color,x,y,z,o,max3(a,b,c));
   const m={
     P,N,C,I,
-    q:(color,x,y,z,w,h,d,o={})=>(sup(color,x,y+h/2,z,w/2,h/2,d/2,o.e||.22,o,20,10),m),
+    q:(color,x,y,z,w,h,d,o={})=>(px&&(o.e||.22)<.3&&max3(w,h,d)/2*px<30?block(color,x,y+h/2,z,w/2,h/2,d/2,o.e||.22,o):sup(color,x,y+h/2,z,w/2,h/2,d/2,o.e||.22,o,20,10),m),
     s:(color,x,y,z,a,b=a,c=a,o={})=>(sup(color,x,y,z,a,b,c,1,o,...(max3(a,b,c)>.4?[26,16]:max3(a,b,c)>.18?[16,10]:[12,8])),m),
     c:(color,x,y,z,r,h,k=1,o={})=>{
       const n=o.n||(r>.35?26:14),R=r*k,s=(r-R)/h,g=(rings)=>grid(n,rings.length-1,(u,v)=>{const [rr,yy,nr,ny]=rings[Math.round(v*(rings.length-1))],t=u*2*Math.PI;return[[Math.cos(t)*rr,yy-h/2,Math.sin(t)*rr],[Math.cos(t)*nr,ny,Math.sin(t)*nr]]},color,x,y+h/2,z,o,max3(r,R));

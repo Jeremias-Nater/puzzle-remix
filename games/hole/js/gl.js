@@ -1,5 +1,9 @@
 // A small WebGL 2 renderer: the ground with real holes in it, everything else as instanced meshes with flat shadows.
 import {KINDS,KIND,mesh} from './things.js';
+// How big a thing may be on the screen for each version of its mesh, in pixels from the middle to the edge. Every version has only the corners that can be seen at
+// that size; what is bigger gets the first one too.
+const FINE=[200,90,60,40,28,19,13,9];
+const fine=r=>{let v=FINE.length-1;while(v&&FINE[v]<r)v--;return v};
 const F=10; // numbers per instance: position, size, turn (quaternion), gold, glow
 // Shaders without "discard" let the graphics chips of phones and tablets skip whatever is hidden. So shadows have a shader of their own, and only
 // a small square around the hole is cut out; the rest of the ground is drawn around it.
@@ -76,14 +80,14 @@ export function renderer(cv){
   }
   const ground=(pat,near)=>progs[pat+near]||=prog(GV,GF(pat,near));
   function getMesh(k){ // made when first needed
-    if(meshes[k])return meshes[k];const v=k/L|0,m=mesh(KINDS[k%L],v===1,[200,0,40][v]),a=g.createVertexArray(),I=outside(m);g.bindVertexArray(a);
+    if(meshes[k])return meshes[k];const m=mesh(KINDS[k%L],false,FINE[k/L|0]),a=g.createVertexArray(),I=outside(m);g.bindVertexArray(a);
     [m.P,m.N,m.C].forEach((d,i)=>{g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,d,g.STATIC_DRAW);g.enableVertexAttribArray(i);g.vertexAttribPointer(i,3,g.FLOAT,false,0,0)});
     g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ELEMENT_ARRAY_BUFFER,I,g.STATIC_DRAW);
     for(const i of [3,4,5]){g.enableVertexAttribArray(i);g.vertexAttribDivisor(i,1)}
     return meshes[k]={a,n:I.length,h:m.h};
   }
-  // what is to be drawn, per kind (plus L for the simple version, plus 2 L for the one in between): the numbers of the instances, how many, and the biggest size
-  const some=()=>Array.from({length:L*3},()=>({d:null,n:0,big:0}));let lists=some(),runs=[],front=[];const later=some();
+  // what is to be drawn, per kind: the numbers of the instances, how many, and the biggest size
+  const some=()=>Array.from({length:L*FINE.length},()=>({d:null,n:0,big:0}));let lists=some(),runs=[],front=[];const later=some();
   const put=(l,x,y,z,s,a,b,c,d,gold,glow)=>{let o=l.n++*F,t=l.d;if(!t||o+F>t.length){t=new Float32Array(Math.max(F*8,o*2));if(l.d)t.set(l.d);l.d=t}if(s>l.big)l.big=s;t[o]=x;t[o+1]=y;t[o+2]=z;t[o+3]=s;t[o+4]=a;t[o+5]=b;t[o+6]=c;t[o+7]=d;t[o+8]=gold;t[o+9]=glow};
   // kind, then x, y, z, size, yaw, lean angle, lean direction, gold, glow; it tips over towards (sin dir, cos dir)
   const add=(kind,x,y,z,s,yaw,lean,dir,gold,glow)=>{const cy=Math.cos(yaw/2),sy=Math.sin(yaw/2),c=Math.cos(lean/2),e=Math.sin(lean/2),ax=e&&Math.cos(dir)*e,az=e&&-Math.sin(dir)*e;put(lists[kind],x,y,z,s,ax*cy-az*sy,c*sy,az*cy+ax*sy,c*cy,gold,glow)};
@@ -94,16 +98,16 @@ export function renderer(cv){
     let i=0;const take=ls=>{const r=[];ls.forEach((l,k)=>{if(!l.n)return;r.push([k,i,l.n,l.big]);data.set(l.d.subarray(0,l.n*F),i*F);i+=l.n;l.n=l.big=0});return r};runs=take(lists);front=take(later);
     g.bindBuffer(g.ARRAY_BUFFER,bufs.inst);g.bufferData(g.ARRAY_BUFFER,data.subarray(0,i*F),g.DYNAMIC_DRAW);
   }
-  function batch(list,simple=0){ // simple: things up to this size get their simple version
-    for(const [k,at,n,big] of list){const m=getMesh(big<simple?k%L+L:big<simple*2?k%L+2*L:k);g.bindVertexArray(m.a);g.bindBuffer(g.ARRAY_BUFFER,bufs.inst);const o=at*F*4;
+  function batch(list,px=0){ // px: for shadows, half as fine as things of that size
+    for(const [k,at,n,big] of list){const m=getMesh(px?Math.max(k,k%L+fine(big*px*.5)*L):k);g.bindVertexArray(m.a);g.bindBuffer(g.ARRAY_BUFFER,bufs.inst);const o=at*F*4;
       g.vertexAttribPointer(3,4,g.FLOAT,false,F*4,o);g.vertexAttribPointer(4,4,g.FLOAT,false,F*4,o+16);g.vertexAttribPointer(5,2,g.FLOAT,false,F*4,o+32);
       g.drawElementsInstanced(g.TRIANGLES,m.n,g.UNSIGNED_SHORT,0,n)}
   }
   function things(M,eye,H,depth,night,V,list){const {p,u}=progs.thing;g.useProgram(p);g.uniformMatrix4fv(u.M,false,M);g.uniform1f(u.depth,depth);g.uniform1f(u.night,night);g.uniform1f(u.V,V);g.uniform3fv(u.eye,eye);g.uniform4fv(u.H,H);batch(list)}
   init();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',init);
   return{
-    add,tip,height:k=>getMesh(k).h,
-    ready:(kinds,pat)=>{for(const n of [0,1])ground(pat,n);const l=kinds.flatMap(k=>[k,k+L,k+2*L]).filter(k=>!meshes[k]);return()=>{if(l.length)getMesh(l.pop())}}, // the answer makes one mesh per call, so that none has to be made while playing
+    add,tip,of:(kind,r)=>kind+fine(r)*L, // a kind in the version for a thing that is r pixels big
+    ready:(kinds,pat)=>{for(const n of [0,1])ground(pat,n);const l=kinds.flatMap(k=>FINE.map((_,v)=>k+v*L)).filter(k=>!meshes[k]);return()=>{if(l.length)getMesh(l.pop())}}, // the answer makes one mesh per call, so that none has to be made while playing
     // s: {M, eye, at:[x,z], V, px (pixels per unit), hole:{x,z,R,color,inside}, done, arena, ground, time, night, rainbow, wave:[radius, strength]}
     draw(s){
       if(g.isContextLost())return;
@@ -120,7 +124,7 @@ export function renderer(cv){
         g.uniform4f(u.E,s.arena.hw,s.arena.hh,s.arena.c,0);g.uniform1f(u.V,s.V);g.uniform1f(u.done,s.done);g.uniform1f(u.time,s.time);g.uniform1f(u.night,s.night);g.uniform1f(u.rainbow,s.rainbow);g.uniform2f(u.wave,...s.wave);g.bindVertexArray(bufs.net.a);g.drawArrays(g.TRIANGLES,at,n)};
       land(ground(pat,0),6,48);land(ground(pat,1),0,6);
       g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);g.stencilFunc(g.EQUAL,0,255);g.stencilOp(g.KEEP,g.KEEP,g.INCR);g.disable(g.DEPTH_TEST);
-      g.useProgram(progs.shadow.p);g.uniformMatrix4fv(progs.shadow.u.M,false,M);batch(runs,20/s.px);batch(front,20/s.px);g.disable(g.STENCIL_TEST);g.enable(g.DEPTH_TEST);
+      g.useProgram(progs.shadow.p);g.uniformMatrix4fv(progs.shadow.u.M,false,M);g.enable(g.CULL_FACE);batch(runs,s.px);batch(front,s.px);g.disable(g.CULL_FACE);g.disable(g.STENCIL_TEST);g.enable(g.DEPTH_TEST);
       g.depthMask(false);g.depthFunc(g.GREATER);land(progs.over,0,6);g.depthFunc(g.LEQUAL);g.depthMask(true);g.disable(g.BLEND); // the rim shines through what stands in front of it
       if(front.length){g.enable(g.CULL_FACE);things(M,s.eye,H,depth,s.night,s.V,front)}
       g.invalidateFramebuffer(g.FRAMEBUFFER,[g.DEPTH,g.STENCIL]);
