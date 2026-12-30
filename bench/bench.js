@@ -10,6 +10,8 @@
 //                          picture is waited for. Result per scene: ms per picture for each entry of LESS_WORK, and calls, triangles, KB sent and questions asked per picture
 //   ?check                 is it better than what the players have? The tower as in stable (bench/old) and as it is now, by day and after dark, then All Aboard, Marble Run and
 //                          Loose Ends as they are and with tools/three-light.mjs (+short), and the seating game
+//   For ?compare and ?check put the older version into bench/old first (git archive <commit> skyline games/bus games/piggy | tar x -C bench/old, and in its
+//   skyline/demo.html the path '../games/' becomes '../../../games/' for the games that are not in there), and take it out again before a release
 //   ?ops                   counts what games on a flat canvas (2d) draw per frame: calls, blurred shadows, megapixels of pictures. Slows them down
 //   ?go                    starts without a tap. The result is also in self.result
 // Per part: frames, lost (as in lag.js), script (ms per frame in the page's own code, usual and the slowest twentieth), longest, graphics

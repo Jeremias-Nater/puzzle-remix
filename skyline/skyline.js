@@ -313,7 +313,8 @@ const pictures=()=>{if(towers.length<2||!canTake())return null;cam.updateMatrixW
  return()=>{for(const o of hung)o.visible=true;for(const q of up)q.visible=false;hung=[]}};
 // at rest: one picture that is missing
 const ready=()=>{if(lod<3||towers.length<2||!canTake())return;const T=towers.find(T=>still3(T)&&off(T)>=.5);if(T)take(T)};
-let owed=false;const draw=()=>{place();rest.ok=false;const S=ren.shadowMap,back=lod>2?pictures():null;if(owed=S.needsUpdate&&lod>1&&!owed){S.needsUpdate=false;whole();S.needsUpdate=true}else whole();back?.()};
+// frame++: else three.js takes shapes for sent that the shadows of the last picture used, and what came since is missing for one picture
+let owed=false;const draw=()=>{ren.info.render.frame++;place();rest.ok=false;const S=ren.shadowMap,back=lod>2?pictures():null;if(owed=S.needsUpdate&&lod>1&&!owed){S.needsUpdate=false;whole();S.needsUpdate=true}else whole();back?.()};
 const keep=()=>{const s=ren.getDrawingBufferSize(new THREE.Vector2());if(!rest.quad||!s.equals(rest.size)){rest.size.copy(s);rest.color?.dispose();rest.deep?.dispose();rest.color=new THREE.FramebufferTexture(s.x,s.y);rest.deep=new THREE.WebGLRenderTarget(s.x,s.y,{depthTexture:new THREE.DepthTexture(s.x,s.y)});
   if(!rest.quad){rest.m=new THREE.ShaderMaterial({uniforms:{c:{value:null},d:{value:null}},depthFunc:1,toneMapped:false,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D c,d;void main(){ivec2 p=ivec2(gl_FragCoord.xy);gl_FragColor=vec4(texelFetch(c,p,0).rgb,1.);gl_FragDepth=texelFetch(d,p,0).r;}'});
    rest.quad=new THREE.Scene();const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),rest.m);q.frustumCulled=false;rest.quad.add(q);rest.dark=new THREE.MeshBasicMaterial({colorWrite:false})}rest.m.uniforms.c.value=rest.color;rest.m.uniforms.d.value=rest.deep.depthTexture}
