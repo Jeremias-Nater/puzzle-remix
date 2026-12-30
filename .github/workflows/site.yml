@@ -6,6 +6,7 @@ on:
   workflow_dispatch: # by hand, for the branch chosen there
 permissions:
   contents: read
+  actions: read # the list of earlier uploads, for releases.json
 concurrency: # one at a time per branch; of several waiting pushes only the newest one is uploaded
   group: site-${{ github.ref_name }}
 jobs:
@@ -21,9 +22,13 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           persist-credentials: false
+          fetch-depth: 0 # what each version brought; without the old files
+          filter: blob:none
       - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: node tools/site-build.mjs "$GITHUB_REF_NAME" "$RUNNER_TEMP/out"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - if: env.CLOUDFLARE_API_TOKEN != ''
         run: npx --yes wrangler@4.177.0 deploy --config "$RUNNER_TEMP/out/wrangler.json"

@@ -31,13 +31,18 @@ export function meter() {
     take() { if (n > 15) judge(); n = 0; if (sum[0] < 3000) return null; const r = sum.map((x, i) => Math.round([0, 4, 5].includes(i) ? x / 1000 : x)); sum.fill(0); return r },
   };
 }
-// looks at the frames that a game's window asks for. on(): whether they count now
-export function watch(win, m, on) {
+// looks at the frames that a game's window asks for. of(): the meter they belong to. on(): whether they count now
+export function watch(win, of, on) {
   if (win.watched) return; win.watched = true; const raw = win.requestAnimationFrame, clock = win.performance; let inside = false;
   win.requestAnimationFrame = f => { const asked = inside ? -1 : clock.now(); return raw.call(win, t => {
-    const count = on(), a = count && clock.now(); if (count) m.frame(t, asked); else m.stop(); inside = true;
+    const m = of(), count = on(), a = count && clock.now(); if (count) m.frame(t, asked); else m.stop(); inside = true;
     try { f(t) } finally { inside = false; if (count) m.worked(clock.now() - a) }
   }) };
+}
+// The version that really runs in a window, as tools/site-build.mjs marks it: 'f0acb82'. 'mix': a script came from another version, which happens
+// right after an update or with a slow network. '': not marked, e.g. on a computer
+export function version(win) {
+  const r = win.release, ran = win.ran || {}; if (!/^[0-9a-f]{7}$/.test(r?.v)) return ''; for (const f in ran) if (f in r.files && r.files[f] !== ran[f]) return 'mix'; return r.v;
 }
 // only roughly which kind of phone: i iPhone or iPad, a2 a4 a8 Android with about so many GB of memory (a: not told), d anything else
 export function kind(nav) {
