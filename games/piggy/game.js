@@ -7,7 +7,7 @@ import {cube, slab, belt as conveyor, pig, sphere} from './js/meshes.js';
 
 const LAP = 4.8, HOP = .06, MOST = 7; // seconds for a lap; the jump onto the belt, in laps; places at the most
 const RGB = Object.fromEntries(Object.entries(COLORS).map(([k, v]) => [k, [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16) / 255)])), hex = v => [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16) / 255);
-const THEME = {ground: hex('#3f3a68'), plate: hex('#56518a'), pit: hex('#2c2847'), belt: hex('#a6b4e8')}, RED = hex('#ff2f52'), MYSTERY = hex('#6b5a9e');
+const THEME = {ground: hex('#3f3a68'), plate: hex('#56518a'), pit: hex('#2c2847'), belt: hex('#a6b4e8')}, RED = hex('#ff2f52'), MYSTERY = hex('#6b5a9e'), PALE = hex('#e6eaff'), GOLD = hex('#ffd23f');
 const mini = (c, more) => `<svg viewBox="0 0 40 40"><g fill="${c}"><path d="M7 7l9 4-7 7zM33 7l-9 4 7 7z"/><ellipse cx="20" cy="21" rx="14.500" ry="13"/></g><ellipse cx="20" cy="25" rx="6.500" ry="4.800" fill="#fff" fill-opacity=".55"/><g fill="#2a2238"><circle cx="13" cy="18" r="2.200"/><circle cx="27" cy="18" r="2.200"/><ellipse cx="17.800" cy="25" rx="1.200" ry="1.800"/><ellipse cx="22.200" cy="25" rx="1.200" ry="1.800"/></g>${more}</svg>`;
 const ICON = {
   place: '<svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="9" fill="#8fa2ff"/><rect x="8" y="8" width="24" height="24" rx="6" fill="#4c5cb0"/><path d="M20 12v16M12 20h16" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/></svg>',
@@ -29,7 +29,6 @@ const kit = play({
   cancel() { choose(false) },
   revive: {name: {en: '2 extra places', de: '2 Extra Plätze'}, price: 40, go() { const f = lost; lost = null; over = false; wait.push(null, null); /* one for the pig that had none, one free: others may still be on the belt */ fresh = now(); sit(f); last = 0; dirty() }},
 });
-const text = document.createElement('canvas'); text.id = 'text'; kit.canvas.after(text); // numbers, above the 3D picture
 function choose(done) { const c = choosing; if (!c) return; choosing = null; c.ok(done); kit.hint(''); layout(); dirty() }
 
 /* ---------- the level ---------- */
@@ -101,7 +100,8 @@ function step(dt) {
 
 /* ---------- where things are: the picture's middle is 0, x to the right, z to the front, a pig is about 1 wide ---------- */
 const SIDE = 1.75, HALF = .7, SPAN = 13.2; // from the picture to the middle of the belt; half its width; room for all waiting places, which leaves the counter at the gate free
-let gl = null, g = null, W = 0, H = 0, k2 = 1, cell = .4, gap = .1, len = 1, rows = 3, view = null, eye = [0, 1, 0], built = '', px = 20, K = 1; // px: screen pixels per unit; K: pigs off the belt are bigger where there is room
+const SHARP = 2, MOST_PIXELS = 2.7e6; // screen pixels per css pixel; while something moves, a tablet draws at most so many pixels, and all of them when it stands still
+let gl = null, W = 0, H = 0, k2 = 1, moved = 0, wake = 0, cell = .4, gap = .1, len = 1, rows = 3, view = null, eye = [0, 1, 0], built = '', px = 20, K = 1; // px: screen pixels per unit; K: pigs off the belt are bigger where there is room
 const halfW = () => w * cell / 2, halfD = () => h * cell / 2, waitZ = () => halfD() + SIDE + HALF + .72 + .95 * K, queueZ = () => waitZ() + 1.9 * K, row = () => 1.6 * K;
 const waitAt = i => { const n = wait.length, d = Math.min(2 * K, SPAN / n); return [(i - (n - 1) / 2) * d + (n > PLACES ? .7 : 0), .16, waitZ()] }, queueAt = (i, k) => [(i - (queues.length - 1) / 2) * 1.9 * K, 0, queueZ() + k * row()];
 function stopAt(p) { // when a pig passes stop p, in laps
@@ -119,10 +119,13 @@ function place(u) { // a point of the belt: [x, z, and which way is outwards]; r
 }
 const project = (x, y, z) => { const m = view, q = m[3] * x + m[7] * y + m[11] * z + m[15]; return [((m[0] * x + m[4] * y + m[8] * z + m[12]) / q * .5 + .5) * W, (.5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / q * .5) * H] };
 function resize() {
-  W = innerWidth; H = innerHeight; k2 = Math.min(2, devicePixelRatio || 1); if (!gl) setup(); for (const c of [kit.canvas, text]) { c.width = Math.round(W * k2); c.height = Math.round(H * k2) }
-  g = text.getContext('2d'); g.setTransform(k2, 0, 0, k2, 0, 0); layout(); dirty();
+  W = innerWidth; H = innerHeight; if (!gl) setup(); layout(); dirty();
 }
-function setup() { gl = renderer(kit.canvas); built = ''; if (!gl) return kit.hint({en: 'This device can\'t show 3D pictures.', de: 'Dieses Gerät kann keine 3D-Bilder zeigen.'}); gl.set('cube', cube()); gl.set('box', cube(.1, 1)); gl.set('block', cube(.1, 1)); gl.set('pig', pig()); gl.set('ball', sphere()); gl.set('plate', slab(1.6, 1.64, .36, .1, .04)); gl.set('pit', slab(1.5, 1.54, .32, .105, .004)); gl.set('gate', slab(2.1, 2, .3, .62, .1)); gl.set('chip', slab(1, 1, .3, 1, .12)) }
+function sharpen(still) { // sets the size of the canvas
+  const full = Math.min(SHARP, devicePixelRatio || 1), less = Math.sqrt(MOST_PIXELS / (W * H)); k2 = still || less > full * .93 ? full : Math.max(1, less);
+  const a = Math.round(W * k2), b = Math.round(H * k2); if (kit.canvas.width !== a || kit.canvas.height !== b) { kit.canvas.width = a; kit.canvas.height = b } return k2 === full;
+}
+function setup() { gl = renderer(kit.canvas); built = ''; if (!gl) return kit.hint({en: 'This device can\'t show 3D pictures.', de: 'Dieses Gerät kann keine 3D-Bilder zeigen.'}); gl.set('cube', cube(.25, 5, false)); gl.set('loose', cube()); gl.set('box', cube(.1, 1)); gl.set('block', cube(.1, 1)); gl.set('pig', pig()); gl.set('line', pig(1)); gl.set('dark', pig(2)); gl.set('ball', sphere()); gl.set('plate', slab(1.6, 1.64, .36, .1, .04)); gl.set('pit', slab(1.5, 1.54, .32, .105, .004)); gl.set('gate', slab(2.1, 2, .3, .62, .1)); gl.set('chip', slab(1, 1, .3, 1, .12)) }
 kit.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null }); kit.canvas.addEventListener('webglcontextrestored', () => { setup(); layout(); dirty() });
 function layout() { // moves the camera until everything fits into the free part of the screen
   if (!w || !W) return; cell = 10 / Math.max(w, h); len = 2 * (w + h) * cell + 8 * SIDE; gap = 1.3 / len;
@@ -151,16 +154,15 @@ kit.canvas.addEventListener('pointerdown', e => {
 
 /* ---------- drawing ---------- */
 const ease = k => k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k), back = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2; // back: a little too far, then back
-function label(s, x, y, size, color = '#fff') { g.font = `700 ${size}px Fredoka, sans-serif`; g.lineWidth = size * .26; g.strokeStyle = '#2a2440'; g.strokeText(s, x, y + size * .06); g.fillStyle = color; g.fillText(s, x, y) }
 let queued = false, last = 0, flow = 0; // flow: how far the belt has moved
 const dirty = () => { if (!queued) { queued = true; requestAnimationFrame(frame) } }; // draws only when something moves: saves battery
-document.fonts?.load('700 20px Fredoka').then(() => dirty());
+document.fonts?.load('700 20px Fredoka').then(() => { gl?.flat.fresh(); dirty() });
 function frame() {
-  queued = false; if (!g || !gl) return; const n = now(); let more = false; g.clearRect(0, 0, W, H); if (!w) return;
+  queued = false; if (!gl) return; const n = now(); let more = false; if (!w) return;
   const real = last ? Math.min(.05, (n - last) / 1000) : 0, dt = real * speed, run = !over && !paused && kit.playing; last = n;
   if (run && (belt.length || rush)) { step(dt); if (belt.length) flow += dt / LAP * len * (rush ? 1.7 : 1); more = true }
   for (const b of balls) if (n >= b.end && !b.done) { b.done = true; hit(b, n) } balls = balls.filter(b => !b.done);
-  const cubes = [], pigs = [], dots = [], small = [], plates = [], pits = [], labels = [], put = (a, x, y, z, turn, sx, sy, sz, tilt, c, glow = 0) => a.push(x, y, z, turn, sx, sy, sz, tilt, c[0], c[1], c[2], glow);
+  const cubes = [], loose = [], pigs = [], dots = [], small = [], plates = [], pits = [], labels = [], put = (a, x, y, z, turn, sx, sy, sz, tilt, c, glow = 0) => a.push(x, y, z, turn, sx, sy, sz, tilt, c[0], c[1], c[2], glow);
   // the picture; at the start its cubes fall into place
   const size = cell * .95, intro = calm ? 1e9 : n - born; if (intro < 900) more = true;
   for (let i = 0; i < shown.length; i++) {
@@ -170,7 +172,7 @@ function frame() {
     put(cubes, x, y, z, 0, size * s, size * s, size * s, 0, RGB[shown[i]]);
   }
   pops = pops.filter(p => n - p.t < 170);
-  for (const p of pops) { more = true; const t = (n - p.t) / 170, s = size * (t < .3 ? 1 + t : 1.3 * (1 - (t - .3) / .7)), [x, , z] = cubeAt(p.i); put(cubes, x, .06 + t * cell * .9, z, t * .8, s, s, s, 0, RGB[p.c], .8 * (1 - t)) }
+  for (const p of pops) { more = true; const t = (n - p.t) / 170, s = size * (t < .3 ? 1 + t : 1.3 * (1 - (t - .3) / .7)), [x, , z] = cubeAt(p.i); put(loose, x, .06 + t * cell * .9, z, t * .8, s, s, s, 0, RGB[p.c], .8 * (1 - t)) }
   // the places
   const taken = wait.filter(f => f).length, alarm = taken >= wait.length, beat = alarm && !calm && belt.length ? .5 + .5 * Math.sin(n / 110) : alarm ? .7 : 0;
   wait.forEach((f, i) => { const [x, , z] = waitAt(i), s = i === wait.length - 1 && n - fresh < 260 ? back((n - fresh) / 260) : 1, k = Math.min(K, SPAN / wait.length / 1.72); if (s < 1) more = true; const mix = (a, b, t) => a.map((v, j) => v + (b[j] - v) * t); put(plates, x, 0, z, 0, s * k, 1, s * K, 0, mix(THEME.plate, RED, beat)); put(pits, x, 0, z, 0, s * k, 1, s * K, 0, THEME.pit) });
@@ -181,7 +183,7 @@ function frame() {
   queues.forEach((q, i) => {
     const s = calm ? 0 : 1 - back((n - slide[i]) / 260); if (n - slide[i] < 260) more = true;
     for (let k = Math.min(rows, q.length) - 1; k >= 0; k--) { const [x, y, z] = queueAt(i, k); show(q[k], x, y, z + s * row(), Math.PI, (k ? 1.1 : 1.2) * K, {hidden: q[k].hidden && k, glow: glow || (k ? -.1 : 0), faint: k && !choosing ? .45 : 1}) }
-    if (q.length > rows) { const [x, , z] = queueAt(i, rows - 1); labels.push(['+' + (q.length - rows), x, 0, z + 1.12 * K, .85 * K, '#e6eaff']) }
+    if (q.length > rows) { const [x, , z] = queueAt(i, rows - 1); labels.push(['+' + (q.length - rows), x, 0, z + 1.12 * K, .85 * K, PALE]) }
   });
   // on the belt they look at the picture
   for (const f of belt) {
@@ -200,17 +202,17 @@ function frame() {
     for (let k = 0; k < BELT - belt.length; k++) put(chips, x - .47 + k * .285, .6, z, 0, .2, .16, 1.1, 0, c.map(v => v * .95)); for (let k = 0; k < 5; k++) put(chips, x, .2, z - 1.3 - k * .27, 0, 1.36, .1, .17, 0, [.96, .97, 1]);
   }
   const one = c => [0, 0, 0, 0, 1, 1, 1, 0, ...c, 0];
-  gl.draw({things: [['belt', one(THEME.belt), true], ['gate', gate, true], ['chip', chips, false], ['plate', plates, true], ['pit', pits, false], ['cube', cubes, false], ['block', cubes, 'only'], ['box', small, true], ['ball', dots, true], ['pig', pigs, true]], view, eye, center: [0, 0, (queueZ() + rows * row() - halfD() - 4) / 2], reach: 14, ground: THEME.ground, move: flow});
-  g.lineCap = 'round'; g.globalCompositeOperation = 'lighter';
-  for (const b of balls) if (n >= b.t) { // the glow and the tail of a shot
-    const t = (n - b.t) / (b.end - b.t), at = t => project(b.from[0] + (b.to[0] - b.from[0]) * t, b.from[1] + (b.to[1] - b.from[1]) * t + Math.sin(t * Math.PI) * .25, b.from[2] + (b.to[2] - b.from[2]) * t), [x, y] = at(t), [u, v] = at(Math.max(0, t - .55)), r = Math.max(.42, cell) * px;
-    const tail = g.createLinearGradient(u, v, x, y); tail.addColorStop(0, '#fff3c000'); tail.addColorStop(1, '#fffdf0ee'); g.strokeStyle = tail; g.lineWidth = r * .8; g.beginPath(); g.moveTo(u, v); g.lineTo(x, y); g.stroke();
-    const glow = g.createRadialGradient(x, y, 0, x, y, r); glow.addColorStop(0, '#fffbe6cc'); glow.addColorStop(.35, '#ffe9a066'); glow.addColorStop(1, '#ffd98000'); g.fillStyle = glow; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  if (n - shake < 300 || n - fresh < 260) more = true;
+  if (more) moved = n; const still = n - moved > 600, full = sharpen(still), F = gl.flat, size1 = px * .5 * 1.08;
+  gl.draw({things: [['belt', one(THEME.belt), true], ['gate', gate, true], ['chip', chips, false], ['pig', pigs, false], ['dark', pigs, 'only'], ['line', pigs, 'line'], ['cube', cubes, false], ['loose', loose, false], ['block', [...cubes, ...loose], 'only'], ['box', small, true], ['ball', dots, true], ['pit', pits, false], ['plate', plates, true]], view, eye, center: [0, 0, (queueZ() + rows * row() - halfD() - 4) / 2], reach: 14, ground: THEME.ground, move: flow});
+  F.begin([1.3, 1.2 * K, 1.1 * K, 1.12 * Math.min(K, SPAN / wait.length / 1.6), .85 * K / 1.08, .46 / .5 / 1.08].map(k => size1 * k), k2); // the sizes that numbers have when they stand still
+  for (const b of balls) if (n >= b.t) {
+    const t = (n - b.t) / (b.end - b.t), at = t => project(b.from[0] + (b.to[0] - b.from[0]) * t, b.from[1] + (b.to[1] - b.from[1]) * t + Math.sin(t * Math.PI) * .25, b.from[2] + (b.to[2] - b.from[2]) * t); F.shot(...at(t), ...at(Math.max(0, t - .55)), Math.max(.42, cell) * px);
   }
-  g.globalCompositeOperation = 'source-over'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  for (const [s, x, y, z, k, c, a] of labels) { g.globalAlpha = a || 1; label(s, ...project(x, y, z), px * .5 * k, c) } g.globalAlpha = 1;
-  { const no = n - shake, dx = no < 300 ? Math.sin(no / 18) * 5 * (1 - no / 300) : 0, [x, y] = project(-halfW() - SIDE - HALF, 0, halfD() + SIDE + HALF + .5); if (no < 300) more = true; g.textAlign = 'left'; label(BELT - belt.length + '/' + BELT, x + dx, y, px * .46, belt.length >= BELT ? '#ffd23f' : '#fff') }
-  if (more) dirty(); else last = 0;
+  for (const [s, x, y, z, k, c, a] of labels) { const p = project(x, y, z); F.text(s, p[0], p[1], px * .5 * k, c, a, false, !more) }
+  { const no = n - shake, dx = no < 300 ? Math.sin(no / 18) * 5 * (1 - no / 300) : 0, [x, y] = project(-halfW() - SIDE - HALF, 0, halfD() + SIDE + HALF + .5); F.text(BELT - belt.length + '/' + BELT, x + dx, y, px * .46, belt.length >= BELT ? GOLD : undefined, 1, true, !more) }
+  F.end(W, H);
+  clearTimeout(wake); if (more) dirty(); else { last = 0; if (!full) wake = setTimeout(dirty, 620) }
 }
 
 /* ---------- sound ---------- */

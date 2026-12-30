@@ -9,9 +9,9 @@ export function ball(o, [x, y, z], [a, b, c], col = [1, 1, 1], tint = 1, turn = 
   return o;
 }
 // a cube from y 0 to 1 with round edges; the bottom is left out
-export function cube(r = .25, n = 5) {
+export function cube(r = .25, n = 5, back = true) {
   const o = shape(), h = .5 - r;
-  for (const [N, U, V] of [[[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]], [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]]])
+  for (const [N, U, V] of [[[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]], [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]]].filter(f => back || f[0][2] >= 0)) // back: also the side that the camera never sees unless the cube turns
     grid(o, n, n, (u, v) => {
       const t = x => { const k = [-.5, -.5 + r * .45, -h, h, .5 - r * .45, .5]; return n === 5 ? k[Math.round(x * 5)] : x - .5 }, p = [0, 1, 2].map(k => N[k] * .5 + U[k] * t(u) + V[k] * t(v)), q = p.map(x => Math.max(-h, Math.min(h, x))), d = p.map((x, k) => x - q[k]), l = Math.hypot(...d) || 1, w = q.map((x, k) => x + d[k] / l * r);
       return push(o, [w[0], w[1] + .5, w[2]], d, [1, 1, 1], 1, N[1] ? 1 : .45 + .55 * (w[1] + .5));
@@ -40,13 +40,15 @@ function block(o, [x, y, z], [a, b, c], r, col = [1, 1, 1], tint = 1, turn = 0, 
   const s = Math.sin(turn), k = Math.cos(turn), g = v => Math.sign(v) || 1;
   grid(o, nu, nv, (u, v) => { const t = (u + .5 / nu) * Math.PI * 2, f = v * Math.PI, d = [Math.cos(t) * Math.sin(f), Math.cos(f), Math.sin(t) * Math.sin(f)], q = [g(d[0]) * (a - r) + d[0] * r, g(d[1]) * (b - r) + d[1] * r, g(d[2]) * (c - r) + d[2] * r]; if (v === 0 || v === 1) { q[0] = q[2] = 0 } const wy = y + q[0] * s + q[1] * k; return push(o, [x + q[0] * k - q[1] * s, wy, z + q[2]], [d[0] * k - d[1] * s, d[0] * s + d[1] * k, d[2]], col, tint, Math.min(1, .55 + wy * .6)) });
 }
-export function pig() { // chunky, looks along +z, about 1 wide
+// chunky, looks along +z, about 1 wide. plain 1: without what is inside the outline, for drawing that. 2: just the rough shape, for the shadow
+export function pig(plain = 0) {
+  if (plain > 1) { const o = shape(), c = [1, 1, 1]; for (const x of [-1, 1]) { for (const z of [-.3, .3]) block(o, [x * .27, .13, z], [.15, .17, .15], .08, c, 1, 0, 8, 5); block(o, [x * .26, .92, .5], [.14, .2, .1], .07, c, 1, -x * .22, 8, 5) } block(o, [0, .56, 0], [.5, .42, .56], .25, c, 1, 0, 16, 9); ball(o, [0, .52, .62], [.27, .2, .16], c, 1, 0, 10, 6); ball(o, [0, .7, -.67], [.07, .13, .1], c, 1, 0, 6, 5); return o }
   const o = shape(), dark = [.13, .1, .16], pale = [1, .93, .9], shade = [0, 0, 0];
   for (const x of [-1, 1]) for (const z of [-.3, .3]) block(o, [x * .27, .13, z], [.15, .17, .15], .08, shade, .8, 0, 12, 7);
   block(o, [0, .56, 0], [.5, .42, .56], .25);
-  for (const x of [-1, 1]) { block(o, [x * .26, .92, .5], [.14, .2, .1], .07, undefined, 1, -x * .22, 12, 9); block(o, [x * .26, .93, .57], [.08, .13, .05], .04, shade, .62, -x * .22, 12, 7) }
+  for (const x of [-1, 1]) { block(o, [x * .26, .92, .5], [.14, .2, .1], .07, undefined, 1, -x * .22, 12, 9); if (!plain) block(o, [x * .26, .93, .57], [.08, .13, .05], .04, shade, .62, -x * .22, 12, 7) }
   ball(o, [0, .52, .62], [.27, .2, .16], pale, .72, 0, 18, 10);
-  for (const x of [-1, 1]) { ball(o, [x * .1, .54, .768], [.045, .07, .025], dark, 0, 0, 8, 6); ball(o, [x * .29, .76, .545], [.085, .11, .05], dark, 0, 0, 10, 8); ball(o, [x * .29 - .02, .805, .59], [.03, .036, .02], [1, 1, 1], 0, 0, 7, 5) }
+  if (!plain) for (const x of [-1, 1]) { ball(o, [x * .1, .54, .768], [.045, .07, .025], dark, 0, 0, 8, 6); ball(o, [x * .29, .76, .545], [.085, .11, .05], dark, 0, 0, 10, 8); ball(o, [x * .29 - .02, .805, .59], [.03, .036, .02], [1, 1, 1], 0, 0, 7, 5) }
   for (const [x, y, z, r] of [[0, .62, -.6, .075], [.06, .7, -.66, .065], [.02, .77, -.7, .055], [-.04, .73, -.74, .045]]) ball(o, [x, y, z], [r, r, r], undefined, 1, 0, 8, 6); // a curly tail
   return o;
 }
