@@ -40,12 +40,14 @@ function felt() { // the table: lighter in the middle, with a quiet pattern
   for (let y = 0; y < 61; y++) for (let x = 0; x < 61; x++) { g.beginPath(); g.arc(x * 17 + y % 2 * 8.5, y * 17, 3, 0, 7); g.fillStyle = 'rgba(255,255,255,.28)'; g.fill() } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
+// the light from all around as a cube picture, each of its sizes for one roughness (make-shine.mjs)
 async function readShine() {
-  const r = await fetch(new URL('shine.bin', import.meta.url)); if (!r.ok) throw Error('shine'); const d = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), W = 384, H = 512, n = W * H; if (d.length !== n * 4) throw Error('shine');
-  for (let i = 1; i < d.length; i++) d[i] += d[i - 1]; const half = new Map, data = new Uint16Array(n * 4).fill(0x3c00); // numbers with 16 bits, as the graphics chip reads them
-  const table = e => { const t = new Uint16Array(256); for (let m = 1; m < 256; m++) { const v = m / 256 * 2 ** (e - 128), x = Math.floor(Math.log2(v)); t[m] = x < -14 ? Math.round(v * 2 ** 24) : (x + 15 << 10) + Math.min(1023, Math.round((v / 2 ** x - 1) * 1024)) } half.set(e, t); return t };
-  for (let i = 0; i < n; i++) { const e = d[3 * n + i], t = half.get(e) || table(e); data[i * 4] = t[d[i]]; data[i * 4 + 1] = t[d[n + i]]; data[i * 4 + 2] = t[d[2 * n + i]] }
-  const Texture = Object.getPrototypeOf(T.CanvasTexture), t = new Texture({data, width: W, height: H}); t.isDataTexture = true; t.type = T.HalfFloatType; t.mapping = 306; t.magFilter = t.minFilter = 1006; t.generateMipmaps = t.flipY = false; t.unpackAlignment = 1; t.needsUpdate = true; return t; // 306: laid out as by PMREMGenerator, 1006: smooth
+  const r = await fetch(new URL('shine.bin', import.meta.url)); if (!r.ok) throw Error('shine'); const d = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), n = 6 * 87360; if (d.length !== n * 2) throw Error('shine');
+  for (let i = 1; i < d.length; i++) d[i] += d[i - 1]; const half = [], data = new Uint16Array(n); // numbers with 16 bits, as the graphics chip reads them
+  const table = e => { const t = half[e] = new Uint16Array(256); for (let m = 1; m < 256; m++) { const v = m / 256 * 2 ** (e - 128), x = Math.floor(Math.log2(v)); t[m] = x < -14 ? Math.round(v * 2 ** 24) : (x + 15 << 10) + Math.min(1023, Math.round((v / 2 ** x - 1) * 1024)) } return t };
+  for (let i = 0; i < n; i++) data[i] = (half[d[n + i]] || table(d[n + i]))[d[i]];
+  const Texture = Object.getPrototypeOf(T.CanvasTexture), sizes = []; for (let w = 256, at = 0; w >= 8; w /= 2) sizes.push({image: Array.from({length: 6}, () => { const q = data.subarray(at, at += w * w); return {isDataTexture: true, image: {data: q, width: w, height: w}} })});
+  const t = new Texture(sizes[0].image); t.isCubeTexture = true; t.mipmaps = sizes.slice(1); t.type = T.HalfFloatType; t.format = 1028; t.magFilter = 1006; t.minFilter = 1008; t.generateMipmaps = t.flipY = false; t.unpackAlignment = 2; t.needsUpdate = true; return t; // 1028: one number per pixel, 1006 and 1008: smooth, also between the sizes
 }
 
 export function createScene(canvas) {
@@ -54,29 +56,55 @@ export function createScene(canvas) {
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 3.5; sun.shadow.bias = -.0006; sun.shadow.normalBias = .04;
   // The light from all around is ready-made in shine.bin (make-shine.mjs); the phone computes it only if that can't be read
   const own = () => { const p = new T.PMREMGenerator(ren); scene.environment = p.fromScene(new RoomEnvironment(), .03).texture; scene.environmentIntensity = .5; p.dispose() };
-  const shine = async () => { try { scene.environment = await readShine(); scene.environmentIntensity = .5 } catch (e) { own() } };
-  const wood = grain(), cloth = felt(), std = o => new T.MeshStandardMaterial({roughness: .5, ...o}), lacquer = new T.MeshPhysicalMaterial({vertexColors: true, roughness: .34, clearcoat: .7, clearcoatRoughness: .15}), brass = std({color: '#f3c35a', metalness: .95, roughness: .22});
+  let cube = null; const shine = async () => { try { cube = {value: await readShine()}; const t = scene.environment = new (Object.getPrototypeOf(T.CanvasTexture))({width: 192, height: 256}); t.mapping = 306; scene.environmentIntensity = .5 } catch (e) { cube = null; own() } }; // the materials only have to know that there is one; they look into the cube
+  const mirror = s => { if (!cube) return; s.uniforms.shine = cube; s.fragmentShader = s.fragmentShader.replace('#include <envmap_physical_pars_fragment>', `uniform highp samplerCube shine;
+    vec3 around(vec3 d, float size) { return vec3(textureLod(shine, inverseTransformDirection(d, viewMatrix), size).r * envMapIntensity); }
+    vec3 getIBLIrradiance(const in vec3 normal) { return PI * around(normal, 5.); }
+    vec3 getIBLRadiance(const in vec3 viewDir, const in vec3 normal, const in float roughness) { return around(normalize(mix(reflect(-viewDir, normal), normal, roughness * roughness)), max(0., (sqrt(roughness) - .224) / .1552)); }`)
+    .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
+    #ifdef MATT // the sun on wood and cloth: the short form of the same highlight (Karis, Lagarde), without powers and square roots
+      void RE_Direct_Matt(const in IncidentLight sun, const in vec3 at, const in vec3 normal, const in vec3 viewDir, const in vec3 coat, const in PhysicalMaterial m, inout ReflectedLight light) {
+        vec3 come = saturate(dot(normal, sun.direction)) * sun.color, between = normalize(sun.direction + viewDir); float a = m.roughness * m.roughness, nh = saturate(dot(normal, between)), lh = saturate(dot(sun.direction, between)), d = nh * nh * (a * a - 1.) + 1.;
+        light.directSpecular += come * m.specularColor * (RECIPROCAL_PI * a * a / (d * d * max(.1, lh * lh) * (4. * a + 2.))); light.directDiffuse += come * RECIPROCAL_PI * m.diffuseColor; }
+      #undef RE_Direct
+      #define RE_Direct RE_Direct_Matt
+    #endif`) };
+  const shiny = m => { m.onBeforeCompile = mirror; return m }, wood = grain(), cloth = felt(), std = o => { const m = shiny(new T.MeshStandardMaterial({roughness: .5, ...o})); if (m.roughness > .4) m.defines.MATT = ''; return m }, lacquer = shiny(new T.MeshPhysicalMaterial({vertexColors: true, roughness: .34, clearcoat: .7, clearcoatRoughness: .15})), satin = std({vertexColors: true, roughness: .26}), brass = std({color: '#f3c35a', metalness: .95, roughness: .22});
 
-  /* marbles: glass with twisted ribbons inside. The look into the glass is a short walk along the bent ray */
-  const glass = new T.MeshStandardMaterial({roughness: .05, envMapIntensity: 1.7});
-  glass.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP, vD;').replace('#include <begin_vertex>', `#include <begin_vertex>
-      vP = position; { mat3 m = mat3(instanceMatrix); vec3 w = (modelMatrix * instanceMatrix * vec4(position, 1.)).xyz; vD = transpose(m) * (w - cameraPosition); }`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP, vD;').replace('#include <color_fragment>', `#include <color_fragment>
-      vec3 pn = normalize(vP), dn = refract(normalize(vD), pn, .68), base = diffuseColor.rgb; float pale = smoothstep(.55, .85, min(base.r, min(base.g, base.b))), way = -2. * dot(pn, dn), sum = 0.;
-      for (int i = 0; i < 6; i++) { vec3 q = pn + dn * way * (float(i) + .6) / 6.; float r = length(q.xz), a = atan(q.z, q.x) * 1.5 - q.y * 2.4; sum += smoothstep(.88, .98, abs(cos(a))) * smoothstep(.86, .7, r) * smoothstep(.0, .2, r) * smoothstep(.95, .75, abs(q.y)); }
+  /* marbles: glass with twisted ribbons inside. The look into the glass is a short walk along the bent ray. Each is a flat disc that always faces the
+     camera; every pixel works out where on the ball it lies: x and y come from the disc, the height above it from the circle. For the ball itself (vP: with
+     its turn), for the normal (vN) and for the place in the shadow (vS) the flat part and the part along the height are passed on */
+  const glass = new T.MeshStandardMaterial({roughness: .05, envMapIntensity: 1.7}), PASS = 'varying vec3 vD, vP, vN; flat varying vec3 vPh, vNh;\n#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0\nflat varying vec3 vSh;\n#endif';
+  glass.onBeforeCompile = s => { mirror(s);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + PASS).replace('#include <begin_vertex>', `mat4 stand = modelMatrix * instanceMatrix; vec3 mid = stand[3].xyz; float size = length(stand[0].xyz); mat3 back = transpose(mat3(stand)) / size;
+      vec3 toCam = normalize(cameraPosition - mid), sideways = normalize(cross(vec3(0., 1., 0.), toCam)), flatAt = sideways * position.x + cross(toCam, sideways) * position.y, transformed = back * flatAt;
+      vP = transformed; vPh = back * toCam; vN = mat3(viewMatrix) * flatAt; vNh = mat3(viewMatrix) * toCam; vD = back * (mid + flatAt * size - cameraPosition);`)
+      .replace('#include <shadowmap_vertex>', `#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+      { float out1 = size + directionalLightShadows[0].shadowNormalBias; vDirectionalShadowCoord[0] = directionalShadowMatrix[0] * vec4(mid + flatAt * out1, 1.); vSh = mat3(directionalShadowMatrix[0]) * toCam * out1; }
+      #endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + PASS).replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>
+      #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+      vec4 onBall[1]; void lift(float h) { onBall[0] = vDirectionalShadowCoord[0] + vec4(vSh * h, 0.); }
+      #define vDirectionalShadowCoord onBall
+      #else
+      void lift(float h) {}
+      #endif`)
+      .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vN + vNh * high), nonPerturbedNormal = normal;').replace('#include <color_fragment>', `#include <color_fragment>
+      float high = sqrt(max(0., 1. - dot(vP, vP))); lift(high); vec3 pn = normalize(vP + vPh * high), dn = refract(normalize(vD), pn, .68), base = diffuseColor.rgb; float pale = smoothstep(.55, .85, min(base.r, min(base.g, base.b))), way = -2. * dot(pn, dn), sum = 0.;
+      for (int i = 0; i < 6; i++) { vec3 q = pn + dn * way * (float(i) + .6) / 6.; float r = length(q.xz), b = q.y * 4.8; vec2 u = q.xz / max(r, 1e-4), t = u * (4. * u * u - 3.) * vec2(1., -1.); sum += smoothstep(.88, .98, sqrt(max(0., .5 + .5 * (t.x * cos(b) + t.y * sin(b))))) * smoothstep(.86, .7, r) * smoothstep(.0, .2, r) * smoothstep(.95, .75, abs(q.y)); }
+      // t: cosine and sine of three times the angle around the axis, so that the ribbons need no atan
       float top = max(base.r, max(base.g, base.b)); vec3 rib = mix(mix(base, vec3(top * 1.15 + .04), .5), vec3(.5, .62, .8) * top, pale); diffuseColor.rgb = mix(base * mix(1., .62, way * .5), rib, clamp(sum * .3, 0., .62));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { float rim = 1. - max(dot(normalize(normal), normalize(vViewPosition)), 0.); vec3 n = normalize(normal); totalEmissiveRadiance += base * (.03 + .5 * smoothstep(.15, 1., dot(n, normalize(vec3(.55, -.75, .15)))) + .06 * rim * rim); float top = max(base.r, max(base.g, base.b)); totalEmissiveRadiance += (.25 + .75 * top) * (.85 * smoothstep(.962, .985, dot(n, normalize(vec3(-.38, .62, .69)))) + .16 * smoothstep(.75, 1., dot(n, normalize(vec3(-.38, .62, .69))))); }`);
   };
   const inst = (g, m, n, shadow = true) => { const q = new T.InstancedMesh(g, m, n); q.setColorAt(0, new T.Color()); q.frustumCulled = false; q.castShadow = shadow; q.receiveShadow = true; q.count = 0; scene.add(q); return q };
-  const ball = mergeGeometries([new T.SphereGeometry(1, 22, 16), new T.SphereGeometry(1, 14, 8)]), fine = new T.SphereGeometry(1, 22, 16).index.count; // the second one, simpler, only throws the shadow
+  const ball = mergeGeometries([new T.CircleGeometry(1, 24), new T.SphereGeometry(1, 12, 7)]), fine = 24 * 3; // the disc, and a simple ball that only throws the shadow
   const BIG = 3.52, P = {
     marble: inst(ball, glass, 520), box: inst(tray(BIG, BIG, .74, 3, 3), lacquer, 48), tall: inst(tray(BIG, BIG, 1.5, 3, 3), lacquer, 12), tray: inst(tray(3.62, 1.66, .66, 3, 1), lacquer, 28),
     lid: inst(mergeGeometries([tinted(extrude(round(BIG, BIG, .5), .5, .12), 1), tinted(extrude(round(2.5, 2.5, .5), .06, .02).translate(0, .5, 0), 1.35)]), lacquer, 40),
-    ice: inst(new RoundedBoxGeometry(3.66, 1.5, 3.66, 3, .3), new T.MeshPhysicalMaterial({color: '#c9efff', roughness: .12, transparent: true, opacity: .5, clearcoat: 1, clearcoatRoughness: .08}), 12, false),
+    ice: inst(new RoundedBoxGeometry(3.66, 1.5, 3.66, 3, .3), shiny(new T.MeshPhysicalMaterial({color: '#c9efff', roughness: .12, transparent: true, opacity: .5, clearcoat: 1, clearcoatRoughness: .08})), 12, false),
     cup: inst(tinted(new T.CylinderGeometry(.5, .56, .09, 20), 1), std({vertexColors: true, roughness: .55}), 40, false), dent: inst(tinted(new T.CircleGeometry(.36, 18).rotateX(-Math.PI / 2), 1), std({vertexColors: true, roughness: .8}), 40, false),
-    lamp: inst(tinted(new T.CylinderGeometry(.3, .34, .22, 18), 1), new T.MeshStandardMaterial({vertexColors: true, roughness: .25, emissive: '#ffffff', emissiveIntensity: 0}), 12), bit: inst(tinted(new T.SphereGeometry(1, 8, 6), 1), std({vertexColors: true, roughness: .35}), 200, false),
+    lamp: inst(tinted(new T.CylinderGeometry(.3, .34, .22, 18), 1), std({vertexColors: true, roughness: .25, emissive: '#ffffff', emissiveIntensity: 0}), 12), bit: inst(tinted(new T.SphereGeometry(1, 8, 6), 1), std({vertexColors: true, roughness: .35}), 200, false),
   };
   P.marble.onBeforeShadow = () => ball.setDrawRange(fine, 1e6); P.marble.onBeforeRender = () => ball.setDrawRange(0, fine);
   P.ice.renderOrder = 2;
@@ -136,6 +164,10 @@ export function createScene(canvas) {
   // Sharpness in steps: all the screen has (2 at most), about 2.7 million pixels, and less for slow devices. It starts at 1
   let light = false, step = 1; const FEW = 2.7e6, SHARE = [0, 1, .8, .64], sharp = (n = step) => { const all = Math.min(2, devicePixelRatio || 1); return n ? Math.min(all, Math.max(1, Math.min(all, Math.sqrt(FEW / (vw * vh))) * SHARE[n])) : all };
   const pixels = by => { for (let n = step + by; SHARE[n] !== undefined; n += by) if (Math.abs(sharp(n) - sharp()) > .02) { step = n; return true } return false }; // by 1: fewer, -1: more. False if there is no such step
+  // Slow devices: boxes and trays without their second layer of gloss, which is hard to see. The program for it is made in the background first
+  let bare = false; const swap = () => { for (const k in P) if (P[k].material === lacquer) P[k].material = satin };
+  const plain = () => { if (bare) return false; bare = true; const q = inst(P.lamp.geometry, satin, 1), done = () => { scene.remove(q); q.dispose(); swap() }; ren.compileAsync(q, cam, scene).then(done, done); return true };
+  const state = () => [+bare, step, +light], recall = l => { if (l[0]) { bare = true; swap() } if (SHARE[l[1]]) step = l[1]; if (l[2]) simple() }; // what the device needed last time
   let vw = 1, vh = 1; const v = new T.Vector3(), UP = 1.13;
   const place = (d, x, z) => { cam.position.set(x, Math.sin(UP) * d, z + Math.cos(UP) * d); cam.lookAt(x, 0, z); cam.updateMatrixWorld() }, screen = (x, y, z) => { v.set(x, y, z).project(cam); return [(v.x + 1) / 2 * vw, (1 - v.y) / 2 * vh] };
   function fit(area, w, h) {
@@ -147,9 +179,8 @@ export function createScene(canvas) {
   const ray = (x, y, h = .6) => { v.set(x / vw * 2 - 1, 1 - y / vh * 2, .5).unproject(cam).sub(cam.position); const k = (h - cam.position.y) / v.y; return [cam.position.x + v.x * k, cam.position.z + v.z * k] }; // the point on the board under a finger
   const render = () => { if (!light && moved) ren.shadowMap.needsUpdate = true; moved = false; ren.render(scene, cam) };
   const simple = () => { if (light) return false; light = true; ren.shadowMap.enabled = false; sun.castShadow = false; for (const k in P) P[k].material.needsUpdate = true; set?.traverse(m => m.isMesh && (m.material.needsUpdate = true)); return true }; // without shadows, for very slow phones
-  const restore = () => { if (!scene.environment?.isDataTexture) own(); moved = true }; // after the browser took the graphics away and gave them back
+  const restore = () => { if (!cube) own(); moved = true }; // after the browser took the graphics away and gave them back
   // Everything that takes long is prepared before the first picture, next to the rest of the page: the light, and the programs of the graphics chip for all materials
   const prepare = async () => { await shine(); build({c: 3, r: 1, level: 0, blocks: [], chutes: []}); begin(); label('?', 0, 0, 0, 1); end(); await ren.compileAsync(scene, cam) };
-  const ready = Promise.race([prepare().catch(() => {}), new Promise(ok => setTimeout(ok, 4000))]);
-  return {ready, pixels, restore, build, fit, put, begin, end, label, burst, sparks, cellAt, turnOf, turned, screen, ray, render, simple, dark, hole, live, Quaternion: T.Quaternion, Vector3: T.Vector3, forget() { for (const k in texts) { texts[k].map.dispose(); delete texts[k] } }};
+  return {prepare: () => Promise.race([prepare().catch(() => {}), new Promise(ok => setTimeout(ok, 4000))]), pixels, plain, state, recall, restore, build, fit, put, begin, end, label, burst, sparks, cellAt, turnOf, turned, screen, ray, render, simple, dark, hole, live, Quaternion: T.Quaternion, Vector3: T.Vector3, forget() { for (const k in texts) { texts[k].map.dispose(); delete texts[k] } }};
 }

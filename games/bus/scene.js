@@ -1,22 +1,25 @@
 // Draws All Aboard in 3D. game.js says where everybody is; this file knows camera, light and materials, not the rules.
 import * as T from './three.js';
-import * as L from './light.js';
+import * as L from './light.js'; import {createLean, SUN, SKYLIGHT} from './lean.js';
 import * as M from './models.js';
 export const ROAD = -3.95, WAIT = -1.72, CURB = -2.72; // depth of the road, the waiting places and the kerb; the crowd's first row is at 0
-const MAX = 72, SKY = 24, UP = .97; // people, field of view, how steep the camera looks down
+const MAX = 72, SKY = 24, UP = SUN.up; // people, field of view, how steep the camera looks down
 const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
 
 export function createScene(canvas) {
-  const ren = new T.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'}); ren.toneMapping = T.NeutralToneMapping; ren.toneMappingExposure = 1.02; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; ren.localClippingEnabled = true;
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(SKY, 1, 1, 120), sun = new T.DirectionalLight('#fff3df', 2.35), hemi = new T.HemisphereLight('#eef4ff', '#c9b8d8', 1.15); scene.add(sun, sun.target, hemi);
+  // how slow this device was last time (see "Slow devices" below), good for two days. In the last step it starts without smoothed edges, which can't be changed later, and keeps more pixels instead
+  const KEY = 'game-bus-speed', LAST = 2; let step = 0; try { const [s, at] = JSON.parse(localStorage.getItem(KEY)); if (Date.now() - at < 1728e5) step = Math.min(LAST, s) } catch (e) {} const plain = step === LAST;
+  const ren = new T.WebGLRenderer({canvas, antialias: !plain, powerPreference: 'high-performance'}); ren.toneMapping = T.NeutralToneMapping; ren.toneMappingExposure = 1.02; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; ren.localClippingEnabled = true;
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(SKY, 1, 1, 120), sun = new T.DirectionalLight(SUN.color, SUN.power), hemi = new T.HemisphereLight(...SKYLIGHT); scene.add(sun, sun.target, hemi);
   sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.radius = 4; sun.shadow.bias = -.0005; sun.shadow.normalBias = .03;
-  // the light from all around, ready-made (make-light.mjs): in the layout of three's PMREMGenerator with faces of 16 x 16, so the picture counts as 64 high. Only for materials with a roughness of .21 or more
-  const glow = new Uint32Array(L.W * L.H * 2); glow.set(new Uint32Array(Uint8Array.from(atob(L.LIGHT), c => c.charCodeAt(0)).buffer));
-  scene.environment = Object.assign(new T.DataTexture(glow, L.W, L.H * 2, T.RGBFormat, T.UnsignedInt5999Type, T.CubeUVReflectionMapping), {magFilter: T.LinearFilter, minFilter: T.LinearFilter, needsUpdate: true}); scene.environmentIntensity = .55;
+  const lean = createLean(T, L), dress = () => { scene.traverse(o => o.material && lean(o.material)); for (const k in padMat) lean(padMat[k]) }; // the cheap light, on everything there is
   const mat = (o = {}) => new T.MeshStandardMaterial({vertexColors: true, roughness: .3, ...o}), skin = mat({roughness: .24}), dull = mat({roughness: .75}), paint = mat({roughness: .26, metalness: .02}), flat = (color, o) => new T.MeshStandardMaterial({color, roughness: .8, ...o});
 
+  // shapes with a simpler part for the shadow (cast() in models.js)
+  const shade = q => { const u = q.geometry.userData; if (u.cast) { q.onBeforeShadow = () => q.geometry.setDrawRange(...u.cast); q.onAfterShadow = () => q.geometry.setDrawRange(0, u.seen) } return q };
+
   /* people, as instances of a few parts */
-  const inst = (g, m, n = MAX, shadow = true) => { const q = new T.InstancedMesh(g, m, n); q.frustumCulled = false; q.castShadow = shadow; q.count = 0; scene.add(q); return q };
+  const inst = (g, m, n = MAX, shadow = true) => { const q = new T.InstancedMesh(g, m, n); q.frustumCulled = false; q.castShadow = shadow; q.count = 0; scene.add(q); return shade(q) };
   const ink = new T.MeshBasicMaterial({color: '#1d2547', side: 1}); // side 1: the inside
   const P = {body: inst(M.BODY, skin), legL: inst(M.LEGS, skin), legR: inst(M.LEGS, skin), armL: inst(M.ARM, skin), armR: inst(M.ARM, skin), face: inst(M.FACE, skin, MAX, false), hull: inst(M.HULL.body, ink, MAX, false), hullLeg: inst(M.HULL.leg, ink, MAX * 2, false), hullArm: inst(M.HULL.arm, ink, MAX * 2, false), shadow: inst(M.SHADOW, new T.MeshBasicMaterial({color: '#2b3563', transparent: true, opacity: .2, depthWrite: false}), MAX, false)};
   const signs = Object.fromEntries(Object.keys(M.COLOR).map(k => [k, inst(M.SIGN[k], skin, MAX, false)])), all = [...Object.values(P), ...Object.values(signs)];
@@ -54,7 +57,7 @@ export function createScene(canvas) {
   const tileMat = flat('#ffffff', {roughness: .5}), padMat = {free: flat('#ffffff', {roughness: .45}), extra: flat('#ffe27a', {roughness: .45}), full: flat('#ffb3a8', {roughness: .45})};
   const drop = o => { o.traverse(m => m.isMesh && m.userData.own && m.geometry.dispose()); scene.remove(o) };
   function build(w) { // w: {c, r, beds [[x, z]], tunnels [{x, z, dir, to}], buses [{color, seats}], slots, level, wide}
-    W = w; if (set) drop(set); set = new T.Group(); scene.add(set); const th = M.THEMES[(w.level / 10 | 0) % M.THEMES.length], rnd = rng(w.level + 3), add = (g, m, shadow = false, own = true) => { const q = new T.Mesh(g, m); q.userData.own = own; q.castShadow = shadow; q.receiveShadow = true; set.add(q); return q };
+    W = w; if (set) drop(set); set = new T.Group(); scene.add(set); const th = M.THEMES[(w.level / 10 | 0) % M.THEMES.length], rnd = rng(w.level + 3), add = (g, m, shadow = false, own = true) => { const q = new T.Mesh(g, m); q.userData.own = own; q.castShadow = shadow; q.receiveShadow = true; set.add(q); return shade(q) };
     const ox = w.ox = w.wide ? w.c / 2 + 4.25 : 0, oz = w.oz = w.wide ? w.r / 2 + 2.1 : 0, left = w.wide ? w.c / 2 + .62 : -16, road = ROAD + oz, mid = (left + 16) / 2, len = 16 - left; scene.background = new T.Color(th.sky); clip.constant = w.wide ? -left - .1 : 99;
     const strip = (z, d, y, c, h = .3) => add(new T.BoxGeometry(len, h, d).translate(mid, y - h / 2, z), flat(c));
     add(new T.PlaneGeometry(60, 60).rotateX(-Math.PI / 2).translate(0, -.17, 0), flat(th.grass, {roughness: 1})); for (let i = 0; i < 26; i++) add(new T.CircleGeometry(.5 + rnd() * 1.3, 24).rotateX(-Math.PI / 2).translate((rnd() - .5) * 18, -.165 + i * .0002, rnd() * 18 - 5), flat(th.grass2, {roughness: 1}));
@@ -65,9 +68,9 @@ export function createScene(canvas) {
     const free = []; for (let z = 0; z < w.r; z++) for (let x = 0; x < w.c; x++) if (!w.beds.some(b => b[0] === x && b[1] === z) && !w.tunnels.some(t => t.x === x && t.z === z)) free.push([x - (w.c - 1) / 2, z]);
     const tiles = new T.InstancedMesh(M.TILE, tileMat, free.length); free.forEach(([x, z], i) => { out.makeTranslation(x, 0, z); tiles.setMatrixAt(i, out) }); tiles.receiveShadow = true; set.add(tiles);
     for (const [x, z] of w.beds) { const q = add(M.planter(x + z, th), dull, true); q.position.set(x - (w.c - 1) / 2, 0, z) } for (const t of w.tunnels) { const q = add(M.subway({r: 0, u: Math.PI / 2, l: Math.PI, d: -Math.PI / 2}[t.dir]), paint, true); q.position.set(t.x - (w.c - 1) / 2, 0, t.z) }
-    if (!w.wide) add(M.town(th, rnd, {x0: -w.c / 2 - .5, x1: w.c / 2 + .5, z0: -.4, z1: w.r - .3, road, open: 3.0}), dull, true); else { add(M.town(th, rnd, {x0: -w.c / 2 - .5, x1: 30, z0: -.4, z1: w.r + .2, road: -4.2, open: 0}), dull, true); const q = add(M.PORTAL, dull, true, false); q.position.set(left, 0, road) }
+    if (!w.wide) for (const g of M.town(th, rnd, {x0: -w.c / 2 - .5, x1: w.c / 2 + .5, z0: -.4, z1: w.r - .3, road, open: 3.0})) add(g, dull, true); else { for (const g of M.town(th, rnd, {x0: -w.c / 2 - .5, x1: 30, z0: -.4, z1: w.r + .2, road: -4.2, open: 0})) add(g, dull, true); const q = add(M.PORTAL, dull, true, false); q.position.set(left, 0, road) }
     for (const b of buses) scene.remove(b.g); paint2.clippingPlanes = w.wide ? [clip] : null; buses = w.buses.map(b => { const k = b.color, g = new T.Group(), body = new T.Mesh(busShapes[k] ||= M.bus(b.color), paint2), wheels = [-.82, .84].map(x => { const q = new T.Mesh(M.AXLE, paint2); q.position.set(x, .235, 0); g.add(q); q.castShadow = true; return q }); body.castShadow = body.receiveShadow = true; g.add(body); g.position.z = road; g.visible = false; scene.add(g); return {g, body, wheels} }); // the parts of a bus
-    for (const p of pads) scene.remove(p); pads = [];
+    for (const p of pads) scene.remove(p); pads = []; dress();
   }
   const paint2 = paint.clone();
   const slotAt = (i, n) => { const p = Math.min(1.08, 6.5 / n); return [W.ox + (i - (n - 1) / 2) * p, WAIT + W.oz, Math.min(1, p * .93)] };
@@ -83,32 +86,32 @@ export function createScene(canvas) {
     const c = W.c / 2 + .4, half = Math.max(c, 3.3), pts = W.wide ? [[-c, 0, -.6], [c, 0, W.r - .35], [-c, 0, W.r - .35], [W.ox + 3.6, 0, W.oz + WAIT], [W.ox + 3.6, 1.2, W.oz + ROAD - 1], [-c, 1, -.3]] : [[-half, 1.3, ROAD - .9], [half, 1.3, ROAD - .9], [-c, 0, W.r - .35], [c, 0, W.r - .35], [-half, 0, WAIT + .5], [half, 0, WAIT + .5]];
     const bounds = l => { l = l.map(p => screen(...p)); const a = Math.min(...l.map(p => p[0])), b = Math.max(...l.map(p => p[0])), t = Math.min(...l.map(p => p[1])), u = Math.max(...l.map(p => p[1])); return {w: b - a, h: u - t, x: (a + b) / 2, y: (t + u) / 2} };
     let d = 30, x = 0, z = W.r / 2 - 2; for (let k = 0; k < 16; k++) { place(d, x, z); const b = bounds(pts), q = crowd ? bounds([...pts.slice(0, 3), pts[5]]) : b, e = crowd || area, px = vh / (2 * d * Math.tan(SKY * Math.PI / 360)); x += (q.x - e.x - e.w / 2) / px; z += (q.y - e.y - e.h / 2) / px / Math.sin(UP); d *= Math.max(q.w / e.w, q.h / e.h, crowd ? (W.ox + 3.6 + c) * px / (area.x + area.w - crowd.x) : 0) } place(d, x, z);
-    const k = sun.shadow.camera, s = Math.max(6, W.r * .72 + 2.4, W.wide ? W.c + 4 : 0); sun.position.set(x - 5, 13, z + 3.5); sun.target.position.set(x, 0, z); k.left = -s; k.right = s; k.top = s; k.bottom = -s; k.near = 1; k.far = 34; k.updateProjectionMatrix(); ren.shadowMap.needsUpdate = true;
+    const k = sun.shadow.camera, s = Math.max(6, W.r * .72 + 2.4, W.wide ? W.c + 4 : 0); sun.position.set(x + SUN.from[0], SUN.from[1], z + SUN.from[2]); sun.target.position.set(x, 0, z); k.left = -s; k.right = s; k.top = s; k.bottom = -s; k.near = 1; k.far = 34; k.updateProjectionMatrix(); ren.shadowMap.needsUpdate = true;
   }
   const cell = () => { const a = screen(0, 0, 1), b = screen(1, 0, 1); return b[0] - a[0] };
-  /* sharpness: as sharp as the screen (up to 2) at rest. While something moves no more than SOME pixels; if that is still slow two steps down, and only then no shadows */
-  const SOME = 2.7e6, STEP = .8, SLOW = 24, CRAWL = 42, KEY = 'game-bus-sharp', gaps = []; let step = 0, moving = false, before = 0, settled = false, wait = 6;
-  try { const [s, at] = JSON.parse(localStorage.getItem(KEY)); if (Date.now() - at < 1728e5) step = Math.min(2, s) } catch (e) {} // what was right last time counts for two days
-  const ratio = () => { const most = Math.min(2, devicePixelRatio || 1); return light ? Math.min(1, most) : step || moving ? Math.max(Math.min(1, most), Math.min(most, Math.sqrt(SOME / (vw * vh))) * (moving ? STEP ** step : 1)) : most };
+  /* Slow devices. As sharp as the screen (up to 2) at rest, no more than SOME pixels while something moves. If that is slow: two steps with
+     fewer pixels and new shadows only in every other picture, and only then no shadows */
+  const SOME = 2.7e6, FEWER = [1, .8, .64], SLOW = 24, CRAWL = 42, gaps = []; let moving = false, before = 0, settled = false, wait = 6, odd = 0;
+  const ratio = () => { const most = Math.min(2, devicePixelRatio || 1); return light ? Math.min(1, most) : step || moving ? Math.max(Math.min(1, most), Math.min(most, Math.sqrt(SOME / (vw * vh))) * (moving && !plain ? FEWER[step] : 1)) : most };
   const redo = () => { const r = ratio(); if (Math.abs(r - ren.getPixelRatio()) > .01) { ren.setPixelRatio(r); wait = 6 } gaps.length = 0 }; // the caller draws right after it
-  const setStep = s => { step = s; redo(); try { localStorage.setItem(KEY, JSON.stringify([s, Date.now()])) } catch (e) {} };
+  const setStep = s => { step = s; redo(); wait = 6; try { localStorage.setItem(KEY, JSON.stringify([s, Date.now()])) } catch (e) {} };
   const move = on => { if (moving !== on) { moving = on; redo(); return true } return false };
   // ms from one moving picture to the next
   function pace(ms) {
-    if (light || ms > 1000) return; if (wait > 0) { wait--; return } gaps.push(ms); if (gaps.length < 24) return; const mid = gaps.sort((a, b) => a - b)[12]; gaps.length = 0;
-    if (before && mid > before * .92 && mid < CRAWL) { settled = true; before = 0; return setStep(step - 1) } // fewer pixels didn't help, e.g. a phone that saves power and draws 30 a second: back again
-    if (mid > CRAWL && step > 1) { light = true; ren.shadowMap.enabled = false; sun.castShadow = false; hemi.intensity = 1.4; return redo() }
-    if (step < 2 && (mid > CRAWL || mid > SLOW && !settled)) { before = mid; setStep(step + 1) } else before = 0;
+    if (light || ms > 1000) return; if (wait > 0) { wait--; return } gaps.push(ms); if (gaps.length < 24) return; const mid = gaps.sort((a, b) => a - b).slice(0, 20).reduce((a, b) => a + b) / 20; gaps.length = 0; // the mean without the four longest
+    if (before && mid > before * .92 && mid < CRAWL) { settled = true; before = 0; return setStep(step - 1) } // it didn't help, e.g. a phone that saves power and draws 30 a second: back again
+    if (mid > CRAWL && step === LAST) { light = true; ren.shadowMap.enabled = false; sun.castShadow = false; return redo() }
+    if (step < LAST && (mid > CRAWL || mid > SLOW && !settled)) { before = mid; setStep(step + 1) } else before = 0;
   }
   // While the game is loaded behind another one: the shaders and the shapes that every level needs, so that the first picture comes at once.
   // In small steps, so that what is on the screen meanwhile goes on moving. free(): no level has been started yet
   function warm(free) {
     const kinds = Object.keys(M.COLOR), rest = kinds.slice(1), next = () => { if (!free()) return; const k = rest.pop(); if (k) { busShapes[k] ||= M.bus(k); setTimeout(next, 30) } };
     build({c: 3, r: 3, beds: [[0, 0]], tunnels: [{x: 1, z: 1, dir: 'u'}], buses: [{color: 'a'}], level: 0, wide: innerWidth > innerHeight * 1.25}); buses[0].g.visible = true; slots(1, 1, false); labels([[0, 1, 0, 1, label('?', '')]]);
-    people(kinds.map((color, i) => ({x: i, y: 0, z: 0, color, out: true})).concat({x: 0, y: 0, z: 1, color: 'a', hidden: true})); burst(0, 1, 0, 1, '#ffffff'); sparks(.01); place(30, 0, 0); sun.position.set(-5, 13, 3.5); scene.updateMatrixWorld();
+    people(kinds.map((color, i) => ({x: i, y: 0, z: 0, color, out: true})).concat({x: 0, y: 0, z: 1, color: 'a', hidden: true})); burst(0, 1, 0, 1, '#ffffff'); sparks(.01); place(30, 0, 0); sun.position.set(...SUN.from); scene.updateMatrixWorld();
     ren.compileAsync(scene, cam).then(() => { live.length = 0; if (!free()) return; ren.setPixelRatio(1); ren.setSize(16, 16, false); render(true); setTimeout(next, 30) }, () => {});
   }
-  const render = shadows => { if (shadows && !light) ren.shadowMap.needsUpdate = true; ren.render(scene, cam) };
+  const render = shadows => { if (shadows && !light && (!step || odd++ % 2 === 0)) ren.shadowMap.needsUpdate = true; ren.render(scene, cam) };
   const restore = () => { ren.shadowMap.needsUpdate = true }; // after the browser took the graphics away and gave them back
   return {restore, build, fit, people, labels, label, burst, sparks, slots, slotAt, moveBus, screen, cell, render, move, pace, warm, get w() { return W }, get light() { return light }, forget() { for (const k in texts) delete texts[k] }};
 }

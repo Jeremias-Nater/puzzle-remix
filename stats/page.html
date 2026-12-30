@@ -48,6 +48,7 @@ td img,.it img{width:27px;height:36px;object-fit:cover;border-radius:6px;vertica
 <header><h1 id="title" tabindex="-1" style="outline:0">Overview</h1><div class="seg" id="env" role="group" aria-label="Whose numbers"><button data-v="live">Players</button><button data-v="dev">Dev</button></div><div class="seg" id="days" role="group" aria-label="Time"><button data-v="1">Today</button><button data-v="7">7 days</button><button data-v="30">30 days</button><button data-v="90">90 days</button></div></header>
 <p id="empty" class="card" role="status" hidden></p>
 <section data-area="overview" class="tiles" id="tiles"></section>
+<section data-area="overview" class="card" id="offer"><h2>Hear about new players?</h2><p class="soft">This device gets a notification when somebody plays for the first time. Those who come close together are told in one.</p><div class="row"><button class="more" id="offer-on" style="flex:1;background:var(--hot);color:var(--card)">Turn on</button><button class="more" id="offer-no" style="flex:1">Not now</button></div></section>
 <section data-area="overview" class="card" id="look"><h2>To look at</h2><div id="todo"></div></section>
 <div data-area="overview" class="pair"><section class="card"><h2>Players per day</h2><div class="key"><span><i style="background:var(--one)"></i>Came back</span><span><i style="background:var(--two)"></i>New</span></div><div class="plot" id="players"></div></section>
 <section class="card"><h2>Who comes back</h2><small>Share of new players who play again on exactly that day</small><div class="bars" id="back"></div></section></div>
@@ -65,6 +66,7 @@ td img,.it img{width:27px;height:36px;object-fit:cover;border-radius:6px;vertica
 <section data-area="sharing" class="card"><h2>Questions</h2><p id="invited"></p><div class="scroll" id="asks"></div><button class="more" id="more3">Show more</button><small>A question comes after every 100th level won, from 1,000 on every 200th. New players: opened the shared link for the first time.</small></section>
 <section data-area="sharing" class="card" id="who"><h2>Who brings the most</h2><small>Each code is a random one in the links of one phone</small><div class="scroll" id="codes"></div></section>
 <section data-area="reports" class="card"><h2>Reports</h2><p id="pace"></p><small>Phones send anonymous sums, without a name or an id. Results from someone who was offline arrive later and count for the day they were played.</small></section>
+<section data-area="reports" class="card"><h2>Notifications</h2><p id="bell" role="status"></p><button class="more" id="bell-b"></button><small>When somebody plays for the first time, only on the players’ game. The first one at once, everybody in the half hour after that together.</small></section>
 <section data-area="reports" class="card"><h2>Your devices</h2><small>The link signs in whoever opens it, so keep it to yourself.</small><button class="more" id="link">Copy link for another device</button></section>
 </main><div id="tip" hidden></div>
 <script type="module">
@@ -74,6 +76,23 @@ const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`), date
 const GAMES = {snake: ['Snake Escape', 'cover.svg'], hole: ['Black Hole', 'cover.svg'], fluid: ['Fluid Sort', 'cover.svg'], munch: ['Gummy Munch', 'cover.svg'], hexa: ['Hexa Hive', 'cover.svg'], parking: ['Car Parking Jam', 'pics/cover.webp'], piggy: ['Piggy Pixels', 'cover.svg'], screw: ['Wood Screws', 'cover.svg'], bus: ['All Aboard', 'cover.webp'], goods: ['Shelf Help', 'cover.webp'], marble: ['Marble Run', 'cover.webp'], gems: ['Orchard Jam', 'cover.webp'], tiles: ['Tile Match', 'cover.webp'], rope: ['Loose Ends', 'cover.webp'], seats: ['Well Seated', 'cover.webp']};
 const name = g => GAMES[g]?.[0] || g, pic = g => GAMES[g] ? `<img alt="" loading="lazy" src="https://puzzle-tower.app/games/${g}/${GAMES[g][1]}">` : '';
 const store = {get key() { try { return localStorage.key_ || '' } catch (e) { return '' } }, set key(v) { try { localStorage.key_ = v } catch (e) {} }};
+// notifications about new players on this device, see push.js. state: '' not known yet, on, off, blocked (in the browser's settings), none (this browser can't)
+const bell = {state: '', async look() {
+  if (!('serviceWorker' in navigator && 'PushManager' in self && 'Notification' in self)) return bell.show('none'); if (Notification.permission === 'denied') return bell.show('blocked');
+  try { const s = await (await navigator.serviceWorker.register('sw.js')).pushManager.getSubscription(); bell.show(s && Notification.permission === 'granted' ? 'on' : 'off'); if (s) await bell.call('POST', s.toJSON()) } catch (e) { if (!bell.state) bell.show('off') } // told again each time: the server may have lost it
+}, async call(method, body) { const r = await fetch('push', {method, headers: {authorization: 'Bearer ' + key}, body: body && JSON.stringify(body)}); if (!r.ok) throw Error(r.status); return r.json() },
+async turn(on) {
+  const b = [$('bell-b'), $('offer-on')]; b.forEach(x => x.disabled = true);
+  try {
+    if (on && await Notification.requestPermission() !== 'granted') return bell.show(Notification.permission === 'denied' ? 'blocked' : 'off');
+    const m = (await navigator.serviceWorker.register('sw.js'), await navigator.serviceWorker.ready).pushManager; let s = await m.getSubscription();
+    if (!on) { if (s) { await bell.call('DELETE', s.toJSON()).catch(() => {}); await s.unsubscribe() } mem('bell', 'no'); return bell.show('off') }
+    s ||= await m.subscribe({userVisibleOnly: true, applicationServerKey: (await bell.call('GET')).key}); const {ok} = await bell.call('POST', {...s.toJSON(), first: 1}); bell.show('on', ok ? 'On. A first one is on its way to this device.' : 'On, but the first one could not be sent. It is tried again with the next new player.');
+  } catch (e) { bell.show('off', 'That didn’t work. Check the connection and try again.') } finally { b.forEach(x => x.disabled = false) }
+}, show(state, text) {
+  bell.state = state; $('bell').textContent = text || {on: 'On for this device.', off: 'Off for this device.', blocked: 'Blocked for this app. Allow notifications for it in the settings of the phone, then open it again.', none: 'This browser can’t show them. On an iPhone, add the page to the home screen first.'}[state];
+  $('bell-b').hidden = !['on', 'off'].includes(state); $('bell-b').textContent = state === 'on' ? 'Turn off' : 'Turn on'; bell.offer(); if (text && area === 'overview') { $('empty').hidden = false; $('empty').textContent = text }
+}, offer() { $('offer').hidden = area !== 'overview' || bell.state !== 'off' || mem('bell') === 'no' }};
 const mem = (k, v) => { try { return v === undefined ? localStorage.getItem('reports-' + k) : localStorage.setItem('reports-' + k, v) } catch (e) { return null } }; // the time picked last, and which messages were seen
 let chosen = false, uses = 12, asked = 10, key = store.key, env = 'live', days = [1, 7, 30, 90].find(n => n === +mem('days')) || 7, D = null, shown = 15;
 const take = s => { const m = /[#&]key=([\w-]+)/.exec(s); return m ? m[1] : s.trim() };
@@ -96,7 +115,7 @@ function go() {
   const was = area; area = location.hash.slice(1); if (!Object.hasOwn(AREAS, area)) area = 'overview'; if (was === 'messages' && area !== was && W) { fresh = 0; drawWishes() }
   document.querySelectorAll('[data-area]').forEach(e => e.hidden = e.dataset.area !== area); $('title').textContent = AREAS[area][0]; $('days').hidden = ['messages', 'reports'].includes(area);
   const at = AREAS[area][2] || innerWidth >= 900 ? area : 'more'; document.querySelectorAll('#nav a').forEach(a => a.hash === '#' + at ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (D) draw(); if (area === 'messages') read(); if (was !== area) scrollTo(0, 0);
+  if (D) draw(); bell.offer(); if (area === 'messages') read(); if (was !== area) scrollTo(0, 0);
 }
 document.addEventListener('click', e => { // one step at most stands above the overview, so Back never walks through every area seen
   const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); const to = a.hash.slice(1);
@@ -110,7 +129,7 @@ async function load() {
   try { r = await fetch(`data?env=${env}&days=${days}`, {headers: {authorization: 'Bearer ' + key}}) } catch (e) { return problem('No connection. Try again in a moment.') }
   if (r.status === 401) { key = store.key = ''; $('all').hidden = $('nav').hidden = true; $('lock').hidden = false; $('why').textContent = 'That key doesn’t fit. Paste your key or your link again.'; return }
   if (!r.ok) return problem('The server doesn’t answer. If a daily limit was reached, it works again after midnight UTC.');
-  const x = await r.json(); if (mine !== env + days) return; D = x; $('lock').hidden = true; $('all').hidden = $('nav').hidden = false; $('all').classList.remove('busy'); go(); wishes(); releases();
+  const x = await r.json(); if (mine !== env + days) return; D = x; $('lock').hidden = true; $('all').hidden = $('nav').hidden = false; $('all').classList.remove('busy'); go(); wishes(); releases(); if (!bell.state) bell.look();
 }
 function problem(text) { $('lock').hidden = true; $('all').hidden = $('nav').hidden = false; $('all').classList.remove('busy'); go(); $('empty').hidden = false; $('empty').textContent = text }
 // per game: levels {n, c: [{level, begun, ...}]}, uses, all
@@ -220,7 +239,7 @@ const tip = e => { const t = e.target.closest?.('[data-tip]'), b = $('tip'); b.h
 for (const n of ['pointerover', 'pointerdown', 'focusin']) addEventListener(n, tip); addEventListener('scroll', () => $('tip').hidden = true, {passive: true});
 const press = (id, v) => $(id).querySelectorAll('button').forEach(b => b.ariaPressed = b.dataset.v === String(v));
 press('env', env); press('days', days); $('env').onclick = e => { const v = e.target.dataset.v; if (v) { env = v; picked = null; W = null; fresh = 0; badge(0); press('env', v); load() } }; $('days').onclick = e => { const v = e.target.dataset.v; if (v) { days = +v; mem('days', v); press('days', v); load() } };
-for (const id of ['game', 'set', 'sort', 'least']) $(id).onchange = () => { if (id === 'least') chosen = true; shown = 15; levels() }; $('phone').onchange = $('place').onchange = () => draw(); $('version').onchange = () => { picked = $('version').value; draw() }; $('more2').onclick = () => { uses = 999; draw() }; $('more3').onclick = () => { asked = 999; draw() }; $('window').onchange = () => { said = 10; drawWishes() }; $('more4').onclick = () => { said += 30; drawWishes() }; $('more').onclick = () => { shown += 30; levels() };
+for (const id of ['game', 'set', 'sort', 'least']) $(id).onchange = () => { if (id === 'least') chosen = true; shown = 15; levels() }; $('bell-b').onclick = () => bell.turn(bell.state !== 'on'); $('offer-on').onclick = () => bell.turn(true); $('offer-no').onclick = () => { mem('bell', 'no'); bell.offer() }; $('phone').onchange = $('place').onchange = () => draw(); $('version').onchange = () => { picked = $('version').value; draw() }; $('more2').onclick = () => { uses = 999; draw() }; $('more3').onclick = () => { asked = 999; draw() }; $('window').onchange = () => { said = 10; drawWishes() }; $('more4').onclick = () => { said += 30; drawWishes() }; $('more').onclick = () => { shown += 30; levels() };
 let wide = innerWidth; addEventListener('resize', () => { if (D && innerWidth !== wide) { wide = innerWidth; draw() } }); document.addEventListener('visibilitychange', () => { if (!document.hidden && key) load() });
 if (code && !key) $('first').hidden = false; else load();
 </script></body></html>
