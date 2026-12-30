@@ -8,7 +8,7 @@
 //                          So of each four: old and new at the same size show the drawing, now with and without @ the changes of size
 //   ?parts                 what a picture's time goes to: while a scene moves, one kind of its work after the other is left out for a few frames, and every
 //                          picture is waited for. Result per scene: ms per picture for each entry of LESS_WORK, and calls, triangles, KB sent and questions asked per picture
-//   ?check                 is it better than what the players have? The tower and the five games in 3D as in stable (bench/old) and as they are now, the games now
+//   ?check                 is it better than what the players have? The tower and the five games in 3D as in 4bdb3e4, the version before the release of Dec 30, 21:40 (bench/old), and as they are now, the games now
 //                          twice: a game that is started again (+2) keeps its saves, so it starts with the step it found the first time. x+short: with tools/three-light.mjs
 //   For ?compare and ?check put the older version into bench/old first (git archive <commit> skyline games/{hole,piggy,bus,marble,rope} | tar x -C bench/old, and in its
 //   skyline/demo.html the path '../games/' becomes '../../../games/' for the games that are not in there), and take it out again before a release
