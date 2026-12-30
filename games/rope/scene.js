@@ -8,7 +8,7 @@ export const COLORS = ['#e8283c', '#2f6bf2', '#24a845', '#ffcd00', '#9a35e6', '#
 const THEMES = [ // the table, the board, its edge
   {sky: '#2f6f8f', board: '#f1e3cf', edge: '#c98f55'}, {sky: '#4b4a8f', board: '#e4e2f2', edge: '#7d74c9'}, {sky: '#2f7a62', board: '#e9efdc', edge: '#b98a54'}, {sky: '#8a4a5e', board: '#f6e2da', edge: '#c4788a'},
   {sky: '#23324f', board: '#3d5074', edge: '#7f9cc9'}, {sky: '#a8693a', board: '#f7e8c8', edge: '#8f5a34'}];
-const SUB = 3, AROUND = 14, STRANDS = 3, TWIST = 1.45; // points drawn between two of the rope, corners around it, strands, turns per length
+const SUB = 2, AROUND = 12, STRANDS = 3, TWIST = 1.45; // points drawn between two of the rope, corners around it, strands, turns per length
 const round = (w, h, r) => { const s = new T.Shape(), x = w / 2, y = h / 2, k = r * .4477; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.bezierCurveTo(x - k, -y, x, -y + k, x, -y + r); s.lineTo(x, y - r); s.bezierCurveTo(x, y - k, x - k, y, x - r, y); s.lineTo(-x + r, y); s.bezierCurveTo(-x + k, y, -x, y - k, -x, y - r); s.lineTo(-x, -y + r); s.bezierCurveTo(-x, -y + k, -x + k, -y, -x + r, -y); return s };
 const extrude = (s, h, bevel, seg = 8) => { const g = new T.ExtrudeGeometry(s, {depth: h - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 4, curveSegments: seg}); g.rotateX(-Math.PI / 2).translate(0, bevel, 0); return g };
 // the frame of the board: a rounded edge that runs around a rectangle with round corners
@@ -25,16 +25,42 @@ export function createScene(canvas) {
   const ren = new T.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'}); ren.toneMapping = T.NeutralToneMapping; ren.toneMappingExposure = 1.02; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 1, 200), sun = new T.DirectionalLight('#fff0dc', 2.5), hemi = new T.HemisphereLight('#f2f6ff', '#c9b79a', .55); scene.add(sun, sun.target, hemi);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 3; sun.shadow.bias = -.0005; sun.shadow.normalBias = .018;
-  const shine = () => { const p = new T.PMREMGenerator(ren); scene.environment = p.fromScene(new RoomEnvironment(), .03).texture; scene.environmentIntensity = .48; p.dispose() }; shine();
+  /* The light from around is grey here. What matt surfaces see of it is laid down once in a small picture, by the direction from above: red for all of
+     it, green, blue and alpha for surfaces of roughness .72, .62 and .3. One look at it replaces a long calculation in every pixel, and looks the same. */
+  const soft = new T.WebGLRenderTarget(128, 128, {type: T.HalfFloatType, depthBuffer: false}), SOFT = {value: soft.texture}, PLAIN = {value: 0};
+  function soften() {
+    const m = new T.MeshStandardMaterial(), s = new T.Scene(), q = new T.Mesh(new T.PlaneGeometry(2, 2), m); s.environment = scene.environment; q.frustumCulled = false; s.add(q);
+    m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec2 at; void main() { at = position.xy * 2.;').replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position = vec4(position.xy, 0., 1.);');
+      s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec2 at; float seen(vec3 d, float r) { return textureCubeUV(envMap, d, r).g; } void main() {').replace('#include <opaque_fragment>', 'float l = dot(at, at); vec3 d = vec3(2. * at.x, 1. - l, 2. * at.y) / (1. + l); gl_FragColor = vec4(seen(d, 1.), seen(d, .72), seen(d, .62), seen(d, .3)); return;') };
+    ren.setRenderTarget(soft); ren.render(s, cam); ren.setRenderTarget(null); q.geometry.dispose(); m.dispose();
+  }
+  // a material that uses it. Shiny ones mirror the whole surroundings, on a slow device (PLAIN) only the soft ones
+  function lit(m, more) {
+    const r = m.roughness, from = r > .8 ? 'r' : r > .66 ? 'g' : r > .5 ? 'b' : ''; m.customProgramCacheKey = () => 'lit' + from + (more ? '+' : '');
+    m.onBeforeCompile = s => { more?.(s); s.uniforms.soft = SOFT; s.uniforms.plain = PLAIN; s.fragmentShader = s.fragmentShader.replace('#include <envmap_physical_pars_fragment>', `#ifdef USE_ENVMAP
+      uniform sampler2D soft; uniform float plain; vec4 around(vec3 d) { vec2 p = d.xz / (1. + max(d.y, -.6)); if (d.y < -.6) p *= .8 / max(length(d.xz), .01); return texture2D(soft, p * .25 + .5); } // from below: as from the edge
+      vec3 getIBLIrradiance(const in vec3 normal) { return vec3(PI * around(inverseTransformDirection(normal, viewMatrix)).r * envMapIntensity); }
+      vec3 getIBLRadiance(const in vec3 viewDir, const in vec3 normal, const in float roughness) {
+        vec3 d = inverseTransformDirection(normalize(mix(reflect(-viewDir, normal), normal, roughness * roughness)), viewMatrix);
+        ${from ? `return vec3(around(d).${from} * envMapIntensity);` : 'if (plain > .5) return vec3(around(d).a * envMapIntensity); return textureCubeUV(envMap, d, roughness).rgb * envMapIntensity;'} }
+      #endif`) }; return m;
+  }
+  // two shapes in one: the fine one is seen, the coarse one throws the shadow
+  const twice = (fine, coarse) => { const n = (fine.index || fine.attributes.position).count, g = mergeGeometries([fine, coarse]); g.setDrawRange(0, n); g.userData = {fine: n, all: (g.index || g.attributes.position).count}; return g };
+  const shadowOf = m => { const g = m.geometry, {fine, all} = g.userData; if (fine) { m.onBeforeShadow = () => g.setDrawRange(fine, all - fine); m.onAfterShadow = () => g.setDrawRange(0, fine) } return m };
+  const shine = () => { const p = new T.PMREMGenerator(ren); scene.environment = p.fromScene(new RoomEnvironment(), .03).texture; scene.environmentIntensity = .48; p.dispose(); soften() }; shine();
   const cols = COLORS.map(c => new T.Color(c));
 
   /* ropes: a tube that is laid along the points in every frame. The strands and their fibres are carved by the shader, the outline by the corners too */
   const yarn = new T.MeshStandardMaterial({roughness: .62, envMapIntensity: .75});
-  yarn.onBeforeCompile = s => {
+  // chance values between 0 and 1 for the fibres
+  const chance = (() => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 256; const d = g.createImageData(256, 256); for (let i = 0, k = 7; i < d.data.length; i += 4) { k = k * 16807 % 2147483647; d.data[i] = d.data[i + 1] = d.data[i + 2] = k >> 12 & 255; d.data[i + 3] = 255 } g.putImageData(d, 0, 0); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = 1000; t.minFilter = 1006; t.generateMipmaps = false; return {value: t} })();
+  lit(yarn, s => {
+    s.uniforms.chance = chance;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 way; attribute vec3 along; varying vec2 vWay; varying vec3 vAlong;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWay = way; vAlong = normalize(normalMatrix * along);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec2 vWay; varying vec3 vAlong; float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-      float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }`)
+      varying vec2 vWay; varying vec3 vAlong; uniform sampler2D chance;
+      float noise(vec2 p) { vec2 i = floor(p), f = fract(p); return texture2D(chance, (i + f * f * (3. - 2. * f) + .5) / 256.).r; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float q = ${STRANDS}. * (vWay.y + vWay.x * ${TWIST.toFixed(2)}), f = fract(q) - .5, deep = 1. - 4. * f * f; // f: from one edge of a strand to the other
       float grain = noise(vec2(vWay.x * 7. - f * 5., (f + .5) * 9. + floor(q) * 17.)), hair = noise(vec2(vWay.x * 16. - f * 14., (f + .5) * 26. + floor(q) * 31.)), fade = smoothstep(.55, .12, fwidth(q));
@@ -43,13 +69,14 @@ export function createScene(canvas) {
       { vec3 t = normalize(vAlong), b = normalize(cross(normal, t)); vec3 across = normalize(b + t * .55); normal = normalize(normal + across * (f * 1.75 + (hair - .5) * .5) * fade); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { float rim = 1. - max(dot(normalize(normal), normalize(vViewPosition)), 0.); totalEmissiveRadiance += diffuseColor.rgb * (.05 + .26 * rim * rim * rim); }`);
-  };
+  });
   const tubes = [], P = new T.Vector3();
   function tube(k, parts) {
     let t = tubes[k]; if (t && t.parts === parts) return t; if (t) { scene.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh.material.dispose() }
     const rings = parts * N * SUB + 1, n = rings * (AROUND + 1), g = new T.BufferGeometry(), at = (c) => new T.BufferAttribute(new Float32Array(n * c), c), I = []; for (let i = 0; i < rings - 1; i++) for (let j = 0; j < AROUND; j++) { const a = i * (AROUND + 1) + j, b = a + AROUND + 1; I.push(a, a + 1, b, b, a + 1, b + 1) }
-    g.setIndex(I); for (const [a, c] of [['position', 3], ['normal', 3], ['along', 3], ['way', 2]]) { g.setAttribute(a, at(c)); g.attributes[a].setUsage(35048) }
-    const m = yarn.clone(); m.onBeforeCompile = yarn.onBeforeCompile; const mesh = new T.Mesh(g, m); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh); return tubes[k] = {parts, rings, mesh, len: 0};
+    const fine = I.length; for (let i = 0; i < rings - 1; i += SUB) for (let j = 0; j < AROUND; j += 2) { const a = i * (AROUND + 1) + j, b = a + SUB * (AROUND + 1); I.push(a, a + 2, b, b, a + 2, b + 2) } // the second, coarse part throws the shadow
+    g.setIndex(I); g.setDrawRange(0, fine); g.userData = {fine, all: I.length}; for (const [a, c] of [['position', 3], ['normal', 3], ['along', 3], ['way', 2]]) { g.setAttribute(a, at(c)); g.attributes[a].setUsage(35048) }
+    const m = yarn.clone(); m.onBeforeCompile = yarn.onBeforeCompile; m.customProgramCacheKey = yarn.customProgramCacheKey; const mesh = shadowOf(new T.Mesh(g, m)); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh); return tubes[k] = {parts, rings, mesh, len: 0};
   }
   const COS = [], SIN = []; for (let j = 0; j <= AROUND; j++) { COS.push(Math.cos(j / AROUND * Math.PI * 2)); SIN.push(Math.sin(j / AROUND * Math.PI * 2)) }
   // p: the points of the rope, x, y, height; thick: 1, less while it leaves; from the ends the pattern stays where it is
@@ -72,16 +99,17 @@ export function createScene(canvas) {
   const DIP = [-.17, .03, .1, .07, .03], bent = new Float64Array((3 * N + 1) * 3), LIFT = .05, FROST = new T.Color('#cfeeff');
 
   /* pins, bolts, locks, ice: many of one shape */
-  const inst = (g, m, n, shadow = true) => { const q = new T.InstancedMesh(g, m, n); q.setColorAt(0, new T.Color()); q.frustumCulled = false; q.castShadow = shadow; q.receiveShadow = true; q.count = 0; scene.add(q); return q };
-  const std = o => new T.MeshStandardMaterial(o), gloss = o => new T.MeshPhysicalMaterial({roughness: .22, clearcoat: 1, clearcoatRoughness: .06, ...o}), metal = std({color: '#aab4c2', metalness: .92, roughness: .3}), gold = std({color: '#ffcf4d', metalness: .85, roughness: .25});
-  const dome = lathe([[.15, .16], [.17, .187], [.2, .18], [.27, .145], [.33, .08], [.355, .0], [.36, -.06], [.33, -.09], [0, -.09]].reverse());
+  const inst = (g, m, n, shadow = true) => { const q = new T.InstancedMesh(g, m, n); q.setColorAt(0, new T.Color()); q.frustumCulled = false; q.castShadow = shadow; q.receiveShadow = true; q.count = 0; scene.add(shadowOf(q)); return q };
+  const std = o => lit(new T.MeshStandardMaterial(o)), gloss = o => lit(new T.MeshPhysicalMaterial({roughness: .22, clearcoat: 1, clearcoatRoughness: .06, ...o})), metal = std({color: '#aab4c2', metalness: .92, roughness: .3}), gold = std({color: '#ffcf4d', metalness: .85, roughness: .25});
+  const low = (r, y, h) => new T.CylinderGeometry(r * .8, r, h, 18).translate(0, y, 0); // the shadow of a pin
+  const dome = lathe([[.15, .16], [.17, .187], [.2, .18], [.27, .145], [.33, .08], [.355, .0], [.36, -.06], [.33, -.09], [0, -.09]].reverse(), 30);
   const S = {
-    pin: inst(dome, gloss({}), 40), eye: inst(lathe([[0, .1], [.15, .1], [.165, .187]].reverse(), 28), std({roughness: .7}), 40, false),
+    pin: inst(twice(dome, low(.35, .045, .24)), gloss({}), 40), eye: inst(lathe([[0, .1], [.15, .1], [.165, .187]].reverse(), 28), std({roughness: .7}), 40, false),
     plate: inst(mergeGeometries([lathe([[.15, .16], [.17, .187], [.2, .19], [.3, .17], [.37, .1], [.385, 0], [.385, -.06], [0, -.06]].reverse(), 6 * 6).toNonIndexed(), ...[...Array(6)].map((_, i) => new T.CylinderGeometry(.045, .05, .06, 12).translate(Math.cos(i * Math.PI / 3) * .27, .19, Math.sin(i * Math.PI / 3) * .27).toNonIndexed())]), std({color: '#5b6675', metalness: .85, roughness: .38}), 40),
     halo: inst(lathe([[.4, .012], [.47, .03], [.5, .012]].reverse(), 48), new T.MeshBasicMaterial({transparent: true, opacity: .95, toneMapped: false}), 40, false),
     body: inst(new RoundedBoxGeometry(.4, .16, .33, 4, .06), gold, 20), bow: inst(new T.TorusGeometry(.13, .035, 10, 24, Math.PI).rotateX(-Math.PI / 2), metal, 20), hole: inst(mergeGeometries([new T.CircleGeometry(.05, 16).rotateX(-Math.PI / 2), new T.PlaneGeometry(.04, .12).rotateX(-Math.PI / 2).translate(0, 0, .06)]), std({color: '#5a3a08', roughness: .6}), 20, false),
     key: inst(mergeGeometries([new T.TorusGeometry(.1, .035, 10, 24).rotateX(Math.PI / 2), new T.CylinderGeometry(.03, .03, .3, 10).rotateX(Math.PI / 2).translate(0, 0, .24), new T.BoxGeometry(.1, .05, .045).translate(.05, 0, .34), new T.BoxGeometry(.08, .05, .045).translate(.045, 0, .26)]), gold, 20),
-    ice: inst(new T.SphereGeometry(1, 14, 10), new T.MeshPhysicalMaterial({color: '#bfe9ff', roughness: .08, transparent: true, opacity: .3, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.6, depthWrite: false}), 260, false),
+    ice: inst(new T.SphereGeometry(1, 14, 10), lit(new T.MeshPhysicalMaterial({color: '#bfe9ff', roughness: .08, transparent: true, opacity: .3, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.6, depthWrite: false})), 260, false),
     bit: inst(new T.SphereGeometry(1, 8, 6), std({roughness: .4}), 220, false), ray: inst(new T.TorusGeometry(1, .06, 8, 48).rotateX(Math.PI / 2), new T.MeshBasicMaterial({transparent: true, opacity: .55, toneMapped: false}), 12, false),
   };
   S.ice.renderOrder = 3; const steel = std({color: '#c9d3df', metalness: .95, roughness: .18}), grip = gloss({color: '#e8283c'}), blade = s => { const g = new T.Group(), sh = new T.Shape(); sh.moveTo(-.05, .1); sh.lineTo(.07, .1); sh.lineTo(.03, -1.05); sh.lineTo(-.05, -.9); const b = new T.Mesh(extrude(sh, .05, .012, 2).scale(1, 1, 1), steel), h = new T.Mesh(new T.TorusGeometry(.2, .06, 12, 30).rotateX(Math.PI / 2).scale(.8, 1, 1.15).translate(.14, .02, .5), grip), a = new T.Mesh(new RoundedBoxGeometry(.11, .1, .42, 3, .04).translate(.03, .03, .16), grip); b.rotation.y = Math.PI; b.position.z = 0; for (const m of [b, h, a]) { m.castShadow = true; g.add(m) } g.scale.x = s; return g };
@@ -113,8 +141,8 @@ export function createScene(canvas) {
     const face = round(w.w + .54, w.h + .54, .63), cups = [], dark = [];
     for (let s = 0; s < w.w * w.h; s++) { const x = s % w.w, y = s / w.w | 0; if (w.closed.includes(s)) { dark.push([x, y]); continue } cups.push([x, y]); const c = new T.Shape(); c.absarc(x - X, Z - y, .41, 0, Math.PI * 2); face.holes.push(c) }
     add(frame(w.w + .67, w.h + .67, .7).translate(X, 0, Z), gloss({color: th.edge, roughness: .35, clearcoat: .6}));
-    { const g = new T.ExtrudeGeometry(face, {depth: .16, bevelEnabled: true, bevelThickness: .025, bevelSize: .025, bevelOffset: -.025, bevelSegments: 3, curveSegments: 22}).rotateX(-Math.PI / 2).translate(X, -.185, Z), m = std({color: th.board, map: cloth, roughness: .72}); cloth.repeat.set(.5, .5); add(g, m) }
-    const cup = lathe([[0, -.125], [.3, -.12], [.375, -.09], [.41, -.045], [.43, -.02]], 36).scale(1, 1, 1); add(mergeGeometries(cups.map(([x, y]) => cup.clone().translate(x, 0, y))), std({color: new T.Color(th.board).lerp(new T.Color(th.edge), .3).multiplyScalar(.8), roughness: .6, side: T.DoubleSide}), false);
+    { const g = new T.ExtrudeGeometry(face, {depth: .16, bevelEnabled: true, bevelThickness: .025, bevelSize: .025, bevelOffset: -.025, bevelSegments: 2, curveSegments: 18}).rotateX(-Math.PI / 2).translate(X, -.185, Z), m = std({color: th.board, map: cloth, roughness: .72}); cloth.repeat.set(.5, .5); shadowOf(add(twice(g, new T.ExtrudeGeometry(face, {depth: .2, bevelEnabled: false, curveSegments: 11}).rotateX(-Math.PI / 2).translate(X, -.2, Z)), m)) }
+    const cup = lathe([[0, -.125], [.3, -.12], [.375, -.09], [.41, -.045], [.43, -.02]], 28).scale(1, 1, 1); add(mergeGeometries(cups.map(([x, y]) => cup.clone().translate(x, 0, y))), std({color: new T.Color(th.board).lerp(new T.Color(th.edge), .3).multiplyScalar(.8), roughness: .6, side: T.DoubleSide}), false);
     if (dark.length) { add(mergeGeometries(dark.map(([x, y]) => lathe([[0, .07], [.3, .07], [.38, .045], [.41, .0]].reverse(), 36).translate(x, 0, y))), std({color: new T.Color(th.edge).lerp(new T.Color('#888'), .45).multiplyScalar(.85), roughness: .5})); add(mergeGeometries(dark.flatMap(([x, y]) => [1, -1].map(k => new RoundedBoxGeometry(.4, .04, .085, 2, .018).rotateY(k * Math.PI / 4).translate(x, .08, y)))), std({color: new T.Color(th.board).multiplyScalar(.95), roughness: .5})) }
   }
 
@@ -130,8 +158,8 @@ export function createScene(canvas) {
   const cut = (x, z, y, turn, open) => { shears.visible = true; shears.position.set(x, y, z); shears.rotation.set(0, turn, 0); left.rotation.y = open; right.rotation.y = -open };
   // at rest the picture has every pixel; while something moves only as many as the device can draw in time
   function sharp(rest) { const best = Math.min(2.5, devicePixelRatio || 1), k = rest ? best : Math.max(1, Math.min(best, Math.sqrt(MOST[Math.min(step, MOST.length - 1)] / vw / vh))); if (Math.abs(k - full) < .02) return false; full = k; ren.setPixelRatio(k); ren.setSize(vw, vh, false); return true }
-  // for slow devices: fewer pixels first, then a smaller shadow picture, only for very slow ones
-  const simple = very => { if (step >= MOST.length || step === MOST.length - 1 && !very) return false; if (++step === MOST.length) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null } return true };
+  // for slow devices: fewer pixels first, then simpler reflections, then a smaller shadow picture, only for very slow ones
+  const simple = very => { if (step > MOST.length || step === MOST.length && !very) return false; if (++step === MOST.length) PLAIN.value = 1; else if (step > MOST.length) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null } return true };
   // the shaders of everything there is, made side by side before the first level: one after the other in the first picture they stop the game for half a second
   async function warm() {
     build({w: 3, h: 3, closed: [0]}, 0); const p = new Float64Array((N + 1) * 3); for (let i = 0; i <= N; i++) p[i * 3] = i / N; drawRope(99, p, N + 1, 0); tagged = 0; label('1', 0, 0, 0, .1); shears.visible = true; for (const k in S) S[k].visible = true;
