@@ -6,6 +6,7 @@ export const BREAK = 30, LONGEST = 120, HARD_GAP = 3, RARELY = 8; // HARD_GAP: h
 // hard: per game, how hard its next level is (0, 1, 2)   lastHard: the number of the last hard level
 // tough: per game, how hard its next challenge level is, 0 without such levels   mode: per game, its challenge is on
 // quiet: per game, after "not now": for how many more hard wins its challenge isn't offered
+// plays: per game, how many levels of it were started (not counting the same one again)
 // less: per game shown less often, {n: how many rounds it is left out, left: how many of them are still to come, at: the number when that was chosen}
 export const fresh = () => ({less: {}, number: 0, current: null, wins: {}, last: {}, paused: {}, breaks: {}, hard: {}, lastHard: -99, tough: {}, mode: {}, quiet: {}});
 export const QUIET = 2, inMode = (s, id) => !!(s.mode[id] && s.tough[id]), hardOf = (s, id) => (inMode(s, id) ? s.tough : s.hard)[id] || 0;
@@ -21,6 +22,8 @@ export function rest(s, ids, id) {
   return () => { delete s.paused[id]; if (was) s.breaks[id] = was; else delete s.breaks[id] };
 }
 export function goTo(s, id) { s.current = id }
+// for choosing a game: the most played ones first, those never played in the order of games.json
+export const favourites = (s, ids) => [...ids].sort((a, b) => (s.plays?.[b] || 0) - (s.plays?.[a] || 0));
 // by hand: play a level of this game now, also if it is on a break
 export function pick(s, id) { delete s.paused[id]; s.current = id }
 // for the menu: the game after id, round and round, games on a break last, without `but`. null if there is none

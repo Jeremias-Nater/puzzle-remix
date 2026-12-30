@@ -3,6 +3,8 @@
 //   ?only=tower,bus        only these. ?level=49: the level that is played, counted from 0
 //   ?size=820x1180x2       as on a screen of that size and pixel density (not given: this one)
 //   ?send                  the result goes to our own statistics, as letters of the dev address (stats/worker.js), so that nobody has to copy it
+//   ?compare               about 2 minutes: the tower after dark, bus and piggy as they are now and as they were before Dec 30, 2026, 18:30 (bench/old), each as sharp as the screen
+//                          and with the pixels of 2.7 million (@), and an empty canvas. To find out what an iPad is slow at
 //   ?ops                   counts what games on a flat canvas (2d) draw per frame: calls, blurred shadows, megapixels of pictures. Slows them down
 //   ?go                    starts without a tap. The result is also in self.result
 // Per part: frames, lost (as in lag.js), script (ms per frame in the page's own code, usual and the slowest twentieth), longest, graphics
@@ -11,9 +13,9 @@
 // the chip was: compare gpu / ref, never gpu alone.
 import {meter} from '../lag.js'; import {levels as levelsOf} from '../skyline/rules.js';
 const Q = new URLSearchParams(location.search), $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => performance.now();
-const [W, H, D] = Q.get('size')?.split('x').map(Number) || [innerWidth, innerHeight, devicePixelRatio], LEVEL = +(Q.get('level') ?? 48), LONG = +(Q.get('sec') || 9) * 1000;
+const [W, H, D] = Q.get('size')?.split('x').map(Number) || [innerWidth, innerHeight, devicePixelRatio], LEVEL = +(Q.get('level') ?? 48), LONG = +(Q.get('sec') || (Q.has('compare') ? 6 : 9)) * 1000;
 self.process = {argv: ['', 'bench'], env: {}, exit() {}, stdout: {write() {}}, on() {}, cwd: () => '/'};
-const games = (await (await fetch('../games.json')).json()).map(p => p.slice(6)), only = Q.get('only')?.split(','), parts = ['tower', 'tower-night', 'tower-300', 'tower-1700', ...games].filter(p => only ? only.includes(p) : !/\d/.test(p));
+const games = (await (await fetch('../games.json')).json()).map(p => p.slice(6)), only = Q.get('only')?.split(','), LESS = Math.min(D, Math.round(Math.sqrt(2.7e6 / W / H) * 100) / 100), COMPARE = Q.has('compare'), parts = COMPARE ? ['blank', 'blank@' + LESS, 'old/tower-night', 'tower-night', 'old/tower-night@' + LESS, 'old/bus', 'bus', 'old/bus@' + LESS, 'old/piggy', 'piggy', 'old/piggy@' + LESS, 'old/bus'] : ['tower', 'tower-night', 'tower-300', 'tower-1700', ...games].filter(p => only ? only.includes(p) : !/\d/.test(p));
 const mid = (a, k = .5) => a.length ? +[...a].sort((x, y) => x - y)[Math.min(a.length - 1, a.length * k | 0)].toFixed(2) : null;
 
 /* ---- the fixed picture ---- */
@@ -62,8 +64,8 @@ function finger(rec) {
 }
 const within = (p, ms) => Promise.race([p, sleep(ms).then(() => { throw Error('time') })]);
 
-async function game(id) {
-  const {solve} = await import(`../games/${id}/test.mjs`), early = new Set(), all = e => e.data?.type === 'hello' && early.add(e.source); addEventListener('message', all); const rec = await frame(`../games/${id}/index.html`, D, {[`game-${id}-level`]: String(LEVEL)});
+async function game(id, dir = '../', size = D) {
+  const {solve} = await import(`../games/${id}/test.mjs`), early = new Set(), all = e => e.data?.type === 'hello' && early.add(e.source); addEventListener('message', all); const rec = await frame(`${dir}games/${id}/index.html`, size, {[`game-${id}-level`]: String(LEVEL)});
 
   while (!early.has(rec.win)) await sleep(20); removeEventListener('message', all); return play();
   async function play() {
@@ -72,11 +74,12 @@ async function game(id) {
     const r = rec.take(); rec.on = false; removeEventListener('message', ear); rec.done(); return {...r, 'start longest': start.longest, 'at rest: frames drawn': rest.frames - rest.idle, 'rest gpu/ref': rest['gpu/ref'], end};
   }
 }
-async function tower(rooms, hour) {
-  const rec = await frame('../skyline/demo.html', D), out = {}; while (!rec.win.skyline) await sleep(50); const city = rec.win.skyline, all = ['snake', 'hole', 'fluid', 'munch', 'hexa', 'parking', 'piggy', 'screw', 'bus', 'marble', 'goods', 'gems', 'tiles', 'rope'], {page} = finger(rec), part = async (name, f) => { rec.reset(); rec.on = true; await f(); rec.on = false; out[name] = rec.take() };
+async function blank(size) { const rec = await frame('blank.html', size); await sleep(500); rec.reset(); rec.on = true; await sleep(3000); const r = rec.take(); rec.done(); return r }
+async function tower(rooms, hour, dir = '../', size = D) {
+  const rec = await frame(dir + 'skyline/demo.html', size), out = {}; while (!rec.win.skyline) await sleep(50); const city = rec.win.skyline, all = ['snake', 'hole', 'fluid', 'munch', 'hexa', 'parking', 'piggy', 'screw', 'bus', 'marble', 'goods', 'gems', 'tiles', 'rope'], {page} = finger(rec), part = async (name, f) => { rec.reset(); rec.on = true; await f(); rec.on = false; out[name] = rec.take() };
   rec.win.document.getElementById('ui').style.display = 'none'; city.setTime(hour); city.set(Array.from({length: rooms}, (_, i) => all[(i * 7 + (i / 5 | 0)) % all.length])); city.menu(60, 170); await part('opening', () => sleep(2500)); for (let i = 0; i < 400 && city.T.wanted; i++) await sleep(20); await sleep(1500);
   const drag = async () => { for (let i = 0; i < 4; i++) { await page.mouse.move(W * .2, H * .5); await page.mouse.down(); await page.mouse.move(W * .8, H * .5, {steps: 30}); await page.mouse.up(); await sleep(250) } };
-  await part('rest', () => sleep(2500)); await part('turning', drag);
+  if (!COMPARE) await part('rest', () => sleep(2500)); await part('turning', drag); if (COMPARE) { out.sharp = city.T.sharp.join(' x'); rec.done(); return out }
   await part('level won', async () => { const el = rec.win.document.getElementById('level'); el.style.visibility = 'visible'; await city.land(el, 'bus', 30, 60, 170, 5); await sleep(1500) });
   await part('zooming', async () => { for (let i = 0; i < 2; i++) { await page.touchscreen.tap(W / 2, H * .6); await sleep(1500) } });
   out.sharp = city.T.sharp.join(' x');
@@ -96,8 +99,8 @@ async function send(result) {
 async function run() {
   try { await navigator.wakeLock?.request('screen') } catch (e) {}
   $('card').hidden = true; $('now').hidden = false; const result = self.result = {screen: [W, H, D].join(' x '), agent: navigator.userAgent.replace(/^Mozilla\/5\.0 /, ''), level: LEVEL + 1, parts: {}};
-  for (const p of parts) { $('now').textContent = `${parts.indexOf(p) + 1} / ${parts.length}  ${p}`; try { const T = {tower: [40, 12], 'tower-night': [40, 21], 'tower-300': [300, 12], 'tower-1700': [1700, 12]}[p], r = await within(T ? tower(...T) : game(p), 90000); if (T) for (const k in r) result.parts[p + ' ' + k] = typeof r[k] === 'string' ? {sharp: r[k]} : r[k]; else result.parts[p] = r } catch (e) { result.parts[p] = {errors: [e.message]}; document.querySelectorAll('iframe').forEach(f => f.remove()) } await sleep(300) }
+  for (const p of parts) { $('now').textContent = `${parts.indexOf(p) + 1} / ${parts.length}  ${p}`; try { const [, old, id, less] = p.match(/^(old\/)?([^@]+)@?(.*)/), at = [old ? 'old/' : '../', +less || D], T = {tower: [40, 12], 'tower-night': [40, 21], 'tower-300': [300, 12], 'tower-1700': [1700, 12]}[id], r = await within(id === 'blank' ? blank(at[1]) : T ? tower(...T, ...at) : game(id, ...at), 90000); if (T) for (const k in r) result.parts[p + ' ' + k] = typeof r[k] === 'string' ? {sharp: r[k]} : r[k]; else result.parts[p in result.parts ? p + ' again' : p] = r } catch (e) { result.parts[p] = {errors: [e.message]}; document.querySelectorAll('iframe').forEach(f => f.remove()) } await sleep(300) }
   const cols = ['fps', 'lost %', 'script', 'script 95', 'longest', 'gpu/ref', 'calls', 'k tris', 'Mpx']; $('now').hidden = true; $('card').hidden = false; $('card').innerHTML = `<b>Done.</b> <span></span><table></table>`; $('card').querySelector('span').textContent = result.screen;
   const t = $('card').querySelector('table'), row = (l, k = 'td') => { const r = t.insertRow(); for (const x of l) r.append(Object.assign(document.createElement(k), {textContent: x ?? ''})) }; row(['', ...cols], 'th'); for (const p in result.parts) row([p, ...cols.map(c => result.parts[p][c])]); result.done = true; if (Q.has('send')) await send(result);
 }
-self.go = run; if (Q.has('go')) run(); else { $('card').innerHTML = '<p>Plays the tower and every game by itself, about 5 minutes. Please keep this page open and don\'t touch the screen. Your levels and coins stay as they are.</p><button>Start</button>'; $('card').querySelector('button').onclick = run }
+self.go = run; if (Q.has('go')) run(); else { $('card').innerHTML = '<p>Plays the tower and every game by itself, about ' + (COMPARE ? 2 : 5) + ' minutes. Please keep this page open and don\'t touch the screen. Your levels and coins stay as they are.</p><button>Start</button>'; $('card').querySelector('button').onclick = run }
