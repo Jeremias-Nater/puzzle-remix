@@ -12,9 +12,22 @@ const NAMES = {magnet: D('Magnet', 'Magnet'), giant: D('Giant', 'Riese'), freeze
 const FIND = D('Find these', 'Finde diese Sachen');
 const NOTE = {night: D('It’s dark out here', 'Hier ist es dunkel'), first: D('Drag to steer the hole', 'Zieh, um das Loch zu steuern')};
 
-let gl = null, sim = null, waiting = true, stick = null, W = 0, H = 0, DPR = 1, sharp = 2, slow = 0, last = 0, paused = false;
+let gl = null, sim = null, waiting = true, stick = null, W = 0, H = 0, DPR = 1, last = 0, paused = false, still = false, prepare = null;
 let stars = 0; try { stars = +localStorage.getItem('game-hole-stars') || 0 } catch (e) {} // all stars ever won: they unlock new looks for the hole
 const newest = () => SKINS.findLastIndex(k => k.stars <= stars); let skin = newest();
+// Sharpness: a big screen starts with no more than MOST pixels while things move, and gets all of them while the game is paused. Where the frames
+// are still slow it goes down in steps, and starts there again on the same day. If a step doesn't make them faster (a device that saves power shows only
+// 30 a second), it goes back up.
+const MOST = 2.7e6, CUTS = [1, .75, .5], TODAY = Date.now() / 864e5 | 0; let cut = 0, spent = 0, count = -20, first = 0, rest = 0, fresh = false;
+try { const [day, c] = (localStorage.getItem('game-hole-sharp') || '').split(','); if (+day === TODAY && CUTS[c]) cut = +c } catch (e) {}
+function measure(raw) {
+  if (raw > .2) return; if (rest > 0) { rest -= raw; return } if (++count <= 0) return; spent += raw; if (spent < .7 || count < 8) return;
+  const mean = spent / count, helped = mean < first * .87, less = cut < CUTS.length - 1 && DPR > 1; count = spent = 0;
+  if (fresh && !helped && !less) { cut = 0; rest = 60; fresh = false } // it isn't the pixels
+  else if (less && (mean > .0215 || fresh && !helped)) { if (!fresh) first = mean; cut++; fresh = true }
+  else { fresh = false; return }
+  count = -5; resize(); try { localStorage.setItem('game-hole-sharp', TODAY + ',' + cut) } catch (e) {}
+}
 const pics = {}, img = name => `<img src="${pics[name] ||= gl.picture(name)}" alt="">`, pic = g => img(KINDS[g.kind]);
 const HELP = 12; // seconds without a find
 const BOUGHT = {freeze: 10}; // seconds, where a bought power-up lasts longer than a found one
@@ -34,7 +47,7 @@ document.body.insertBefore(el('div', {id: 'list', hidden: ''}), $('top')); docum
 
 function start(n) {
   if (!gl) { kit.hint(D('This browser can’t show 3D graphics.', 'Dieser Browser kann keine 3D-Grafik zeigen.')); return }
-  sim = new Sim(n); sim.V = sim.me.R ** .93; cam.x = sim.me.x; cam.z = sim.me.z; cam.V = sim.V * (calm ? 1 : 2.6); balls.length = 0; aim = null; shake = gulp = gulpV = wave = 0; waiting = true; paused = false; stick = null; shown = ''; $('power').innerHTML = ''; $('shout').className = $('combo').className = '';
+  sim = new Sim(n); prepare = gl.ready([...new Set([...sim.items.map(o => o.kind), ...Object.keys(KIND).filter(k => k.startsWith('bit')).map(k => KIND[k])])], WORLDS[sim.L.world].g[0]); sim.V = sim.me.R ** .93; cam.x = sim.me.x; cam.z = sim.me.z; cam.V = sim.V * (calm ? 1 : 2.6); balls.length = 0; aim = null; shake = gulp = gulpV = wave = 0; waiting = true; paused = false; stick = null; shown = ''; $('power').innerHTML = ''; $('shout').className = $('combo').className = '';
   const L = sim.L, note = n < 2 ? NOTE.first : NOTE[L.twist];
   $('goals').innerHTML = L.goal.list.map(g => `<div class="chip">${pic(g)}<span></span></div>`).join('');
   $('list').innerHTML = `<h2>${say(FIND)}</h2><div>${L.goal.list.map(g => `<p>${pic(g)}<span>${g.need}</span></p>`).join('')}</div>`;
@@ -124,7 +137,7 @@ function steer() {
 const helping = () => sim.t - (sim.found || 0) > HELP; // searching is the game: arrow and glow come only when nothing was found for a while
 /* ---------- drawing ---------- */
 const cam = {x: 0, z: 0, V: 1}, FOV = .68; let arrowT = 0, arrowTo = null;
-function resize() { W = innerWidth; H = innerHeight; DPR = Math.min(sharp, devicePixelRatio || 1); kit.canvas.width = Math.round(W * DPR); kit.canvas.height = Math.round(H * DPR) }
+function resize() { W = innerWidth; H = innerHeight; DPR = Math.min(2, devicePixelRatio || 1); if (!paused) DPR = Math.max(Math.min(1, DPR), Math.min(DPR, Math.sqrt(MOST / (W * H))) * CUTS[cut]); still = false; kit.canvas.width = Math.round(W * DPR); kit.canvas.height = Math.round(H * DPR) }
 function draw(dt) {
   const {me, L} = sim, q = k => 1 - Math.exp(-k * dt), T = now() / 1000; cam.x += (me.x - cam.x) * q(9); cam.z += (me.z - cam.z) * q(9); cam.V += (sim.V - cam.V) * q(4); shake = Math.max(0, shake - dt * 2.2);
   const V = cam.V, asp = W / H, tan = Math.tan(FOV / 2), dist = V * Math.max(5.2 / (tan * Math.min(asp, 1.5)), 6.8 / tan), tilt = 1.07, s = steady ? 0 : shake * shake * V * .35;
@@ -137,7 +150,7 @@ function draw(dt) {
   for (const o of sim.items) {
     const want = sim.want(o), hint = want && helping(); if (o.r * px < 1.1 && !want) continue;
     const x = o.x - cx, z = o.z - cz, r = o.r * 3; if (x < -hw - r || x > hw + r || z < -hu - r || z > hd + r) continue;
-    const k = o.kind + (o.r * px < 13 ? KINDS.length : 0), size = want ? Math.max(o.r, 8 / px) : o.r, glow = hint ? .4 + .25 * Math.sin(T * 5) : 0; // what is on the list never gets too small to see; it glows and hops only as a hint
+    const k = o.kind + (o.r * px < 13 ? 1 : o.r * px < 40 ? 2 : 0) * KINDS.length, size = want ? Math.max(o.r, 8 / px) : o.r, glow = hint ? .4 + .25 * Math.sin(T * 5) : 0; // what is on the list never gets too small to see; it glows and hops only as a hint
     if (o.b) { const b = o.b, [x, y, z] = foot(b); gl.tip(k, x, y, z, o.r * b.f, b.qx, b.qy, b.qz, b.qw, glow); continue }
     let y = o.y || 0;
     if (hint && !o.on && !y && sim.fits(o)) y = Math.max(0, Math.sin(T * 3.2 + o.hx * 2)) ** 3 * size * .3;
@@ -147,7 +160,7 @@ function draw(dt) {
   for (const o of sim.falling) { const b = o.b; gl.tip(o.kind, ...foot(b), o.r * b.f, b.qx, b.qy, b.qz, b.qw) }
   for (const b of sim.bubbles) { const e = Math.min(1, b.t * 3, b.left * 2) * (b.left < 3 ? .9 + .1 * Math.sin(T * 14) : 1); gl.add(KIND[b.power], b.x, b.r * (.45 + .2 * Math.sin(T * 4)), b.z, b.r * 1.25 * e, Math.sin(T * 2) * .6, 0, 0, 0, .35) }
   const S = SKINS[skin];
-  gl.draw({M, eye, at: [cx, cz], V, holes: [{x: me.x, z: me.z, R: me.R * (1 + gulp), me: true, color: S.ring, inside: S.inside}], done: me.tier >= L.n ? 1 : Math.min(1, me.pts / L.need[me.tier]), arena: L.arena, ground: WORLDS[L.world].g, time: T,
+  gl.draw({M, eye, at: [cx, cz], V, px, hole: {x: me.x, z: me.z, R: me.R * (1 + gulp), color: S.ring, inside: S.inside}, done: me.tier >= L.n ? 1 : Math.min(1, me.pts / L.need[me.tier]), arena: L.arena, ground: WORLDS[L.world].g, time: T,
     night: L.twist === 'night' ? 1 : 0, rainbow: S.rainbow ? 1 : 0, wave: [1 + wave * 7, wave ? .55 * (1 - wave) : 0]});
   let a = null, vis = false; if (kit.playing && !waiting && !sim.over && helping()) { if ((arrowT -= dt) <= 0) { arrowT = .25; arrowTo = sim.seek() } a = arrowTo } // the arrow shows the way to the next thing on the list
   if (a && !a.gone) { const w = M[3] * a.x + M[11] * a.z + M[15], X = (M[0] * a.x + M[8] * a.z + M[12]) / w, Y = (M[1] * a.x + M[9] * a.z + M[13]) / w; if (w < 0 || Math.abs(X) > .97 || Math.abs(Y) > .97) { vis = true; const ang = Math.atan2(a.x - me.x, -(a.z - me.z)), r = Math.min(W, H) * .3; $('arrow').style.transform = `translate(${W / 2 + Math.sin(ang) * r}px,${H / 2 - Math.cos(ang) * r}px) rotate(${ang}rad)` } }
@@ -155,7 +168,8 @@ function draw(dt) {
 }
 function frame() {
   requestAnimationFrame(frame); const n = now(), raw = (n - last) / 1000, dt = Math.min(.05, raw); last = n; if (!sim || document.hidden) return;
-  if (raw < .2) { slow = slow * .97 + raw * .03; if (slow > .026 && sharp > 1) { sharp = Math.max(1, sharp - .5); slow = .016; resize() } } // a phone that can't keep up gets a less sharp picture
+  if (paused) { if (!still) { resize(); still = true; draw(0) } return } if (still) resize(); // a paused game is one sharp picture
+  if (kit.playing && !waiting) measure(raw); if (prepare) prepare();
   if (!paused && (kit.playing && !waiting || sim.over && sim.falling.length)) {
     const st = dt, was = sim.over, [x, z] = steer(); for (let k = dt > .02 ? 2 : 1, i = 0; i < k; i++) if (sim.over) settle(st / k); else sim.step(dt / k, x, z); react();
     if (kit.playing && sim.over && !was) { stick = null; if (sim.over === 'won') finish(); else { const g = sim.goal.list, near = g.reduce((a, x) => a + x.got / x.need, 0) / g.length > .75; kit.lose(near ? D('So close!', 'Ganz knapp!') : D('Time’s up', 'Zeit abgelaufen')) } }

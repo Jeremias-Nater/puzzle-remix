@@ -2,16 +2,19 @@
 // A builder gets a pen `m`: q rounded box, s ball, c cylinder/cone (k = top radius / bottom radius), t ring.
 // Boxes and cylinders stand on y; balls and rings are centred on it. x is right, z is towards the player.
 const hex=h=>h.length<7?hex(h.replace(/\w/g,'$&$&')):[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
-function pen(low){
+// low: few corners. Else px says how big one unit of the thing gets on the screen, and small parts get only as many corners as can be seen (0: all)
+const SIDES=Array.from({length:13},(_,i)=>((i/3|0)*90+[18,45,72][i%3])/360),RINGS=[0,18,45,72,108,135,162,180].map(d=>d/180); // a box with soft edges needs corners only at its edges
+function pen(low,px=0){
   const P=[],N=[],C=[],I=[];
   // a (u, v) grid of points; f gives position and normal in the shape's own space
-  function grid(nu,nv,f,color,x,y,z,o){
+  function grid(nu,nv,f,color,x,y,z,o,size=0){
+    let us=null,vs=null;if(px&&nu===20&&nv===10){if(size*px<25){us=SIDES;vs=RINGS;nu=12;nv=7}}else if(px&&nu>8){const m=Math.max(8,Math.ceil(2*Math.sqrt(size*px))*2);if(m<nu){if(nv>4)nv=Math.min(nv,Math.max(4,Math.ceil(nv*m/nu/2)*2));nu=m}}
     if(low&&nu>8){nu=Math.max(7,nu*.42|0);if(nv>4)nv=Math.max(4,nv*.5|0)}
     const base=P.length/3,c=hex(color),[a,b,d]=o.rot||[0,0,0];
     const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cd=Math.cos(d),sd=Math.sin(d);
     const turn=([X,Y,Z])=>{[X,Y]=[X*cd-Y*sd,X*sd+Y*cd];[Y,Z]=[Y*ca-Z*sa,Y*sa+Z*ca];[X,Z]=[X*cb+Z*sb,-X*sb+Z*cb];return[X,Y,Z]};
     for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){
-      const [p,n]=f(i/nu,j/nv),q=turn(p),r=turn(n),l=Math.hypot(...r)||1;
+      const [p,n]=f(us?us[i]:i/nu,vs?vs[j]:j/nv),q=turn(p),r=turn(n),l=Math.hypot(...r)||1;
       P.push(q[0]+x,q[1]+y,q[2]+z);N.push(r[0]/l,r[1]/l,r[2]/l);C.push(...c);
     }
     const w=nu+1;
@@ -22,16 +25,16 @@ function pen(low){
   const sup=(color,x,y,z,a,b,c,e,o,nu,nv)=>grid(nu,nv,(u,v)=>{
     const t=u*2*Math.PI,p=(v-.5)*Math.PI,cp=Math.cos(p),sp=Math.sin(p),ct=Math.cos(t),st=Math.sin(t);
     return[[a*pw(cp,e)*pw(ct,e),b*pw(sp,e),c*pw(cp,e)*pw(st,e)],[pw(cp,2-e)*pw(ct,2-e)/a,pw(sp,2-e)/b,pw(cp,2-e)*pw(st,2-e)/c]];
-  },color,x,y,z,o);
+  },color,x,y,z,o,max3(a,b,c));
   const m={
     P,N,C,I,
     q:(color,x,y,z,w,h,d,o={})=>(sup(color,x,y+h/2,z,w/2,h/2,d/2,o.e||.22,o,20,10),m),
     s:(color,x,y,z,a,b=a,c=a,o={})=>(sup(color,x,y,z,a,b,c,1,o,...(max3(a,b,c)>.4?[26,16]:max3(a,b,c)>.18?[16,10]:[12,8])),m),
     c:(color,x,y,z,r,h,k=1,o={})=>{
-      const n=o.n||(r>.35?26:14),R=r*k,s=(r-R)/h,g=(rings)=>grid(n,rings.length-1,(u,v)=>{const [rr,yy,nr,ny]=rings[Math.round(v*(rings.length-1))],t=u*2*Math.PI;return[[Math.cos(t)*rr,yy-h/2,Math.sin(t)*rr],[Math.cos(t)*nr,ny,Math.sin(t)*nr]]},color,x,y+h/2,z,o);
+      const n=o.n||(r>.35?26:14),R=r*k,s=(r-R)/h,g=(rings)=>grid(n,rings.length-1,(u,v)=>{const [rr,yy,nr,ny]=rings[Math.round(v*(rings.length-1))],t=u*2*Math.PI;return[[Math.cos(t)*rr,yy-h/2,Math.sin(t)*rr],[Math.cos(t)*nr,ny,Math.sin(t)*nr]]},color,x,y+h/2,z,o,max3(r,R));
       g([[0,0,0,-1],[r,0,0,-1]]);g([[r,0,1,s],[R,h,1,s]]);if(k)g([[R,h,0,1],[0,h,0,1]]);return m;
     },
-    t:(color,x,y,z,R,r,o={})=>(grid(R>.35?30:14,8,(u,v)=>{const a=u*2*Math.PI*(o.arc||1),b=v*2*Math.PI,q=R+r*Math.cos(b);return[[Math.cos(a)*q,-r*Math.sin(b)*(o.flat||1),Math.sin(a)*q],[Math.cos(a)*Math.cos(b),-Math.sin(b),Math.sin(a)*Math.cos(b)]]},color,x,y,z,o),m),
+    t:(color,x,y,z,R,r,o={})=>(grid(R>.35?30:14,8,(u,v)=>{const a=u*2*Math.PI*(o.arc||1),b=v*2*Math.PI,q=R+r*Math.cos(b);return[[Math.cos(a)*q,-r*Math.sin(b)*(o.flat||1),Math.sin(a)*q],[Math.cos(a)*Math.cos(b),-Math.sin(b),Math.sin(a)*Math.cos(b)]]},color,x,y,z,o,R+r),m),
   };
   return m;
 }
@@ -518,11 +521,13 @@ export const BITS=['#ff6b6b','#ffa23e','#ffe066','#7bd84f','#2fd0b5','#4db2ff','
 BITS.forEach((c,i)=>make['bit'+i]=m=>m.s(c,0,.5,0,.5));
 export const KINDS=Object.keys(make),KIND=Object.fromEntries(KINDS.map((k,i)=>[k,i]));
 // A finished mesh fits a circle of radius 1 on the ground; thin tall things are made as wide as their height allows.
-// low: fewer corners, for things that are tiny on the screen.
-export function mesh(name,low=false){
-  const m=pen(low);make[name](m);let r=0,h=0,lo=1e9;
-  for(let i=0;i<m.P.length;i+=3){r=Math.max(r,Math.hypot(m.P[i],m.P[i+2]));h=Math.max(h,m.P[i+1]);lo=Math.min(lo,m.P[i+1])}
-  const s=1/Math.max(r,h/2.9);for(let i=0;i<m.P.length;i++)m.P[i]=(m.P[i]-(i%3===1?lo:0))*s;
+// low: fewer corners, for things that are tiny on the screen. px: how big its radius is on the screen at most, for a mesh without corners nobody sees.
+const sizes={};
+export function mesh(name,low=false,px=0){
+  if(px&&!sizes[name])mesh(name);const known=px?sizes[name]:null;
+  const m=pen(low,known?px*known.s:0);make[name](m);let r=0,h=0,lo=1e9;
+  if(known)({h,lo}=known);else for(let i=0;i<m.P.length;i+=3){r=Math.max(r,Math.hypot(m.P[i],m.P[i+2]));h=Math.max(h,m.P[i+1]);lo=Math.min(lo,m.P[i+1])}
+  const s=known?known.s:1/Math.max(r,h/2.9);if(!low&&!known)sizes[name]={s,h,lo};for(let i=0;i<m.P.length;i++)m.P[i]=(m.P[i]-(i%3===1?lo:0))*s;
   return{P:new Float32Array(m.P),N:new Float32Array(m.N),C:new Float32Array(m.C),I:new Uint16Array(m.I),h:(h-lo)*s};
 }
 // how tall a finished thing is, and which little ball has its main colour
