@@ -22,6 +22,7 @@ await Promise.all(games.map(async g=>{let k=KINDS.indexOf(g.room||ALIAS[g.id]||g
 let lvl=[],seq=[],won=0; // the rooms as numbers of their kind; one more than won while a block waits in the air
 let look='clay',L=LOOK.clay,nf=0,pads=[150,170];
 /* ---- stage ---- */
+ren.debug.checkShaderErrors=!!navigator.webdriver; // asking for errors makes the page wait for every single shader; the tests do it
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;ren.toneMapping=THREE.NeutralToneMapping;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.5,400),sun=new THREE.DirectionalLight(),hemi=new THREE.HemisphereLight();
 sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=5;sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;scene.add(sun,sun.target,hemi);scene.fog=new THREE.Fog('#fff',60,190);
@@ -318,8 +319,10 @@ const keep=()=>{const s=ren.getDrawingBufferSize(new THREE.Vector2());if(!rest.q
  place();cam.layers.set(0);whole();ren.copyFramebufferToTexture(rest.color);
  scene.background=null;scene.overrideMaterial=rest.dark;ren.setRenderTarget(rest.deep);ren.render(scene,cam);ren.setRenderTarget(null);scene.overrideMaterial=null;scene.background=skyT;cam.layers.enable(1);rest.ok=true};
 const quick=()=>{if(!rest.ok)keep();ren.render(rest.quad,cam);scene.background=null;ren.autoClear=false;cam.layers.set(1);ren.render(scene,cam);cam.layers.enable(0);ren.autoClear=true;scene.background=skyT};
+// every shader is made with the first picture. Otherwise the tower stops for a moment at the first rest, the first umbrellas, the first confetti
+let ripe=false;const ripen=()=>{ripe=dirty=true;ren.compile(scene,cam);if(glow&&nf>.02&&!light){ren.setRenderTarget(glow.rt);ren.compile(scene,cam);ren.setRenderTarget(null)}quick()};
 const loop=(id,at)=>{if(id!==running)return;requestAnimationFrame(at=>loop(id,at));const t=now(),real=t-lt,dt=Math.min(.04,real);lt=t;if(asleep&&(act||hover||later.length||morph))up();shrink(calm?10:4);const lively=!asleep&&spinTops(t-slept,dt),crowd=!asleep&&folk(t),flowing=flowStep(t),busy=step(t,dt)||flowing||crowd;if(id!==running)return;
- measure(busy||dirty,real);if(at)on.frame?.(at,busy||dirty);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty||owed){draw();lp=t;dirty=false}else if(t-touched>120){if(!asleep)asleep=t}else if(lively||t-lp>(lod>3?.048:.032)){if(towers.every(T=>T.mb.userData.wt.value>=4)){quick();ready()}else draw();lp=t}};
+ measure(busy||dirty,real);if(at)on.frame?.(at,busy||dirty);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty||owed){draw();lp=t;dirty=false;if(!ripe)ripen()}else if(t-touched>120){if(!asleep)asleep=t}else if(lively||t-lp>(lod>3?.048:.032)){if(towers.every(T=>T.mb.userData.wt.value>=4)){quick();ready()}else draw();lp=t}};
 
 /* ---- hands: a sideways drag turns the tower, a tap goes close to its top and back ---- */
 const ptr=new Map();let moved=0;
