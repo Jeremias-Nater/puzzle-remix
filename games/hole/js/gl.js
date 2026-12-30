@@ -84,7 +84,7 @@ export function renderer(cv){
     [m.P,m.N,m.C].forEach((d,i)=>{g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,d,g.STATIC_DRAW);g.enableVertexAttribArray(i);g.vertexAttribPointer(i,3,g.FLOAT,false,0,0)});
     g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ELEMENT_ARRAY_BUFFER,I,g.STATIC_DRAW);
     for(const i of [3,4,5]){g.enableVertexAttribArray(i);g.vertexAttribDivisor(i,1)}
-    return meshes[k]={a,n:I.length,h:m.h};
+    return meshes[k]={a,n:I.length,h:m.h,open:m.open};
   }
   // what is to be drawn, per kind: the numbers of the instances, how many, and the biggest size
   const some=()=>Array.from({length:L*FINE.length},()=>({d:null,n:0,big:0}));let lists=some(),runs=[],front=[];const later=some();
@@ -99,7 +99,7 @@ export function renderer(cv){
     g.bindBuffer(g.ARRAY_BUFFER,bufs.inst);g.bufferData(g.ARRAY_BUFFER,data.subarray(0,i*F),g.DYNAMIC_DRAW);
   }
   function batch(list,px=0){ // px: for shadows, half as fine as things of that size
-    for(const [k,at,n,big] of list){const m=getMesh(px?Math.max(k,k%L+fine(big*px*.5)*L):k);g.bindVertexArray(m.a);g.bindBuffer(g.ARRAY_BUFFER,bufs.inst);const o=at*F*4;
+    for(const [k,at,n,big] of list){const m=getMesh(px?Math.max(k,k%L+fine(big*px*.5)*L):k);if(m.open)g.disable(g.CULL_FACE);else g.enable(g.CULL_FACE);g.bindVertexArray(m.a);g.bindBuffer(g.ARRAY_BUFFER,bufs.inst);const o=at*F*4;
       g.vertexAttribPointer(3,4,g.FLOAT,false,F*4,o);g.vertexAttribPointer(4,4,g.FLOAT,false,F*4,o+16);g.vertexAttribPointer(5,2,g.FLOAT,false,F*4,o+32);
       g.drawElementsInstanced(g.TRIANGLES,m.n,g.UNSIGNED_SHORT,0,n)}
   }

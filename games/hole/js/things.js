@@ -31,7 +31,7 @@ function pen(low,px=0){
     const w=nu+1;
     for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const k=base+j*w+i;I.push(k,k+w,k+1,k+1,k+w,k+w+1)}
   }
-  const max3=Math.max,pw=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
+  const max3=Math.max,pw=(v,e)=>!low&&Math.abs(v)<1e-9?0:Math.sign(v)*Math.pow(Math.abs(v),e); // sin(2 pi) is not quite 0, and a small power of that left a thin gap where a box closes. The low meshes keep it, the physics is made from them
   // superellipsoid: e = 1 is a ball, small e is a box with soft edges
   const sup=(color,x,y,z,a,b,c,e,o,nu,nv)=>grid(nu,nv,(u,v)=>{
     const t=u*2*Math.PI,p=(v-.5)*Math.PI,cp=Math.cos(p),sp=Math.sin(p),ct=Math.cos(t),st=Math.sin(t);
@@ -45,7 +45,7 @@ function pen(low,px=0){
       const n=o.n||(r>.35?26:14),R=r*k,s=(r-R)/h,g=(rings)=>grid(n,rings.length-1,(u,v)=>{const [rr,yy,nr,ny]=rings[Math.round(v*(rings.length-1))],t=u*2*Math.PI;return[[Math.cos(t)*rr,yy-h/2,Math.sin(t)*rr],[Math.cos(t)*nr,ny,Math.sin(t)*nr]]},color,x,y+h/2,z,o,max3(r,R));
       g([[0,0,0,-1],[r,0,0,-1]]);g([[r,0,1,s],[R,h,1,s]]);if(k)g([[R,h,0,1],[0,h,0,1]]);return m;
     },
-    t:(color,x,y,z,R,r,o={})=>(grid(R>.35?30:14,8,(u,v)=>{const a=u*2*Math.PI*(o.arc||1),b=v*2*Math.PI,q=R+r*Math.cos(b);return[[Math.cos(a)*q,-r*Math.sin(b)*(o.flat||1),Math.sin(a)*q],[Math.cos(a)*Math.cos(b),-Math.sin(b),Math.sin(a)*Math.cos(b)]]},color,x,y,z,o,R+r),m),
+    t:(color,x,y,z,R,r,o={})=>(m.open||=!!o.arc,grid(R>.35?30:14,8,(u,v)=>{const a=u*2*Math.PI*(o.arc||1),b=v*2*Math.PI,q=R+r*Math.cos(b);return[[Math.cos(a)*q,-r*Math.sin(b)*(o.flat||1),Math.sin(a)*q],[Math.cos(a)*Math.cos(b),-Math.sin(b),Math.sin(a)*Math.cos(b)]]},color,x,y,z,o,R+r),m),
   };
   return m;
 }
@@ -539,7 +539,7 @@ export function mesh(name,low=false,px=0){
   const m=pen(low,known?px*known.s:0);make[name](m);let r=0,h=0,lo=1e9;
   if(known)({h,lo}=known);else for(let i=0;i<m.P.length;i+=3){r=Math.max(r,Math.hypot(m.P[i],m.P[i+2]));h=Math.max(h,m.P[i+1]);lo=Math.min(lo,m.P[i+1])}
   const s=known?known.s:1/Math.max(r,h/2.9);if(!low&&!known)sizes[name]={s,h,lo};for(let i=0;i<m.P.length;i++)m.P[i]=(m.P[i]-(i%3===1?lo:0))*s;
-  return{P:new Float32Array(m.P),N:new Float32Array(m.N),C:new Float32Array(m.C),I:new Uint16Array(m.I),h:(h-lo)*s};
+  return{P:new Float32Array(m.P),N:new Float32Array(m.N),C:new Float32Array(m.C),I:new Uint16Array(m.I),h:(h-lo)*s,open:!!m.open}; // open: has a ring that isn't closed, so its inside can be seen
 }
 // how tall a finished thing is, and which little ball has its main colour
 const tall={},hue={};
