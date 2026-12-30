@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex"><title>Puzzle Tower canvas test</title>
+<!-- What a 3D canvas costs the browser with next to nothing in it, in every way it can be shown. About a minute. ?go starts, ?send sends the result (see bench.js), ?sec=2.5 per way -->
+<style>html,body{height:100%;margin:0;overflow:hidden;background:#10233c;color:#fff;font:17px/1.4 system-ui}canvas{position:fixed;left:0;top:0;width:100%;height:100%}#now{position:fixed;z-index:2;left:12px;top:60px;background:#10233c;padding:8px 14px;border-radius:12px;white-space:pre-wrap;max-width:90%;max-height:80%;overflow:auto}#dot{position:fixed;z-index:2;left:0;bottom:30px;width:30px;height:30px;background:#ffc93c;border-radius:9px}button{font:600 20px system-ui;padding:14px 26px;border:0;border-radius:14px;background:#ffc93c}</style>
+</head><body><div id="now"><button>Start</button></div><div id="dot"></div><script type="module">
+const Q = new URLSearchParams(location.search), SEC = +(Q.get('sec') || 2.5) * 1000, now = () => performance.now(), sleep = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), D = devicePixelRatio;
+const plain = {alpha: false, antialias: false, depth: false}, shade = t => [.1, .3 + Math.sin(t / 300) * .1, .4, 1];
+const quads = `#version 300 es
+void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}`, paint = `#version 300 es
+precision highp float;uniform float n;out vec4 o;void main(){vec2 p=gl_FragCoord.xy*.01+n;for(int i=0;i<8;i++)p=sin(p.yx*1.3+float(i)*.1)+p*.5;o=vec4(p,0,.1);}`;
+function make(k) { const c = document.createElement('canvas'); c.width = Math.round(innerWidth * k); c.height = Math.round(innerHeight * k); return c }
+function gl(c, o) { const g = c.getContext('webgl2', o); if (!g) throw Error('no webgl2'); return {g, clear(t) { g.clearColor(...shade(t)); g.clear(g.COLOR_BUFFER_BIT | (o.depth === false ? 0 : g.DEPTH_BUFFER_BIT)) }} }
+function painter(g) { const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, quads], [g.FRAGMENT_SHADER, paint]]) { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); g.attachShader(p, x) } g.linkProgram(p); g.useProgram(p); g.bindVertexArray(g.createVertexArray()); const u = g.getUniformLocation(p, 'n'); return (n, t) => { for (let i = 0; i < n; i++) { g.uniform1f(u, i + t % 7); g.drawArrays(g.TRIANGLES, 0, 3) } } }
+// a way to show a picture: puts its canvas on the page and returns [what to do per frame, how to end it]
+const show = (k, o, css) => () => { const c = make(k); if (css) Object.assign(c.style, css); document.body.append(c); const {g, clear} = gl(c, o); return [clear, () => { g.getExtension('WEBGL_lose_context')?.loseContext(); c.remove() }] };
+const full = {alpha: true, antialias: true};
+const ways = {
+  'no canvas': () => [() => {}, () => {}],
+  '2d': () => { const c = make(D), g = c.getContext('2d'); document.body.append(c); return [t => { g.fillStyle = `hsl(${t / 20 % 360} 50% 40%)`; g.fillRect(0, 0, c.width, c.height) }, () => c.remove()] },
+  'as in the games': show(D, full),
+  'no smoothing': show(D, {...full, antialias: false}),
+  'opaque': show(D, {...full, alpha: false}),
+  'plain': show(D, plain),
+  'plain x1.85': show(Math.min(D, 1.85), plain), 'plain x1.5': show(1.5, plain), 'plain x1': show(1, plain),
+  'plain x1 small': show(.5, plain, {width: '50%', height: '50%'}),
+  'keeps picture': show(D, {...plain, preserveDrawingBuffer: true}),
+  'strong chip': show(D, {...plain, powerPreference: 'high-performance'}),
+  'own layer': show(D, plain, {willChange: 'transform', transform: 'translateZ(0)'}),
+  'through 2d': () => { const a = make(D), {g, clear} = gl(a, plain), c = make(D), d = c.getContext('2d', {alpha: false}); document.body.append(c); return [t => { clear(t); d.drawImage(a, 0, 0) }, () => { g.getExtension('WEBGL_lose_context')?.loseContext(); c.remove() }] },
+  'through bitmap': () => { const a = new OffscreenCanvas(Math.round(innerWidth * D), Math.round(innerHeight * D)), {g, clear} = gl(a, plain), c = make(D), d = c.getContext('bitmaprenderer'); document.body.append(c); return [t => { clear(t); d.transferFromImageBitmap(a.transferToImageBitmap()) }, () => { g.getExtension('WEBGL_lose_context')?.loseContext(); c.remove() }] },
+  'every 2nd frame': () => { const [f, end] = show(D, plain)(); let n = 0; return [t => { if (n++ & 1) f(t) }, end] },
+  'games again': show(D, full),
+  '2d again': () => ways['2d'](),
+};
+async function measure(way) { // frames a second, the usual gap and the longest twentieth
+  const [f, end] = way(), gaps = []; let last = 0, on = true, from = now(); const loop = t => { if (!on) return; f(t); $('dot').style.transform = `translateX(${(t / 5) % (innerWidth - 30)}px)`; if (last && t - from > 700) gaps.push(t - last); last = t; requestAnimationFrame(loop) }; requestAnimationFrame(loop);
+  await sleep(700 + SEC); on = false; await sleep(60); end(); await sleep(250); gaps.sort((a, b) => a - b); return gaps.length ? [Math.round(1000 * gaps.length / gaps.reduce((a, b) => a + b, 0)), Math.round(gaps[gaps.length >> 1]), Math.round(gaps[gaps.length * .95 | 0])] : [0];
+}
+const count = () => { const a = now(); let x = 1; for (let i = 0; i < 2e7; i++) x = x * 1.0000001 + i % 7; return Math.round(now() - a) + (x < 0 ? .1 : 0) }; // the processor's speed
+async function chip() { // ms the graphics chip needs, waiting for each picture: nothing, 10 and 40 full layers
+  const c = make(D), {g, clear} = gl(c, plain), draw = painter(g), px = new Uint8Array(4), out = []; for (const n of [0, 10, 40]) { const l = []; for (let i = 0; i < 9; i++) { const a = now(); clear(a); draw(n, a); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); l.push(now() - a); await sleep(5) } out.push(+l.sort((a, b) => a - b)[4].toFixed(1)) } g.getExtension('WEBGL_lose_context')?.loseContext(); return out;
+}
+async function send(lines) {
+  const texts = ['']; for (const l of lines) if (texts.at(-1).length + l.length > 270) texts.push(l); else texts[texts.length - 1] += (texts.at(-1) && '; ') + l; const id = Math.floor(Date.now() / 1000) * 2 ** 20; let ok = 0;
+  for (let i = 0; i < texts.length; i++) try { const r = await fetch('../report', {method: 'POST', credentials: 'omit', cache: 'no-store', body: JSON.stringify({i: id + i, m: {w: 0, text: `SPEED ${i + 1}/${texts.length} ` + texts[i], de: 0, n: 0}})}); if ((await r.json()).got) ok++ } catch (e) {} return ok === texts.length;
+}
+async function run() {
+  try { await navigator.wakeLock?.request('screen') } catch (e) {} const lines = [`canvas ${innerWidth} x ${innerHeight} x ${D} ${navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 170)}`], n = Object.keys(ways).length; let i = 0; await sleep(1500);
+  const speed = async s => { const a = count(); let b; try { b = await chip() } catch (e) { b = [e.message] } lines.push(`${s}: count ${a}, chip ${b.join('/')}`) }; await speed('begin');
+  for (const k in ways) { $('now').textContent = `${++i} / ${n}  ${k}`; let r; try { r = await measure(ways[k]) } catch (e) { r = [e.message.slice(0, 40)] } lines.push(`${k} ${r.join('/')}`) } await speed('end');
+  $('now').textContent = 'Done.\n' + lines.join('\n'); self.result = lines; if (Q.has('send')) $('now').textContent = (await send(lines) ? 'Sent. Thank you, you can close this page.\n\n' : 'Could not be sent. Please take a screenshot.\n\n') + lines.join('\n');
+}
+if (Q.has('go')) run(); else document.querySelector('button').onclick = run;
+</script></body></html>
