@@ -51,6 +51,13 @@ const store = () => { save('levels', JSON.stringify(known)); save('state', JSON.
 state.won ??= ids.reduce((n, id) => { const l = Array.isArray(known[id]) ? known[id] : [], dare = l.filter(x => x < 0).length; return n + tower.filter(x => x === id).length - dare + new Set(l.filter(x => x < 0)).size }, 0) | 0; // levels won, never reset. Saves from before it: counted from the rooms
 for (const g of games) if (g.challenge === false) noChallenge(g.id); // the game had challenge levels once and has none any more
 function noChallenge(id) { state.tough[id] = 0; delete state.mode[id] }
+const forget = (id, dare) => { try { for (const k of ['level', 'tries']) localStorage.removeItem(`game-${id}-${dare ? 'challenge-' : ''}${k}`) } catch (e) {} };
+// "restart" in game.json: the game got all new levels, so everybody starts it again at level 1, once for every new number. The first time,
+// whoever has won a higher level than the one the game is at has reset it by hand already and keeps what came after that
+for (const g of games) if (g.restart && state.restart?.[g.id] !== g.restart) {
+  const at = levelOf(g.id, false) - 1, won = Array.isArray(known[g.id]) ? known[g.id] : [];
+  if (g.restart > 1 || !won.some(l => l >= at)) { forget(g.id); state.hard[g.id] = 0 } forget(g.id, true); delete state.mode[g.id]; (state.restart ??= {})[g.id] = g.restart; store();
+}
 state.played ??= Object.keys(state.last).sort((a, b) => state.last[b] - state.last[a])[0]; // saves from before `played`
 if (!ids.includes(state.current) || isPaused(state, state.current)) goTo(state, other(state, ids));
 
@@ -60,7 +67,8 @@ const I = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 const again = () => ids.includes(state.played) && !isPaused(state, state.played) ? state.played : state.current;
 const nextAlt = id => offer(state, active(state, ids), state.alt, id) || offer(state, ids, id, id);
 // how far a game is, as its kit saves it: normal and challenge levels are counted apart. On the buttons, and the same number in the level
-const levelOf = (id, dare = inMode(state, id)) => { try { return (+localStorage[`game-${id}-${dare ? 'challenge-' : ''}level`] || 0) + 1 } catch (e) { return 1 } }, levelText = id => t(inMode(state, id) ? 'tough' : 'level', levelOf(id));
+function levelOf(id, dare = inMode(state, id)) { try { return (+localStorage[`game-${id}-${dare ? 'challenge-' : ''}level`] || 0) + 1 } catch (e) { return 1 } }
+const levelText = id => t(inMode(state, id) ? 'tough' : 'level', levelOf(id));
 function drawNext() {
   const id = again(), name = say(byId(id).name); let {alt} = state; if (alt === id || !ids.includes(alt) || isPaused(state, alt)) alt = state.alt = nextAlt(id);
   const big = $('play'); big.dataset.id = id; big.querySelector('img').src = byId(id).path + '/' + byId(id).cover; big.querySelector('b').textContent = t(live(id) ? 'resume' : state.played ? 'next' : 'play'); big.querySelector('small').innerHTML = '<span></span> · <span></span>'; big.querySelector('small').firstChild.textContent = levelText(id); big.querySelector('small').lastChild.textContent = name; big.classList.toggle('fire', inMode(state, id)); $('calm').hidden = !inMode(state, id);
@@ -123,8 +131,8 @@ function sure(title, text, yes, go) {
 // a game or its challenge starts again at level 1. The rooms and the coins stay, and a challenge that is on stays on
 function resetLevel(id, dare, n) {
   sure(t(dare ? 'dareAsk' : 'levelAsk', say(byId(id).name)), t(dare ? 'dareText' : 'levelText', n) + (live(id) ? ' ' + t('openToo') : ''), t('reset'), () => {
-    const f = frames.get(id), key = `game-${id}-${dare ? 'challenge-' : ''}`; if (f) close(f); // a loaded game knows its old level
-    try { for (const k of ['level', 'tries']) localStorage.removeItem(key + k) } catch (e) {}
+    const f = frames.get(id); if (f) close(f); // a loaded game knows its old level
+    forget(id, dare);
     if (!dare) state.hard[id] = 0; else if (state.tough[id]) state.tough[id] = 1; store(); drawNext();
   });
 }

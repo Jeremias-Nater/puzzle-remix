@@ -69,10 +69,10 @@ console.log('rules ok', Math.round(performance.now() / 1000) + ' s');
 const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json'};
 // serves the folder below /puzzle-remix/ as GitHub Pages does. With `list`, the games are small stand-ins made from the template
 async function serve(list) {
-  const dropped = {}, drop = (id, told) => dropped[id] = told; // this game has no challenge levels any more. told: its game.json says so
-  const read = p => { const m = list && p.match(/^games\/(\w+)\/(.+)$/); if (list && p === 'games.json') return JSON.stringify(list.map(i => 'games/' + i)); if (!m) return readFileSync(root + p); if (!list.includes(m[1]) || m[1] === 'broken' && m[2] === 'game.js') throw Error(); return existsSync(root + 'kit/template/' + m[2]) ? readFileSync(root + 'kit/template/' + m[2], 'utf8').replaceAll('GAME_ID', m[1]).replaceAll('GAME_NAME', 'Game ' + m[1]).replace(' challenge: 30,', m[1] in dropped ? '' : '$&').replace('{"id"', dropped[m[1]] ? '{"challenge": false, "id"' : '$&') : readFileSync(root + 'kit/' + m[2]) };
+  const again = {}, dropped = {}, drop = (id, told) => dropped[id] = told; // this game has no challenge levels any more. told: its game.json says so
+  const read = p => { const m = list && p.match(/^games\/(\w+)\/(.+)$/); if (list && p === 'games.json') return JSON.stringify(list.map(i => 'games/' + i)); if (!m) return readFileSync(root + p); if (!list.includes(m[1]) || m[1] === 'broken' && m[2] === 'game.js') throw Error(); return existsSync(root + 'kit/template/' + m[2]) ? readFileSync(root + 'kit/template/' + m[2], 'utf8').replaceAll('GAME_ID', m[1]).replaceAll('GAME_NAME', 'Game ' + m[1]).replace(' challenge: 30,', m[1] in dropped ? '' : '$&').replace('{"id"', (dropped[m[1]] ? '{"challenge": false, "id"' : '{"id"').replace('{', again[m[1]] ? `{"restart": ${again[m[1]]}, ` : '{')) : readFileSync(root + 'kit/' + m[2]) };
   const srv = createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]).replace(/^\/puzzle-remix\//, ''); if (!p || p.endsWith('/')) p += 'index.html'; try { const b = read(p); r.writeHead(200, {'content-type': types[extname(p)] || 'text/plain'}); r.end(b) } catch (e) { r.writeHead(404); r.end() } }); await new Promise(ok => srv.listen(0, ok));
-  return {url: 'http://localhost:' + srv.address().port + '/puzzle-remix/', close: () => srv.close(), drop};
+  return {url: 'http://localhost:' + srv.address().port + '/puzzle-remix/', close: () => srv.close(), drop, again};
 }
 const {chromium} = createRequire(import.meta.url)('playwright'), b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 async function player(name, more) {
@@ -218,6 +218,17 @@ async function gone() {
   }
   console.log('challenge taken out ok');
 }
+// a game with all new levels: everybody starts it again at level 1, once. Coins, rooms and other games stay, and so does what was won after a reset by hand
+async function restarted() {
+  for (const [level, won, want] of [[130, 129, 1], [4, 129, 5], [0, null, 1]]) {
+    const {url, close, again} = await serve(['one', 'two']), {ctx, p, errors, wait, coins, st, frame, choose} = await player('restarted', {serviceWorkers: 'block'}), open = async () => { await p.goto(url + 'base.js'); await p.goto(url + '#flat'); await p.waitForSelector('#play[data-id]', {timeout: 20000}) }, text = () => p.textContent('#play small'), set = l => p.evaluate(l => { localStorage['game-two-level'] = l }, l);
+    await p.goto(url + 'base.js'); if (won) await p.evaluate(([s, level, won]) => { localStorage['remix-state'] = JSON.stringify(s); Object.assign(localStorage, {'remix-purse': 300, 'game-one-level': 8, 'game-two-level': level, 'game-two-challenge-level': 7, 'remix-levels': JSON.stringify({two: [won - 1, won, -3]})}) }, [{number: 60, won: 55, current: 'two', played: 'two', wins: {one: 8, two: 49}, last: {two: 60}, paused: {}, breaks: {}, hard: {two: 2}, tough: {two: 1}, mode: {two: 1}, quiet: {}, lastHard: 1}, level, won]);
+    again.two = 1; await open(); if (won) assert.equal(await text(), `Level ${want} · Game two`); await choose('two'); const f = await frame(); assert.equal(await f.textContent('#k-level span'), `Level ${want}`); assert.equal(await coins(), won ? 300 : 100); assert.equal((await st()).mode.two, undefined); assert.equal(await p.evaluate(() => localStorage['game-two-challenge-level']), undefined);
+    if (won) { assert.equal((await st()).wins.two, 49); assert.equal(await p.evaluate(() => localStorage['game-one-level']), '8'); assert.equal(S.unpack(await p.evaluate(() => localStorage['remix-tower'])).length, 57) }
+    await set(6); await open(); assert.equal(await p.evaluate(() => localStorage['game-two-level']), '6'); again.two = 2; await open(); assert.equal(await p.evaluate(() => localStorage['game-two-level']), undefined); await set(6); await open(); assert.equal(await p.evaluate(() => localStorage['game-two-level']), '6'); assert.deepEqual(errors, []); await ctx.close(); close();
+  }
+  console.log('start again once ok');
+}
 async function languages() {
   const {url, close} = await serve(['one', 'two']);
   for (const [list, query, want] of [[['fr-CH', 'de-AT', 'en'], '', 'de'], [['gsw-CH'], '', 'de'], [['en-GB', 'de-CH'], '', 'en'], [['fr'], '', 'en'], [['en'], '?lang=de', 'de'], [['de'], '?lang=en', 'en']]) {
@@ -228,6 +239,6 @@ async function languages() {
   console.log('languages ok'); close();
 }
 // a few at a time: every page draws with the processor here, and with all games at once the tests run out of time
-const jobs = [...(only || games ? [] : [() => menu(1, 1), () => menu(1, 2), () => menu(0, 1), () => menu(0, 2), languages, mixed, gone]), ...(menus ? [] : ids).map(id => () => game(id))], work = async () => { while (jobs.length) { const t = performance.now(); await jobs.shift()(); console.log('  ' + Math.round((performance.now() - t) / 1000) + ' s') } };
+const jobs = [...(only || games ? [] : [() => menu(1, 1), () => menu(1, 2), () => menu(0, 1), () => menu(0, 2), languages, mixed, gone, restarted]), ...(menus ? [] : ids).map(id => () => game(id))], work = async () => { while (jobs.length) { const t = performance.now(); await jobs.shift()(); console.log('  ' + Math.round((performance.now() - t) / 1000) + ' s') } };
 try { await Promise.all(Array.from({length: Math.max(2, Math.min(4, availableParallelism() - 1))}, work)) } finally { await b.close() }
 process.exit();
