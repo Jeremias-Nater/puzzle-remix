@@ -1,4 +1,4 @@
-# The twelve places, their benches, and small things. Rows of benches stand at y = 0, ROW and 2 * ROW; the guests wait in front, y < -2.5.
+# The eighteen places, their benches, and small things. Rows of benches stand at y = 0, ROW and 2 * ROW; the guests wait in front, y < -2.5.
 from kitb import *
 import random
 from kitb import _obj
@@ -455,7 +455,176 @@ def blossom(s):
     # a wooden deck in front
     planks(-6, 6, -20, -2.5, ['#c98f62', '#bd8255', '#d59d70', '#b87c50'], .46, 14, z=.06, across=True); box(12, .16, .2, mat('#8a5238', .5, coat=.3), y=-2.45, r=.03)
     for i in range(60): sph(.055, matte(q.choice(['#ff9fc0', '#ffc4d8', '#ffe0ea'])), (q.random() - .5) * 9, -2.8 - q.random() * 13, .12, s=(1.2, .75, .22), rz=q.random() * 3)
-PLACES = dict(garden=garden, cabin=cabin, ship=ship, inn=inn, beach=beach, theatre=theatre, aquarium=aquarium, farm=farm, market=market, library=library, circus=circus, blossom=blossom)
+def rocket(x, y, z, s=1, c='#f4f6fb', d='#ff5a4f'):
+    lathe([(a * s, b * s) for a, b in smooth([(0, .1), (.2, .1), (.3, .35), (.3, .85), (.2, 1.25), (.02, 1.55), (0, 1.55)], 5)], mat(c, .25, coat=.8), x=x, y=y, z=z); lathe([(a * s, b * s) for a, b in smooth([(.215, 1.2), (.14, 1.38), (.02, 1.57), (0, 1.57)], 4)], mat(d, .25, coat=.8), x=x, y=y, z=z)
+    for k in (-1, 0, 1): o = plate([(0, .15 * s), (.3 * s, -.05 * s), (.3 * s, .22 * s), (.04 * s, .62 * s)], .08 * s, mat(d, .25, coat=.8), b=.02); put(o, x + math.sin(k * 1.5) * .24 * s, y - math.cos(k * 1.5) * .24 * s, z, rz=k * 1.5 - pi / 2 if k else -pi / 2)
+    tor(.13 * s, .035 * s, metal('#e8b44a', .3), x, y - .285 * s, z + .82 * s); sph(.12 * s, mat('#54b8ef', .1, coat=1, glow=.25), x, y - .27 * s, z + .82 * s, s=(1, .4, 1)); lathe([(.12 * s, 0), (.18 * s, -.1 * s), (0, -.1 * s)], mat('#5b6478', .4), x=x, y=y, z=z + .12 * s)
+def planet(x, y, z, r_, c, d, ring=None, rx=.35):
+    sph(r_, two(c, d, 1.3 / r_, .6), x, y, z); ring and [put(tor(r_ * k, r_ * w, mat(ring, .5), s=(1, 1, .25)), x, y, z, rx=pi / 2 + rx * .7, ry=.3) for k, w in ((1.5, .09), (1.75, .06))]
+def space(s):
+    sky(s, '#8fa4ff', .32); area((-3, -7, 9), (6, 5), 760, '#eaf0ff', (0, 2, 0)); area((3, 4, 8), (4, 4), 320, '#c9b8ff', (0, 5, 0)); q = rnd(61); WHT = mat('#eef2fb', .3, coat=.6); LIL = mat('#8c7be0', .4, coat=.5); GL = lambda c: mat(c, .3, glow=1.8)
+    for j in range(13):
+        for i in range(-4, 5): box(1.1, .96, .05, two(*[('#4b4f86', '#454979'), ('#555a95', '#4e5389')][(i + j) % 2], 1, .5), x=i * 1.12, y=-2.1 + j * .98, z=-.03, r=.03)
+    for x in (-2.75, 2.75): box(.09, 11.6, .03, GL('#6fe3ff'), x=x, y=3.4, z=-.005, r=.01)
+    Y = 9.6; box(12, .3, .85, WHT, y=Y - .1, r=.06); box(12, .12, .1, GL('#6fe3ff'), y=Y - .28, z=.55, r=.02); box(14, .1, 9, mat('#1c1f4f', .9, coat=0, glow=.55), y=Y + 5, z=-2, r=0)
+    for i in range(150): sph(.015 + q.random() ** 3 * .05, GL(q.choice(['#ffffff', '#ffe7b0', '#bcd4ff'])), -5.5 + q.random() * 11, Y + 4.8, q.random() * 6)
+    planet(-2.3, Y + 3.4, 2.5, 1.25, '#ffb35c', '#ff8f4a', '#ffe0a0'); planet(2.6, Y + 3.6, 3.2, .8, '#6fd3c0', '#4aa9c9'); planet(.5, Y + 4, 1.45, .42, '#ff8fb4', '#e06a9a'); planet(4.1, Y + 3.9, 1.5, .5, '#b59cff', '#8f76e6', '#e6dcff')
+    for x in (-5.1, -1.7, 1.7, 5.1): box(.28, .34, 5.5, WHT, x=x, y=Y - .1, z=.7, r=.1); box(.06, .06, 1.6, GL('#ffcf6a'), x=x, y=Y - .29, z=1.1, r=.02)
+    for k in (-1, 1): # desks with buttons, glass domes with plants, rockets in front
+        box(.95, 1.5, .62, WHT, x=k * 3.95, y=6.4, r=.1); o = box(.8, 1.3, .08, mat('#39407e', .3, coat=.6), r=.04); put(o, k * 3.93, 6.35, .62, rx=.1)
+        for i in range(12): sph(.065, GL(['#ff6f7f', '#ffd23f', '#6fe38a', '#6fc3ff'][i % 4]), k * 3.93 - .27 + (i % 4) * .18, 5.95 + (i // 4) * .33, .74 + (i // 4) * .03, s=(1, 1, .6))
+        cyl(.55, .32, WHT, x=k * 3.95, y=2.5, b=.08); leafy(k * 3.95, 2.5, .72, .36, [('#58c98a', '#8fe0a0'), ('#47b47a', '#74d18f')], 7 + k, 14); [sph(.07, GL('#ff9ad0'), k * 3.95 + math.cos(a) * .3, 2.2, .75 + math.sin(a) * .25) for a in (.3, 1.4, 2.6, 4)]
+        o = sph(.52, mat('#bfe8ff', .05, coat=1), k * 3.95, 2.5, .78, s=(1, 1, 1.1)); o.visible_shadow = False; m = o.active_material.copy(); m.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = .2; o.data.materials.clear(); o.data.materials.append(m)
+        cyl(.62, .1, mat('#39407e', .4, coat=.5), x=k * 3.65, y=-1.45, b=.03); tor(.56, .03, GL('#ffcf6a'), k * 3.65, -1.45, .11, rx=pi / 2); rocket(k * 3.65, -1.45, .2, .92, d='#ff5a4f' if k < 0 else '#3fa0e8')
+    box(12, .3, .14, WHT, y=-2.62, z=-.04, r=.04); box(12, .05, .05, GL('#6fe3ff'), y=-2.79, z=.03, r=.01)
+    for j in range(14):
+        for i in range(-5, 6): box(.97, .97, .05, two(*[('#a9b2dc', '#9ea8d4'), ('#bac2e6', '#b0b9e0')][(i + j) % 2], 1, .4), x=i, y=-3.3 - j, z=-.03, r=.05); (i * 3 + j * 5) % 7 == 0 and [cyl(.035, .03, mat('#7f89b8', .4, metal=.5), x=i + a * .38, y=-3.3 - j + b * .38, z=.015) for a in (-1, 1) for b in (-1, 1)]
+def palmleaf(x, y, z, L_, a, c, w=.28, bend=.5): # a large leaf that hangs over
+    n = 14; v = []; f = []
+    for i in range(n + 1): t = i / n; d = w * math.sin(pi * min(1, t * .96 + .04)) ** .8; X = L_ * t; Z = bend * math.sin(t * 2.4) * L_ * .55 - t * t * L_ * .3; v += [(X, -d, Z - d * .35), (X, 0, Z), (X, d, Z - d * .35)]
+    for i in range(n): [f.append((i * 3 + k, i * 3 + k + 1, i * 3 + k + 4, i * 3 + k + 3)) for k in (0, 1)]
+    me = bpy.data.meshes.new('l'); me.from_pydata(v, [], f); o = _obj(me, matte(c), 80); m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = .035; put(o, x, y, z, rz=a)
+def fern(x, y, r_, seed=0, z=0): q = rnd(seed); [palmleaf(x, y, z + .05, r_ * (.8 + q.random() * .4), a * TAU / 11 + q.random() * .4, q.choice(['#3f9d55', '#58b863', '#2f8a4c']), r_ * .16, .9) for a in range(11)]
+def fire(x, y, s=1, z=0):
+    [put(cyl(.065 * s, .75 * s, two('#8a5a38', '#6e442a', 6, .9), b=.02), x - math.cos(a) * .36 * s, y - math.sin(a) * .36 * s, z + .1 * s, ry=pi / 2 - .18, rz=a) for a in (.3, 1.4, 2.5, 3.6, 4.7, 5.7)]; [sph(.13 * s, two('#9aa0ac', '#7f8592', 3, .9), x + math.cos(a) * .52 * s, y + math.sin(a) * .52 * s, z + .05 * s, s=(1, 1, .75)) for a in [k * TAU / 10 for k in range(10)]]
+    for a, b, h, c, g in ((0, 0, .95, '#ff7a1e', 1.3), (-.15, -.05, .68, '#ff9a2a', 1.5), (.15, -.06, .74, '#ff9a2a', 1.5), (0, -.14, .58, '#ffd84a', 2.2)): lathe([(p * s, w * s * h) for p, w in smooth([(0, 0), (.15, .1), (.19, .3), (.1, .66), (.01, 1), (0, 1)], 5)], mat(c, .5, glow=g), x=x + a * s, y=y + b * s, z=z + .12 * s)
+def jungle(s):
+    sky(s, '#c9f0e2', .62); sun('#fff2cf', 3.2, (.72, -.5, 0)); q = rnd(71); ground(two('#6cb04e', '#7cc05a', .9, .9, (30, .35))); ST = [('#8d97a0', '#79838d'), ('#9ba5ab', '#868f97')]
+    box(5.1, 11.2, .03, two('#c99a62', '#b98a54', 1.1, .95, (40, .5)), y=3.4, z=-.01, r=.01)
+    # the waterfall at the back between rocks, its pool, mist
+    for i in range(46): x = (q.random() - .5) * 11; z = q.random() * 4.2; abs(x) > .9 + z * .05 and sph(.45 + q.random() * .45, two(*ST[i % 2], 2, .9), x, 11.2 + q.random() * .5, z, s=(1.3, .8, .9))
+    box(2.1, .2, 6, mat('#58bfe6', .15, coat=1), y=10.9, z=0, r=.05); [tube([(x, 10.76 - .04 * (i % 3), 5), (x + .03, 10.7, 2.5), (x, 10.62, .15)], .05 + .03 * (i % 2), mat(['#c8f2ff', '#8fdcf6', '#ffffff'][i % 3], .3, glow=.25)) for i, x in enumerate([-.9 + k * .15 for k in range(13)])]
+    lathe([(0, 0), (1, 0), (.98, .04), (0, .05)], mat('#49b4da', .1, coat=1), x=0, y=9.9, s=(2.6, .8, 1)); [sph(.13 + q.random() * .16, mat('#f2fcff', .9, glow=.2), (q.random() - .5) * 2.2, 10.45, .05 + q.random() * .18) for _ in range(22)]; [sph(.26, two(*ST[i % 2], 2, .9), math.cos(a) * 2.7, 9.85 + math.sin(a) * .85, .05, s=(1.2, .9, .7)) for i, a in enumerate([pi + k * pi / 9 for k in range(10)])]
+    # trees with lianas, ferns, flowers
+    for k in (-1, 1):
+        tube([(k * 3.9, 8.5, -.1), (k * 3.75, 8.5, 1.5), (k * 3.5, 8.4, 3.2)], .3, two('#7a5638', '#64452c', 4, .9, (12, .8)), curve=True, radii=lambda t: 1.3 - .45 * t); [leafy(k * x, y, z, r_, [('#3f9d55', '#5cb968'), ('#2f8a4c', '#4dab60')], 80 + i + k, 24) for i, (x, y, z, r_) in enumerate(((3.1, 8.3, 3.9, 1.1), (4.3, 8.2, 3.6, 1.15), (2.1, 8.4, 4.5, .9)))]
+        for i in range(4): x = k * (2.0 + i * .62); tube([(x, 8.0, 3.6), (x + .12, 7.95, 2.6 - i % 2 * .5), (x, 7.95, 1.7 - i % 3 * .35)], .025, matte('#4f8f3f'), curve=True); [sph(.07, matte('#6cc060'), x + .06, 7.9, z, s=(1.5, .6, .8)) for z in (2.0, 2.4, 2.8)]
+        fern(k * 3.7, 6.3, 1.05, 3 + k); fern(k * 4.1, 3.5, 1.15, 5 + k); fern(k * 3.75, .8, .95, 8 + k)
+        for i, (x, y) in enumerate(((3.1, 7.2), (3.35, 5.1), (4.3, 5.0), (3.2, 2.2), (4.3, 1.7), (3.15, -.3))): c = ['#ff5f8a', '#ff9a2e', '#b86bf0'][(i + (k > 0)) % 3]; tube([(k * x, y, 0), (k * x, y - .03, .34)], .02, matte('#3f8f4a')); [sph(.1, mat(c, .5), k * x + math.cos(a) * .1, y - .05, .38 + math.sin(a) * .1, s=(1, .5, 1)) for a in [j * TAU / 5 for j in range(5)]]; sph(.05, mat('#ffe27a', .5), k * x, y - .12, .38)
+        fire(k * 3.35, -1.5, .88); bulb(k * 3.35, -1.8, .7, 30, '#ff9a4a'); put(cyl(.17, .9, two('#8a5a38', '#6e442a', 6, .9), b=.04), k * 4.35 - .45, -1.05, .17, ry=pi / 2)
+    for i in range(64): k = 1 if i % 2 else -1; y = -2 + i * .168; x = k * (2.5 + q.random() * .28); [lambda: tuft(x, y, .2, q.choice(['#58b04a', '#4a9f45', '#6cc058'])), lambda: sph(.1 + q.random() * .07, two('#9ba5ab', '#868f97', 3, .9), x, y, .03, s=(1.2, .9, .6)), lambda: sph(.2, two('#6cb04e', '#7cc05a', 2, .9), x + k * .05, y, .0, s=(1, 1.3, .25))][i % 3]()
+    for i in range(70): x, y = (q.random() - .5) * 9, q.random() * 10.5 - 1.8; abs(x) > 2.7 and tuft(x, y, .16, q.choice(['#58b04a', '#4a9f45']))
+    planks(-6, 6, -20, -2.5, ['#a8794a', '#9c6e41', '#b48453', '#936539'], .5, 24, z=.06, across=True); [put(cyl(.11, 12, two('#c49a62', '#b08650', 6, .9), b=.03), -6, -2.42, .1, ry=pi / 2)]; [tor(.125, .03, matte('#e8d3a0'), x, -2.42, .1, ry=0, rz=pi / 2) for x in (-3.6, -1.2, 1.2, 3.6)]
+def cup(x, y, z, s=1, c='#ff8fb0', k=0): # a cupcake
+    lathe([(a * s, b * s) for a, b in ((0, 0), (.17, 0), (.25, .24), (0, .24))], mat(['#5fb8c9', '#ffb84a', '#b98cf2'][k % 3], .5), x=x, y=y, z=z, rib=lambda a, h: 1 + .05 * math.cos(a * 16)); [sph(e * s, mat(c, .35, coat=.4), x, y, z + h * s, s=(1, 1, .62)) for e, h in ((.26, .29), (.2, .41), (.13, .52))]; sph(.06 * s, mat('#e2303a', .15, coat=1), x, y, z + .62 * s)
+def teapot(x, y, z, s=1, c='#4aa3a0'):
+    m = mat(c, .2, coat=1); sph(.3 * s, m, x, y, z + .28 * s, s=(1.1, 1, .9)); lathe([(a * s, b * s) for a, b in ((0, 0), (.16, 0), (.18, .05), (0, .06))], m, x=x, y=y, z=z); lathe([(a * s, b * s) for a, b in smooth([(.2, 0), (.16, .06), (.05, .1), (0, .1)], 4)], mat('#fff3e0', .2, coat=1), x=x, y=y, z=z + .5 * s); sph(.055 * s, mat('#ffb52e', .2, coat=1), x, y, z + .64 * s)
+    tube([(x + .28 * s, y, z + .2 * s), (x + .46 * s, y, z + .28 * s), (x + .54 * s, y, z + .5 * s)], .06 * s, m, curve=True, radii=lambda t: 1.25 - .5 * t); tube([(x - .28 * s, y, z + .42 * s), (x - .5 * s, y, z + .42 * s), (x - .48 * s, y, z + .16 * s), (x - .27 * s, y, z + .16 * s)], .04 * s, m, curve=True); [sph(.05 * s, mat('#fff3e0', .3), x + d * s, y - .285 * s, z + (.28 + e) * s, s=(1, .3, 1)) for d, e in ((-.1, .05), (.08, -.05), (.1, .1))]
+def cafe(s):
+    sky(s, '#ffe9df', .55); area((-3, -7, 9), (5, 5), 860, '#fff0de', (0, 3, 0)); area((4, 2, 8), (4, 4), 420, '#ffe0d0', (0, 5, 0)); q = rnd(81); MINT = mat('#8fd3c1', .45, coat=.4); CREAM = mat('#fff3e2', .45, coat=.4); PINK = mat('#f58fae', .4, coat=.5); G = metal('#e0ab45', .28); WD = mat('#b9764a', .5, coat=.3, bump=(7, .15))
+    for j in range(26):
+        for i in range(-9, 10): box(.49, .49, .05, mat(['#fff4e6', '#f7bccb'][(i + j) % 2], .35, coat=.4), x=i * .5, y=-2.3 + j * .5, z=-.03, r=.01)
+    Y = 9.6; box(12, .2, 7, two('#bfe7da', '#b4e0d2', .8, .8), y=Y + .3, r=0); [box(.3, .03, 7, mat('#a9dbcc', .8), x=-5.4 + i * .9, y=Y + .19, r=0) for i in range(13)]; box(12, .1, .9, CREAM, y=Y + .18, r=.02)
+    # a long counter of glass with cakes, shelves with cups over it
+    box(6.4, .9, .55, MINT, y=8.9, r=.05); [box(.62, .05, .36, CREAM, x=-2.7 + i * .9, y=8.43, z=.1, r=.03) for i in range(7)]; box(6.5, 1, .08, WD, y=8.9, z=.55, r=.02); box(6.5, 1, .09, WD, y=8.9, z=1.42, r=.03)
+    for i in range(9): cup(-2.8 + i * .7, 8.72, .63, .92, ['#ff8fb0', '#fff0d8', '#a8683c', '#b6e07a'][i % 4], i)
+    o = box(6.4, .04, .8, mat('#d6f3ff', .05, coat=1), y=8.43, z=.63, r=.01); o.visible_shadow = False; m = o.active_material.copy(); m.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = .14; o.data.materials.clear(); o.data.materials.append(m); [box(.06, .06, .8, G, x=x, y=8.43, z=.63, r=.01) for x in (-3.2, 0, 3.2)]
+    teapot(-2.2, 8.8, 1.5, .8, '#f58fae'); [(cyl(.3, .03, CREAM, x=x, y=8.8, z=1.66), cyl(.05, .17, CREAM, x=x, y=8.8, z=1.5)) for x in (1.5,)]; lathe([(0, 0), (.26, 0), (.27, .2), (0, .22)], mat('#a8643a', .5), x=1.5, y=8.8, z=1.69); lathe([(0, 0), (.28, 0), (.27, .07), (0, .08)], PINK, x=1.5, y=8.8, z=1.88); [sph(.05, mat('#e2303a', .2, coat=1), 1.5 + math.cos(a) * .2, 8.8 + math.sin(a) * .2, 1.98) for a in [k * TAU / 6 for k in range(6)]]
+    for z in (2.35, 3.1):
+        box(6, .4, .09, WD, y=Y, z=z, r=.02)
+        for i in range(12): x = -2.75 + i * .5; c = ['#ff8fb0', '#8fc7e8', '#ffcf5a', '#fff3e0'][(i + int(z)) % 4]; (i + int(z * 3)) % 5 and (lathe([(.1, 0), (.15, .05), (.17, .24), (.15, .24), (.12, .06), (0, .05)], mat(c, .2, coat=1), x=x, y=Y - .03, z=z + .09), tor(.07, .022, mat(c, .2, coat=1), x + .2, Y - .03, z + .2)) or leafy(x, Y - .03, z + .28, .15, [('#5fb365', '#86d07e')], i, 10)
+    for x in (-1.9, 0, 1.9): tube([(x, 7.9, 5), (x, 7.9, 3.2)], .018, mat('#6a4a4a', .5)); lathe(smooth([(.05, .34), (.16, .3), (.34, .05), (.36, 0), (.33, 0), (.15, .26)], 4), PINK, x=x, y=7.9, z=2.85, close=False); sph(.12, mat('#fff0c4', .4, glow=3), x, 7.9, 2.9); bulb(x, 7.6, 2.6, 30, '#ffdca8', .15)
+    for k in (-1, 1): # round tables with tea, plants; in front small tables with pots of tea
+        for y in (5.6, 2.4): lathe([(0, 0), (.3, 0), (.28, .05), (.05, .1), (.05, .7), (0, .7)], G, x=k * 3.95, y=y); cyl(.62, .07, CREAM, x=k * 3.95, y=y, z=.7, b=.03); cup(k * 3.95 - .2, y - .1, .78, .8, '#fff0d8' if y > 3 else '#ff8fb0', k); lathe([(.07, 0), (.1, .03), (.12, .16), (.1, .16), (0, .03)], mat('#8fc7e8', .2, coat=1), x=k * 3.95 + .24, y=y - .1, z=.78)
+        pot(k * 3.6, 7.5, 1.25, '#f58fae', 5 + k, ('#ffffff', '#ffd0dc')); pot(k * 3.95, .55, 1.15, '#8fd3c1', 9 + k, ('#ff8fb0', '#fff1e6'))
+        cyl(.56, .5, mat('#b9764a', .5, coat=.3), x=k * 3.6, y=-1.55, b=.04); cyl(.64, .06, CREAM, x=k * 3.6, y=-1.55, z=.5, b=.025); teapot(k * 3.6, -1.6, .56, .98, '#3f9fa8' if k < 0 else '#e8604f')
+    box(12, .14, .1, G, y=-2.6, z=-.05, r=.02); planks(-6, 6, -20, -2.7, ['#d9a06a', '#cf9560', '#e2ac78', '#c98c56'], .44, 31, across=True)
+def knight(x, y, s=1, c='#c9473f'):
+    M_ = metal('#cfd6e2', .25); D = metal('#8f99ab', .3); new = set(bpy.data.objects); cyl(.34, .08, mat('#6b4a36', .5), b=.02); [(cyl(.1, .5, M_, x=k * .13, z=.1), sph(.13, M_, k * .13, -.05, .11, s=(1, 1.4, .7)), sph(.15, M_, k * .36, 0, 1.03), tube([(k * .38, 0, 1.0), (k * .42, -.06, .78), (k * .3, -.24, .68)], .08, M_, curve=True), sph(.09, D, k * .28, -.26, .68)) for k in (-1, 1)]
+    lathe(smooth([(0, .5), (.24, .52), (.26, .7), (.33, .98), (.24, 1.14), (0, 1.16)], 5), M_); lathe(smooth([(0, 1.12), (.17, 1.14), (.21, 1.3), (.18, 1.48), (.06, 1.58), (0, 1.58)], 5), M_); box(.3, .1, .035, mat('#22242e', .6), y=-.18, z=1.34, r=.01); [box(.018, .05, .12, mat('#22242e', .6), x=i * .055, y=-.195, z=1.19, r=.004) for i in (-1, 0, 1)]
+    tube([(0, .05, 1.56), (0, .1, 1.78), (0, .24, 1.84), (0, .36, 1.7)], .075, mat(c, .7, sheen=.5), curve=True, radii=lambda t: .7 + .6 * math.sin(pi * t)); tube([(-.28, -.3, .08), (-.28, -.3, 1.75)], .03, mat('#8a5a38', .5)); lathe([(.075, 0), (.05, .1), (0, .3)], M_, x=-.28, y=-.3, z=1.75)
+    shield(.24, -.38, .68, .62, c)
+    for o in set(bpy.data.objects) - new: put(o, s=s); put(o, x, y)
+def shield(x, y, z, s, c='#c9473f', d='#ffd45a'):
+    P_ = lambda k: [(x + a * s * k, z + b * s * k) for a, b in [(-.4, .42), (-.2, .46), (0, .5), (.2, .46), (.4, .42), (.41, .05), (.33, -.2), (.18, -.4), (0, -.52), (-.18, -.4), (-.33, -.2), (-.41, .05)]]
+    plate(P_(1), .09, metal('#e0ab45', .28), b=.03, y=y); plate(P_(.84), .07, mat(c, .35, coat=.6), b=.02, y=y - .04); plate(star5(x, z + .02 * s, .24 * s), .05, mat(d, .35, coat=.5), b=.012, y=y - .085)
+def crown(x, y, z, s=1):
+    G = metal('#ffc23a', .2); n = 72; v = []; f = []
+    for i in range(n): a = i * TAU / n; h = (.2 + .24 * (1 - abs(((i * 6 / n) % 1) * 2 - 1)) ** 1.2); v += [(.36 * math.cos(a), .36 * math.sin(a), 0), (.41 * math.cos(a), .41 * math.sin(a), h)]
+    for i in range(n): j = (i + 1) % n; f.append((i * 2, j * 2, j * 2 + 1, i * 2 + 1))
+    me = bpy.data.meshes.new('k'); me.from_pydata(v, [], f); o = _obj(me, G, 60); m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = .04; L_ = [o, tor(.375, .04, G, 0, 0, .03, rx=pi / 2), sph(.33, mat('#b3263c', .8, sheen=.6), 0, 0, .12, s=(1, 1, .85))]
+    for i in range(6): a = (i + .5) * TAU / 6; L_ += [sph(.06, mat(['#e2303a', '#3fa0e8', '#4fc46a'][i % 3], .1, coat=1), .42 * math.cos(a), .42 * math.sin(a), .46), sph(.045, mat(['#3fa0e8', '#4fc46a', '#e2303a'][i % 3], .1, coat=1), .395 * math.cos(a), .395 * math.sin(a), .13)]
+    for o in L_: put(o, s=s); put(o, x, y, z)
+def hall(s):
+    sky(s, '#ffe2c0', .42); area((-3, -7, 9), (5, 5), 820, '#ffe6c8', (0, 3, 0)); area((4, 3, 8), (4, 4), 420, '#ffd2a0', (0, 6, 0)); q = rnd(91); ST = [('#b9b3b0', '#a8a19f'), ('#c6c0bb', '#b5aea9'), ('#aea7a8', '#9d9698')]; RED = mat('#b3263c', .9, coat=0, sheen=.6, bump=(60, .4)); G = metal('#e8b44a', .28); WD = mat('#7a4a30', .5, coat=.25, bump=(7, .2))
+    for j in range(13):
+        for i in range(-5, 6): box(.97, .97, .05, two(*ST[q.randrange(3)], 1.5, .8), x=i * .98 + (j % 2) * .49, y=-2.1 + j * .98, z=-.03, r=.03)
+    box(1.9, 12, .02, RED, y=3.5, z=.03, r=.005); [box(.09, 12, .054, mat('#f0c060', .8, coat=0), x=x, y=3.5, r=.004) for x in (-.84, .84)]
+    Y = 9.7
+    for j in range(11):
+        for i in range(-6, 7): box(.9, .3, .44, two(*ST[q.randrange(3)], 1.5, .85), x=i * .92 + (j % 2) * .46, y=Y, z=j * .46, r=.04)
+    for x in (-3.1, 3.1): # tall windows of coloured glass
+        plate([(x - .62, .9), (x + .62, .9), (x + .62, 2.6)] + [(x + .62 * math.cos(t), 2.6 + .7 * math.sin(t)) for t in [pi * k / 14 for k in range(1, 14)]] + [(x - .62, 2.6)], .1, mat('#6b625f', .7), b=.02, y=Y - .17)
+        for i in range(4):
+            for j in range(7): X = x - .39 + i * .26; Z = 1.06 + j * .28; Z < 2.7 + .35 * (1 - abs(X - x) * 2) and box(.23, .05, .25, mat(['#ff7a6a', '#ffcf4a', '#5fb8f0', '#7fd08a', '#b98cf2'][(i * 2 + j * 3) % 5], .2, glow=.75), x=X, y=Y - .22, z=Z, r=.01)
+    for x in (-1.55, 1.55): box(.75, .05, 2.3, RED, x=x, y=Y - .2, z=1.15, r=.01); plate([(x - .375, 1.16), (x + .375, 1.16), (x, .78)], .05, RED, b=.005, y=Y - .2); tube([(x - .48, Y - .25, 3.47), (x + .48, Y - .25, 3.47)], .04, G); shield(x, Y - .28, 2.3, .62, '#2c56a8')
+    # the throne on two steps
+    box(2.5, 1.5, .16, two('#d9d2c8', '#c9c1b6', 2, .7), y=8.95, r=.04); box(1.9, 1.1, .16, two('#e2dbd0', '#d3cbbf', 2, .7), y=9.05, z=.16, r=.04); box(.95, .6, .36, G, y=9.05, z=.3, r=.05); box(.85, .6, .12, RED, y=8.98, z=.64, r=.05); plate([(-.47, .6), (.47, .6), (.47, 1.75), (.3, 2.0), (0, 2.15), (-.3, 2.0), (-.47, 1.75)], .16, G, b=.05, y=9.33); plate([(-.34, .78), (.34, .78), (.34, 1.66), (.2, 1.84), (0, 1.93), (-.2, 1.84), (-.34, 1.66)], .12, RED, b=.04, y=9.27); crown(0, 9.2, 2.16, .6)
+    for k in (-1, 1): box(.14, .55, .1, G, x=k * .47, y=9.0, z=.9, r=.04); sph(.09, G, k * .47, 8.74, .97); sph(.1, G, k * .44, 9.3, 1.92)
+    for k in (-1, 1):
+        for y in (6.2, 1.9): # pillars with torches
+            box(.95, .95, .22, two('#d9d2c8', '#c9c1b6', 2, .7), x=k * 4.05, y=y, r=.05); cyl(.36, 2.2, two('#cdc6bd', '#bdb5ab', 2, .7), x=k * 4.05, y=y, z=.2); tor(.37, .07, two('#d9d2c8', '#c9c1b6', 2, .7), k * 4.05, y, .3, rx=pi / 2); box(.9, .9, .2, two('#d9d2c8', '#c9c1b6', 2, .7), x=k * 4.05, y=y, z=2.35, r=.05)
+            tube([(k * 3.72, y - .3, .95), (k * 3.55, y - .42, 1.3)], .055, WD); lathe([(a * .5, b * .5) for a, b in smooth([(0, 0), (.2, .12), (.22, .32), (.1, .7), (0, 1)], 5)], mat('#ffa02e', .5, glow=2), x=k * 3.53, y=y - .43, z=1.28); bulb(k * 3.5, y - .8, 1.6, 24, '#ffa860')
+        knight(k * 3.55, -1.45, .95, '#c9473f' if k < 0 else '#2c56a8')
+    box(12, .3, .16, two('#d9d2c8', '#c9c1b6', 2, .7), y=-2.6, z=-.05, r=.04)
+    for j in range(16):
+        for i in range(-7, 8): box(.78, .78, .05, two(*[('#8f5c4a', '#835242'), ('#e6d6bd', '#d9c7ab')][(i + j) % 2], 1.5, .5), x=i * .79, y=-3.18 - j * .79, z=-.03, r=.02)
+def puff(x, y, z, s=1, seed=0): q = rnd(seed); [sph(.3 * s * (.6 + q.random() * .6), mat('#ffffff', .95, coat=0, glow=.12), x + (q.random() - .5) * .9 * s, y + (q.random() - .5) * .3, z + (q.random() - .5) * .5 * s) for _ in range(12)]
+def clock(x, y, s=1, h=1.9):
+    I = mat('#2c5a4a', .35, coat=.6); G = metal('#e8b44a', .3); lathe([(a * s, b) for a, b in ((0, 0), (.24, 0), (.22, .1), (.1, .2), (.055, .3), (.05, h), (0, h))], I, x=x, y=y); tor(.1 * s, .03 * s, G, x, y, h * .55, rx=pi / 2); face(x, y - .02, h + .36 * s, s * .42, I, G)
+def face(x, y, z, r_, I, G):
+    cyl(r_, .2, I, x=x, y=y + .1, z=z, rx=pi / 2, b=.03); cyl(r_ * .84, .03, mat('#fffaf0', .4, glow=.2), x=x, y=y - .09, z=z, rx=pi / 2, b=.005); tor(r_ * .9, r_ * .07, G, x, y - .11, z)
+    for i in range(12): a = i * TAU / 12; sph(r_ * (.06 if i % 3 else .09), mat('#3a2a30', .5), x + math.sin(a) * r_ * .68, y - .125, z + math.cos(a) * r_ * .68, s=(1, .4, 1))
+    for a, l in ((-.95, .38), (1.0, .56)): tube([(x, y - .14, z), (x + math.sin(a) * r_ * l, y - .14, z + math.cos(a) * r_ * l)], r_ * .055, mat('#3a2a30', .4)); 
+    sph(r_ * .09, G, x, y - .15, z)
+def loco(x, y, z, s=1, c='#c5362f'):
+    old = set(bpy.data.objects); R, K, G, GR = mat(c, .3, coat=.8), mat('#2f3342', .35, coat=.6), metal('#e8b44a', .25), mat('#2c7a5a', .3, coat=.8)
+    box(3.6, .8, .16, R, z=.52, r=.03); put(cyl(.46, 2.0, GR, b=.05), -1.55, 0, 1.15, ry=pi / 2); [tor(.47, .035, G, X, 0, 1.15, rz=pi / 2) for X in (-1.3, -.75, -.2, .3)]; put(cyl(.44, .1, K, b=.03), -1.66, 0, 1.15, ry=pi / 2); cyl(.15, .5, K, x=-1.2, z=1.55, r2=.2); tor(.2, .035, G, -1.2, 0, 2.06, rx=pi / 2); sph(.2, G, -.35, 0, 1.6, s=(1, 1, .9)); cyl(.035, .2, G, x=.15, z=1.6)
+    box(1.15, .95, 1.5, R, x=1.05, z=.66, r=.06); box(.62, .06, .5, mat('#ffe2a0', .3, glow=.6), x=1.05, y=-.47, z=1.35, r=.03); box(1.45, 1.2, .12, K, x=1.05, z=2.14, r=.05); [tor(r_, .055, mat('#e0483f', .35, coat=.5), X, -.45, r_ + .02) for X, r_ in ((-1.25, .26), (-.55, .38), (.3, .38), (1.15, .3))]
+    for X, r_ in ((-1.25, .26), (-.55, .38), (.3, .38), (1.15, .3)): cyl(r_, .1, K, x=X, y=-.36, z=r_ + .02, rx=pi / 2); sph(.07, G, X, -.48, r_ + .02, s=(1, .5, 1)); [tube([(X, -.47, r_ + .02), (X + math.cos(a) * r_ * .9, -.47, r_ + .02 + math.sin(a) * r_ * .9)], .018, G) for a in [k * TAU / 6 for k in range(6)]]
+    tube([(-.55, -.52, .24), (.3, -.52, .24)], .04, G); sph(.12, mat('#fff0c0', .2, glow=2), -1.78, -.1, 1.5); plate([(-2.05, .1), (-1.75, .1), (-1.75, .5)], .8, R, b=.02, y=.4)
+    for o in set(bpy.data.objects) - old: put(o, s=s); put(o, x, y, z)
+def station(s):
+    sky(s, '#d4e9ff', .7); sun('#fff0d6', 3.3, (.72, -.5, 0)); q = rnd(101); IR = mat('#2c5a4a', .35, coat=.6); G = metal('#e8b44a', .3)
+    for j in range(25):
+        for i in range(-9, 10): box(.52, .47, .05, two(*[('#e3c7a4', '#d9bb96'), ('#dab893', '#cfac85'), ('#ead1b1', '#dfc4a1')][q.randrange(3)], 2, .8), x=i * .53 + (j % 2) * .26, y=-2.3 + j * .48, z=-.03, r=.02)
+    box(12, .3, .1, mat('#ffd23f', .6), y=9.2, z=-.03, r=.02); box(12, 2.4, .1, two('#8f8a88', '#7b7674', 4, .95, (30, .8)), y=10.6, z=-.5, r=0); [tube([(-6, y, -.28), (6, y, -.28)], .06, metal('#aeb6c2', .3)) for y in (9.95, 10.75)]
+    for x, r_, c in ((-3.8, 2.4, '#9ad07c'), (.3, 2.8, '#88c36e'), (4.2, 2.3, '#a5d986')): sph(r_, matte(c), x, 17.5, -4.6, s=(1.6, .6, .85))
+    for x, y, z in ((-3.7, 15, 1.75), (2.2, 15.5, 1.5), (4.3, 15, .9)): puff(x, y, z, 1.1, round(x * 3))
+    loco(-1.15, 10.3, -.25, 1.28); puff(-2.6, 10.2, 2.9, .8, 3); puff(-1.8, 10.2, 3.5, 1, 5); puff(-.6, 10.3, 4.0, 1.15, 6)
+    box(2.7, 1.1, 1.7, mat('#2f63b8', .3, coat=.8), x=3.0, y=10.35, z=.25, r=.08); box(2.9, 1.3, .16, mat('#eef0f4', .4, coat=.4), x=3.0, y=10.35, z=1.92, r=.06); [box(.5, .06, .62, mat('#ffe2a0', .3, glow=.6), x=2.15 + i * .62, y=9.79, z=.98, r=.04) for i in range(4)]; box(2.72, .05, .1, G, x=3.0, y=9.79, z=.7, r=.01); [cyl(.32, .12, mat('#2f3342', .4), x=x, y=9.9, z=.08, rx=pi / 2) for x in (2.2, 3.8)]
+    for k in (-1, 1): # iron posts with a glass roof, suitcases, flowers, clocks in front
+        for y in (7.6, 4.2, .9): lathe([(0, 0), (.2, 0), (.18, .12), (.08, .2), (.07, 2.6), (0, 2.6)], IR, x=k * 4.25, y=y); tube([(k * 4.25, y, 1.9), (k * 4.0, y, 2.35), (k * 3.5, y, 2.6)], .05, IR, curve=True); tor(.17, .03, IR, k * 3.95, y, 2.13); sph(.13, mat('#fff0c4', .4, glow=2), k * 3.5, y - .05, 2.35)
+        box(.28, 9, .12, IR, x=k * 4.25, y=3.9, z=2.6, r=.03)
+        for (x, y, z, w, h, c) in ((3.6, 6.1, 0, .85, .5, '#a8643a'), (3.65, 6.1, .52, .68, .38, '#3f8f8a'), (3.75, 2.6, 0, .8, .55, '#c9584a'), (3.2, 2.35, 0, .45, .62, '#e0a63a')): X = k * x; box(w, .4, h, mat(c, .5, coat=.3), x=X, y=y, z=z, r=.07); [box(.06, .42, h + .01, mat('#5a3a2a', .5), x=X + e * w * .28, y=y, z=z, r=.015) for e in (-1, 1)]; tube([(X - .1, y, z + h), (X - .08, y, z + h + .08), (X + .08, y, z + h + .08), (X + .1, y, z + h)], .022, mat('#5a3a2a', .5))
+        pot(k * 3.5, -.3, 1.05, '#c9584a', 12 + k, ('#ff8fa8', '#fff1e6')); clock(k * 3.75, -1.6, 1, 1.25)
+    box(12, .24, .1, mat('#ffd23f', .6), y=-2.6, z=-.03, r=.02)
+    for j in range(19):
+        for i in range(-6, 7): box(.97, .66, .05, two(*[('#a7b0bd', '#9aa3b1'), ('#b3bbc7', '#a6afbc'), ('#9da6b4', '#909aa9')][q.randrange(3)], 1.5, .8), x=i * .98 + (j % 2) * .49, y=-3.1 - j * .67, z=-.03, r=.03)
+def duck(x, y, z, s=1, rz=0):
+    c = mat('#ffd02e', .25, coat=.9); old = set(bpy.data.objects); sph(.3, c, 0, 0, .2, s=(.95, 1.2, .78)); sph(.1, c, 0, .34, .34, s=(.9, 1, 1)); sph(.19, c, 0, -.2, .5); sph(.1, mat('#ff8a2e', .3, coat=.7), 0, -.4, .47, s=(1.1, 1, .45)); [(sph(.13, mat('#ffbe1e', .3, coat=.7), k * .26, .06, .24, s=(.35, 1.2, .75)), sph(.033, mat('#1c1420', .1, coat=1), k * .08, -.36, .55)) for k in (-1, 1)]
+    for o in set(bpy.data.objects) - old: put(o, s=s); put(o, x, y, z, rz=rz)
+def pool(s):
+    sky(s, '#d9f2ff', .75); sun('#fff4dc', 3.5, (.72, -.5, 0)); q = rnd(111); W = mat('#3cc0e6', .1, coat=1); TL = [('#eddcc2', '#e4d1b4'), ('#e0c9a8', '#d6bd9a')]
+    for j in range(13):
+        for i in range(-5, 6): box(.97, .97, .05, two(*TL[(i + j) % 2], 1.5, .6), x=i * .98, y=-2.1 + j * .98, z=-.03, r=.03)
+    # the pool at the back with a slide, swimming rings, a hedge and parasols behind
+    Y = 9.0; box(12, .5, .18, mat('#ffffff', .4, coat=.5), y=Y, z=-.03, r=.06); [box(.3, .52, .03, mat('#3f9fe0', .4, coat=.5), x=-5.1 + i * .6, y=Y, z=.14, r=.01) for i in range(18)]; box(12, 4, .06, W, y=Y + 2.2, z=.02, r=0)
+    for i in range(30): x, y = (q.random() - .5) * 10, Y + .5 + q.random() * 3; a = .2 + q.random() * .25; tube([(x - a, y, .09), (x - a * .3, y + .05, .09), (x + a * .3, y - .05, .09), (x + a, y, .09)], .016, mat('#d8f7ff', .4, glow=.4), curve=True)
+    for i in range(13): leafy(-5.4 + i * .9, 13.4, .7, .75, [('#4fae5c', '#77cc70'), ('#5abb64', '#8ad97e')], i, 16, (1, .8, 1))
+    for k, c in ((-1, '#ff6f61'), (1, '#ffc23a')): # striped parasols
+        cyl(.05, 2, mat('#ffffff', .4), x=k * 3.5, y=12.6)
+        for h in range(10): a = h * TAU / 10; b = a + TAU / 10; me = bpy.data.meshes.new('p'); me.from_pydata([(0, 0, .55), (1.2 * math.cos(a), 1.2 * math.sin(a), 0), (1.2 * math.cos(b), 1.2 * math.sin(b), 0)], [], [(0, 1, 2)]); o = _obj(me, mat(c if h % 2 else '#fff6e6', .6), 30); m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = .03; put(o, k * 3.5, 12.6, 1.55)
+    SL = mat('#ff6f8f', .2, coat=.9); BL = mat('#3f9fe0', .3, coat=.7); tube([(1.5, 11.6, 3.0), (.6, 11.4, 2.7), (-.5, 11.0, 2.1), (-.3, 10.6, 1.4), (.7, 10.3, .9), (1.2, 10.0, .35)], .34, SL, curve=True); [(tube([(1.3 + d, 11.9, 0), (1.3 + d, 11.9, 3.7)], .07, BL), tube([(1.3 + d, 11.3, 0), (1.3 + d, 11.3, 3.7)], .07, BL)) for d in (0, .9)]; box(1.1, .8, .12, mat('#ffd23f', .4, coat=.5), x=1.75, y=11.6, z=2.5, r=.03); [tube([(1.3, 11.25, .25 + i * .3), (2.2, 11.25, .25 + i * .3)], .04, BL) for i in range(8)]
+    lathe([(0, .7), (.9, 0), (.84, 0), (0, .62)], mat('#ffd23f', .4, coat=.5), x=1.75, y=11.6, z=3.65, close=False)
+    for x, y, c in ((-2.9, 10.3, '#ff6f61'), (3.6, 10.1, '#7fd06a')): put(tor(.42, .17, mat(c, .25, coat=.9), rx=pi / 2), x, y, .16); [put(sph(.2, mat('#ffffff', .25, coat=.9), s=(.7, .95, .9)), x + math.cos(a) * .42, y + math.sin(a) * .42, .17, rz=a + pi / 2) for a in (0, pi / 2, pi, 3 * pi / 2)]
+    duck(-1.5, 9.9, .05, .8, .5)
+    for k in (-1, 1): # sun loungers with towels, palms in pots, in front paddling pools with ducks
+        for y, c in ((6.2, '#3fb8c9'), (2.3, '#ff8f6a')): X = k * 3.9; box(.85, 1.7, .1, mat('#ffffff', .4, coat=.4), x=X, y=y, z=.28, r=.04); o = box(.85, .7, .1, mat('#ffffff', .4, coat=.4), r=.04); put(o, X, y + 1.0, .46, rx=.75); o = box(.66, 1.6, .05, soft(c)); put(o, X, y - .02, .37); o = box(.66, .6, .05, soft(c)); put(o, X, y + .95, .55, rx=.75); [cyl(.045, .3, mat('#ffffff', .4), x=X + a * .36, y=y + b * .7) for a in (-1, 1) for b in (-1, 1)]; sph(.14, soft('#fff3dc'), X, y + 1.02, .72, s=(1.8, .8, .8))
+        pot(k * 3.7, 8.0, 1.3, '#ffb23a', 15 + k, ('#ff7fa0', '#fff1f4')); ball(k * 3.3, 4.4, .24, .24, ['#3fa0e8', '#fff6e6', '#ffc93a', '#fff6e6'], k)
+        lathe([(0, 0), (.95, 0), (1.0, .12), (.95, .3), (.86, .3), (.84, .16), (0, .16)], mat('#ff7f96' if k < 0 else '#3fb8c9', .3, coat=.8), x=k * 3.5, y=-1.5); cyl(.85, .02, W, x=k * 3.5, y=-1.5, z=.2, b=.005); duck(k * 3.5 - k * .22, -1.55, .18, .95, -k * .4); duck(k * 3.5 + k * .48, -1.2, .18, .6, k * .5)
+    box(12, .2, .07, mat('#3f9fe0', .4, coat=.5), y=-2.6, z=-.02, r=.02); planks(-6, 6, -20, -2.72, ['#e6bf8c', '#dcb37e', '#eecb9b', '#d3a871'], .42, 41, across=True)
+PLACES = dict(garden=garden, cabin=cabin, ship=ship, inn=inn, beach=beach, theatre=theatre, aquarium=aquarium, farm=farm, market=market, library=library, circus=circus, blossom=blossom, space=space, jungle=jungle, cafe=cafe, hall=hall, station=station, pool=pool)
 
 # --- benches: n places of 1, the guests sit at y = 0
 def seat(p, n):
@@ -537,6 +706,42 @@ def seat(p, n):
         for z in (.46, .84): box(L_ + .04, .06, .07, w, y=.37, z=z, r=.02)
         for i in range(round(L_ / .17)): x = -hw + .13 + i * (L_ - .26) / (round(L_ / .17) - 1); box(.035, .035, .34, w, x=x, y=.37, z=.51, r=.01)
         for i in range(n): box(.82, .5, .11, soft(['#ffb8d0', '#f4ead2'][i % 2]), x=i - (n - 1) / 2, y=.0, z=.27, r=.05)
+    if p == 'space': # white shells with a strip of light
+        w = mat('#f2f5fc', .25, coat=.8); box(L_, .58, .13, w, y=.04, z=.14, r=.06); o = box(L_, .13, .58, w, r=.06); put(o, 0, .33, .3, rx=-.13); box(L_ - .2, .03, .035, mat('#6fe3ff', .3, glow=2), y=-.26, z=.17, r=.008)
+        for x in [-hw + .16, hw - .16] + ([0] if n > 2 else []): lathe([(.2, 0), (.2, .03), (.07, .06), (.07, .16)], metal('#b9c2d4', .3), x=x, y=.05)
+        for i in range(n): x = i - (n - 1) / 2; c = soft(['#8c7be0', '#58c4dc'][i % 2]); box(.84, .52, .12, c, x=x, y=.0, z=.26, r=.055); o = box(.8, .08, .38, c, r=.04); put(o, x, .255, .42, rx=-.13)
+    if p == 'jungle': # logs of bamboo, leaves on the seats
+        b = [mat(c, .45, coat=.35) for c in ('#d9b45f', '#c9a24e')]; k = matte('#8a6a34')
+        for i in range(4): put(cyl(.075, L_, b[i % 2], b=.02), -hw, -.2 + i * .15, .27, ry=pi / 2)
+        for i in range(3): put(cyl(.065, L_, b[i % 2], b=.02), -hw, .34 + i * .03, .5 + i * .17, ry=pi / 2)
+        for x in [-hw + .13, hw - .13] + ([0] if n > 2 else []): cyl(.075, .27, b[1], x=x, y=-.14); cyl(.075, .95, b[1], x=x, y=.42); [tor(.085, .02, k, x, .42, z, rx=pi / 2) for z in (.5, .68, .86)]
+        for i in range(n): x = i - (n - 1) / 2; box(.82, .5, .1, soft(['#6cc06a', '#ffb454'][i % 2]), x=x, y=.0, z=.33, r=.05)
+    if p == 'cafe': # a pink bench with a back of hearts
+        m = mat('#4fae9c', .3, coat=.7); pk = mat('#f58fae', .35, coat=.5); box(L_, .54, .09, m, y=.03, z=.19, r=.04)
+        for x in [-hw + .1, hw - .1] + ([0] if n > 2 else []): tube([(x, -.2, 0), (x, -.18, .2)], .035, m); tube([(x, .32, 0), (x, .32, .3)] + ([(x, .38, .92)] if x else []), .035, m)
+        tube([(-hw + .1, .385, .93), (hw - .1, .385, .93)], .04, m); tube([(-hw + .1, .34, .46), (hw - .1, .34, .46)], .03, m)
+        for i in range(n): x = i - (n - 1) / 2; o = plate([(x + .021 * 16 * math.sin(t) ** 3, .68 + .019 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))) for t in [j * TAU / 50 for j in range(50)]], .07, pk, b=.02, y=.4); box(.84, .52, .12, soft(['#f9a9c0', '#a5dccd'][i % 2]), x=x, y=.0, z=.27, r=.055)
+    if p == 'hall': # dark oak, red cushions, points like a castle
+        w = mat('#6b4028', .45, coat=.4, bump=(7, .2)); d = mat('#7f4e32', .45, coat=.4, bump=(7, .2)); g = metal('#e8b44a', .28); box(L_, .56, .1, w, y=.04, z=.16, r=.025); box(L_, .1, .56, d, y=.36, z=.24, r=.025); nk = round(L_ / .24)
+        for i in range(nk): i % 2 == 0 and box(L_ / nk, .1, .12, d, x=-hw + (i + .5) * L_ / nk, y=.36, z=.79, r=.02)
+        for x in (-hw + .06, hw - .06): box(.13, .58, .52, w, x=x, y=.05, z=0, r=.03); sph(.065, g, x, -.2, .56)
+        for i in range(n): x = i - (n - 1) / 2; box(.86 if 0 < i < n - 1 else .8, .5, .12, soft(['#c93a46', '#c93a46'][i % 2]), x=x + (.04 if i == 0 else 0) - (.04 if i == n - 1 else 0), y=.0, z=.25, r=.055); shield(x, .3, .57, .3, '#2c56a8' if i % 2 else '#c93a46')
+    if p == 'station': # iron and green slats
+        I = mat('#2f3342', .35, coat=.6); w = [mat(c, .45, coat=.35) for c in ('#3f8f6a', '#4a9d77')]
+        for i in range(3): box(L_, .16, .05, w[i % 2], y=-.17 + i * .19, z=.21, r=.02)
+        for i in range(3): o = box(L_, .05, .14, w[(i + 1) % 2], r=.02); put(o, 0, .32 + i * .03, .38 + i * .18, rx=-.16)
+        for x in [-hw + .08, hw - .08] + ([0] if n > 2 else []): tube([(x, -.25, .02), (x, -.1, .2), (x, .28, .2), (x, .42, .92)], .04, I, curve=True); tube([(x, .28, .2), (x, .42, .02)], .04, I)
+        for x in (-hw + .05, hw - .05): tor(.13, .028, I, x, -.02, .42, rz=pi / 2); tube([(x, .33, .58), (x, -.24, .55)], .032, I)
+        for i in range(n): box(.8, .5, .09, soft(['#f0b64a', '#d9604f'][i % 2]), x=i - (n - 1) / 2, y=.02, z=.26, r=.045)
+    if p == 'pool': # blue with striped cushions
+        w = mat('#2f7fc4', .3, coat=.7)
+        for i in range(5): box(L_, .085, .045, w, y=-.2 + i * .115, z=.2, r=.015)
+        for x in [-hw + .09, hw - .09] + ([0] if n > 2 else []): tube([(x, -.2, 0), (x, -.2, .2)], .035, w); tube([(x, .32, 0), (x, .32, .3), (x, .42, .9)], .035, w)
+        for i in range(4): put(box(L_, .035, .09, w, r=.012), 0, .335 + i * .022, .38 + i * .145, rx=-.14)
+        for i in range(n):
+            x = i - (n - 1) / 2; c = ['#3fb8c9', '#ff8f6a'][i % 2]; o = box(.84, .5, .11, mat(tex(lambda q: [q.rect(k / 5, 0, .1, 1, c) for k in range(5)], 1, 1, 256), .8, coat=0, sheen=.4), r=.05); uv = o.data.uv_layers[0]
+            for l in o.data.loops: v = o.data.vertices[l.vertex_index].co; uv.data[l.index].uv = (v.x / .84 + .5, v.y + .5)
+            put(o, x, .0, .25)
 
 # --- things: what guests carry (held in front, as in people.py), and the pictures of the wishes (around the origin)
 def dog():
@@ -626,6 +831,41 @@ def i_glasses(): m = mat('#d9365a', .25, coat=.8); [tor(.2, .05, m, k * .26, 0, 
 def i_beard(): # a moustache over a beard
     m = mat('#8a5230', .6, coat=.15); b = mat('#a8683c', .7, coat=.1); [tube([(0, -.14, .2), (k * .16, -.2, .16), (k * .34, -.14, .13), (k * .48, -.06, .27)], .12, m, curve=True, radii=lambda t: 1.1 - .85 * t) for k in (-1, 1)]
     sph(.4, b, 0, 0, -.12, s=(1, .5, .95)); [tube([(x, -.16, -.02), (x * .85, -.2, -.25), (x * .5, -.12, -.5 + abs(x) * .5)], .075, b, curve=True, radii=lambda t: 1.1 - .7 * t) for x in (-.3, -.18, -.06, .06, .18, .3)]
+def suitcase(): # stands on a seat and keeps it
+    y = -.02; m = mat('#a8643a', .45, coat=.4); d = mat('#5a3a2a', .5); g = metal('#e8b44a', .3); z = .36; box(.74, .3, .54, m, y=y, z=z, r=.07); [box(.07, .32, .55, d, x=x, y=y, z=z - .004, r=.02) for x in (-.22, .22)]; tube([(-.11, y, z + .54), (-.09, y, z + .63), (.09, y, z + .63), (.11, y, z + .54)], .03, d, curve=True); [box(.08, .03, .07, g, x=x, y=y - .165, z=z + .36, r=.012) for x in (-.22, .22)]
+    for x, c, e in ((-.06, '#ffd23f', .33), (.06, '#3fb8a0', .15)): cyl(.07, .015, mat(c, .4), x=x, y=y - .15, z=z + e, rx=pi / 2, b=.004)
+def guitar():
+    w, d, f = mat('#e8963a', .3, coat=.8), mat('#8a4a26', .4, coat=.5), mat('#5a3222', .4); old = set(bpy.data.objects)
+    plate([(.2 * math.cos(t) * (1 - .2 * math.sin(t) + .12 * math.cos(2 * t)), .26 * math.sin(t)) for t in [k * TAU / 60 for k in range(60)]], .12, w, b=.03); cyl(.07, .02, f, y=-.055, z=.05, rx=pi / 2, b=.004); box(.15, .03, .035, f, y=-.07, z=-.15, r=.008); box(.06, .05, .42, d, y=-.05, z=.2, r=.012); box(.1, .05, .12, f, y=-.05, z=.6, r=.02); [sph(.018, mat('#fff3dc', .3), x, -.05, z) for x in (-.065, .065) for z in (.64, .69)]; [tube([(x, -.085, -.14), (x, -.085, .62)], .003, mat('#fff8e8', .3)) for x in (-.02, 0, .02)]
+    for o in set(bpy.data.objects) - old: put(o, s=.92, ry=.75); put(o, -.06, -.42, .58)
+def teddy():
+    y = -.42; c, l, k = soft('#b9794a'), soft('#f0d0a0'), mat('#1c1420', .1, coat=1); sph(.17, c, 0, y, .54, s=(1, .85, 1.05)); sph(.115, l, 0, y - .07, .53, s=(1, .7, 1)); sph(.16, c, 0, y - .02, .8, s=(1.08, .95, .95)); sph(.075, l, 0, y - .15, .765, s=(1.15, .8, .85)); sph(.027, k, 0, y - .21, .79, s=(1.3, .8, .9))
+    for q in (-1, 1): sph(.062, c, q * .125, y, .92); sph(.038, l, q * .125, y - .04, .92); sph(.022, k, q * .062, y - .155, .84); sph(.075, c, q * .18, y - .06, .6, s=(.8, 1, 1.3)); sph(.085, c, q * .12, y - .11, .42, s=(1, 1.25, 1)); sph(.05, l, q * .12, y - .205, .42, s=(1, .4, 1)); o = sph(.055, mat('#e2404f', .5), q * .055, y - .13, .675, s=(1.1, .5, .75))
+    sph(.024, mat('#c02a3a', .5), 0, y - .16, .675)
+def fishbowl():
+    y = -.43; fish(-.01, y - .05, .64, .33, '#ff8b2e', '#ffffff'); cyl(.13, .05, two('#f0d9a0', '#e0c080', 9, .9), y=y, z=.43); [tube([(x, y + .03, .46), (x + .03, y + .03, .58), (x - .01, y + .03, .7)], .014, matte('#4fb567'), curve=True) for x in (-.12, .13)]
+    o = sph(.235, mat('#a9e2ff', .05, coat=1), 0, y, .63, s=(1, 1, .93)); m = o.active_material.copy(); m.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = .13; o.data.materials.clear(); o.data.materials.append(m); tor(.15, .022, mat('#e8f8ff', .1, coat=1), 0, y, .815, rx=pi / 2); [sph(.014, mat('#ffffff', .1, glow=.6), a, y - .2, b) for a, b in ((.07, .72), (.1, .78), (.05, .77))]
+def i_planet(): planet(0, 0, 0, .36, '#ffb35c', '#ff8f4a', '#8c7be0', .45)
+def i_rocket():
+    old = set(bpy.data.objects); rocket(0, 0, -.55, .74); [(put(o, s=(1.15, 1.15, .88)), put(o, ry=.6), put(o, .02, 0, .02)) for o in set(bpy.data.objects) - old]
+def i_waterfall():
+    [sph(r_, two('#7f8994', '#6b7580', 3, .9), x, .08, z, s=(1, .8, 1)) for x, z, r_ in ((-.42, .3, .15), (.42, .3, .15), (-.44, .06, .13), (.44, .06, .13))]; tube([(-.44, .05, .44), (.44, .05, .44)], .1, mat('#58b04a', .8)); box(.72, .2, .78, mat('#1f9ae0', .15, coat=1), y=.0, z=-.34, r=.09); [tube([(x, -.12, .42), (x, -.15, 0), (x, -.15, -.3)], .05, mat('#e4faff', .3, glow=.35), curve=True) for x in (-.21, 0, .21)]; [sph(.15, mat('#ffffff', .8, glow=.15), x, -.14, -.38 + e) for x, e in ((-.4, 0), (-.2, .05), (0, -.02), (.2, .05), (.4, 0))]
+def i_fire(): fire(0, 0, .92, -.48)
+def i_cupcake(): cup(0, 0, -.46, 1.45, '#ff7fa6', 0)
+def i_teapot(): teapot(-.02, 0, -.33, .95, '#e8604f')
+def i_crown(): crown(0, .05, -.3, 1.05)
+def i_knight(): # the helmet
+    old = set(bpy.data.objects); M_ = metal('#dfe5ef', .22); lathe(smooth([(0, -.42), (.33, -.4), (.38, -.1), (.33, .2), (.12, .38), (0, .39)], 5), M_, rib=None); box(.56, .16, .07, mat('#22242e', .6), y=-.31, z=-.03, r=.02); [box(.032, .08, .2, mat('#22242e', .6), x=i * .1, y=-.345, z=-.33, r=.008) for i in (-1, 0, 1)]; tube([(0, -.05, .36), (.04, .05, .56), (.26, .1, .58), (.42, .1, .34)], .11, mat('#e2404f', .6, sheen=.5), curve=True, radii=lambda t: .65 + .6 * math.sin(pi * t)); [(put(o, s=.86), put(o, -.04, 0, -.06)) for o in set(bpy.data.objects) - old]
+def i_train():
+    old = set(bpy.data.objects); loco(0, 0, 0, .31); [put(o, .02, 0, -.34) for o in set(bpy.data.objects) - old]
+def i_clock(): face(0, 0, 0, .46, mat('#2c5a4a', .35, coat=.6), metal('#ffc23a', .25))
+def i_slide():
+    BL = mat('#3f9fe0', .3, coat=.7); tube([(-.3, 0, .36), (-.05, -.04, .28), (.12, -.08, -.05), (.3, -.1, -.32), (.52, -.1, -.38)], .1, mat('#ff6f8f', .2, coat=.9), curve=True); [tube([(x, .06, -.48), (x, .06, .58)], .04, BL) for x in (-.5, -.24)]; [tube([(-.5, .02, z), (-.24, .02, z)], .03, BL) for z in (-.3, -.1, .1, .3)]
+def i_duck(): duck(0, .05, -.36, 1.05, .75)
+def i_cat():
+    old = set(bpy.data.objects); t_cat(); [(put(o, s=1.15), put(o, 0, 0, -.62)) for o in set(bpy.data.objects) - old]
+def i_full(): # a bench on which every seat is taken
+    w = matte('#c98a55'); box(1.06, .2, .09, w, z=-.27, r=.03); box(1.06, .07, .22, w, y=.12, z=-.12, r=.04); [box(.09, .2, .2, matte('#6e4a30'), x=x, z=-.46, r=.02) for x in (-.44, .44)]; old = set(bpy.data.objects); [peg(x, 0, c, .78) for x, c in ((-.34, '#4a9fdc'), (0, '#ffb52e'), (.34, '#4a9fdc'))]; [put(o, z=.3) for o in set(bpy.data.objects) - old]
 def i_globe():
     old = set(bpy.data.objects); globe(0, 0, .66); [put(o, z=-.5) for o in bpy.data.objects if o not in old]
 def peg(x, y, c, s=1): m = mat(c, .3, coat=.6); lathe(smooth([(0, 0), (.17, 0), (.18, .04), (.13, .16), (.085, .34), (.1, .38), (0, .4)], 5), m, x=x, y=y, z=-.45, s=s); sph(.135 * s, m, x, y, -.45 + .5 * s)
@@ -640,4 +880,4 @@ def p_flowers():
     for i, (x, y, z, c) in enumerate(((-.2, -.12, .16, '#ff6f8f'), (.06, -.22, .12, '#ffcf3f'), (.25, -.05, .2, '#b98cf2'), (-.06, 0, .34, '#ff8a4a'), (.16, .02, .4, '#ff6f8f'), (-.27, .05, .32, '#ffffff'))):
         [put(sph(.085, mat(c, .55), s=(1, .5, .8)), x + math.cos(a) * .1, y - .05, z + math.sin(a) * .1, ry=-a) for a in [k * TAU / 6 for k in range(6)]]; sph(.058, mat('#ffe27a' if c != '#ffcf3f' else '#c9762a', .5), x, y - .1, z)
     [put(sph(.1, matte('#5fb04f'), s=(.5, .3, 1.4)), x, -.02, z, ry=r) for x, z, r in ((-.33, .1, -.8), (.36, .1, .8), (.02, .5, 0))]; [put(sph(.075, mat('#e0483f', .4), s=(1.3, .6, .8)), k * .08, -.16, -.3, ry=k * .4) for k in (-1, 1)]; sph(.045, mat('#e0483f', .4), 0, -.2, -.3)
-THINGS = dict(dog=(dog, 1), horn=(horn, 1), cheese=(cheese, 1), tree=(i_tree, 0), flower=(i_flower, 0), window=(i_window, 0), door=(i_door, 0), shade=(i_shade, 0), wave=(i_wave, 0), stove=(i_stove, 0), two=(i_two, 0), alone=(i_alone, 0), palm=(i_palm, 0), castle=(i_castle, 0), popcorn=(i_popcorn, 0), star=(i_star, 0), end=(i_end, 0), cat=(t_cat, 1), cactus=(cactus, 1), parrot=(parrot, 1), cake=(cake, 1), fish=(i_fish, 0), turtle=(i_turtle, 0), barn=(i_barn, 0), hay=(i_hay, 0), chick=(i_chick, 0), heart=(i_heart, 0), snowman=(i_snowman, 0), books=(i_books, 0), lamp=(i_lamp, 0), globe=(i_globe, 0), balloon=(i_balloon, 0), ball=(i_ball, 0), blossom=(i_blossom, 0), lantern=(i_lantern, 0), hat=(i_hat, 0), glasses=(i_glasses, 0), beard=(i_beard, 0), tip=(p_tip, 0), bouquet=(p_flowers, 0))
+THINGS = dict(dog=(dog, 1), horn=(horn, 1), cheese=(cheese, 1), tree=(i_tree, 0), flower=(i_flower, 0), window=(i_window, 0), door=(i_door, 0), shade=(i_shade, 0), wave=(i_wave, 0), stove=(i_stove, 0), two=(i_two, 0), alone=(i_alone, 0), palm=(i_palm, 0), castle=(i_castle, 0), popcorn=(i_popcorn, 0), star=(i_star, 0), end=(i_end, 0), cat=(t_cat, 1), cactus=(cactus, 1), parrot=(parrot, 1), cake=(cake, 1), fish=(i_fish, 0), turtle=(i_turtle, 0), barn=(i_barn, 0), hay=(i_hay, 0), chick=(i_chick, 0), heart=(i_heart, 0), snowman=(i_snowman, 0), books=(i_books, 0), lamp=(i_lamp, 0), globe=(i_globe, 0), balloon=(i_balloon, 0), ball=(i_ball, 0), blossom=(i_blossom, 0), lantern=(i_lantern, 0), hat=(i_hat, 0), glasses=(i_glasses, 0), beard=(i_beard, 0), suitcase=(suitcase, 1), guitar=(guitar, 1), teddy=(teddy, 1), fishbowl=(fishbowl, 1), planet=(i_planet, 0), rocket=(i_rocket, 0), waterfall=(i_waterfall, 0), fire=(i_fire, 0), cupcake=(i_cupcake, 0), teapot=(i_teapot, 0), crown=(i_crown, 0), knight=(i_knight, 0), train=(i_train, 0), clock=(i_clock, 0), slide=(i_slide, 0), duck=(i_duck, 0), kitty=(i_cat, 0), full=(i_full, 0), tip=(p_tip, 0), bouquet=(p_flowers, 0))

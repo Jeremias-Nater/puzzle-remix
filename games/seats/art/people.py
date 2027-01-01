@@ -71,6 +71,7 @@ def flatcap(c):
 def beanie(c, d):
     m = mat(c, .9, coat=0, sheen=.5, bump=(30, .3)); lathe([(.325, .0), (.33, .08), (.3, .2), (.21, .3), (.1, .345), (0, .355)], m, z=.1, rx=.1, seg=96, rib=lambda a, z: 1 + .018 * math.cos(a * 30), close=False)
     lathe([(.31, -.05), (.348, -.04), (.352, .04), (.31, .05)], mat(d, .9, coat=0, sheen=.5), z=.13, rx=.1, seg=96, rib=lambda a, z: 1 + .016 * math.cos(a * 34), close=False); sph(.085, soft('#fff3df'), 0, .05, .48)
+def raised(f, z): old = set(bpy.data.objects); f(); [put(o, z=z) for o in set(bpy.data.objects) - old]
 def headscarf(c, dots):
     m = mat(c, .7, coat=.03, sheen=.4); line = lambda a: .55 - .2 * (abs(a) / 1.2) ** 2 if abs(a) < 1.2 else max(-1.1, .35 - (abs(a) - 1.2) * 5)
     shell(m, line, lambda a: 1.57, .06, groove=.06, waves=9, twist=4, flare=lambda a, e: .05 * max(0, math.cos(a + pi)))
@@ -144,6 +145,12 @@ P = [ # skin, blush, hair, hair colour, head wear, face extras, top colour, patt
  dict(n='hugo', sk='#e6ab84', bl='#d9654e', hair=h_short, hc='#f2efea', hat=lambda: brimhat('#ecd08a', '#2f8fa0'), tache=1, top='#58c0c0', pat=dotted('#e6fbf8'), leg='#f0e4cc', shoe='#a8643a', belly=1.12),
  dict(n='amara', sk='#6b4230', bl='#a03a34', hair=h_bun, hc='#1d1416', glass='#ff6f8f', lash=1, lip='#c03a55', ear='#ffd24a', top='#8f5fd0', pat=argyle('#c3a2f0', '#7546b8'), leg='#4a2f6e', skirt=1, shoe='#ffb52e', belly=1.03),
  dict(n='viktor', sk='#f8d3bd', bl='#ec7a70', hair=h_ring, hc='#8a4a2a', tache=1, bow='#2f9d6a', top='#ef7f95', pat=vest('#ffffff', '#7a3b52'), vestc='#8a3b5a', leg='#5a3450', shoe='#33222e', belly=1.13),
+ dict(n='lotte', sk='#f8d2b8', bl='#f08478', hair=h_curls, hc='#e0702e', glass='#2f9f8f', lash=1, lip='#d0485a', top='#3fb0c8', pat=dotted('#ffffff'), leg='#e8c24a', skirt=1, shoe='#c9403f', belly=1.0),
+ dict(n='carlos', sk='#b97a52', bl='#a8503c', hair=h_short, hc='#1c1517', hat=lambda: flatcap('#3a5f98'), tache=1, top='#f2efe6', pat=stripes('#f2efe6', '#e0584a', 6), leg='#3a4a6e', shoe='#8a4a2a', belly=1.06),
+ dict(n='priya', sk='#9a6342', bl='#a8443a', hair=h_long, hc='#17121a', up=1.1, lash=1, lip='#b8324a', ear='#ffd24a', top='#e8457f', pat=dotted('#ffd45a', 7), leg='#7a2f6a', skirt=1, shoe='#ffb52e', belly=.98),
+ dict(n='finn', sk='#f9d6bd', bl='#f08a7c', hair=h_short, hc='#f0cf74', hat=lambda: raised(lambda: beanie('#ff8a3a', '#fff0d8'), .035), top='#6a78d8', pat=check('#5563c4', '#a9b4f2'), leg='#3f4a5c', shoe='#f2efe6', belly=.97),
+ dict(n='nadia', sk='#e3b08a', bl='#d9705c', hair=h_none, hc='#3a2320', hat=lambda: headscarf('#e86a8f', '#fff0f4'), lash=1, lip='#b83a50', top='#58b090', pat=cardigan('#fff6ea', '#3f8f74', '#ffd24a'), leg='#40607a', skirt=1, shoe='#8a3a50', belly=1.05),
+ dict(n='werner', sk='#f3c4a2', bl='#e8705c', hair=h_ring, hc='#f6f3ee', glass='#4a4f63', beard=1, top='#d9a13a', pat=vest('#ffffff', '#5a3a22'), vestc='#8a6a34', leg='#55606e', shoe='#4a2c1e', belly=1.15),
 ]
 def head(p, mood):
     sk = skin(p['sk'], p['bl']); hm = hairm(p['hc']); o = sph(R, sk); deform(o, lambda v: Vector((v.x * wide(v.z), v.y * .95, v.z * 1.03)))

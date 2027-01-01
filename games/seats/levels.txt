@@ -498,3 +498,1503 @@ aquarium;4/2/3;4,9,2,7d,1,13,6;n4|n5|f5|n2|-turtle||;s5@4 s6@7
 farm;22/3/3;7,12,6,11,8;+chick|two|+end n1|+hay|n1
 cabin;22/21/3;10,5,2,1,16,11,12;+door|+beard|-beard|+beard|+glasses|n0|-beard n2
 theatre;1/3/13;17k,0,12,6,4,16,13,3t;r1 +beard|v2|+end|n5|+star|f2 n4|f7|-cactus;m32
+space;3/1/31;17,0,7,4,11;b2|+planet|v1|f4 v1|v3
+blossom;3/22;15p,1t,0,6,16,11;+end|f0 b3|-glasses|-hat|-end|-blossom
+inn;12/3/1;14,8p,3p,17t,6,2c;-parrot n4|f4 +cake|f0|f5|+cheese two|n4 -parrot
+market;3/22/3;3,17,11,12,7,9;n1|-heart|+end +snowman|f1|n2|-snowman f3;c0 c7
+circus;3/3/4;1,15p,0,11,2,8d,5,14;-balloon n7|r7|-dog|r4|n3|+ball|-balloon|;c2 s7@6
+garden;3/3/22;3,16,2,4h,9,6,7d,8;+flower|r6|+tree b3|-flower|n0|f6||;s6@4 s7@6
+ship;22/22/2;11,7,1c,2p,13,0,6h;-parrot|-parrot|+shade|+shade|n1|+wave|+cheese;dusk o2,3,8,5,9,0,4
+beach;2/4/3;6,16,11,2,12,0,17;two n2|n5|+end|+end|+end +castle|+end +palm|n0
+farm;22/2/4;1,10,13,7,3;n2 f3|+beard|-hat +chick|f4 +barn|n1 -beard;dusk
+space;3/121/21;17,12,14,4,11,9k,0c;r2 +planet|b6 n5|b6|+rocket|+rocket n6|r1|r3;m28
+cabin;3/2/111;16,7,5,11,1;n4|+end +door|n4|f0|-end
+blossom;4/2/2;5p,16,14t,8,9,15,12;+cake|+hat -end|r0|v1|r3|-lantern f1|f2
+market;4/212;1t,16,15,18h,4,10,7;-snowman|f6|two|one|-snowman n0|-cake -beard|-heart
+circus;22/4;12t,18c,1,2,3t;-cheese|+cake|+cake|+balloon|n2
+library;4/2/22;10,17,14,4,12,6,8;v4|v0|f6 v4|+glasses|+books|v4|+hat;o8,1,4,0,9,2,7
+aquarium;4/22;17,4c,11,13,3;-cheese +turtle|one|-cheese|n2|-fish f0
+beach;3/22/2;7,17,0,10,14t,18d,9;+castle|n6|-hat|n4|r6|-castle|;c1 s6@5
+ship;4/3/22;17,6,0k,9,2,1,16,15t,13;b6|+cake|b8|n8|v5|-glasses|r4||;s7@7 s8@9
+space;3/1/121;10c,4p,16,12,1p,9c,6;f5 two|n0|+cheese|+cheese|-cheese|n2|-cheese
+theatre;4/2/3;12d,2,10,9,0h,13,18;f5 +star|f3|v3|-popcorn|b3 f5|+glasses f6|-star r1;m28
+garden;4/4;14,8,17,5,15;f1|n3|+flower +end|+end|f0 +flower;o7,0,5,2,6
+inn;22/2/4;9,14,8t,16h,11,4t;n5|-cake|+horn +door|+cake|+stove|+window
+cabin;2/3/3;4c,3,8,10p,7,13,16;-end n2|-parrot|+end|-door|f5 n1|+door|r3
+circus;2/3/22;14,8,6,2,5,0,11;two n6|+ball|n0|+balloon|n3|+end|+end
+market;2/22/21;4,11,1,10,8,16;v1 f3|b4 f3|b1|v2|+snowman v3|b1
+beach;2/121/2;3,12k,15,10g,9d;-dog|-dog n0|-guitar +palm|n4|+guitar
+aquarium;3/12/12;5,8,13,3c,7g,6,14;-cheese r5|r2|+fish|b6|v1 n3|+turtle|+turtle;o1,8,5,0,6,4,2
+farm;22/4/4;15,0,7,16,14,17;n3 -end|+end|n1|+chick -end|f5 +hay|-barn -end;c4 c8
+space;4/4/2;4g,12,5,16,15,11,2,9p;-planet|f7|f0 n3|-planet|-parrot|+parrot||;s6@9 s7@6
+ship;4/22/2;0,6,8,17,15,7,3;+end f6|+end -wave|n5 f4|n1|+shade f5|-end|+end -wave;m27
+garden;22/3/2;7g,18,0,2,8k,5g,16k;+cactus two|-cactus|-guitar f1|+guitar|+guitar|f0|n5;dusk
+cabin;3/3;13,4,0g,9,6;+window n1|-guitar|+end|-end|-guitar
+blossom;3/2/2;14,7h,15p,17p,6;-horn n2|+lantern|+blossom|+horn|-parrot;dusk o6,2,4,0,3
+library;31/13;12,2,11,8,9;-glasses +books|-glasses f4|+globe -beard|-glasses +globe|+hat n3
+market;21/12/21;1,3,17,18,5h,6c;+snowman|+heart|r3|r5|+snowman n0|b4 n2
+inn;22/22/3;0,8,11,9,10,3,5;+end|+door|n3|+window|n1|n1|+stove
+circus;111/3/2;12,2,9,4,16;b2|b2|+ball|+glasses v4|b2
+space;22/4/2;3,7,0,13,8,12,1g,15k;r3|+cactus|v5|+hat|+rocket|-guitar|-beard|;c4 s7@5
+beach;12/2/3;9h,8,10,2,12,18c,5;-palm|+palm|-cheese r0|f4 +hat|+castle|f6 v3|-hat
+aquarium;111/2/2;14,13,17,11,0k,12c,8;-cheese|n0 -turtle|r5|+fish|-fish|f0|+cactus;m28
+garden;2/22/2;14h,12,4d,16t,2;n2|-horn +tree|+horn|n4|-horn;o7,3,1,6,0
+cabin;3/4/2;10,11,5,2,17,12;-cat|n0 +door|+cat +window|+cat|f3|+window;c1 c4
+library;2/4/22;2,6,17,1,7,18;+lamp|+globe|n5|n0|n1|+globe
+blossom;3/31;15c,16,14c,7,3h,9h;-horn f3|-horn|n5 f0|f5 two|-cheese n3|+cheese
+ship;22/2/2;2,3,5,1,9,15;+shade|b4|f5 b1|v2 +beard|v0|b4 +glasses;dusk
+theatre;2/4/2;16,17,14,7,4;f1|f3 n2|-popcorn -end|n4 +star|+end -popcorn;o5,4,7,0,1
+inn;22/2/3;8,0,17k,18,2,14,7p;n6|+door|+door|n5|b3|v4|;c7 s6@0
+circus;2/4/4;13c,7,0,8,18,1,10,9k;-ball|v4|-cactus|v4|f7|n4||;s6@0 s7@4
+space;22/1/2;15,0,4c,6p,11,10,18;-hat|-beard|+planet|v2|v1|-parrot|+cheese
+farm;12/31/22;9,3p,15,14,17,2,8g,12;n6 b3|r3|r3|r7 n1|n5 b0|b2|r0|r1;dusk m32
+market;1/22/2;14,2,8c,10,6;+snowman|-heart|+heart|-snowman|one
+cabin;4/3/22;17,1,3,15,13,9,10;n6|+window|n4|+door|n1|+end +door|+end
+beach;4/3;14,17,9,4g,11;-glasses r4|f3|v4|f4|-guitar -end;o4,0,3,1,2
+garden;3/2/3;0,10,18,16,4;b3|b3|f1 v4|v4|v0
+theatre;4/3/3;18,13,12,14,17,3,6;-hat|+glasses|-beard +star|+popcorn|n3|-beard|-beard n2
+aquarium;2/22;17,5,2,9p,4;f4|f4|b0|+turtle|+glasses
+circus;12/121/3;8,17g,10,12,16h,7,0;r4|r3|+ball|v4 -guitar|+balloon r5|b6 n4|r2
+space;3/22/3;17,1,18,6,5,0,15;n1|-cat|f4|+rocket|n3|+cat|-cat;c2 c9
+farm;22/4/3;10,12,6,5,16k,8c,19,13;r2|b0|+cactus|n1|two|f3 n7|one|;c6 s7@1
+market;3/2/2;9,12c,18,11,5,6,2t;+snowman|r3|+heart|-snowman two|r5|-glasses|+end;dusk o0,4,6,2,3,5,1 m28
+cabin;22/3/2;14h,4,12,9h,11,16p,18t;two|n0|f1 -cake|-cake|+horn n0|-cake n3|-horn
+inn;31/12/1;4,7,2,18,11;+end -stove|+stove|-end n3|-window|f2 +door
+blossom;3/4/3;3,6,7,15,2,8;-end +lantern|-lantern +end|+end +blossom|f4|-blossom n0|-end n1;c1 c9 dusk
+garden;3/22/2;11h,1,8g,4,0,9,13;b2|-horn n2|-horn r4|v5|n5|f6|b3;dusk o5,1,6,2,0,7,8
+ship;4/4;8t,9,4,18c,16,12,17;r2|r4|b3|r1|v2|r1|-cake
+library;4/2/3;14,18c,11,4,1,17,6,0p;f7 +globe|f4|+globe|+parrot n5|f0|-glasses||;s6@6 s7@2
+aquarium;3/3/22;15,12,4,7,19,5,6;+turtle|+turtle|+fish|+hat|b0|b4|v3
+farm;22/31/2;2,16,14,19p,4k,11;+barn|f0 +hay|n4|-hay one|+chick|one -hay;dusk o5,8,3,4,7,2
+beach;22/4/2;7,16,14,18,10,2;n2|n2 +end|two|+castle|+palm|+end +palm;dusk
+cabin;31/12/2;10,5,19,9,14,4,16;n4|+beard n2|+beard|+beard n1|f6|-hat +door|-hat +door;dusk m28
+theatre;2/4/3;7,0,9,15,2;-star|+popcorn|f1|+end n1|+star;c2 c8
+blossom;1/212/3;15,1,7,10,11,18,6;n2|+lantern +end|-lantern|+blossom|+lantern -end|f0 -lantern|-blossom n4;o3,4,6,1,5,8,7
+space;3/4;15p,6,8,10p,1h;-horn|+horn|+horn|-horn +planet|-parrot
+inn;22/4/3;19,15,5,8,6,3;+window|+cat|-cat n4|-cat +stove|+cat|+door;c5 c9
+garden;2/3/22;3,12,9,0,5,8g;f5 r1|+hat|f5 +hat|b0|f1 -tree|;c2 s5@6 dusk
+circus;22/111/3;6,14,5p,15g,16,13,0;-balloon +glasses|v6|+glasses|r5|n2|+balloon|r5
+ship;4/2/2;7,8d,18d,9p,11,3p,2;n1|-parrot two|-parrot|-dog|+parrot|n6|two
+jungle;1/3/3;5,9h,2,12,10,18t;f1|-cake|-cake +waterfall|f5|+fire +hat|f1
+aquarium;4/3/4;7,13,6,16,9,0,3;f6 n4|-end|-turtle|+fish|+end|n0|+turtle;c1 c7
+farm;22/22/22;3c,6,18g,12,8,2,10,4,9;f7 n5|+guitar|n1|r0 +hay|+beard b6|r3|v0||;s7@6 s8@5 m28
+cabin;4/2/2;6,14,16,1,8;+end|n0|-door -end|+end -door|-end n2;dusk
+market;3/4;15,5,0k,17k,14g;+cactus|n0|-guitar|n4|+cactus;dusk
+library;22/3/3;19k,15,11,9,14t,6,8;r2|b5|+beard n0|+cat|-beard|n6|;c8 s6@5
+beach;3/2/2;1,2,10,13,14,9;v1 +castle|+palm|v1|+beard|b0 f1|f3;o0,6,1,3,5,2
+theatre;2/4/2;5,4c,9d,14,3,1,16;v2|r5|-cheese|v2|-popcorn|r3|-dog
+inn;22/2;17,15,19d,11,9;+door|-dog|b4|r1 -dog|r0
+blossom;2/3/4;14,17,9,8,10;-cat +lantern|-cat|+cat n1|f0|+cat;c3 c8 dusk
+aquarium;2/4/4;14,12,5,0p,16,17,1k;-turtle n3|+fish|-fish one|-turtle f4|f6|one|+fish
+jungle;212/2;4g,5,13,1c,17c,16;-cheese|-guitar|+cheese|n2|+fire|-guitar +fire;dusk
+cabin;4/3/22;11,15t,18,12,3,7,13p,2,17;+door n2|+beard|-window|-parrot n7|n8|-door n3|+beard||;s7@0 s8@9 m28
+circus;2/2/4;6p,9,2,11d,8t,7,19d;two|-cake|+cake|+parrot|-parrot|n6|two
+market;3/4/2;10,3,4,12h,19,17,8p;-parrot n2|f6 -end|-cat|-parrot|f2|+heart|;c4 s6@1 dusk
+garden;12/22;13,5,1,16p,15g,7,11;+tree|-flower|+flower|r6|r2|b4 -beard|-guitar;dusk
+ship;13/1/2;8,7,2,10,9;-hat +wave|+shade +beard|-beard|-hat +shade|+hat f3
+beach;2/2/3;5,12,10g,19,14,8d;-dog|n2|n3|r2|n5|b3;dusk o5,0,6,2,3,4
+space;3/22/2;19,11,10,7,17;n2|n3|+rocket|+planet|n1
+blossom;12/2/21;8,19,12,3,6,17;v3|+hat +lantern|+beard +lantern|b2|v3 +lantern|b1 +blossom
+farm;31/1/13;8,12,13p,11,17,18d,16;r5 +barn|r4 f3|+barn -hat|v6 +chick|-barn -hat|f4 +beard|r2;dusk
+inn;22/3;10k,14c,18h,17h,12,5;+horn|-cactus|n0|-cactus n1|+horn n2|f4;o1,0,6,4,2,5
+cabin;31/1/4;7d,9,12,14t,6,15,17,3;v3 n2|-hat f6|r5 +end|b5 n6|f0|two|r7 two|r1;dusk m32
+circus;1/4/21;17,10,7,9,1;-beard +ball|+ball -beard|+beard|-hat +balloon|+beard
+aquarium;3/2/22;0,4,1,17g,11,6c;g3|-guitar +turtle|-guitar|n0 +fish|+turtle|g2
+ship;4/2/2;5h,4c,1,11,17h;-cheese|n2 +wave|-horn|n0 +shade|-cheese;dusk
+garden;3/4/3;6,5,0,12,18,2,16;+tree f3|+cat|+cat +flower|-cat|+cat|-cat +tree|f4 n0;c5 c8
+theatre;1/31/3;13,6h,9,7,12,14d,2;r4|b0|r0|r1|+star|b4 +popcorn|n3
+blossom;3/3/3;10,1,17,16,13k,8d,14,3;b7|f5|two|g5|r7|n6||;s6@1 s7@8 dusk
+library;22/4;8t,2,5,14,13;-glasses|f0 -beard|f4 v1|f0 r1|b0
+jungle;22/3;10,16,9,1h,4k,6;r1|-cactus|n0|f2|-end|g4;o6,0,4,3,1,2
+beach;2/2/4;3,12,16,4,5,18,10;-hat|-hat|-glasses n1|+castle|+hat +palm|+beard|n4
+market;2/3/22;15,13,0h,6c,18,1,19;f2|g6|n5|n0 +heart|-horn +snowman|g2|n1 +snowman;m28
+cabin;31/1/21;8,12,15,19,0;g3|n4|r3|n0|f2
+inn;22/4/2;18,8,3,6h,2,5;f4 +horn|-glasses -end|f5 +stove|-stove|b1|;c5 s5@3 o8,0,2,1,9,3
+ship;3/4/3;10,17,15,5,6,3;f1 n3|+end +shade|f0|f1|f3 n2|n1;c0 c3
+space;2/4/12;7,3,19,8,18,10,4;b2|+rocket|b6|b1|b1|v0|v5 +hat
+circus;3/2/3;5,9,2,7,6;+ball|+end|n4|n1|n0
+aquarium;22/2/4;17t,1,18,6,0,7,3;b3|v2 -beard|r4|f6|-turtle||;s5@5 s6@8
+farm;22/4;15,6,16,1d,8;+dog r1|one -chick|-barn +end|r0|-hat;dusk
+blossom;3/31/1;3,0,17,10,2,7,4;r6|f3|b4|r0|v5 g3|f3|g3
+jungle;3/22/3;0t,4,17,3,12,18,19h;g6|-horn|g4|+fire|f3|+fire|+waterfall;o7,5,9,4,0,3,6
+library;4/4/22;12,7,16,0,18,11,3;f4 +books|n3 +globe|n0 -cat|f6|f5 +lamp|-cat +lamp|+cat +books;c1 c5 m28
+garden;3/3;0,11t,5,10,3;r1|f4|f4|g0|r2;dusk
+ship;3/2/2;6,17,4,10,9,12;+wave|+shade|n4|n0|+end|n1
+beach;121/31;5k,1h,3,14,16t,0k;n2|+cactus|-horn|+cactus|-cactus|two;o1,5,4,7,2,6
+circus;22/2/2;0,1,15,17,19,18,14;b6|b5|b3|f1 +ball|f6 v1|v2|+beard
+space;2/22/3;14,1,12,18,3,0,7;v6|r3|v6|b0|n6|g0 n2|b3
+market;4/3/4;3,16,5,4c,11,14h,1;r1|+heart|-heart|r6|f5 +cheese|r1|-horn;k0 k9 dusk
+farm;22/2/3;15c,6h,10,8h,13,18,1;+horn|-cheese|-horn|+cheese|+barn n2|-horn +hay|n5;dusk
+jungle;121/2/3;14,3,15,8d,5h,7;r3 +fire|+horn v2|f4 -hat|n0 v5|n1|f1
+cabin;13/3;3k,18,17,9,5;b2|-cactus r2|-window|-window f2|f2;dusk o6,4,3,0,2
+aquarium;21/1/3;18,15,14,0,7c,9,19g;two +cheese|v6|+end n3|r6|f1|+glasses|r2;m28
+library;2/22/2;6,18c,11,12,1;n1|g0|g3 +books|f0|+lamp
+blossom;4/3/3;11,18,6,14,1,15,7;n6 -blossom|-lantern|-lantern|+end|-lantern|+lantern|-lantern;k1 c6
+ship;22/22;7,12,15,3,14,5;v2|g0|g3|n2|b5|f2;dusk
+inn;22/4/2;7,4,0,2,9,13;+glasses|b2 +window|b3|+door|b3|v1
+circus;4/2/3;19,5,15k,10,3k,17d;+cactus|-cactus +balloon|-dog|-cactus +balloon|n2|-cactus;o3,5,7,4,1,8
+theatre;4/4/3;3,4h,2,13,17,7k;r2 -end|f3 +end|r3|f5 -star|r5|+popcorn -end;k3 k7
+beach;1/2/121;2h,15,11,8,7,19t,3;-castle|-glasses|n3|g2|-castle|-horn|b3
+farm;22/3/22;17,5,4,19,14,11;f2|+chick n0|-end f3|-barn|n5|+end +hay
+aquarium;22/2/3;15,4,9,12,17,7,0;+hat +fish|-hat|-hat|+hat|n1 +fish|+turtle|+beard +turtle
+cabin;3/22/2;7,4t,14g,9,17,8,15;v6 n1|r0|v6 +door|-cake|r0 -cake|n3|+window n3;m28
+blossom;2/3/3;0,6,15,1,12t;-hat n3|-blossom v3|b3|-end|v2
+ship;4/2/4;5,4,7,16,0,2;f3 n4|+shade -cat|+cat +wave|-cat +wave|f3|+cat;c1 c8 dusk
+inn;22/3/3;1,7d,16,14,11;-door one|-window|+stove|one|n1 +door
+jungle;3/3;9,1,13,6,10;n1|two|n4|n1|+waterfall;dusk
+theatre;21/1/13;2,18,7,9,3,15;g1|f5|b4|g5|g1|b1
+market;1/3/4;12,5,8,11t,3,10g,2g;-guitar|+guitar|-guitar n4|+guitar|-guitar|+heart|+cake;dusk
+farm;21/3/2;14,5,19,9,11;+beard n2|+chick f0|-beard +barn|f1|-beard;o7,0,5,6,1
+garden;22/4;4,6,2,12,5,1;-end|+end|+end n0|+tree|-flower|n1;dusk
+space;4/3/3;2,7,10,4,14;+planet|+cat|+planet n0|-cat|+cat +rocket;c2 c9
+library;4/22;18,8k,7,6,2,16g,15,9;-cactus|+beard b7|f3|n4|v6|+books|f0|-glasses;m32
+blossom;22/3;9,16g,0,15,7;+blossom|+blossom b2|-guitar|n4|v1;dusk o5,4,3,6,2
+beach;2/21/4;19,1,16,10,18,0,8;g1|r3|g4|f2|v5|b3|r4;dusk
+jungle;31/1/3;10t,16,3t,20,19,14k,18;+waterfall n2|+cake +waterfall|n1|-cake|-cake +waterfall|+fire|-cactus
+cabin;4/21/2;3,14,8,4,17,20,9;-beard +window|-beard f3|n4 f5|f2 n0|-beard|-beard +window|+door
+inn;22/4/3;17p,18,14,5,8,10t,11;+end|r0|+window|+window|-window|r6|+door;k6 k9 o5,8,4,1,3,2,7
+market;22/3/2;6,10,16,8,20,14,19;+end +snowman|-snowman|-end n5|n2|-snowman f6|f4 -snowman|-snowman
+theatre;2/4/22;11,6,0,5k,4t,14,3;one|f5|+end n5|two|f6|-star|;k5 s6@2
+ship;2/22;9,8,5,11t,13;f3|v3|v3|one|-hat
+garden;2/22/2;3h,15g,13,19,10,11;f4|f3 +flower|f1|g2|f1|g4 +tree;dusk
+space;4/4/3;16,15,8,4,14,5,13;n4|f5 +planet|+planet +end|+rocket|-end|f3 n4|+end +rocket;k2 c7 m28
+beach;2/21/12;8,0,16g,17,12;+castle|one +castle|f3 -palm|n0|-palm;o2,3,0,6,1
+circus;21/1/22;13,9c,3h,20c,12h,6;+horn|-horn n3|f0|-horn|-cheese|+horn
+library;12/12/2;11,1p,13,6k,5,7,4g;+books|+lamp|-cactus|n6 +lamp|-parrot|n0|+cactus
+cabin;3/22/4;14,2,4,8k,11,10,9d;-door|n0|+door|r1|-door|r2|r4;k1 k9 dusk
+aquarium;3/4/2;1,11,20,19,8,15,13;n2|n4|+turtle|n4|two|n6|+fish;o4,7,1,6,2,8,3
+jungle;22/3;3,15,9,6,8;f4|v2|+waterfall|+beard v0|f1 v2
+blossom;2/2/22;12,8,2,17,16p,19,14t;-glasses|f4|v0 g3|-cake v1|-blossom|r0|+glasses
+ship;2/4/4;10k,2,0,5c,19,11,13,9;-cheese|b4|-cat|b0|+wave|-hat|n7|;c6 s7@0 dusk
+farm;22/4/4;2,16,10,1,14;-end n3|+barn|+chick|-chick|-chick;c5 c9
+space;2/3/3;1,2k,5,3,11h,0,12;-horn b1|f3 v2|f3|f6|-beard|+planet|-horn g5;m28
+inn;12/21/1;13,9,12,10,1;+stove|-hat +door|-hat|f4 +window|-hat
+market;22/4/2;5,2,9,1,17p,13,20,4,18g;-snowman b2|-snowman|+beard r7|-parrot g6|+guitar|-glasses|f4||;s7@4 s8@0 o6,9,3,5,7,1,8,4,0
+beach;3/3/4;4k,0,6,17p,2,11;f1 r5|r2|+castle|n2|-castle|f0;k1 k4 dusk
+library;3/4/1;7,3,20,9,17,8;+books -end|-books|-end|n2|-books|+lamp
+aquarium;12/12/12;0,3,2,9,1,11;v4|r4|g3|n2|n1|v4 g0
+jungle;2/4/3;5,0g,19,14,3;-fire|+fire|one -fire|+waterfall|-fire;dusk o8,3,2,5,6
+cabin;22/3/4;4,18,15,20,17,6,7;-cat f3|n6|-cat|-cat|n2|+cat +door|+cat;c6 c7 dusk
+circus;3/3/22;13,10,4,18,0,12,6;f1|-ball n5|+ball|n2|-balloon n6|-ball|+end;c2 c5
+blossom;31/1/12;10,7,13,20,18;+lantern|+blossom|v1 +glasses|b0 +blossom|v3
+theatre;22/3/3;0g,17t,6,7,12,8,4;-cake|n4 f6|g0|-cake +popcorn|f5|+popcorn f3|g1 +star;m28
+space;3/2/3;0,8c,17,14p,4c;-cheese +planet|+rocket +parrot|+cheese|+rocket|n2
+cafe;3/3/3;7,13,14,16,1,19,6;-end f5|-teapot|n3|+cupcake -end|n1|+end|f5 +teapot
+inn;22/111;15,14k,7,10,2;r4|v4|n0|-cactus|b3
+aquarium;2/4/3;10p,13,9k,7,2,5p,4k;n6|n5|-parrot +fish|-cactus|-cactus|-cactus +turtle|-fish
+garden;4/22;19,9c,1,4,2,18k,16;r3 -end|+end|+end n6|f1|-glasses|+cheese|-glasses
+beach;2/3/2;16,19,20,2,13;+glasses|b3|+beard|b4|v1;dusk
+circus;2/3/22;8,3,20,2c,19,1,0p;+balloon|-ball one|f0|+ball|one|-ball|-balloon n3
+ship;4/4/2;7,14,8,5,19,0,16;f6|n3 +end|f0 n5|two|-end -shade|f4|-wave;k2 c4
+library;2/4;10,12,7,3,0;n2|+books|n4|n4|+globe
+blossom;22/4/2;9t,6,3h,19,18,2,0;g1|f3|+blossom|+lantern n6|n5 +blossom|g4 f1|f4;m28
+cabin;4/2;9,1,2,3d,16;f3|f2|g3|v1|+window;dusk
+cafe;4/3;9,4,12,17h,5;r1|-end +hat|+end|f1|+teapot
+aquarium;4/4;11,18,2,10,8,13,9;-turtle n6|+end|+end|n6|-end|-end|+fish;o1,2,5,0,3,7,4
+farm;22/4;12d,2,1,3,18,13k,15;r2|-barn|n3|+chick|g2|-chick|-dog
+jungle;21/2/2;19,18,16,11,20,12;b1|v4|b1|r0|r0|g2
+garden;4/3/22;14,5,1,17,6,20,16p,7,18d;g7|f7 +tree|-glasses|r2|-tree|n7|f7 r2||;s7@1 s8@8
+circus;4/2/22;3,11p,1,9g,17,5,16;-ball v1|+balloon|n6|-ball|n5|+beard|;k1 s6@6
+space;1/21/22;9,12,15g,19,14;v3|+planet|v1 n0|v1|v1 +rocket;o1,4,5,6,2
+inn;22/4/2;1p,19,14d,3d,10,16;-dog|+door|-parrot +window|+stove|+door|-dog
+ship;22/3/2;15,8,20,1,12,7,10,11;+wave n7|+beard|f3|f5|+shade n6|n2 +hat|+hat|f1;m32
+library;2/2/3;5,16,9,7g,18;f3|g3|f0|+lamp|g0
+aquarium;22/3/3;6,4,5,10,16,7,3;v4|b0 +glasses|v1|+glasses|f5|+turtle|v0
+cabin;2/4/3;4p,15,11c,12g,16,0p,7;-cheese|-guitar n0|-guitar n5|-cheese|+window|+door|n4
+beach;2/4/4;4,2,14,8,3,13;-palm|-end|two|-castle|+castle|n2;k2 c8
+market;1/12/22;13,11,0,4d,9,3g;f2 b4|f5 g2|f4|r0|r1|r3
+jungle;3/4/3;20,9,12,4,13,2,1;+end +waterfall|-end n5|+waterfall|f1|n1|-end|+waterfall;dusk
+blossom;111/4;11,17,20,10,8;f3|n2|+glasses|-glasses|-glasses
+space;2/2/4;20,4,18,2,17,9,10;g6|n0|b1|g4|f2|g2|v4;o2,0,7,6,3,4,1
+cafe;4/4/2;16,12,19,10c,9,11,0,6h;b7|n7|f1 +hat|n6|f1|g1||;s6@0 s7@7
+garden;2/3/2;19,14,5,2t,20,16g,17;f3 v5|+end|g0|-hat|f2|g3 r6|f5;m28
+theatre;4/22;9,17,15d,2,4;-star|one|one|+star|-popcorn
+ship;2/3/4;6p,15,12,1,3;+end n2|f2 n3|f3 +end|-parrot -wave|+wave -end;k2 k8 dusk
+cabin;4/3;15,9,11,3,8k,17p;r1|r2|r4|+door|n1|-cactus;dusk
+market;4/3/2;14g,12,11,16,10,18;+end v4|f5|r1|-end|b2|;k6 s5@1 dusk
+circus;1/12/12;7p,14,19b,10b,16;+teddy|-teddy|+parrot +ball|+ball|-teddy n1
+aquarium;4/212;14,5,10,11,19,2;+glasses n5|-hat +fish|+turtle|-glasses|n3|-glasses +turtle
+jungle;4/2/22;3,17p,6t,15,8,2,18;g6|g6|g3|+fire|f5|+fire|-parrot;o4,3,5,1,9,0,2
+beach;3/22/3;5,1,9,12,16,11,6;+palm|n2|+end|+end|+castle|two|n5 +castle
+library;22/2/22;19k,16,13,0,10,7,18g;+books|n5 -books|+globe|one|+globe|-globe|n0
+cafe;121/22/2;4c,0,13,5,15,20,3b;+cupcake n2|r4|r0|-cheese v6|n6|r2|v5;m22
+blossom;2/3/2;0,7,9,2,8;v3|g4|g0|f0|v3;dusk o3,0,5,4,1
+cabin;22/2/1;7,4,8d,3,12b,13b;+window|+teddy|+window|-teddy +window|+door|-dog
+ship;3/2/2;9,3,1,4h,8,14d;+horn|b3 two|-wave|g0|f0|+hat
+theatre;12/4/1;7,6,0,9,8,18;-glasses|f4 n3|-beard n5|+glasses|+star|+popcorn
+inn;22/3/2;2,3t,19,8,17,12;n5|r2 -window|-hat|+beard|v2|;k6 s5@5 o8,2,4,0,3,5
+aquarium;4/3/3;9,14,8,3,7,12,13;-cat|+cat +fish|n0|+cat n4|-cat|f4|-cat n2;c1 c9
+circus;3/4/3;11,10,1,4k,18g,19;+end r4|n4|-cactus|+end|f0|two;k0 k7
+garden;1/12/12;13d,15,0,6,18;n3|f2 +flower|one +flower|-flower|one -tree
+cafe;2/4/3;19,2b,15d,13d,17,18;+dog|-dog|n0|-teddy|+teddy|+dog +cupcake;o1,4,3,6,0,7
+library;22/3/4;5,1,8,19,0,2,7;+books|n3 -globe|n4 +lamp|-lamp|-end|f1|f1 +books;c6 c9 m28
+beach;3/3;0,13,3,5,19;+beard n3|+beard|+beard|+palm -hat|-hat
+space;2/2/4;13,9,1,4,11,12,18;+end|+end|n1|n4|+rocket|n0|n3
+market;22/2;17,12k,13,16,0g,15;-snowman|r0|-snowman|g1|-cactus|n4;o4,3,5,1,2,0
+theatre;121/2/2;15,1,19p,9,8;b3|n0|+star|+star|r1
+ship;2/3/22;6g,9k,2k,14,13,3p,0;-cactus|f2|-guitar|n5|+guitar|two n6|-cactus;dusk
+circus;4/2/2;10,13c,6,1,18,11p;g5|g3|-parrot|n1|f3 g2|f4 +ball
+jungle;3/12/1;15,9,0,13h,19;-beard v2|r2|-horn v3|f2 g4|f1 -beard;dusk o0,4,2,1,5
+farm;22/4/3;15,11,3,5,16,17,8;n3 +barn|f0|+cat|-cat|+cat|f3 n6|+cat +chick;c5 c10 dusk
+library;1/22/12;17,16,10,8,0,20;f5|v4|+globe|v5|f5 +books|f2 b1
+inn;21/1/3;3,17h,12t,16,1,13,8;f6|b0|v5 -door|+beard +horn|v3|f2|-hat;m28
+blossom;3/3/2;16,17h,13,7,6;+lantern|+blossom|b0 two|n2|+end;dusk
+market;4/3/2;12,18,2,20,13,0,7;f3 n2|+snowman n5|-snowman +end|-end f6|n3|-heart|-snowman;dusk o6,5,2,1,3,0,8
+cafe;3/2/3;11,4,9,15,13t,18;-teapot|+beard|n5|-teapot|r5|;c1 s5@6
+aquarium;2/3/3;4,11,2,0,3,1,15;n1|+end|n0|+fish|+turtle|n3|n4
+theatre;4/2/2;13,2,6,11h,4;f3|f2|g0|g1|+star
+beach;21/2/22;8,17,16c,14,0b,20,11;+castle n6|r2|r6|v5|b0 +palm|b2|+castle;o0,6,3,2,4,5,1
+farm;31/13;16k,8,12,18,4,6h;-hay|n2|+barn|one +chick|+chick n0|f1 -barn
+circus;2/3/2;16,5,14,15g,13,8k;-hat|+balloon|r0|-ball|b0|-end
+space;4/4;4k,15d,2k,0,11,16t,13;f1 n6|f3 -cactus|f3 n4|+cake f6|-dog two|two n4|-dog f4
+blossom;3/21/31;20,9,17,3,5,12,0,6;v3 +glasses|f2 v6|b5|f4|+hat|b0|b4 +hat|v1;o2,5,6,9,7,0,4,1 m32
+ship;2/2/2;16,18,2,0,12;+full -wave|-shade|-full|r1|+full
+inn;22/4;8,11,15,18p,3,20t;-stove r1|f2|-glasses|+glasses|f3 +window|-beard g1
+aquarium;2/22;16,3,19,18k,20;v3|n4|n3|r2|r0
+library;3/2/3;13,1,12c,9h,16d;+horn|-dog +globe|+books|+lamp|-horn;o7,0,6,2,1
+cafe;2/22/4;12,19,11p,15d,7,5;-parrot|-cupcake|+cupcake|n0|-dog n1|one +teapot
+jungle;2/22/2;13,15,1,3,19,4;g5|v3|n1|b5|f0|r1;dusk
+farm;22/4/2;10,19,5,3,16,15,4b,7k;+teddy|+hay|f0|+barn +glasses|f5|b0||;s6@9 s7@4 dusk
+space;2/2/111;5,16,13,20,4;v1|b3|v0|v0|v1
+cabin;4/2/4;6,3,16,15,8,12;-cat +door|-cat|-cat n1|-cat|f2 +window|f4 -cat;c2 c6 dusk
+ship;3/4/3;15c,5,1,20,17p,10,19;f1|+wave|+wave|f2 n4|f1 g0|g2|n0;dusk m28
+inn;13/12;5,10,8,14,13;-window|-full|-full|-window -full|+full
+blossom;121/2/3;19,2,12g,15p,5,0;+lantern|r0|b0|n5 v2|v3|r3
+market;3/2/3;5,12,9,10,2;+snowman n2|n3|f1|f2|f1;c2 c7 dusk
+cafe;2/3/3;13,16,3,18,20,8;-glasses|n5|-glasses|+cupcake|-beard|f0 n4
+circus;22/3/3;0,12,6p,19,14d,2,8;-ball|b3|v6|f2|r5|+beard|f2 g0;o2,9,1,0,8,3,4
+theatre;1/3/22;12,7,0,5,14,16;f5 b2|v0|f0 b5|v2|+beard f3|f1
+aquarium;3/4/22;1,0,5d,18g,15,14,9,19;r4|r7|-cat|b2|one|-glasses n7|b4|;c6 s7@4
+garden;4/2/3;17,9,3h,2,18,10,13;-full|g3|f3|f6 b4|-horn||;s5@8 s6@2 dusk
+beach;4/3/22;9,18,6,19g,0,17k;-castle -end|-guitar n0|-palm|n2|r2 f5|+end;k0 k4 dusk
+space;121/22;5,8,14k,16,19p,0,20;r5|r4|r5|n6|+planet|-parrot n2|-parrot;m28
+cabin;2/2/3;12,20,19,15,6;+end|+end n3|+window|two|n3
+jungle;2/3/2;19,12h,18p,1b,9,2h;+horn|-teddy f2|+horn two|-horn n2|-teddy|f4
+library;4/22;16,7,1,2,15,0;+books|f4|-books|+end|+books f0|+end n4
+circus;3/2/3;3,4,8,20,17;+ball v4|f3|f4|v1|v2 f0
+blossom;22/4/3;9,18c,12,14,7,20,10,13,15k;r7|-cactus|-cactus n1|b0|n8|n7|-beard||;s7@4 s8@1 dusk
+farm;21/1/2;9,0h,3,12,5;+chick|-beard|r1|n1|v1
+inn;22/3/4;5,8,2,6,1,0,14;-end|+end|+door -end|+stove|-door f5|+end +window|-window n3;c6 c9
+cafe;4/2/3;9,4,18,3,6;f2 -cat|+cupcake|-cat +cupcake|-cat|-cat n0;c0 c8
+theatre;4/4;12c,3,8k,15b,0c,18;-teddy f1|-cactus f5|f5|-cheese|+cactus two|two f0;o4,3,6,5,7,0
+market;4/22/2;10,4,13,3,17,18,9;r3|r3|-full r5|-full|f2|n6|+full;m28
+beach;2/3/3;17,10,5,15,9;+castle|+end n2|-end|f2|-castle n3
+ship;2/2/2;18,15,13,16,8;f4|b0|f4|v2|g1;dusk
+library;1/1/12;7,12,17p,10,5;+lamp|r2|-hat|+books|f0;o3,0,1,2,4
+aquarium;3/22/3;2,10,7,9,3,17;+end n4|f3|+fish +end|-turtle|f2 +end|n3;k0 c7
+farm;22/3;17,10,4,14,18g;r3|-barn|-end|-hay|n3
+jungle;22/22/2;11p,15,13,3,18,16,8h,1,5;g3|v7|g1|n0|f7|r6|n5||;s7@2 s8@1 dusk
+space;4/2/4;9,11,18,19,7,12p,13b,17;+glasses|-glasses n4|f7|one|-planet -end|+full v6|-cat|;c2 s7@7
+blossom;1/3/21;5,7,17,8,16,0;-end|+lantern|+blossom|+lantern|+end n3|-lantern;dusk
+market;2/111/3;15c,5,19,11h,7,8g,4g;two|+guitar|-guitar n0|-guitar|-guitar|-horn|n1
+cafe;22/2/2;11,5,7,2,18,20,6;+full r6|+full|-full -teapot|r6|-teapot|+full|f2 n4;m28
+beach;4/3;12,1,9,4,2;f3|n4|r3|f1|g0
+inn;22/4/3;21,11,6c,5,18;r2|-window|f3 -window|+end|n3 +stove;k5 k10
+garden;2/22/3;3,10,7,17,12k,18c;f2|n5|-tree|one|f1 n0|+flower n2;dusk o4,1,0,5,7,6
+theatre;4/3/3;8,1,13,0,4,20;-cat|f2 n0|n3|-cat +popcorn|+cat|+star;c3 c8
+circus;22/22;13,16,11,3,1;+ball -beard|+beard|f1|+balloon|+beard
+farm;22/3/22;5,4,11,17,3;f4|-barn n0|+end +barn|+hay|-end;dusk
+aquarium;3/2/4;1,16,18d,3,9k,15;g3|+end|+full|+fish|-full|g1
+space;22/3/2;3,19h,0,18,10,8,15;b5|n5|f1|r4|-hat -full||;s5@6 s6@8
+ship;3/1/22;8,20c,9d,17g,2;+shade|-dog +wave|-cheese|+wave n4|-cheese;dusk
+market;4/3/22;14d,5g,15,13,18,7,0,16;n6|n0 v3|r4|r5|+snowman n2|b7|b4|+snowman;m32
+beach;3/3;8,2,19,15c,13;f1|-full|g1|f1|r3
+cafe;2/4/4;4,5,12,17,3,15,19;n1|-teapot|f3 -teapot|-end|+teapot|-teapot|n5;c3 c8
+library;3/22/3;21d,5,17c,1,8,11,14;-books|-dog +lamp|one|+lamp|n0 -lamp|+globe|+books;o0,1,3,7,4,2,8
+garden;3/22/2;11,15,2,17,16,8,5;v2|v4|f0|r2|b2|n4|n3;dusk
+circus;22/4/2;10,5,11,13,8,6;n5|+ball|+end n3|+end|n5|two
+blossom;2/3/4;8,7,4,21,12;+cat|-cat|-cat n1|+cat|+lantern;c4 c7
+inn;22/2/22;2h,20,1,21,9;+stove|r0 n3|g4|+full|-window;o3,1,6,5,2
+jungle;2/3/3;8,19,7,12,11;b4|+glasses|v3|v0|f3;dusk
+farm;22/3/3;14,13,20,5t,16h,4;f2|f3 r2|n3 +hay|-chick|+chick +end|+chick;k6 k7
+ship;21/22/3;3b,9k,4,19,1,8,6;+wave f6|-full|+full +glasses|-full -shade|r1|f4|g0;dusk m28
+aquarium;21/13/1;10,1,2,0t,17;one +fish|+turtle|f1 -fish|n4|+fish;o7,0,1,2,6
+theatre;3/3/4;17,7,13k,6,1c,5,3c;-cactus +star|-cheese +star|n3|-cheese|+popcorn n6|+popcorn|n5
+market;3/3/2;2,10,19,16g,14,9,18;f2|b4|n6|-glasses g1|+snowman||;s5@4 s6@2
+cabin;2/4/22;1c,2,13,18,8,11,7,0p;-beard|n7|+end r0|-hat g2|+end|+door|f1|;c2 s7@3 dusk
+circus;3/1/3;0c,13,14,18p,12t,21p;-parrot two|f3|+parrot f5|-cake n2|+cheese|-cheese f3
+beach;2/22/4;10,15,2b,0,4,7,16h;+palm|n4|r5|r4|v5|v0|r3;dusk
+garden;3/2/22;3,2,13,9,0,20;+flower|n2|+end|n0|n5|+tree;dusk o0,5,1,3,6,4
+blossom;1/2/212;21,15,1,2,8;+full n1|r4|+full|+full|r0 -full;dusk
+jungle;31/4/1;14,18,0,19,17,7;+end +waterfall|f0|f1 -end|+fire|-end f1|+waterfall -end
+library;4/2/3;21k,19,7,18,12,10,5p;g4 v5|+glasses|-books|+books|v3|f4|f1 v4;m20
+aquarium;3/3;5,11,10,15t,7;g4|g2|+turtle|g0|+fish;o5,1,2,0,3
+theatre;4/4/4;19p,21,16,10,8,15d,3;n4 +end|-dog +star|+dog|f0|r1|two|n5;k1 k9
+ship;2/1/4;1,3,8,4,17,14;f4 n1|-hat|+wave|-beard|+shade|-hat
+cafe;3/4;5t,1,15k,3,11,12;n1|f5|-teapot|two|+hat|g0
+beach;2/3/2;15k,19p,7,2k,4,8c;-parrot|-cheese|n5|+cheese|+cactus|two
+circus;4/4;13,20,17,10,8;f3|r0|g1|v2|r3
+farm;22/3/3;18,21b,1,8,19g,15;+hay|+full|f5 +chick|-full r0|f1|g4;dusk
+cabin;22/3/2;7,18,21,5h,19,1,15;n4|n5|f5|+window|f3||;s5@2 s6@5 dusk o1,4,3,8,7,2,5
+market;4/2/4;0,6,20,4,13,2,7;-cat|f0 +cat|-cat +snowman|-cat n0|+cat n2|+heart f3|f4 +cat;c3 c8
+space;3/4/2;9,1,7,11,15,10,17;n5 -full|f5|n4|-full r5|r6|r0|-rocket;m28
+inn;31/3/1;14,21,1,20,13;-door n1|+stove|+end -stove|f1 -stove|+end +window
+blossom;1/1/21;3,11c,19,7,15;+lantern|v2|-hat|-blossom g4|v2;dusk
+jungle;2/4/22;15,13,18,8,2k,9,10,1p;n2|-waterfall|v1|r6|+parrot|+waterfall|-glasses|;k5 s7@2 dusk o1,6,8,3,0,4,9,2
+ship;3/22/2;1,13,8,3,4,14,6;v4|f4|v6 f4|v4|v5|b2|+shade
+circus;4/3/3;7h,0,15,12,8,21,17t;+end|+end|r6|+ball|+balloon|+end|two;k2 k6
+cafe;1/2/31;4k,7,19,8b,0,12;r4|+cupcake|v1|b2|+teapot|n2
+hall;2/22;16,2,11,12,17;n1|r3|-full|r0|+full
+cabin;4/2;4,16,2t,0,18;-door|+glasses|r3|f4|f1
+library;2/2/3;4,11,3,6,8;+end +globe|f2|+lamp n3|-books|+end +books
+space;22/3/3;20,9,15,21,18,11,19;+planet|n6 -rocket|n5 -rocket|n0|+end|-planet|+end;c6 c9 o8,4,7,2,5,0,3 m28
+market;4/3/2;3,15,0,10,11;+snowman|n2|two|n2|n0
+blossom;3/4/3;19k,18,4,14,8d,21,11;n5|g2|f5|g1|g6|f6|+lantern
+beach;3/3/4;13g,0h,4,20,15,7,21;g4|r3|g5|-guitar|n6|-beard|;c0 s6@8 dusk
+aquarium;3/3/2;13k,0,12t,17,9,10t,1k;n5 two|-cactus f3|+cactus n4|-cake|+cake|+cactus|n2
+circus;3/3/3;8,2t,4,3c,16h,0;-cake +ball|-cheese +balloon|+horn n0|-horn|-cheese +ball|n3
+hall;2/1/13;20,5,7,9k,17,2h,14;r2|+cactus|v5|-knight|+beard|b6|-cactus
+cabin;3/4/4;12,6,18h,17,10t,19;+door|+end|-window n0|n1|-door|r0;k2 k5 dusk
+library;22/4/22;3b,5,20,18h,4,9,0,2,8;f6 n1|-globe|g8|+globe|g7|n7|f1||;s7@7 s8@11 o0,10,5,4,9,8,6,7,11
+space;3/2/3;14,12,11g,17h,7,19;-glasses|f2 +planet|g1|+planet|g0|f0
+theatre;3/22/3;15,5,20,13,8,6,18,17;v6|g4|r6|g5|r0|n7|b7|g3;m32
+ship;22/3;15,13,4,20t,10;+wave|n3|f0|g1|g2
+farm;13/12/2;15d,5,1,17g,6,14t;-cake|+dog|+hay|+hay|+cake|+chick;dusk
+blossom;2/22/22;2,9,5,11,6,10,19;n1|+glasses|-glasses|+lantern|+blossom|-glasses|+hat
+cafe;3/4/22;20,14t,16,17,1,6k,9;+teapot|+cupcake|f0|-cupcake|r1|-teapot|+teapot n2;k1 k5
+hall;3/4/2;4,18,0,2,13;n4|n4|+knight|+knight|two;o6,8,1,5,0
+circus;22/22;20g,13,10,4,8,5,3h;one|f6|b5|-ball|+beard|n6|+full
+library;111/3/3;0,13,1,12,3,9,8;b1|r5|r3|b4|n6|n1|g4
+cabin;3/3/2;6,13,1,4,3,0;+end|f3|+window|n5|+end n0|f4 -end
+jungle;2/4/2;1,9p,10b,4,12g,2b;two f5|-teddy n0|-parrot n0|-parrot n4|-parrot f0|-guitar f2;o6,4,7,5,3,2
+ship;2/2/31;3,4,6,14,2g,11,13d;v4|r3|r0|-guitar n5|+shade|+wave|-guitar n3;m26
+market;4/22/1;18,11,1p,19,21;+heart|+heart|-heart|-heart one|-parrot n1;dusk
+garden;4/2;7,20,15,4t,13;+flower|+end|-flower|+end n4|+beard
+beach;2/4;21,15,17,19p,6;g1|n4|g3|+palm|g0;o1,5,2,4,3
+hall;121/1/3;14,12c,3p,18g,21;+crown|-parrot +crown|-cheese +knight|+cheese|-cheese
+cafe;22/3/2;8t,17,16,21,13g,5;r1|v2|n4|b1|+glasses -end|-full
+inn;22/4;8,3,5,6,20,14;+beard +door|b3|f1|v5 +beard|f1 b0|+stove
+aquarium;3/3/3;9,18,20,11,17,12;f4 n3|f2|-cat n0|f4|+cat f1|+cat +turtle;c1 c6 o2,7,8,3,4,0
+cabin;2/2/4;0d,14,20g,17g,9,15,4d;-guitar two|-dog n3|-dog|-dog|-guitar|-guitar|n0
+space;3/4;13,21,2,10,4,1;+planet|+end|+rocket n3|+end|+end n5|f3
+blossom;4/22;0g,3,6,13p,2,12,20;-parrot n1|-parrot|r4|r5|r1 n2|r6 n3|+lantern;dusk m28
+jungle;3/2/2;8,21,7,1,0;f2|-hat|-hat +fire|+beard|+waterfall n0
+farm;22/4/2;16,5,2,8d,6h,3;g2|g4|n0|+hay|+barn|-dog
+garden;4/2/3;8,20,16g,9b,15,17,19;-flower|r3|f6|g2|+beard|g4|;c2 s6@5
+cafe;2/22;5,20,19,4,17;r1|g0|f0|v1|g3
+circus;31/2/3;11,4,16,21,7,1;r3|-balloon|-full -ball|+full|r3|-full;o5,1,8,7,2,3
+beach;22/2;9k,17,11,18,21;v4|f2|v3|g1|f0;dusk
+inn;12/13;21,16,6d,13,8,12g,18;-hat|+hat|-glasses|+door|+stove|b6|+hat
+ship;31/13;3p,16p,17,6d,9,5;-dog +wave|-dog +shade|-parrot +shade|n2|-dog +wave|n3
+space;22/3;15,17,4,5b,1,20k;f3|g4|+planet|g5|+planet|n0;o3,0,1,2,5,4
+cabin;4/2/22;6,20,13,5,16p,19,18h;b4|b6|n5 v4|r0|v1|r6|r2;m28
+jungle;3/22;10,4,2,1,13;f3 -fire|+fire|f3 -fire|+end|-end;dusk
+aquarium;3/4/2;10,0,19,14,18,8;n2|n5|+turtle|+fish|+end|n4
+cafe;3/3/2;17,13,20,11,4;b3|v0|f0 +beard|v1|b3
+circus;22/3/2;9,18,12,4,5,11;f2 -glasses|+balloon|-beard|-beard n1|+ball f0|+hat
+farm;31/1/1;3,21,14,0,6;f4 -full|n0 r3|-hay|+full|+full
+hall;22/2/2;0,5,9,4,15,22;b4 n2|f3 b4|r0|g4|v2|r2
+market;4/4/2;12,0,5,7,16,2;+heart f5|-end|f1 -heart|n4|+end +snowman|-end;c3 c6 dusk o7,8,9,1,5,0
+ship;3/2/22;7,8h,22t,15,1,2;g2|f0 +glasses|+wave|b2 g4|f3|-shade
+beach;4/2/2;12h,16k,7h,11,21,8k;+cactus f2|n3 f4|-cactus|+cactus two|-horn|n0 two;dusk
+garden;4/3/4;9,10,2b,14,22,11,5p;n6 +flower|-end r3|f6|f0|n2|n1|f5;k4 k7 dusk m28
+space;21/21;0,20,2,6,7;-beard n2|f4 -glasses|-beard +planet|+rocket|+glasses;o1,3,4,0,5
+cafe;3/4/3;9,5,11d,18,22,6d,7b;+teddy|-dog|n3 +teapot|+dog|+cupcake|+cupcake|-dog
+circus;3/4;5,20,6g,17,19;g1|-guitar|f0|g0|f2 g0
+farm;22/4/3;3,21,1,22,12,19;+cat|+hay|+chick|+cat|n5|+cat;c6 c9
+hall;22/3;0,21,11,10,7;f4|+knight n4|+end|+end n0|f3
+theatre;1/22/31;17,8,7,15,5,16,12;b5 +beard|b5|+beard|b0|v3 +hat|+star|f4 v2;o4,6,8,5,7,1,2
+jungle;22/4;4,18p,12,21,6,13;n5|+full|n4|+end|v0|;k6 s5@1
+inn;22/4/4;22,16,7,19,6,14h,8p;-door|r0|+door f4|-door -end|-end|r3|r1 +window;k6 k10
+aquarium;22/3/3;14,5,9,16,17,19,20;+fish n2|+hat n4|-beard|n6|+beard|+beard +turtle|+glasses
+library;4/22/2;15,21t,20,2,19k,17,1,5;+lamp|g5 n3|-cactus|g1|g7|g2 n3|n0|n4 +lamp;o8,4,9,0,5,6,3,1 m32
+beach;2/3/3;7,14,2,0,13;n4|two|n1|n1|+castle
+space;4/21/1;1,6,3,11,12;+full n1|-planet|n3|f0|+full
+cabin;2/22/2;13b,5,16,1,21,18g;n4|n3|one|-teddy|+door|-window
+garden;3/2/2;13,3,19,5,15;f3|b2|v0|b2|+tree b1
+market;4/4/4;1,3,21,19,5,7,13;n6 f2|-cat +heart|f5 +heart|+cat|+cat|+cat|f2 +heart;c7 c10
+farm;22/4/3;1p,5,11,19,2;n3|-hay -end|r4 +hay|-end|n2;k5 k8
+hall;4/3/4;3,16h,13,7,10,21,0k,11,6;+crown|n7|g1|-glasses|f1|+full|v5 +glasses||;s7@7 s8@0
+inn;22/3/2;10,14,15,8c,20;n3|+stove|n4 +door|g0|g2
+ship;2/13/12;6,0,17,22,8,4,3;+hat +wave|n4|f4 -hat|+wave|+shade|-glasses|n0
+library;3/3/2;19,5,22,15,0,17,18;+full n2|-full|f3|r1 -books|f2 n5|+full -globe|+full n4;o2,0,6,1,4,7,3 m28
+blossom;2/3/1;20,9p,6g,14p,15;-parrot|+blossom|n3|+guitar|+parrot;dusk
+space;2/3/3;3c,16,7,17,0;f2|f4|g3|+glasses|f3 v0
+cafe;3/22/3;11,10,9,14,7,17t,20c,8;b3|-cupcake|v7 +beard|r4|v5|n7|v5|;c9 s7@1
+beach;4/2/3;14,6,7k,9,22,3p,1;v2|r0|r6|v4|-cactus|+castle|n4
+theatre;2/2/4;1,22,6c,2k,17g,8,13k;+cactus|f0 two|-cactus|f5 n1|-cactus n1|+cheese f1|n0;o3,2,7,1,0,5,6
+hall;4/4;10,3,22,6,20b,18g;+crown|f5|+crown|g5|g2|-teddy
+cabin;3/4/22;12,7,21,15,10,22;-cat|+window|+door|-cat n4|+cat|f0 +window;c1 c4
+garden;3/21/12;19,21,4,17,13,12;n4|+end -flower|+end n3|-tree|-end|n4
+aquarium;22/12/21;17,18p,14,13d,4,15;one -fish|+fish n3|one +fish|+fish|n5|+turtle
+ship;3/3/22;5d,21,18,19,16,11p,7;-beard|v5 -beard|r4 -glasses|r1|+shade|+dog|g4;o9,0,3,8,4,1,7 m28
+circus;2/22/2;1,9,22,14,0;f1 b3|f4 g3|f1 v0|f4|n0
+blossom;3/4/2;6g,13,18b,7,9,20,22,1;f5|f6 -full|b3|n1|+beard|r3||;s6@2 s7@7
+space;4/2/4;4t,3,0,19d,17,15,11;v1|+planet|n1|-cake|n6|-cat two|;c2 s6@8
+theatre;22/3/3;4,12k,16c,0,14,9,13;+popcorn|n5|-end|+star|r0|-star|r3;k6 k8
+market;4/22;17t,0k,12t,4,16,21k,10;two|n5|-cactus n6|+cake|f6|-cake|-cactus;dusk
+beach;2/22/4;3,14,21,5,20,12,13;-end|+end -palm|+end|n2 -palm|+castle n0|-end|-palm;dusk
+farm;22/3/2;22c,4,6,14p,5,3k,0;-cactus +barn|n2|-parrot +hay|n4|-cactus|-cheese|+barn
+aquarium;3/22/2;8,5,12,22,20,18,3;v3|v3|b5|+fish|b2|v1|+beard
+garden;4/2/22;6,13c,14,22,17t,0,5;n6|one|one -flower|n5|+tree|-flower|-cake
+cabin;22/3/22;20p,13,11,19,3,17,1,21,0k;+window|g3|n7|n1|n6 two|r4|+beard||;s7@9 s8@8 dusk o10,7,1,3,2,5,0,9,8 m28
+hall;2/2/4;21,20,17,16,0k;-cactus|f2|f4 g1|+crown|r3
+cafe;3/3/2;14,11g,16,1,18,21k,4;+cupcake|b2|+teapot|r6|n2|r1|n0
+inn;22/4/3;3,12,16,20,21,0,8;-cat +stove|-cat|+door|f6 n2|n5|-cat|n1;c4 c10
+blossom;2/3/4;16,0b,3,10,7k,17,2;g2|g5|+blossom|g6|+lantern|f0|f2;dusk
+circus;21/1/212;5,20,14,11,7,1,21;b4|+hat|+balloon|+beard v2|+ball|v2|f0 v5
+ship;22/3/4;9,8,19,15g,13,7,18k,17;-beard|n7|+beard|b0|+end|+beard n4|n0|;c10 s7@5
+farm;13/12;8d,14d,5c,11,2,1c;+cheese|-cheese n3|f1|+dog two|-cheese n3|-dog;dusk
+aquarium;3/2/22;16,3,13,22,10,12,18;v5 n2|n4|r1|n5|g1|g3|b4
+jungle;2/3/12;9,12d,13f,19f,16;+fire n2|-fishbowl|-dog|+waterfall|+fishbowl
+garden;3/3/22;18,10,16,5,7,12,0;-flower n6|+end f4|n3 +tree|-flower -end|f3|+flower n1|+end;c2 c5 dusk o9,1,7,3,4,6,0 m28
+theatre;21/21/2;18,15,8c,9,5;r2 -full|b4|+popcorn f0|one r1|+star
+beach;21/3/2;18,9,13,21,20,17,3;+full r5|-castle|-castle f1|-full|f3|+full n6|r5;dusk
+library;2/22/3;22,16,18,8,13,5;v3|v2 +hat|f0|+lamp|v2|v4
+circus;3/2/3;9,4,13,2,11,12;n1|+ball|+balloon|+end|n3|n2
+space;3/3/1;16t,10,0,18c,11t,4h;-horn n3|f2 +cheese|f0|two|-cheese f2|+cake f2
+inn;22/3/3;13,2,4,9,14b,19f;n1|r4 +stove|v5 +door|v1|r5|r0;o6,2,1,0,9,3
+farm;22/4/4;17,4,8,16,22;+chick +end|+hay n2|+end -barn|-chick +end|+end -chick;c7 c10
+ship;1/22/2;20g,7f,9,1,5,0,18;g4|+shade|-beard|r6|f2|b4|f4;dusk
+jungle;3/3/22;0,10k,18p,19,12,3;-waterfall one|n2 f4|-waterfall|one +waterfall|-parrot -fire|+fire
+hall;2/3/4;12,3,9,21,10,11,4,1;f7|n4|n0|-full|+full|r2|+full|-full;m32
+market;21/3/1;4,17,2d,10,0;f2 +heart|+heart one|+full +snowman|-dog r4|f1
+aquarium;3/2/22;4,7,6,17,22,5,2;-end|f3 +fish|f5 +turtle|n5|-fish|+end +turtle|+fish
+circus;21/13/2;8b,10b,11,0c,4,22;n5|+balloon|-teddy n5|-teddy +balloon|-teddy +ball|+teddy;o5,4,8,3,1,2
+cabin;22/4/2;0,21,13,3p,10,20t,4,12;+cake|f0|-door|v5 +cat|+beard|r7|-cake n7|;c4 s7@3
+blossom;21/2/2;4,12c,9p,14,11,10,22;v4|r0|b0|v2|f5|b0|g2;dusk
+space;3/22/3;22,6,14,2,11,10,12;n5|-rocket|+planet|+end|n1|f2|-rocket;c0 c8
+ship;2/4/4;14,1,16,8,15,10;+shade|f3|+cat +wave|-cat +shade|+cat|f4 n2;c5 c9 dusk
+inn;22/4;15g,0,8d,4p,22,21d,19;two n1|-parrot|n0|+dog n5|n6|-guitar|-guitar
+farm;22/2/4;4,15,10,22b,18,3,12h;+chick -horn|n2|g1|+barn|-teddy +hay|g0 f4|g4 f5;dusk
+theatre;4/4;9f,22,13,7,14,4,17k;-cactus n4|n3|v3|-fishbowl|r5 n2|+star -fishbowl|r1;o6,1,3,5,4,2,7 m22
+jungle;3/4/3;19,3,17,10b,11,14,18;f2|f5|+waterfall|r6|n0||;s5@1 s6@3
+library;3/2/2;0,15,8,2c,10;g4|+hat|-lamp|+globe|+end
+hall;2/3/22;2,20,12,22,14,13;n1|+knight|n5|n5|+crown|two
+blossom;4/2/3;17,18,5,2,4;-cat|+blossom f3|n0|+cat +lantern|+cat;c1 c6
+market;12/4/2;2,1,0,10d,20,13,17h;g5|f2 +snowman|-heart|+full|f5|b4|+snowman
+cabin;3/22;3c,5b,22,19b,13,0p;+teddy|n4|-cheese|-parrot n2|-cheese|f1;o4,6,5,0,3,1
+cafe;22/3/3;18,1,4,16g,13c,12,22;n5|one|-cupcake one|-cupcake n0|+cupcake|+teapot|f0 +cupcake
+inn;22/3/4;17,20,15,19,12,13k;-beard|-end b2|f3|+window|-cactus g1|;c4 s5@3
+space;3/31;5,8,14,15,21,17;b2|b2|v5|+rocket|v1 +beard|b3
+farm;12/31/3;5,4k,15,10,20,6c,9;v1|n4|+barn|r0|v5|+hay|+hay;m26
+aquarium;3/12/2;3,20,17,12,18;-full|n2|r1 -fish|-full|r3
+ship;22/22;5,20,19,3t,9,13,8;n4|n6|b0|+beard|-shade||;s5@5 s6@1
+circus;2/4/4;14,11,5,13,0;-cat n3|f3 +balloon|+cat|-cat|+cat;c2 c7
+hall;3/2/3;18k,17,7,11,22,6,9d;b1|v3 -knight|f3 r1|f5|-dog|v6|r3
+theatre;2/4/2;21,16,12,19,14,22;b3|g3|r1|r1|v5|g1
+cafe;4/22/3;9,13h,0,19,17,2k,15;-horn r5|+end r3|f5|-horn|+horn|+teapot|r2;k1 k10
+market;4/2/2;12,5,13,7,9,6;-snowman f2|n5 -end|f1|+end|-heart n3|+end
+garden;22/3/3;21f,15h,0,10,16,19h,4;+horn|+tree|n4|n1|+flower|+fishbowl +tree|-horn
+inn;22/4/2;0k,1,11,5,21;n1|g0 f3|-cactus n3|g2 +window|+door;o6,3,5,7,0
+library;3/4/3;11,7,22,14,10,2,17;+books +cat|n4|+cat n1|-cat +books|-cat|-cat|+globe;c2 c6 m28
+beach;2/22/4;6,4,3,11b,20,14,21;r2|f6|n1|v1|v0||;s5@7 s6@0
+ship;22/2/2;12,0,21,10,6,5,13;n1|+hat|+beard|f4 +wave|-beard|f0 +wave|+hat;dusk
+hall;22/3/4;14,11k,22,12,20p,4;n3|+end|f3 +cactus|-end|-crown n5|f0;k4 k10 o6,8,9,3,0,5
+farm;22/3/2;0,20c,9,2,16,10k,5;-beard r1|r5|-glasses +hay|-full|f2|v2|+beard
+theatre;22/22;11,0,2,19,4,10;+full|n0|+full|r1|f5 +full|-popcorn
+circus;121/3/1;11,0,8p,10d,3,14,20;+balloon|f6 +ball|g6|f1|-hat|-beard|+balloon
+cabin;4/3/3;0,19,3,2,20,1,5;n3 +cat|+door n5|-cat f5|f6 +window|+cat f2|f0|+cat;c2 c4 o9,3,1,5,0,7,6
+inn;22/3/22;20,6b,14,0,3c,1,17;f5 -window|n2 +window|-door|-stove one|+stove|-door one|+stove
+jungle;3/4/2;18,22,13,4,21;+end|+end +waterfall|f0|-fire n2|f2 +fire;k0 c3
+aquarium;3/4/22;6d,13,22,19,2,17,10,1g;n7|-cat|-full +fish|v7|+beard|+beard n0|f2|;c1 s7@3 m28
+ship;2/4/2;0,10d,13g,21c,5;-guitar +wave|-guitar|-dog|-dog +shade|n2 -cheese;o3,1,0,6,2
+space;3/3/2;22,13,3,9,14;b2|g2|v4|f1 b0|f2 n3
+hall;4/2/2;2,18f,19,10,14d,7;g3 -dog|g3 n4|f4|+crown n4|+crown|f3 +knight
+cafe;3/3/3;14,20f,15,3,2,9,18p;b2|-parrot +teapot|-parrot|r6|r0|r3|r5
+blossom;2/4/3;5,10,14,4,22;+end +lantern|n4 +end|+end|n4|two
+cabin;22/2;11,18,12,5p,22;b1|v4|-parrot|n4|r3;dusk o4,0,3,5,2
+station;22/4/3;5,13k,0,20,18,15,1,21t,14;g3|-clock|v7|r0|g8|n3|+train +cake||;s7@2 s8@4 dusk
+market;4/4/2;7,1,2,9,11;+cat +heart|n2 -cat|-cat|+cat +heart|f2;c1 c5 dusk
+aquarium;2/12/22;8,18,5,0b,7,10p,6;+turtle n4|one -fish|-teddy -fish|+turtle|+turtle|+turtle|f1
+library;4/3/4;20,8,15,6,19,1,22,14;+hat +books|f6 +globe|+lamp|n2|+hat|n2|-hat f7|-beard +globe;m32
+theatre;3/31;19,14,2g,10f,4g;n1 -guitar|-fishbowl +star|+popcorn|+star|-fishbowl +popcorn
+jungle;3/2/2;19,6,1,11,15,10;+waterfall f4|+hat|+fire|b2 +glasses|b5|v1;o4,6,3,2,0,1
+cafe;12/21/1;17,11,5,13,1c;-beard|f4 -full|+cupcake g3|r2|+full r3
+farm;22/3/3;12,21,9,16,18t;f4|n4|+full +hay|v2|+chick
+circus;4/3/2;19,20,6,17,12;-balloon|-end|n0 +ball|+end|+end -balloon;k2 c4
+station;4/4;2t,21h,20,1,8d,11d;-horn|n5|-cake n3|-cake two|f5|-cake n3;o2,1,5,7,6,3
+hall;4/22;15,20,13b,17,4,12c,19;-knight -full|f2|b1|-crown|f5|+full|+crown
+blossom;2/2/3;13,1,8,19,15,16;n1|g0|f0|r5|r2|b4;dusk
+cabin;2/4/3;8,12,17,14,1,5;n4|+end +door|+end|n4|two|+door
+garden;22/4/3;3,0,5,8g,7,18k,4,22,1;n1|-tree|-full r7|+tree|+full|n4|-glasses n7||;s7@6 s8@2 m28
+ship;22/3/2;18,6k,5,2,14;f4|-wave|one +wave|+shade n0|+shade;o6,7,8,4,5
+market;4/2/4;17,11,0,1,18,16,12k,14b;-heart|b0|+teddy|n6|+hat|-beard|-heart|;c3 s7@5
+cafe;4/4/2;2,15,16,13,3,20,4;+beard|b4|+teapot|b6|b2|b0|v5
+circus;3/212;6,8,4,15,12,20,14;n5|f0 n5|+end|-balloon|-balloon|-end|n2
+station;3/3/2;18,1,9,2,16,20,7;r1|g0|n6|g4|n3|b6 n4|r2;o2,5,0,1,7,4,3
+hall;3/4;0k,18,21h,8,15,20;v5|-cactus|b3|+knight|+knight|r1
+blossom;4/3/22;10c,13,2,21,5,18d,19;+blossom|+lantern n5|-lantern|-blossom|-lantern|-blossom|r2;k2 k5
+theatre;12/3/22;11,2,4,21k,8,20b,22;r5 n2|-star|-teddy|+star|n6|n3|-end
+farm;22/3/3;19,16,14,10,17;f1 +hay|-hay|+end n1|-hay|+barn f3;k6 c9 o4,2,5,3,8
+aquarium;4/3/4;3,8,13,5,18,14,1;+turtle f3|-cat +fish|f0 n4|+cat +turtle|n6|f0 +fish|-cat f2;c3 c7 m28
+ship;22/3;4,12,0,1,19g;+end|n4|+shade|-shade|n3;dusk
+space;3/2/2;19,2,17,5,14,20;+full|r4|-planet|r5|+full|-full
+garden;212/4;17,10,18,5,6,2,22;f1|b0|+glasses|b4|f0|b6|v2
+station;2/22/22;6p,10,19,17,2d,15g,3;+guitar|n4|-guitar|+clock|+train|-dog|n2;dusk
+inn;22/3/4;13p,22c,20,6,21,15;r4|r2|+stove|-stove|-stove|+cheese;k5 k8 o7,1,9,3,0,10
+circus;22/2;14,2p,7,10,3;b2|n4|-parrot|v1|r1
+cafe;2/22/3;9,15,16,18,20k,6c,8;+full|one|n6|-beard b4|b6|-cactus|;k6 s6@7
+library;2/3/22;19,20,22,5t,10,3k;-books|n0|+lamp|one|+books one|-lamp
+aquarium;3/2/3;8,10,2,21,4,3;-hat|+fish|+beard|n4|-glasses|-hat +fish
+hall;4/2/4;10,16,7,19,17,12,3;-crown|n6|-crown two|-crown|-end|f6|-crown;c2 c9 m26
+theatre;121/31;6k,10b,0,22k,12,18,15d;-teddy|-dog|-cactus|two +teddy|n3|-cactus|-cactus n2;o5,4,6,1,7,2,0
+market;4/3;7,12,15,22d,3;f1|-dog|+dog|-heart|g3;dusk
+garden;3/2/4;9,22,13,17,19;n2|n3|+flower|+end|n0;dusk
+blossom;22/2/4;3,21,14,18,5,22b,20,4f,6;f4|f8|+lantern|r7|b0|-blossom|+glasses||;s7@4 s8@0
+farm;22/2/2;0f,19,21p,1,5,4;g3|-fishbowl|g1|f1|+chick|+barn
+inn;22/22;5,1,2f,12t,14,19;n4|r0 +stove|n1|r5|r2|+door
+jungle;121/2/4;11,17,16,1,8,2,15;-waterfall|+end|+end n0|n6|+fire|-waterfall|-end;o3,8,5,1,0,2,9
+aquarium;22/4/2;13,22,7,14,18,6,10;r1|-full|+full|+full|-full|r2|-full
+cabin;2/3/2;18,4,5k,15,0;g1|+full|-window|-glasses|+beard b2
+circus;2/121/4;15,20,1,14,8,12,17;v1|b6|b0 +beard|f6|b0|b2|b3;m28
+market;22/4;18,4,12,20,0;n4|+heart|n4|+heart|two
+hall;2/22/4;5,0,8,1p,19,18f,3,14;n7|f0|r1|+crown|g5|+knight||;s6@2 s7@4 o8,9,0,7,5,3,2,4
+station;3/22;5,21,6c,4,11;-train -full|f2|f4|-beard|v1;dusk
+space;2/4/3;2,18,11h,20d,7p,6h,21;-horn +rocket|+dog|-dog|+planet|-dog|-parrot n2|-horn n0
+ship;3/3/3;11,13,22,14,12t,5k;f4 n3|r2|n1|-cake|+shade|-wave;k2 k5
+theatre;22/2/2;7k,18,2,9,11d,13,12;v3|f0 g2|b6|-star|v1|r4|-popcorn
+garden;3/2/22;1h,16,2,19,13,22d,7;n3|f2|g4 f6|g0 +flower|-dog +flower|n1|+tree f1;dusk
+beach;22/2/4;12,3,9,19,8,10,18;f6|n3|+palm|+beard|-hat +castle|-hat +castle|n2;dusk o8,0,7,4,3,1,9
+circus;3/4/3;12h,14,21f,13,4,22,15;f6 +fishbowl|-fishbowl|v3|g6|-end|r4|;k5 s6@4
+market;12/212/2;10,13,15,22,19,4,8,7;r5 n3|b7|n5|v4|b5|r3|n1|r5;dusk m32
+jungle;3/3;15,10p,22k,1h,9;+waterfall|-cactus|n4|-cactus|-horn
+hall;21/13/2;8,11,15,4d,22,16h;-crown n3|-knight one|+knight|-horn|+knight|one -crown;o5,4,2,8,3,7
+blossom;4/2/4;1,7,3,15,14,20;n4|+blossom +cat|+cat +lantern|+cat|f1|f0 +lantern;c1 c7 dusk
+cafe;3/4/2;5,1,9,20,4,21,19;n5|+cupcake|+end|n1|+teapot n6|f3|+end
+station;4/4/2;13c,18,3k,4,10,20,7;+clock|-clock|-end r5|+train|+clock|-clock n3|+end;k0 k5
+cabin;4/2;2,3,1,8,17;n1|+full|r4|n4|-full;o2,0,3,5,4
+library;22/3/2;22,18,3,17,19;+books|two|+end|n1|n1
+beach;22/1/21;15,3g,1,14,6;-full|f4|f3|r2 g4|-castle;dusk
+market;2/2/3;2,3,20,11,21;f4 +snowman|-glasses|f0 n1|-beard +heart|+glasses;dusk
+space;3/3/4;0,7,19,11,12,22,6;+end|+planet|+end|n0 -rocket|n1|-rocket|+rocket;c3 c6 m28
+theatre;3/3;22,19g,11,20,8;+star|r4|-guitar|v4|-guitar
+circus;3/22/4;4,17,23,15,8,10p,13k,18;+full +cactus|r7 +glasses|f5 r7|v2|two|b0||;s6@7 s7@5
+inn;22/2;3h,11,12,1,6;+full +glasses|-horn r0|+door|b2|b2
+farm;22/22;8,0,22,17,4,21,15;n2|n5 -chick|f6|+full|-full|-barn|f5
+garden;1/2/31;18,5,13,22t,4;+flower|-cake f0|one -flower|+tree|one
+hall;2/4/4;7,10,0k,12t,5,8,21;-end v5|v2|n6|v6|g0|+hat|;c6 s6@1 o9,0,4,3,2,7,1
+beach;22/3/4;7,21,12,3,11,10,0;+end|n3|+castle|+end|+castle|n0|n2
+aquarium;2/2/2;16,9,11,13c,4;f1|f2|r0|+full|f2 v3
+library;1/212/2;13f,14b,12,5,9b,4f;-teddy|+fishbowl|-teddy n0|+teddy|-fishbowl|n1
+ship;4/2/3;0,8,1,12,3,20,5;r2|g4|v3|g5|n1 b0|b1 f3|f0 n5;m28
+cabin;4/3/2;23,8,21,1,4;+cat|-cat f0|+cat n1|-cat|n3 -cat;c2 c4
+blossom;22/4/2;7,12,20h,21,2c,8,22;r6|g2|+blossom|n6|r2|-lantern|g5
+cafe;2/22;7b,4,9,20c,11,5;-beard|n2|r3|v0|-cheese|f4
+circus;21/12/2;14,22,23,4,10;+full|-balloon -full|r0 n4|-full -ball|r2
+farm;22/3/22;11,20,6,3,15;f4|+hay|-chick -end|+end -chick|+barn n3
+market;4/2/22;8,12,21,20,17,4,5c,2,23k;-snowman|+full|-cheese|+full +cactus|+heart|v4|n5||;s7@5 s8@0 dusk
+station;2/22/2;2t,13p,16,20,3,21,17;g5|g2|-cake|f4|n6|f4|g4 +clock
+beach;22/22/2;17,21d,19,3g,20,11,9;b6 n5|b2|r4|r0|+castle|+palm|b4;dusk
+space;4/4;20,23,12,11,16,22,14;+planet|+planet|+rocket|n0|n2|+rocket|two
+cabin;1/121/22;12,18,11,13,16,17,15;v6|v0 +glasses|v6|+glasses|v3|v2|+window;m28
+jungle;3/2/3;14,20,13,11k,3;-end -waterfall|+end|n1|+end|f3 +waterfall;k2 k5
+library;2/3/2;12,23,11,16p,9;-beard|+globe r3|+full|-hat|-hat;o2,0,6,1,3
+ship;4/22;16,1,18g,10,7,20;-cat n3|-cat|b1|-beard|f5|;c1 s5@7 dusk
+inn;22/4/2;19,7,16h,14,6,2g,5;n4|f2|n3|+window|g0|g6|+stove
+theatre;3/3/22;23,11,0,14,7,3;n4|f5 +cat|-cat f3|f4 +star|-cat|+cat f2;c2 c5
+farm;22/4;19,12g,23,11,5,16,0;g2|n5|-guitar|v6|-hay||;s5@6 s6@1
+aquarium;21/12/31;15d,22,5h,21,14,12,16;-hat -full|r5|-turtle one|+fish|-full|-turtle r2|r3
+market;3/3/4;5h,18,7,14d,12,8,11;r5|+snowman|v3|+heart|r3|v2|b0
+hall;2/22/13;2,22,8,21,4,19,1;+end +crown|+end|n3|-knight|n5|-end n6|-crown
+blossom;22/3/22;17p,14,16,18h,2,21,13,5;r5 g4|v3 n7|-full|-glasses|-hat|g3|-glasses|;k4 s7@6 m28
+circus;2/4/3;0,11,5,6,20;n1|two|+end|n1|+ball
+beach;13/1;22,14,8,12f,2;f4|-hat g2|+end|r4|+palm
+cabin;4/1/12;17t,21,8,0,5;v3 -full|v4|f4 +window|+window f4|b0 +window
+station;22/4/3;22,8,3,2,4,14,20;-end|-end +clock|-train|n1|+train|-clock|-end;c4 c10
+space;3/4/22;10,0,23,2,12,7,3;-cat|+planet|n0|+cat|+cat|+rocket|+cat;c2 c5
+library;3/13/2;16g,19t,0,2,21,1;-cake +books|-books|+lamp one|n1 +globe|one -books|f0 +lamp
+ship;2/3/3;6,22,5t,1,21,17,8g;g2|g3|+full|-shade|v5|-cake|n5
+garden;3/4/3;19,1,18,11c,13,10,20b;-teddy r3|f6|f1 n3|f6|r5|v0|;k1 s6@8 o4,9,3,7,0,5,8
+farm;22/4/4;16,21,13t,17,23;+end -barn|-end|-end|+chick +cake|r1 -end;k4 k11 dusk
+blossom;21/1/22;13,4,3,23,1b,8,7c,20;n6|r6|v4|-hat|-beard|+lantern|-hat|b0 f3;m32
+aquarium;22/4;5,2,8,6,20;f2 +turtle|+beard|-glasses|-hat +turtle|f2 +fish
+cabin;3/3/4;8,6,22,10,14,11,23;+window|+door|+end|+end n5|+window|+door two|n1;o9,2,4,3,7,1,6
+beach;12/21/12;20,10,17,8,3,22;r2|+full r5|-full -castle|r5|-palm -full|n3 -castle;dusk
+circus;12/31/1;13,20,18,22,7;-end|+balloon|+end +balloon|f0 n2|-balloon
+jungle;2/2/4;12g,14,1,20,15;g2|-guitar|f1 +fire|g4 +waterfall|-guitar;dusk
+cafe;212/1/13;13p,23,10c,11,17,21,2;-cupcake|+hat|g1|f2 +teapot|g0|g4|f1
+library;4/22/3;0f,14,5d,19,8,22,23;-books|n4|+books +end|+end|+lamp|r4|f1 -end;k3 k9
+hall;4/1/1;4,14,10d,2,12;-dog|+crown|r4|-dog|r0;o1,5,0,3,4
+market;2/4/13;17h,11,9,6,3,10c,0;b2|r3|+hat|b2 one|r5|v3 -beard|+heart
+inn;31/212/1;6,3,2,11,23,16,0;-glasses +window|+glasses +stove|n6|+glasses|+glasses|+stove|+glasses;m28
+theatre;22/4;23,18c,20,17,1;f3|n0|+popcorn|-star one|f1
+station;2/22/3;2,15f,0f,5p,21,4;n2|+clock|+train|-fishbowl +clock|-fishbowl|-parrot;o7,2,4,0,3,1
+aquarium;1/22/2;8,23,22f,21,20,3p,5;-beard|v5|-hat|v0|r6|-beard|g4
+beach;4/22;22,12,3,14,18,17;f1 v3|r3|n3|f0|r5|r0
+jungle;3/2/4;18,10,1,13,11,15f,7;g5|n2|f3 +beard|n5|f3||;s5@5 s6@0
+garden;3/2/22;23,3,22,2,21;+end|n4|+flower|n4|two
+space;3/4;8d,22,19,20k,0g,14d;n1 -guitar|-guitar|-guitar|two|-cactus|f1 +cactus;o6,3,5,0,4,1
+market;2/4/4;5,16b,7,23,12,14k,22;n1|g4|g3|-teddy|-teddy|+heart|g5
+cabin;22/22;8k,3,0,13d,18,17,15;-dog|+window n5|r6|r6|+window|b6|r0
+circus;4/3/4;19,20,13,2,17,12,0;+cat|+balloon|f6 +cat|+balloon n6|-cat n5|-cat|+cat;c1 c9 m28
+station;3/3/2;6,18,20,14,7;f3|f4 g3|r0|b2|v1;dusk o6,5,1,7,2
+inn;22/2/22;10,23,1,5,9;+door|v2|b4 +stove|f0 +door|b1
+cafe;3/3;0,20,10,19,6;+teapot|-glasses|+beard +teapot|+hat|f2
+blossom;3/4/2;1d,5,4,14,23;-lantern|-lantern|-end n0|+lantern r4|-dog;k0 k4 dusk
+aquarium;3/4/121;21p,9,2,14,16,18c,10;+fish|one -turtle|n3|+turtle|+fish|one +turtle|-parrot
+garden;2/2/4;3g,1f,0,4,10,8,19;-fishbowl|v2|+tree|-guitar|r1|n3|r0
+hall;2/22;15,11,1,2k,12;+hat|+crown|n3|r0|-crown;o0,5,1,2,3
+ship;22/3;13,8,23g,4,2,3k;+shade|f3|g4|g4|f5|g1
+cabin;4/2;9,22,14,18,16;n3|+end|n4|+window|-end
+beach;3/3/4;19,13,18p,0,10,8,15,9d,3;g7|f5 n8|r5 -hat|f8 +dog|+hat|-dog|+full||;s7@5 s8@8 dusk m28
+station;4/2/2;10,4,5,7,17;+end +clock|+train|n1 two|+end n2|+end
+cafe;3/3/3;21,2,20,7,5;+teapot -end|f3 -teapot|-end n1|+end|-teapot;c1 c5
+pool;3/3;5,20,15,4,1;g2|n4|v4|g2|r1
+farm;22/22/2;11,15,13p,0,7d,18;r5|r3|b4 +hay|r2|v1|+chick
+theatre;2/4/2;2,13d,18b,10g,5,22d;+dog|-teddy n3|-dog|n5 two|-guitar f2|-teddy
+library;4/22;17,11,15,6,14;+end|f3|+end|+globe n0|-globe n1
+blossom;13/2/3;14,0,2,12,21,8;-lantern r2|+full n3|-full f5|n4|-blossom|-lantern -full
+hall;2/3/3;21,15,23,10,18;-cat n3|f2|-cat +knight|+cat|f3 +cat;c2 c5
+jungle;3/3/2;19,1,16,17,5;f1 -waterfall|-fire|+end -fire|f2 -waterfall|+fire n0;k1 c3
+station;2/4/22;18,9k,20,11,1,10,21,13,19h;+hat|b0|b5|n7|g1|+cactus|f1||;s7@9 s8@1 m25
+space;2/22/2;8,0,16h,10,11;-horn|g4|+rocket|g0|f3
+ship;3/22;22,0,13,6,14,10;r2|v3|v5|r5|n3|f3;o4,2,1,5,3,6
+inn;22/4/2;11,15,8,1,19,4;+end +window|f0 -end|n1|n4|f1|n0
+garden;3/3/3;3,21h,8,5,15;f3 -flower|+tree|-horn|-tree|+tree;k1 k3
+library;1/4/21;9,1,0,15,2,19;+lamp|v3 f2|v0 +beard|b2|+beard|f4 +globe
+theatre;3/2/22;17h,23,2,18t,4h,5,12;+star|+popcorn|+horn|-horn +popcorn|n2|n1|-cake n0
+cafe;4/2/3;17,1,23,9,8,15;f5 +teapot|n5|-cat +cupcake|+cat|+cat|f3;c2 c8
+cabin;4/4/3;13,19,9,16,4,23,7;f2 +door|n2|+window|+door|-window|f1|-window n4;c6 c8
+station;22/2/2;13,7b,2,9,0k,18;r4 +cactus|-train|v0|r4|-clock|g2;o5,1,3,4,7,2
+circus;1/121/3;4,22h,12,19,23,11,7,8c;-hat v3|f0|+cheese|+end|+balloon|g6|n5|g2;m32
+blossom;13/12;5,23,7,19,22;+beard +blossom|-hat|+lantern|n4 +lantern|+hat
+jungle;2/2/4;15,19,2t,16c,17p,7,14t;f1 n6|f3 n4|two|-parrot n2|-cake|+cake|-cheese;dusk
+pool;3/3/2;2h,10,15,8,12;+duck|-horn|r4|-end|f2;k0 k4 dusk o2,1,6,7,5
+space;4/3/2;0,12,14,22,2,21;+end|f3|+end +planet|n2|+end -rocket|n0 +end
+library;2/3/3;11,3,23c,10,1,12;-cat|-hat|-books|f5 +cat|+beard b2|;c5 s5@0
+cafe;212/1/12;0,14,5g,20,3p,18;one +teapot|one +cupcake|-teapot|-cupcake|n3|-parrot -cupcake
+garden;31/22/1;4,5h,12t,14,3,10,2;-full|f3|f6 r0|-tree v5|-tree|+beard|g0;dusk
+cabin;3/2/22;12g,1,5,23,17,10,7k;-cactus|f5|g0|f1|+door|g1|g4
+aquarium;31/12/3;6,21,0,15,9d,3,12k;-cactus|r6 n4|r0|n5|r6|+turtle|+fish n1;o1,0,8,6,5,3,2
+blossom;3/22/3;3,9,8,17,18,11,2;-lantern n4|+end|-blossom +end|f2 -lantern|-lantern -end|n2|+end n1;k0 c9 m28
+circus;2/3/22;14,7,6,10,17;n2|n2|two|+balloon|+end
+hall;3/2/2;16,18c,20b,4c,11,13;+cheese|+knight|+cheese|-teddy|-teddy|+crown
+pool;2/3/4;18,21,10,9,2,3;+end +duck|+end +slide|+end|-end n0|+slide|-end +duck
+library;12/4/31;9,18,4g,11,16,13,8b;n6|f4 +books|f5 +lamp|one -lamp|n2|+globe one|+globe
+inn;22/4/3;13,22,21,15,2,5,10;f2 +stove|f6 +stove|-cat|+door|+cat|+door|-cat n4;c7 c9
+ship;4/22;9f,3f,0k,20,16,12c,17;+cactus f3|-cheese|two|+fishbowl|n2|f3|-fishbowl;dusk o5,0,3,2,6,7,4
+space;22/4;10,23t,11,19,15;f3|-hat|r4 g3|-rocket|f2
+theatre;22/22;9,4c,11,12,23;g1|+star|-cheese|+star|g2
+blossom;3/3/22;19,18,14g,2,7,15h,6;-full|+blossom one|-glasses n4|-horn|r5|n6|;c5 s6@9
+cafe;3/3/2;21,17t,7,6,12k,0,11;+end|two b2|n5 b4|v5|-cupcake|-end|-glasses;m28
+garden;1/21/2;13,21,20,4,11;-hat +flower|-beard +tree|-glasses f1|-beard f2|+beard
+pool;4/22/3;23,3g,8,5,2,13k,15,21,0;+beard -full|f7|-hat|n8|b3|f7 n2|n0||;s7@2 s8@9
+jungle;22/3/3;20,12,18,21,0;n1|f2 +waterfall|-cat +waterfall|+cat n4|-cat;c6 c9
+circus;3/3/4;21,6,19,22d,14,9p;one|f2 n5|one -ball|+ball|-ball|+balloon
+hall;22/12/2;11,5,15,13,7,19;f4|f0|f1 v0|v1|v3|g4
+cabin;22/2/2;8,12,11,6,23;-full|f2|r1 -full|-full|r2;o2,0,1,3,7
+farm;13/12;20d,0d,11,13k,22,18b;-cactus|f5 n3|-dog n4|two|-dog|-dog n3;dusk
+ship;4/1/31;12,16,3,13,8g,0,18p;n2|r3|r6|+shade|+shade|+shade|+wave
+aquarium;3/22/3;0,23f,7,3,13,10,15h;g2|+hat|+fish|+turtle -full|f0|f1|+turtle
+inn;22/4/22;18,2k,0,17,16,9,11g,22;b3 +cat|+guitar +door|-window n7|-full|b3|g4 +window|+full|;c5 s7@0 m28
+space;22/4;1,19,20,0,13;v3|b2|f3|b2|b0;o3,4,7,6,5
+pool;4/2/3;22,14,20,17,2;+slide|n2|+end|n0|n0
+theatre;31/2/21;13,7,22,0,1,14;g3|n2|v4|n0|g5|r4
+beach;2/3/3;10,9,0,13,18;f2|+cat|-cat|f2|+cat n0;c3 c5
+cabin;21/21/1;8,13,17h,16,4;r1|v4|r4|+window|+window n2
+station;3/4/2;23,1,6,2g,8,0k;one|+clock|n4 +train|+clock|-cactus|one
+library;2/22/4;11,19,1g,0,17,23,20k;g1|g2|+globe|n6|f6|+books|f2
+circus;31/4/1;12,4,9,19,5,10;-balloon|n0 +end|-ball n4|f0 +balloon|-end +balloon|+end +balloon
+hall;4/3/3;19d,9,17,21,4;n4|+end r2|-end f1|-crown|+dog;k3 k6
+ship;4/4/3;10t,17,3,6p,8,0,22,5;+parrot two|-wave|-glasses n7|+cat|g5|one|n2|;c3 s7@10 o4,9,5,6,7,8,1,10 m28
+market;31/21/1;21c,17,13,12,1;+end +snowman|b2|-full|-end|-hat
+cafe;22/22;3,4h,11,0,6,5,2;n3|n5|f0|-horn|+full +cupcake||;s5@1 s6@5
+aquarium;2/4/22;19,11,5,3,9,7,21;+full|+full n0|n3|r4|-full|+full|-fish
+farm;22/2/2;15,6,17,12,23;-hat|f2 +barn|-glasses|+chick -beard|f3 n0
+inn;22/3;22,0,11,13,20h;f3 -full|g0|f3|+full|b0
+space;22/3/3;18,20h,4,11d,16,23,21;n1|+rocket|-horn|b0|r1|r2 n6|-horn
+cabin;3/4;13,15,14,6,1;+glasses|v4|v4|+beard|b3
+garden;3/3/3;16,4,7,9,19,10;+tree f4|f5 +end|f0 +end|n4|+tree|f4 -flower;c5 c7 dusk
+circus;2/2/4;1f,9,0,11,4;+balloon g4|-fishbowl|f0|b2|+end
+jungle;4/4/3;8,19,7,0,21g,12,20h,18,5,15;f5 r6|n9 +guitar|g3 n5|f0|g9|g7|+full|b8 two||;s8@9 s9@3 dusk m32
+hall;4/22;18h,15d,22,7d,2,11,0g;+dog two|f4 n6|-guitar n5|+horn|-guitar|-dog|+dog
+market;22/3/4;10,18t,11,13,7h,12;-heart|-end|-horn +snowman|n0|n5|+end;k4 k8
+blossom;4/3;13g,17f,8,23,20,5;f2|+guitar|+fishbowl|-full|g3|+beard
+beach;3/2/4;1,8p,9h,6,7,18;r3 g2|f3|+palm|f5|-parrot|+castle;dusk
+ship;2/3/4;3,6,19,9c,13;one|one|n4|f2 -wave|-wave n3
+theatre;22/2/3;6,8,14,5,13,3;b2|b5 +beard|+star|b0|b2|+star
+garden;31/22/1;5,11,4,18,19,23;+end|f0 -tree|+flower|-flower -end|+end|n0
+cafe;3/3/4;14,21,3,11,2,7;+cat +cupcake|-cat|-cat n1|-cat +teapot|+cat|f0 n2;c1 c3
+cabin;4/2/3;20,11,8,0c,3,17;f5 b3|one|-glasses|+end|n0|;k1 s5@2
+circus;3/121/1;11,3,9,17k,6,10,22d;+ball|r5 -cactus|r5 n3|v4|-cactus|b0|b5 n4;o6,2,3,1,0,5,7 m24
+station;2/4;13,0,17p,11,14;g1|f3|g3|+clock|g3
+space;4/2;22,9,1,11,16;-full|f4|n1|-full|r0
+farm;22/4;9,10,20,21,5,1;n1|+end|+barn|+chick|n3|n4;dusk
+jungle;4/4;2,9,15,16,6;-waterfall|n2|+fire|f1|-end;k1 c7 o2,5,0,6,3
+blossom;3/3;12f,14,5,7,10;-lantern +hat|f4 -beard|+full|-hat|f3
+pool;3/4/22;14,3,15,23,9,19,22;-cat|n0 +duck|n6|+cat f4|f0 +cat|+cat +slide|-cat +duck;c1 c4
+garden;121/4/2;10,6,7d,5,2h,11;one -tree|-flower|one|+tree|+flower|n1 +tree;dusk
+theatre;4/2/111;18,6,2,13,3,20,23;+popcorn|+end|+popcorn|n1|+star|+popcorn|+end
+market;3/2/4;17,20,16,2,15,13;f2 v4|+beard v4|b1|+snowman|v2|+glasses;dusk
+circus;4/22/4;4c,10,22,9,13,1b,16,7,18;-teddy r2|n7 g6|f4|+glasses -full|g8|g2|f5||;s7@8 s8@2 o11,6,1,4,5,9,10,8,2 m28
+cafe;3/111/2;17,23,20,8,22;f3 v4|g2|f4|b0|v1
+hall;4/2/22;19,22,23,9,5,2,18g,4k;+cactus|-crown g3|v0|v6|v2|-cactus|-glasses|;k3 s7@1
+aquarium;21/2;22,9t,5,20,7;g2|f0|-fish|g1|b0
+blossom;22/3/22;9,21,23,8,7,17,22;+blossom|n5|n5|+lantern|n6|two|+blossom;o8,1,4,5,9,3,7
+farm;22/2/2;6,8,20k,4,10;f2|g0|g4|-cactus +chick|f3 +barn
+jungle;2/3/3;4,21,14,16,20,12,1;+full|r5|-fire|r4|-full|n2|-fire;dusk
+space;4/22;9b,19f,23,21d,6,16f;+fishbowl|-dog n5|n3|-fishbowl|f0|+teddy two
+station;3/3/3;16c,4,3c,21g,17,9;+clock n4|+train +cheese|-guitar +train|-cheese|+clock -guitar|+cheese
+cabin;4/2/3;17,16,12,11,5,4;f5|-cat|-cat|+door|-cat|+door;c2 c6 o5,7,1,3,8,4
+beach;22/2/4;14,5,13,11,6,19,17;b2|f2 +beard|v1|+castle|+beard|b0|b4 +beard;m28
+inn;22/22/2;22,20,4,3h,7;f1 +hat|v2|+stove -full|r2|-stove n0
+market;2/3/22;18,20,6,13h,12g,7;n4|n2 f5|g1 -horn|f5 +heart|g0 +snowman|f0
+theatre;3/3/4;8t,4,9,14,18,6h,12,23,5;g1|r0|+star|-glasses|n8|g0|r7||;s7@1 s8@7
+cafe;3/4/22;17,16,23,0,11,19,6;+end n6|n2|two|n2|n5|+teapot|+teapot
+ship;4/1/12;23,7,0,16,6,2;-full|-shade f2|+full r4|-full n0|-shade r1|n3
+blossom;4/3/4;4,9,7,3,10,12,2;-cat n4|+cat|n0|f6 +blossom|-cat n6|+cat|-cat;c1 c4
+station;3/22/2;18,13,8k,2,1h,21,23;-full|-beard|f3|n6|v3|v2|;k2 s6@6
+jungle;22/4;8g,19,9,14p,3g,21;-parrot|+waterfall n4|-guitar|n5|+waterfall|+parrot +waterfall
+beach;121/12/2;23,11,0,9,1,22;r2|v0|g0|g1|g5|r4;dusk
+space;4/3/2;23,19,13,14p,2,18,4d;f5|r5|r6 +beard|f1|+full|+rocket|b1;m28
+aquarium;2/2/31;9,19,20,5,18;+end n2|+end +fish|-turtle|+turtle|+turtle
+inn;22/2/22;15,5,8h,13,6;+door|g2|n1 +window|g4|-horn
+pool;2/31;22,1,0,4,18;f2|+full|n3|+full|-full
+theatre;1/3/13;20,2,7f,6,21;-full g1|-end|+end|b4|+star -end
+garden;3/22;9,4,13,1,16,2;v5|+beard|b0|v1|v1|b3
+hall;3/22/2;1,19,12,4,11;+end|+knight|n4|n4|two
+farm;22/3/3;0p,3,16h,8,9,7,2;r2|+hay|+chick|f0 -beard|g5|f0|v3;o5,9,0,3,8,6,1
+market;2/4/3;14,3,13,12,21,7;f1|n4|+heart|n4|-heart|+end;c2 c7 dusk
+jungle;21/2/12;10,7,1,16,9,23;-beard|+fire -glasses|+waterfall -beard|+beard n4|-beard +fire|f0 +waterfall
+cafe;1/31/3;9g,0,4,1h,5,10,21,19;b6 -end|b6|v4|+teapot f2|v1|b2|g3|-teapot -beard;m32
+library;3/2/22;14,8,21,13,11f,7,12;+hat|r5|n1|-full|f6||;s5@0 s6@6
+circus;3/4/2;22,8,11,6t,17,16c;one|-ball f4|-cake +balloon|n5 +ball|-balloon one|-balloon
+aquarium;121/212;0,9,8,4,13,15,7;v1|b5 +beard|+hat|v4|b2 +beard|v6|b2;o1,5,6,2,0,3,8
+pool;2/13/1;6,19g,23d,12,11h,22d;+guitar|-dog|+horn|n4|two|-guitar;dusk
+ship;2/3/3;1,7,0,12,17;n4|n4|+end|n2 +shade|two;dusk
+hall;22/2/4;16,23g,21,2,15c,0,9f;-guitar|+cheese|+crown n5|+knight|n3|+crown|-guitar +crown
+cabin;3/3;8,6,19,13h,10,5d;g2|+door|r1|-door|+dog|-horn
+farm;21/3/21;21,22,1,7,15,2;f5|g5|b0|b0 g2|g0|n1;dusk
+beach;22/3/3;8,2g,20,17,1,21f,15;-fishbowl|-castle r3|n1|n5|-castle|f1|-end;k4 k9
+garden;4/3/22;20,16,5,8,11h,7,6,3,9k;b2 -cactus|n6|r3|v0|-full r0|g7|v0||;s7@5 s8@2 o10,8,3,6,0,7,1,5,2 m25
+circus;1/13/3;15,9,16,5,4;f1 v3|b4|b1|v2 f1|+ball +hat
+theatre;3/4;16k,15h,14h,1,5k,21;-horn|-cactus f5|f4|-horn|n3|-cactus f2
+station;2/3/2;20,6,23,11,9;-glasses|f0|-glasses +train|-glasses|+glasses n3
+jungle;2/4/2;3,4,16,7,22,12;two|n0|+end +waterfall|n0|n1|+end
+library;3/2/22;22,18,0,3,6,20;n2|f3|v5|g4|f2 r0|g1
+blossom;2/1/13;3g,13,23,19,21c,12,9;+end g6|-cheese|-beard|+end|b3|n4|f0;dusk o1,4,0,6,5,2,3
+space;2/21/2;6b,23p,7,17p,5;+planet|n4|-teddy +rocket|-teddy|-teddy
+market;3/4/22;2,11,6,7,20,17,14;f2|-cat n5|-cat +snowman|+cat|n0|f3 +snowman|+heart;c1 c6 dusk
+garden;2/22/3;8,14,0,21,10,2,15;-flower n6|r2|-full|+full|+full|-full|+full
+farm;21/4/1;15b,5,22,2,21,14c,3;+barn n5|-cheese|r0|r1|-cheese|r0|+chick;o7,5,3,1,2,4,0 m28
+circus;3/21/1;3,15,9,13,4;-ball|+ball|+end +balloon|-end n0|+end -balloon
+hall;22/2/2;4,8,2,17c,15,20h,22;+crown|n2|g1 +knight|g5|f3|f4 +crown|+crown
+cabin;2/4/4;18p,12b,8,1,4,17,19;-door|+window|-teddy|+window|-window one|n6|+door
+inn;21/2/22;19,16,1,3d,5,23,7h;+stove|+full|g0|+full|g6|f3 r6|f1
+station;4/3/22;3,9,6,1,13,14,12;-cat|n4|-cat n0|+clock f0|f2 +train|f3|+cat;c0 c5 dusk o9,6,8,3,4,2,10
+ship;4/2/2;2,20h,5b,12,8h,23d;n3 -horn|+teddy|-dog|two|f2 -dog|n3
+theatre;4/22;0,5f,6,22,14b,13,7;r3|n3|r4|v4|n2|-teddy|-fishbowl
+market;22/3;12,11,14,10,7;r3|b3|r1|f0|r2;dusk
+garden;3/2/4;9,2,21,13,3f,10;r2|-end|f5|n5|+cat|;c1 s5@4 o6,2,3,0,8,4
+space;2/2/22;0,22,18,5,21,1f,14d;+rocket|+full|-fishbowl g0|+rocket|-rocket b6|r4|+hat;m28
+cafe;31/21;10k,11,6,16,4;f2 v3|-cupcake|f1 g4|-glasses|-full
+aquarium;22/4/3;2,9,22,1,13,10,4;+fish|n6 f2|+cat|+cat +turtle|f6 n0|+cat +turtle|-cat;c7 c9
+circus;2/4/3;10,11,6,15,2;-ball f3|+end n4|-end +ball|+end -ball|f3 -end;c3 c8
+inn;22/2/3;13,2f,12,8,6;-full|v2|+stove|-beard|v2 n0
+library;31/2/21;6,18,12d,21t,0,3k,9;+books|-dog +books|+lamp|n6|-dog n0|+dog|+cake +globe
+station;2/2/4;23,9,11,13,5,15;n4|n2|+end|+end|+end|n3 +train;dusk
+blossom;2/4/22;16,12,13,15,0,10,9;+full|-blossom|n1 r5|-lantern|n3|-full|n0
+theatre;212/2;4,10,11,13,23;v1|+popcorn|b0|f1 b0|b0 +hat
+market;4/4;5,9h,10,16,3,23;n5|-full|-horn|-heart|+heart|;k2 s5@1
+pool;31/22;3,18,8,9t,4g,5,19;f2|r0|g6|f2|g0|g4|+full;dusk m28
+beach;3/4/2;3,22k,13b,2,17,10k,21b;-cactus|+palm|-cactus|+palm n5|+teddy|-teddy|+castle
+hall;3/3/22;7,5,17,2,22,13,16;+end +knight|-end +crown|-end|+knight|n2|+end|n3;o3,5,2,4,8,1,0
+circus;2/2/2;13,5,12,11,18f;b3|b3|r3|n2|+balloon
+cafe;22/2/2;9,21f,19,11,20,3,15;n1 v5|+full|f5|f6|g5||;s5@3 s6@6
+aquarium;3/22;8,9,20,18,2;-fish -full|f4|-full f4|f4|-turtle
+blossom;4/3/3;0,21,5,3,22,18,6;+end +lantern|n6|+end -lantern|+blossom +end|+end +lantern|-blossom|-lantern two;k5 c8
+station;22/2;2,10,14,23b,21;f2|+glasses -train|-teddy|f1|+full;dusk
+farm;22/3/2;14,21h,13,10,15;b1 -full|+end|+hay|-full|g0
+market;3/22/3;17d,11h,19,7,10,23,15;+end r2|-end -heart|-end|f4|n5|-snowman|-horn;k0 k9 o7,5,6,3,4,8,1
+theatre;22/22/3;18,23,12,19t,17,9c,15,20,3;n8|one|+full|r5|-cake n5|f1|+popcorn|-cake -end|;c8 s8@7 m32
+jungle;3/22/2;3,21,10,5,17f,8,19;f6|-full|r0|g5|+fire||;s5@6 s6@1
+ship;2/2/4;5,17c,19,15d,8c,18;+cheese n1|-dog +shade|-cheese +wave|-cheese +wave|-dog|+dog
+library;2/2/3;14,10g,13,22,19;f1|g4|+lamp|g0|n1
+cafe;21/3/1;17,14,2,0,1;g3|f4|g4|r1|r2;o3,0,2,6,5
+blossom;3/3/12;18,15,16d,11,14k,6;+lantern +beard|+lantern|f4 +lantern|f2|b2 g5|b1 +blossom
+cabin;4/31;12,6,8,2,15,19;+hat n2|+door|+window n4|f0 -hat|+hat|n1;dusk
+beach;3/121;4,10,14f,16,9h,22,0;two|g6|b6|f2|r6|b3|f5
+space;22/3/4;12p,10t,22,2,3,14,17;r5|-parrot|r5|-planet|n1|f4 n2|-cake +rocket;k6 k10
+station;212/2/2;13,18,10,9c,21,7,16p;n2|g3|-glasses|r1|+glasses|v0|+train;dusk
+pool;2/3/21;1,21,9,8,4,15,14;+full|n5|n6|-duck|f1|-slide r3|+full r0;dusk m28
+circus;21/2/3;5t,15,23t,4,13,18g,1g;two|+cake n2|-guitar|+cake|n0|-cake|n5;o7,2,5,1,3,4,6
+farm;22/3/3;2,12,16,13,11;f1|f3 +barn|n3|+chick|+end n0;k5 c9
+market;3/22;7,6,14,15,3;-beard|f2 -hat|+beard +heart|-hat|f2;dusk
+theatre;4/4/2;13,20g,22c,3,10c,12,18;+cheese n2|+star|n6|+guitar|n5|+cheese|-guitar
+cabin;4/2/4;18,21,20,12,13,23,6;two|+end|n5|+window|n0|+window|n0
+hall;22/2/4;22c,9,6p,7,21,13,17,19,5;-knight|-cheese|f0|r2|n8|r2|n3||;s7@3 s8@4
+cafe;3/2/3;19,8,4b,23,12,22;-glasses|f5|r5|-beard r0|f2|;c7 s5@4
+aquarium;22/4;13k,22,12t,3,6,1,9;+turtle|+fish|b4|n0|+beard|v2|n2
+library;3/4/2;11,1,9,7,20;+cat +lamp|f0|+cat|+books|-cat n1;c1 c5 o2,4,3,7,6
+ship;3/22/4;0,12,17k,3f,23,2,15;r6 -cactus|n5|-shade|+end r1|f6 n3|-wave|f0;k1 k7 m28
+beach;2/2/2;19,8,11,3,18k;f4 -glasses|r4|+hat|+castle|-beard;dusk
+market;3/22/2;13,20b,22,18c,14h,17;+teddy|-cheese|-horn +heart|+horn|+cheese|-teddy +snowman;dusk
+circus;2/22/3;2,14k,22,21,23;f3 -ball|-balloon|+ball n1|one|one;o6,0,2,7,3
+theatre;22/2/22;14,12,21g,19,0,2,23;+full +glasses|n5|f1 +star|r5|-beard||;s5@2 s6@8
+inn;22/2/3;20,21,7,15,17;-hat f4|+hat|-hat +stove|+hat +door|-hat
+blossom;22/4/2;13,16,17,2,1,20,23;-blossom|+end|-end|n0|-lantern|n4|+end +lantern
+farm;22/4;10f,8p,1,22f,3k,2,7;-cactus n6|-cactus|f0 n5|+parrot|f1|two n6|-parrot two;dusk
+garden;4/22/2;20,3b,21t,10,22,13,11;g4|g0|f3|f1|g1|g2|g0;dusk
+space;2/2/22;8,15,19,6,1;+hat +rocket|f3 v4|b3|f0|v2
+cabin;4/3/3;12,14,0b,3,19,7,17t;+end n1|-door|g5|v5 f6|b5|f3|+door;dusk m28
+jungle;3/3/2;4d,23d,7t,18,16;+cake +waterfall|n4|+dog|-dog|+fire;o5,3,6,4,1
+circus;13/22/1;18,11,22,21,6,15,12;v2|g6|b6 g4|v0|b6|b1|v5
+pool;111/2/22;3,0,17p,6,14h,11;r3|b2|r5|+slide|v0 n5|r4
+beach;3/3/3;15,14,12,19,23,4;-palm n4|f4 n2|-end +palm|+end|+end +castle|n0;dusk
+station;3/22/22;7,22,15c,6,19,13,14,9k;n7|+clock|-train|n1|-train n5|v0|r4|;c2 s7@1
+inn;22/3;7,3,19g,14p,10t,12t;-guitar f3|-parrot f0|+cake two|+cake|n2|n3
+blossom;4/22;4,11,0,20,22,19;+blossom|n3|-hat|-beard|+blossom|+hat
+market;4/22/2;12,4,15g,20,1,22,19;f3|n3|f0 +snowman|n6|+full n5||;s5@5 s6@3
+aquarium;21/2/3;5,17,19d,20,4;+full b2|+turtle|r3|f1 v4|f0;o7,3,4,0,6
+space;111/2/3;20,4,19,17,9,8,10;+full|f0|f5|r2 n1|-full|+full|r0;m28
+farm;12/3/2;12,9,18,0,5;g1|r0|b4|r1|f3
+cafe;3/4;11,7,23,18,21t,22g;v5|n2|r1|-guitar|v1|r2
+circus;22/31;20,11,1,4,5,16,15;+end|+ball|-end|-ball|-balloon|f2 -balloon|n3
+pool;1/22/121;7,10,0,6,8d,3p,23;-duck n3|-parrot|+duck|f4 -duck|n1|+duck one|+duck one
+cabin;2/3/3;11,0t,15,19,7;r2|f0 -end|+end|-cake +window|+end;k4 k6
+library;22/22;10,13,18,19g,3b,20,5;v2|+globe|+books|g6|+full|r2|r5
+blossom;4/4/2;5,13,10,17,23,3;+end|n4|n4|+blossom +end|two|n0 +end
+jungle;22/3/3;13,6,23,22d,3,1t,19;+beard|g3|f6|-full|one|r2|;c8 s6@0
+hall;22/4;1h,19,4,2,11,22g;-hat|g5|-beard|b4 one|f3|+knight
+inn;22/3/4;9,2,16,12,20,18f,6c,3,17,11;n6 f8|f9 n4|g9 -full|+full|-beard|n8|-window|+stove||;s8@8 s9@6 m32
+theatre;3/3/2;20,17,19,21,3;+star|-star|n0|+popcorn|+popcorn;c1 c4
+garden;3/3/4;0,5,23,19,21,15,7;n6 f3|-hat|n5 f4|f4 -hat|-hat +flower|+tree|f5 +flower;dusk o5,4,2,6,1,7,0
+station;3/12/12;15h,2,19,17p,8,11h;n5|-horn +train|-horn +train|-horn|n2|+clock
+aquarium;2/2/22;4,14,13,19t,0,15,12k;f5|g0|g5|f5 n4|+fish|n2|f0
+library;4/2/22;0g,18,21c,13,8,20,3,7;+full|+full n5|+full n7|-guitar|g3|-cat|+guitar|;c1 s7@5
+ship;21/3/2;16,9,2,15,5,21;+wave|+end|+end +shade|f1 n4|-shade f1|f4 n0
+circus;22/3;12,18,14f,20,0,19d;r4|-full|g1|r5|f2|f3;o4,2,1,6,3,5
+cabin;4/3/3;9,22,0,5,12,3,11;-end n4|-door|-door n6|-end|f6|+window|f0 n1;c3 c7
+jungle;4/212/2;4p,13,7,12,1,11c,15;n2 -waterfall|+fire|f5|+waterfall|one +waterfall|one|+waterfall n3
+space;2/12/31;17f,22g,21,7,13,15,9;n1|-end n2|-beard|-beard +planet|f3 r2|-hat|+full f5;m28
+blossom;22/2;14,1,4,10,6;b4|b4|+beard|b4|v2
+market;4/4/22;18,19,11k,5,22c,23,15;f1 r6|+heart|+heart|n6|r1|-heart|-heart;k1 k6
+farm;22/3/4;22,7,10,14,23,18,2;+end n4|+barn|n5|+chick|+end +hay|+end|n2
+theatre;4/2/22;16f,12,7,10g,3,8,13;-popcorn|f6 r5|+star|b2|+star +fishbowl|+full|;k1 s6@2
+cafe;2/3/4;14,10,6,0,22k,15,4f;+cupcake|g4|n5|+cupcake|+teapot|g2|g1
+garden;22/2/3;0,22,3,21,1c,6f;+flower|b0|n1|b0|n3|+tree;o4,6,2,7,3,8
+cabin;13/1/21;22,12,23,1,8,5,9;-hat +window|n3|f6 -hat|+hat +door|f3 +door|-hat +window|+hat
+aquarium;2/4;0,23,10,15,1c;f1|v4|-cheese|-hat|-beard
+beach;22/3/3;17,16,14,6,21,13,4;f3|f0|f1|n1|+castle|-castle n2|-castle -end;c4 c9
+hall;12/2/13;14,11,5,19,9,12d,20k;b4 -full|r0|-crown r4|f2 +beard|f0|g4|b4 -crown;m26
+pool;3/22;10,14,5,21,19;f4 +slide|+end|n4|+end|+slide
+ship;2/22/2;6b,18,13,1,10b,15k,2;+wave|n4|-cactus|-cactus|+shade|+teddy|n2;o3,6,1,5,4,0,7
+circus;4/1/13;10,17,16,11,7,21;+beard v1|+balloon b2|f5 +ball|+beard b5|v3|f1 b4
+library;3/3/3;12g,3,5,4,15;-books n4|-guitar +end|+end +guitar|f2 +books|+end;k0 k3
+space;1/21/4;11h,13f,17f,7,9h,5,20;n5|n4|-horn|f6 -horn|+fishbowl|two|n5 -fishbowl
+inn;22/4/2;11,18,14,9,0,8;-full r2|r4 +full|-full|n2|-door|+full
+cafe;3/4/2;3,10,0,5,13,9;-cat|n4|-cat n3|+cat|-cat|+cupcake;c2 c3 o1,8,7,0,4,6
+station;13/1/1;16,1,5,13,0;f3|r2 g4|b0 g4|b0|f1 r3
+market;3/2/2;19,2,18,8,1g;+end|+guitar|-guitar n1|-full|+glasses
+hall;4/4/22;12,4,11t,7,1,3,19,8h,6;f8 v4|f0|n0|g4|v1|+knight|f5 n1||;s7@9 s8@1 m28
+jungle;4/3;19,16,12,23,8;n3|n3|+fire|two|+fire;o5,4,0,2,3
+circus;4/3/22;8,10,7,21,3,12,20;n3|f0 +ball|-balloon|-end|n6|-balloon|+ball;k1 c5
+garden;21/31/2;12,19,1,3,17,4d,10k;f4 +tree|one -tree|+flower|f1 -tree|+flower|-flower n0|one -tree
+blossom;3/4/3;21,8,18,0,11,20b,10p;g3|g6|+lantern|f1|g0|g2|f3;dusk
+library;3/22;11,17p,6,18,22p,5h;+books|-horn|-parrot|+horn|+globe|+globe
+ship;3/3/2;4d,17h,1c,5,10,18d,13;f2|two|-dog|+cheese|+horn|+horn|n3
+space;21/212;11b,6,14,9,16;f4 +planet|+rocket -full|f3 -full|-rocket|-teddy +rocket
+pool;2/2/3;11,13t,3h,16,1,21,12;r3|+hat|r5|+duck|f1|b4|r1;dusk
+cafe;2/3/22;5,7p,6,18c,11,10,14;f2 n6|-cat +hat|+teapot|-parrot|b2|v4|;c2 s6@8 o0,5,1,6,7,4,8
+farm;31/3/12;19,7,4,23,15,0,8;+chick|+chick|-hat +hay|+hat n6|+barn -beard|n1|-hat;m28
+circus;3/3;12,3,0,19,20p;+ball|g0|+balloon|f0|g1
+jungle;12/22/2;22p,7,10,6,16,5k;b2|b4 n5|b3|v0|+full|+waterfall
+cabin;4/3/2;0,9,12,16,14;n2|n3|two +window|+end|+end n2
+theatre;2/212/4;4,8t,17,3,6d,16,5;+star one|-star one|n3|-dog +star|+popcorn|f6 -star|n4
+market;4/4;8b,11b,6,18,22g;-guitar|+guitar|-guitar|n4|+heart
+beach;3/2/4;11,2,6,17b,15;-palm|-palm|+castle|two|+palm;k0 k5 o1,2,4,6,3
+space;2/2/3;19,23,16b,9,14;+full|-rocket r2|-rocket|-planet|-teddy n3
+blossom;2/4/3;0,5,17,20,11,13;v4|n4|v5|r0|r2|b1
+cafe;1/1/22;20,17,22,14k,23;+teapot v1|f3|f1|v4 -full|f2
+hall;4/3/3;0,19,13,1,17,6,15,3;-knight n5|n0|r4|n1|r6|+full|+full -knight|f1;o4,1,9,5,3,6,7,2 m32
+garden;22/2/3;12,10,6,7,18,5b;n5|+full +flower|v0|r5|+full|;c8 s5@1 dusk
+station;12/4;22,11,21,12,15;f4|b0|+glasses|v2|b0;dusk
+aquarium;4/22/3;15,14,9,23,13,18,6;-cat f4|+cat|-cat n1|n6 f4|+cat +fish|-cat +fish|-cat;c3 c8
+farm;21/2/22;23,3f,4,5h,20h,18;n1|-horn|-fishbowl|+barn|-fishbowl +hay|n2 +chick
+circus;4/22;20,16t,13,0,15;+balloon|r2|n1|r4|v1
+jungle;3/4;12,8f,5,16t,15t,21f;-fishbowl|+cake|-cake|+fishbowl|+fishbowl n5|f1 n2
+beach;31/1;20,16,22,23,1h;v3|-glasses|g1|f0|+hat
+inn;22/3/2;11,9,14,6,3,5,1;+door|f6 +window|+end f1|f4|+end +stove|n0|n4
+ship;3/3;20,13,10,1,11;n3 b1|f0|f0|r0|g1
+pool;22/4/3;18,20,6,2,12,10,19;+slide|n3 +end|-slide|-duck +end|-duck n0|+end|+duck n2;c5 c10 o7,4,2,9,0,6,3 m28
+station;1/2/22;17,5,20,6,12;-glasses|-glasses|+beard n1|f0|-beard +train;dusk
+theatre;4/2/4;13,21p,8,17,19;+end|n4|+star|+star|-popcorn;k2 k9
+market;4/3/2;6,3,7f,5,20,23h,22;-cat|+beard n6|+full|-snowman|b5|n1|;c3 s6@6 dusk
+circus;21/4;23p,16h,6h,0c,14,1;-horn|-parrot n4|-parrot f4|f0|+parrot two|n3 f4
+hall;2/22/3;13,16,7,17,2,23;f5 +beard|v2 +knight|b0 f3|b5|v2|v0
+jungle;31/1/31;16,1,20,13,19,12;n1 v4|r0|b5|b2 g4|b2|v3
+beach;3/4/2;1t,2,6,10k,12,22;g5|g0|-cake|+palm|g3|g1;o4,8,5,6,3,0
+space;22/4;21c,18,0,3,10,11,13;r6|+full +cheese|f5 n1|-beard|f5||;s5@2 s6@4
+farm;22/4/3;23,1,12,8,18,17;-cat +barn|f2|-cat n5|+chick|-cat +barn|+cat;c5 c8
+station;4/22/3;14g,2,17,22,16,4,5p;-end|n4|-parrot r3|-train|r6 -end|-train n2|-clock;k1 k10 m28
+inn;22/2/3;12,14,19,13c,10;b4 -cheese|+door n2|r1|b2 +stove|v3;o7,5,2,6,3
+garden;22/2/22;5,10,9,17,19,8,14;-full|-full|+full|-full r0|n6|-tree|-tree
+cafe;2/3/4;20,0d,18,15k,3k,19;+teapot -cactus|-cactus +teapot|+cupcake|n2|-dog|n0 -dog
+circus;4/2/2;6,8,10,23,16,21,19;n4|n2|n5|+end|+ball|+balloon|+end
+blossom;3/4/22;21,20,5,17,7t,22,12,10b;one v6|+hat|-blossom|g4|-cat|n7|-full|;c4 s7@0 o2,5,1,9,3,7,10,0
+theatre;2/4/3;21,8,0,1,18;+end -popcorn|-star|-popcorn n4|-end +star|f3 -end;k3 c8
+beach;22/4;16,0,14,2,23,13,21;f6 n5|+end n2|+castle|+palm|+end|n2|+end
+jungle;2/3/22;19,14,5,15,18d,4,11t;+fire|+waterfall|-cake|g2|f6|n1|g0
+farm;22/4/2;16,3,13,20,2;v1 +glasses|b4 +hay|b3|v1|b3;dusk
+aquarium;31/3;21,15,20b,5,11,12t,2;r4 two|r0 -hat|-fish|g0|b5|-teddy|r5;m22
+inn;31/4;21,12,8d,3,6;-end|+end|-door -hat|+stove|v3 n1
+cafe;4/4/2;4,11,19,1,10,5,7;r3|b5|r0|r2|g5|v3|b1
+circus;4/2/22;18,5,3,2p,12,6,15;-balloon b1|-hat|+hat|f6 -full|-glasses||;s5@4 s6@2 o6,9,5,1,8,4,2
+station;4/22/3;4,3,20,12,17,8,9;n2|n6|+end|+train|n5|+end|+train
+blossom;3/22/22;10,21,8f,11,5p,9,19;-lantern|n4|-lantern one|+lantern|+lantern|-blossom n3|n0
+hall;4/2;20,5,10,16,19;-glasses|f3 +beard|f3|+hat|+glasses
+library;3/3/2;16,7,17,12,9;-cat n1|-cat|f1|n4|-cat;c2 c5 o0,7,6,3,1
+beach;12/21/1;21,10,2,0,17p;n1 r3|-castle|+beard|one|r2;dusk
+garden;2/3/4;4,16,6,2,20;-flower|n2|+end|+end|+tree;k3 c5
+cabin;22/2/22;19,18,17,12,2,10,14;n2|f6 r0|+full -door|-full|r0|-window|-full r3;m28
+theatre;3/2/22;3,23,14,17,11;n2|+popcorn|n1|n4|+star;o6,3,2,7,0
+market;4/2/22;12,0,21,13t,18,23,1;-cake r1|-cake g4|n5|f0|v2||;s5@0 s6@5
+jungle;2/3/13;17,18,22,9,10,2;+fire|+waterfall|-end|n1|n0|+end
+inn;12/121;21,9k,19,20,8,16d,13;r1|-window|-beard g0|r6|v3|+stove|r5
+cafe;2/3/22;15,23,20,21,19h,3t;g5|-cake f4|g4|+teapot f1|n2|f1 +cupcake
+ship;1/13/1;9,21,11,23,8;+wave|-beard|n4|+hat|+beard
+pool;3/2/3;7,18,6,22g,12;-slide|-duck|+duck|-duck|n0;k1 k6 dusk
+station;12/12/1;12,16,20,11,3;v2|n4|v4|v1|r1;dusk
+circus;3/22/2;19,2c,1d,13k,5,9;-cheese +ball|-dog|+balloon|+cheese|-cactus|+dog
+blossom;2/212/3;19,3,11,7,18,21,15,16;b2|b7|+beard|+blossom|+beard f6|+glasses|+glasses|v6;o5,7,3,8,0,4,9,2 m32
+beach;4/3/2;18,6,13,5,3d,17,7;b6|f0 n5|+palm|+palm|v3||;s5@7 s6@4
+farm;22/2/4;10,4p,23k,9,8,7;-parrot r2|+chick|g3|b1 -hay|-chick|n1
+jungle;2/4/4;6,14,7,5,18,21,2;+waterfall|n0|-cat +fire|n6|+cat|f0|+cat;c5 c9
+theatre;2/22/22;20b,8,7,18t,17,23,16;n1|g0|g6|+popcorn|+popcorn|f1 +star|-cake;o0,7,1,9,6,3,8
+cabin;3/3/4;19,23,21,1,14,15;+window|n0|+door|+end n4|two +door|+end;dusk
+ship;4/4/3;6,0,8h,20,13,19,2d;-dog n5|n6|-shade|+shade|f0|+wave|+shade;k3 k5
+pool;2/4/3;3,16,14t,9g,22,6g,1p;f1|+guitar +slide|+parrot|-parrot n0|+cake|n1|-slide;dusk
+circus;121/12;18,22,15,0,6,13;-beard|n3|+glasses +ball|-beard|n2|-hat
+aquarium;22/4;4,22,8t,12b,6t;+teddy|-teddy|+fish|+cake|n3
+inn;22/2/22;11,4,18,3,17f,14,7,12,23h;b5|f4|n3|r4|+window|g1|n7||;s7@5 s8@6 o1,9,7,3,8,0,2,5,6 m20
+beach;22/2/2;7,19d,6,2,23;b1|+castle|-dog r4|+palm|-dog b0
+station;3/22;23,18t,8,21,14f,11;g2|-fishbowl|n0|-cake n2|-cake|g4;dusk
+garden;1/21/21;13,19,15,3,4;v3|g3|f4 r1|r1|v2;dusk
+blossom;4/3/22;14,21,5,10,11,13;+cat|n3 +lantern|+blossom|-cat|-cat n0|-cat +lantern;c2 c4 dusk o7,6,9,1,5,0
+library;2/4/3;11,6,17,13,10;+end -lamp|n2|f0|f1 -books|+globe +end;k4 c8
+cabin;2/2/22;8,21,19,12,9,6,10;-beard|+glasses|-hat|-beard n6|+door|-beard|+hat +window
+circus;12/3/12;18,17,14,15f,2,7h;+ball|one +ball|-balloon|-horn -balloon|-ball|+ball
+theatre;2/22;22,9,0,1g,19;g2|f0|r0|b0|r3;o0,1,3,2,4
+hall;3/2/4;22,0b,9,4d,12,21;f3 -end|f3|-teddy n3|+knight|f1 r5|f0;k0 k5
+aquarium;22/3/3;19k,15,0p,16,4,5,9,7;r1|b3 n7|g6 -full|one|v5|-glasses|-cactus|;k8 s7@1 m27
+inn;22/2/2;2f,15,9,5,6;f1|+door|f3 v0|+beard|-full
+jungle;111/2/2;4,0,6,11,10,5;+fire|b0|b3|v1|b3|+waterfall b4
+beach;21/3/4;11h,15h,20,8,3,16p,18;-parrot n4|n3|-horn +palm|+castle n0|+castle|-horn|+parrot
+library;4/22/2;7,10,5,19,20,0,16;+lamp|n0|+end|+books|+lamp|two|n5
+pool;2/13/21;6,11,4,1,3,20;f1|+full|+full|+full r2|+full n3|n0 r1;o5,4,7,0,8,2
+station;22/3/4;19,4,13,17,22,9,12;+train|+clock|+end +train|n6|n0|+clock -end|f4;c6 c8
+space;4/3/1;8,20,9h,17,6k,21,14;v4|+planet|n4|b5|r2|-horn|r1
+hall;2/3/3;16,18,5,0,15;-knight -end|n3 +end|+end|-crown|f2 +crown
+market;4/4/2;13,17,0,22,5,12,20;-cat n2|+heart f4|-cat +snowman|n6|f5|+cat|-cat;c0 c7
+cabin;22/2/22;21f,14c,0,5,16,18,3;g2|+door|v4|+glasses|f2|f3 r4|-glasses -door;m28
+aquarium;4/3;15,13,5t,1,6;g3|n4|g1|+turtle|g2
+jungle;212/4;23,2,6f,1,5;f3 +fire|n3|one|+waterfall|+fire;dusk o6,2,7,5,4
+garden;21/31/1;21,0t,5f,6,2,11,1;+tree|n4|one|v0|g1|n0|-glasses v3
+library;3/22/3;8,10,14,1p,21b,20,13;-parrot|-globe|+globe|n1|+lamp|r6|+end n4;k2 k7
+ship;2/3/22;19h,12,3p,18,13h,20p,22;n3|+parrot|f3|+horn|+parrot two|+horn|+horn
+inn;22/4/3;16,17,11,4,3,21;-cat +stove|-cat f3|+window|f5 +cat|n0|+door +cat;c6 c8 o3,5,9,2,10,0
+blossom;2/3/121;23,0,3b,7,20,9k,1d;-dog|+lantern|n1|-cactus +blossom|-dog +lantern|+lantern|-teddy
+circus;4/2/2;4,11,8,14k,2;r2|r0|n1|r4|n3
+market;22/4;7,12,0,18,14;n2|n0|two|+heart|n2
+farm;22/4/2;21,20,13k,10,15,16,9,2d;-barn|-dog|n0|+glasses +chick|n7|+full|-barn|;k7 s7@5 m28
+cabin;2/2/22;3,4,9,19,16b;-window f3|-teddy|+door n1|-door one|f0 -door;dusk o1,0,7,5,4
+garden;2/12/22;13,12,3,1,20,7;+full -flower|r5|-full|-flower -full|r5|-tree n1;dusk
+jungle;4/4/2;14,22g,8p,10,1,17;+fire|+end +parrot|-fire|-waterfall +end|r5 -end|f2;k2 k4
+theatre;2/4/3;5,10,19,12,1,8;b5|r4|n3|g0|f2|v2
+inn;22/3;11b,0g,9,20,13b,4;+door|n5|+teddy +stove|-guitar|+stove|-teddy;o1,4,2,5,6,0
+station;2/2/2;14,17t,19d,1,16,9;+hat|v2 -clock|+train|+beard|v2|v2
+blossom;2/3/4;0h,7,23,16,21,9,15;+full b4|f0|r4|n5|n2||;s5@3 s6@8
+ship;2/22/3;23g,10,11,7,4,20;r2|b4|+full|n5|f2|;c6 s5@4
+farm;22/3/3;22,2,5,3,12,4,19;-cat|f2|-cat +barn|+cat +chick|-cat n0|-cat n2|+cat;c5 c7 dusk
+beach;22/3/4;2,7,9,1,10,11,17,14;-full -castle|-full|n0|r7|-palm|n4|n3|-full;m32
+garden;4/2/2;13,23b,7,12,2;-flower f2|one|-flower f3|n4 f0|+tree
+cafe;4/121;20h,0,16,17,13g,23;r5|-guitar n5|b0|r4|r2|+teapot
+aquarium;3/22;15g,5,2,1,7;f1|-turtle|-guitar|f0 v2|f2;o1,6,4,2,3
+cabin;3/4/4;6,7,0,15,11,20,22;+end|f5 n2|+door -end|f6|-door n5|+window|n1;c2 c6
+hall;3/3/2;1,8,15,16,20,4,10;two|n4|n0|+end|two|n0|n4
+pool;4/4/2;15,18,0,5,13,19;+cat n4|+cat|-cat|-cat +duck|-cat f2|n3;c3 c6
+theatre;22/111/2;6,12,20,23,17,19,13;v2|+star|b6|b6|b6|+glasses|+star
+station;22/3/3;12,22d,14,21,3,1,13b;+beard|v5|-teddy g1|+train|+end g0|-beard|;k4 s6@8 dusk
+ship;22/3/2;12k,15,18f,16,14,10,11;r3|-cactus b4|r6|b5|n5|r4|+wave;dusk
+market;2/4/2;10,17,7,22,16,23,9;-glasses n3|-hat|+heart|f1|+heart|+beard|f5 +hat;m28
+library;31/2/12;21,15c,2,6,1;-globe n1|+books|-cheese +lamp|one +globe|one +globe
+jungle;12/3/13;12,17,11,4,13,8,0;r1|+full -fire|-full|r2 +full|r5|-fire -full|n0
+inn;22/2/2;15d,2,18,6,17h,16,11;+glasses v1|v5|b6|v5|one|n2|+door
+aquarium;2/3/3;2,20,13,8,23,19;+glasses|v2|b0|v5 +glasses|f1|b0
+blossom;3/22/3;17,11,1,23g,20;n4|+lantern|r0|+end|f2;k2 k7
+beach;22/4;22,9,11,0p,15,23;-castle|-palm|n3|f5|r1|;k4 s5@2
+theatre;4/4;18,23,10k,22k,21p,9h;-cactus|n4|n5 f3|-horn f1|-horn n0|+cactus
+cabin;3/2/2;15,19,6,16g,18d,11;-window|g2|g3|b0|v1|-door
+hall;2/2/4;9,23,1,0,4;-glasses|-beard|-glasses f0|-glasses n0|+glasses +crown
+market;4/3/22;17,21,3,7,13,19,5k,10,6f;+hat +snowman|g2|-heart|-fishbowl|f7|-snowman|n4||;s7@5 s8@7 m28
+library;2/22;1,15,0p,4,21;n2|v4|+globe|r4|n3
+ship;2/4/2;4t,0,23p,17,14,20t;-parrot +shade|+parrot|n1|n0 -parrot|-parrot|-parrot +wave;dusk o7,0,5,2,4,3
+inn;22/3/3;18,11,10,4,12,19,15;-end n4|+window|n5|f1 n0|+end -door|+stove|+end
+circus;3/3/22;11,23,4,10,13,14;+ball|+end -ball|-balloon -end|f1 -ball|n2|-balloon;k1 c3
+jungle;4/2;20,2,15,22,10h;+waterfall|g4|g3|n0|f3
+pool;121/3/1;0,5g,18d,13,20,10c,4g;-guitar n4|-cheese|-guitar|+cheese|two|n3|n4
+aquarium;22/3/2;20,9,7,16,14,11,15;-beard|+beard|-beard|n2|n0|+turtle|-hat
+cabin;4/4;11,22,19,4,18;+window|n3|n1|+door|n0;dusk
+market;22/1;22,18,0,11,13b;-beard|n0|g3|-beard|f0;dusk
+garden;3/22/2;14,18,1,11,15,7,5;-end f6|+end +flower|f1|n2|n0|-tree n1|+end;dusk m21
+space;2/2/4;14,18c,13,5d,6d;-cheese|+dog|-cheese +rocket|n1 +planet|-cheese +rocket
+library;4/4/3;21,19,16,3,5,0,15;+books|-end|f3 +globe|+books|+lamp|n1|-globe;c0 c6
+beach;3/3/2;20k,7f,11,15,4,6;r2|+castle|+palm|r4|v0|r1
+ship;2/4/21;7,13,1,6,14,17;+full|-wave|f1|r1|-full n3|+full n2
+jungle;2/4/2;16,23,17,10,8t,13;-cake|n5|n3|+waterfall|v2|;k4 s5@3 o1,7,2,6,0,3
+blossom;3/4;23,20,1,9,3;n4|+lantern|n1|+blossom|n2
+theatre;22/3;8,7k,13,21,4,15h,2;n6|-popcorn|f0|v5|n5|b2|-beard
+aquarium;4/2/2;16,3h,20,9g,10,23p,11p;-guitar|f3|-horn n0|-horn f6|-guitar n6|+guitar|two +horn
+cafe;2/4;12,11,1,8,19;f3 +glasses|+hat|f0 +teapot|-hat|f2;o2,5,0,1,3
+garden;3/3/3;16,3,22d,18t,17,11,0;+flower|v4|r3|b6|-dog|r4|-dog v1;dusk m28
+pool;4/4;16,7c,4,15f,19c;-fishbowl +duck|-fishbowl|-cheese n0|+cheese +slide|+fishbowl
+cabin;2/4/3;2t,7,23,9,16,15c;n3 +window|-cheese|+door|+cake|r1|-window;k2 k7
+library;12/2/31;15,6,19,13d,14,8,7b;+globe +beard|b4|+books f5|f2 -full|+full|r2|+glasses;o3,5,4,0,6,1,8
+circus;22/3/3;23,15,14,9,12;f2|-cat f0|+cat|f4 n2|+cat +ball;c4 c7
+ship;2/4/4;7,0,11,19,3,13;+end|+wave|-end n5|+wave|+end n2|-wave;c2 c8 dusk
+space;21/21/2;19,5,13,10,1;g3|b3 g4|f4 r1|r0|r1
+station;4/3/2;9,8,20,3,14,10,22;+train n4|+train|n5|-hat|+hat|-beard|-beard +train
+blossom;2/2/2;15,6k,5,3,12;+blossom|r4|g3|-glasses|+glasses;dusk o3,5,0,4,1
+cafe;22/22/2;14t,9,22,2,1f,8,20,12,11;r2|b5|f3|n0|f8|+hat|n2||;s7@8 s8@5
+hall;4/4/2;2,19t,23,9,12k,5,3,14;+end n7|n3|b5|+cake|one|g3|+end r7|-hat;m32
+market;4/4;4,5p,22,2,1,14;f5|+heart|-glasses|v0|+end|;k2 s5@6
+garden;4/111;8,3,21,17,10,9;v3|f3|v3|b1|+beard|+tree;dusk
+pool;2/3/22;9,19,10,23,20,15,11;-duck|f4|n3|+full|r2|n4|-full -slide;dusk o7,8,4,6,1,2,0
+inn;22/3/3;2,16,14,11,6;n1|g4|v3|b4|v2
+ship;3/2/4;14,11,1,17,9,10;-end|+end n4|+end|n5|-wave -end|-wave
+theatre;4/22;23,4f,5c,12,14,7,10;+popcorn|-cheese|n6|+star|-cheese|g3|g0
+space;3/4/2;17,10d,5,21g,14,3,4;f4|f5 b4|+full|r2|b2|+planet|b2
+blossom;2/22/3;5,15t,22g,16f,12,3,6g;f1 +fishbowl|f2|two n6|-cake f5|+guitar|f1|-cake;o5,7,8,3,4,6,0
+hall;4/2/4;15,5,11g,12,16;n3|+guitar +end|f3|+crown|-guitar -crown;k0 k9
+circus;4/3/3;8,22,5,1,17,7,9;+hat|+beard f4|n0|-hat +balloon|+balloon n3|n0 +ball|n1 -beard;m28
+market;21/13;13,19c,12f,11,23p;-cheese|+heart|+cheese|-cheese|+snowman n0
+cabin;3/3/2;14,12,16,15,1,8,23;b3|b5|+beard|b5|b5|+door|b1;dusk
+inn;22/3/3;10,7,5,8,1;+stove n3|+window|f3 -end|-window|-window;k6 c8
+farm;22/4/4;2,11,18,7,17,21;+hay|n3|+cat|+cat|-cat n0|-cat +barn;c7 c8 o6,9,0,11,3,2
+jungle;111/2;23c,18,13,12,7;f1|b4|-hat|b0|-hat
+aquarium;2/4/3;14,17,9,18d,6,5;-dog n5|-dog|+end|+glasses|+end|;k2 s5@0
+garden;22/3/22;16,15,19,14c,13,0,3k;+tree|-cactus|n1|n0|n5|+tree|one
+ship;3/4;13d,0c,22,16d,5c,14;-cheese|n2|f3|-cheese|-dog|-cheese n0
+hall;21/3/2;9,17,7,18,1;r1|n0 -full|-full|r4|+full
+station;4/22;9,16,11,5,2d,21,3b;r1|v5 g0|g3|n2|n2|+glasses|+clock;o6,2,3,5,7,4,0 m28
+pool;3/2/2;16,18,2,17,12;g2|f3|b3|v0|g2
+theatre;2/2/4;16,14,3,17,23,22;+popcorn|v0 +hat|v3 f1|f5|f0 b1|f2
+inn;22/22/2;14,22,10k,11,3;r4|v2|n0|r1|r2 +window
+jungle;4/21/2;3,2,11h,9,5k,19,1h;-cactus +waterfall|-cactus|+waterfall|n2|+horn|-cactus n1|+fire;dusk
+market;22/3/3;5h,7t,19,21,4,14;r5|-horn r5|+end|r2|-snowman|n0;k4 k8
+library;4/4;22c,0,16t,23,18t,12d;n3 two|-dog f2|-dog f0|+cake|n3|-cheese;o4,6,1,0,2,5
+farm;22/1/212;2,22f,8,9,5,21,19h;b3|g3|-hay -full|n1|-full r0|-barn|+hay
+space;13/2/12;12,11,2,15,14,1,22;f5 -end|f3 +planet|+end -rocket|+planet f0|+rocket|+rocket|n0
+circus;2/3/4;9,0,6,22g,18,2;n5 +full|-end|g5|-ball n4|b1|;c2 s5@6
+garden;4/22/2;1,13,22,17g,2,19,7,5p,10;f8 v1|-tree|+guitar|v4|r5|f7|n8||;s7@5 s8@1 o2,3,4,8,9,0,6,5,1 m28
+cafe;2/3/3;22,12,14,16k,19;v4|v3|+teapot r1|r4|+cupcake
+cabin;4/2/22;14,0,1,12,11,7,4;-full|r0|-window|-window|-full|n0|n3
+station;3/3/2;10,2h,21c,4c,0;-horn +train|+train -cheese|-horn|n2|-horn;dusk
+hall;2/22;10,7,21,19,18p;r1 g4|f3|f0|-glasses|f3
+inn;22/22/2;20,11,2,10,18,7,9;+window -beard|f4|+glasses|+stove|+glasses|n1|-hat;o9,7,6,3,0,1,2
+jungle;3/4/2;16,5,15,1,20,7;+waterfall|f5|two|-fire|n5|+fire;c1 c6
+space;4/4/4;4,10,7,0,3,13,15;f1|n5|f1 +planet|+cat n2|+cat|-cat|+planet f4;c1 c4
+circus;22/4;4,23,0,5,2,17,13;n5|f6|g4|n6|g6|b6|f0
+garden;22/2/3;15,3d,17,4,20,16b,19;-tree|b4|g1|n0|+full|v6|-dog
+beach;3/2/2;22,8t,6,16,9g,18,11;+beard|-palm|-glasses -castle|v4|-castle|-castle n4|r3;m28
+cafe;2/4;22,13,4c,10,8;f3|+teapot|-cupcake|b1|f1
+theatre;2/4/4;20,21,19p,12b,8,11,2;+star|r6|r0|b2|v3|r3|n0
+aquarium;4/2/4;7,21,8d,3,18,15,17;f1 n5|+dog b3|n1|f5 b4|-fish||;s5@7 s6@3
+hall;1/31/4;2f,17c,23,22d,0c,4,14;two|+fishbowl|-fishbowl|-cheese|two +fishbowl|+cheese|f0 n2;o5,2,6,1,0,7,8
+cabin;21/13/2;19,9,14,17,16,5,21;-beard|+door|-hat n1|+window|n3|f1|-beard +window;dusk
+ship;22/3/3;4,18,21,2,10,0,20;n3|+wave|n1|+shade|n2|+end|+shade;dusk
+blossom;4/22;8,16,18,19,17,5,4;-lantern|+end|-end|+end|-lantern|-end|f2;dusk
+circus;3/4/3;21,20,6,8,13c,9,15d;n5|f0|f5 +ball|one|n1|n6|-balloon;o9,8,4,3,0,7,2
+inn;22/4/3;21g,22,6,18d,12,3;f5 r1|f4 -door|+end|r4|+stove|+dog;k6 k10
+garden;4/22/3;15t,2,4,23,10,8,6g,0;g2|f5 +tree|g6|g7|f1|n4|f4|g1;dusk m32
+pool;12/212;21f,11f,7,20b,5t,23;+teddy|n5|+cake|+fishbowl|n2|-teddy
+market;2/2/4;22c,3,6,4,11t,16;r3|-heart|b3|+end|v3|v2;dusk
+farm;22/4/4;16,2,9,12,19;+end n4|+chick f3|-chick|+chick|+end -hay;c7 c10 dusk
+space;3/2/2;15,9,21,17,18,6;+planet|+end|n0|n4|+end|n2
+library;4/3/22;22,16,17,13,23,9,1t,0k,8;-glasses|r4 g3|g7|f8|-lamp|+hat|+books||;s7@2 s8@6
+cafe;3/3/2;2,5,17,20,11,12;f4 -beard|n4 f5|-hat|-beard f0|+cupcake|+cupcake;o4,2,0,1,5,3
+ship;2/4/22;7,2,21,14,12t,13,0f;+shade|r2|+wave|r2|r0|-cake|r5;dusk
+cabin;3/3/31;6,15,19,1f,20,0,10p;f5 +door|n5|+door one|n6|+window|-door|f5 +window
+beach;4/2/3;13h,9,6,1,2,14,19p;-parrot|g4|g6|g6|-parrot|g0|+palm
+blossom;22/2/4;19b,0,12,14,10,21,11,5t;f4 +full|-beard n2|+end|+blossom|-glasses n3|+full|+cake|;c9 s7@5 dusk m28
+hall;4/3;18,15,2,22,17b;+teddy|+hat|-teddy|+crown|-full
+station;31/3;1,17,14,4g,23;f1|+clock|-full +clock|+full|f3;dusk o2,0,1,5,4
+space;12/13/3;12,9,19,21,7,2,4;n5|-hat|-hat +rocket|+beard|+hat|+planet|+rocket +hat
+aquarium;3/4/1;11,7,1,18,15;f1 n2|+end -fish|-turtle -end|-end -fish|n3
+market;2/2/31;14,9,19,16,17,22,23;-full|-snowman|-snowman|f4|r2|+full|n1
+ship;2/3/3;15,3,16,21f,1,5,11;-fishbowl|n5|f6|n2|f5 +hat||;s5@3 s6@0
+library;22/3/3;17,15,11,8,14,13;-cat|+books|-cat n3|-cat|-cat n1|+cat;c6 c8
+farm;22/111;18d,5g,10g,0,20,3d;-guitar|n5|-dog|-guitar|n0|+guitar;dusk
+circus;3/4;2p,22h,7,13p,6;-horn n3|+parrot|-parrot|+horn|+ball
+pool;111/22;9,10,16t,17b,1,19,12;r4|-beard|-beard|-slide|-hat|-hat|+glasses;m26
+cafe;4/4;21,2,14,19,7;-end|f3 n2|-teapot|+teapot|-end;k0 c4 o3,5,6,1,7
+theatre;22/22;9,3,7,6,10;r1|n0|g3 v1|n2|f2
+beach;2/3/22;13,6,18,21g,22,1f;+castle|n3|b0|r1 +palm|r2|+castle
+jungle;4/2/3;16,8,7,11d,23,6;+dog r5|r2|n1|+full|f5|;c0 s5@1 dusk
+hall;2/2/22;11,10,12,2,23,19,21;v3|v6|+knight|b5|+hat|v6 +glasses|b2 +beard
+library;3/2/2;21,5,8g,1,4;f3|f3|b0|+books g1|r0
+farm;22/4;21,15,9k,4,17,22c;g5|g4|f0|g4|f5|+barn
+aquarium;3/4/3;13,23,7,1,15,11;+cat|f0|+fish|-cat +fish|f3 n0|-cat;c0 c3
+market;22/3/3;16,5,23,7,4,10,6;-snowman|n5|-snowman n0|-snowman|+snowman|-snowman|-heart;c5 c8
+space;3/4/22;8,23k,10g,15,4,17,11,19,3;-rocket n4|n7|-planet|r0|r0 -glasses|-guitar n8|two||;s7@0 s8@8 o7,5,1,3,2,9,10,0,8 m28
+cabin;3/2/3;0,8,12,7,11;r3|v3|f1|b2|f0 v2;dusk
+theatre;3/3/3;15,0,10,17,5,12,4;+end|+end +star|+end f4|n6 +end|-star|-star +end|-star n0
+garden;2/21/21;19,14,10,9,7;+beard|n2|-beard|+tree|-hat +flower
+blossom;3/22;23,4,22p,10,19c,2,17;-blossom|+hat|-blossom|b0|n3|g2|-parrot
+pool;21/13;7,5,10,18,12c;-duck|-slide|-slide one|-duck|+duck n1;o3,1,5,4,2
+cafe;4/4;23,21k,8g,10,1,3,16g;+cupcake|-guitar n4|-cactus n0|-cactus|+guitar|n3|-cactus
+ship;4/22;22,23,13,10,6;f1 b3|v4 f2|+glasses f0|f4|b3
+hall;4/3/4;2,11,4,15,19,16;-cat f3|-cat +knight|-cat f0|+cat +knight|-cat +crown|n2 +crown;c4 c9
+jungle;3/2/2;22,7,18,11,15t,4c;n4|f2|g5|g2|g0|g3;o4,1,5,3,0,6
+library;3/22/3;21t,0,12,7,20,6p,9,8;f6 -end|n0|f4 -full|r2 one|-globe n7|v0|-hat|;c0 s7@6 m28
+space;2/4/3;20,16,19,14,4;f3 -rocket|-rocket +end|-planet -end|f2 -end|n1 f3;k5 c8
+aquarium;1/2/3;17,8,9k,16t,5,12;b4|-fish|+beard|v4|r2|+glasses
+inn;31/212;7,5,23,11,18,6;-door n5|-full|f5|+full|n2|-door
+pool;22/3/3;1,2b,12,13c,6,16,23,17;v7|f0|-teddy|g1|f7 r0|+full||;s6@7 s7@6
+beach;212/3/1;22,1,21,7,0,4,9;-hat n1|+palm f2|-hat|f2|+palm|-hat +castle|n4;dusk
+ship;3/22/4;3,17,2,4c,1,10b,8;f2 n4|+shade|+teddy|n6|f6|+end|-end;k0 k10 o9,6,2,1,3,8,4
+blossom;2/22/2;9,5,21p,20,10f,12,14;-parrot|+lantern|g4|-fishbowl|f3|g3|g0
+cabin;4/2/3;16,17,19,0,2,21,7;-door|f3 -end|+door -end|-window n2|+end +window|n1|n2
+farm;22/2/2;13b,1,22,20,3g,4;b1|b4|n1|+hay|-hay|r3;dusk
+circus;4/2/22;14,7,20,18,10,6,12,22;v6|+hat|+hat|b2|v5|+hat v3|v7|f0;m31
+aquarium;1/12/22;16,5,19,22t,2;r4|f2|f0 r1|f0|+beard;o7,4,1,6,0
+station;2/4/4;17,18,21,11,2,13,8;-train +end|-clock|+clock n0|+end +clock|+end -clock|n6 -train|-clock -end;k3 c7 dusk
+hall;22/4/2;14,15,3,19,10,16,8;+crown|f5 -hat|-hat|+crown|n0|+hat|+glasses
+beach;4/22;5,22,14,21k,20;one|f4|f3|-castle n1|one;dusk
+theatre;2/3/22;21,23,11,12,19,5;two|+star|n0|+end|n0|+popcorn
+market;3/2/2;20,19,9,7,2;+heart|+end|+end|+heart f0|n1
+pool;3/22/4;5,23,15,6,11,14;-cat f2|+cat|+duck|-cat n4|-cat|-cat n0;c1 c8 o9,10,6,0,2,3
+inn;21/4/1;10,19,21,23k,4;r2|v4 +door|r3|r0 n2|-cactus +stove
+garden;31/2/3;11,6,9,12,13,23;+full r1|r4|f4|r5 -full|-tree|-full
+cabin;2/4/22;10,9,19,6,11,22,16;+glasses|n5|+door +glasses|-glasses +door|+hat +window|f6|+beard n1;m28
+ship;12/13/1;12,8,2,10,17;v1|b2|b0|g2 v4|f2;o3,4,5,0,6
+jungle;22/3;17,15,10f,18,20,2c;+glasses|-hat|r3|n0|-waterfall|f2
+library;3/4/4;8,15h,2,12,22b,11,14;-lamp n1|+globe|-horn|n2|one|+books|n5
+station;3/22/2;2f,14,5h,20t,9h,22,6;+horn n2|-cake|-cake two|-horn|-cake|+horn|n2;dusk
+blossom;3/2/2;21,23,15t,5,22,2h;+full r2|f2|f3|r4|b2 f3|r1
+market;2/3/3;15,6b,20p,14,22,3;-teddy v1|r5|+heart|v2 +snowman|b1|v2
+space;22/2/2;6,13,10,17h,0;n4|-horn g2|+planet|f4|g0 +rocket
+circus;4/2/4;11,6,22,1,23,13;-balloon|+end|-end|+end|n0|-end -balloon;c3 c7 o2,0,6,1,8,4
+garden;3/1/2;10,0,22,8,5;-flower|+end -flower|+end|f1 -end|-flower n3;dusk
+beach;4/4/3;12,0,13t,20,18c,2,3;n3|r6|-palm n5|+end -palm|r1|+castle|r4;k1 k10 m26
+hall;2/2/1;22f,17,23,6,0;f4 +knight|-knight|-beard|-knight|f1
+cafe;22/2/3;2,12,5,0,1,8,19;r1|g3|r6|v4|b1|b3|g4;o5,2,0,1,4,6,8
+jungle;2/3/22;22,13,7,3,14;n4|+fire|+fire|n4|two;dusk
+pool;22/4;9h,4,22,19b,17t,15,16b;-teddy n1|-teddy|+cake|f0|f5|two|-horn n5
+farm;22/2/22;15,14,7,16,1,3,12;r4|-full|r5|-barn -full|r3|-chick|r5 -full
+theatre;3/13/1;16,10,15g,7,20,22k;+beard|g0|v0|b2|-cactus v2|r2
+aquarium;4/2/3;16,2,8,22,3,11,4;b1|b2|f5|+turtle|+fish|b3|f0 +turtle;o5,3,1,0,7,4,2
+circus;4/22/3;16,11,8,23,0,1,21;n3|+cat f6|f1 n5|+cat +ball|f0 -cat|-cat +balloon|-cat;c2 c8
+blossom;3/3/3;5,11,3,0,9,12,17;r4|n0|r6|f4|v2|g6|f1;dusk
+station;2/3/2;16c,23,4,21,10,12,8b;+glasses|b6|f6|n0|+clock|n2|+end;dusk m28
+cafe;3/3/22;9,1,2,7g,18;+cupcake|r4|+end|n2|-cupcake;k2 k4
+jungle;22/3;15,11,8,9,12,19;+full -waterfall|f2 r0|f5|-waterfall|+full|+full;dusk o2,0,1,3,6,4
+hall;22/3/3;14,10,21,9,6,22,12;+end|n0|n6|f2 n5|+crown|-crown|-end
+library;3/3/2;21,19b,6t,20,4b,23,0;-teddy|-cake|+globe|+teddy|+books|+cake|+lamp n0
+beach;4/2/22;4h,7,10,6,1,20,16,13,17b;v5|-castle|g4|+full|v1|n7|+palm||;s7@5 s8@2 dusk
+farm;22/2/4;3,23,7,6,19k;+chick|+hay n4|one -chick|f1 -barn|-chick;o3,8,2,0,7
+aquarium;3/22/3;21,11,9,2,10,5d,15g;-glasses b4|n6|+full|g2|+end|f3 -end|;k9 s6@8
+blossom;2/3/3;12,5,8,17,7,11,4;+lantern|+end|n1|n2|+lantern|+blossom|n5
+market;13/2/121;4c,19,21,1,11,14k,0;-heart g3|b2|-full|+snowman|+snowman|r4|-full;dusk
+ship;22/22;21,0,7,15,13k,17,11p;f6|-parrot +shade|n4 +wave|g1|g2|f1|g5 +wave;dusk o6,4,3,7,5,0,1 m23
+space;12/1/31;23h,13,0b,17,16h;-teddy +rocket|+horn n0|+planet|-horn +planet|+rocket n1
+theatre;4/4/2;19,4,1,13,22,16,9;+popcorn|+popcorn|-cat|-cat n4|+cat|-cat|+cat +popcorn;c2 c6
+hall;3/111/2;19,11,16,7,3f,14d,21;r4|v4|f1|-knight|f1|+beard|+full b2
+jungle;22/3/4;6,7,16,12,8h,1,23,17,11g;-waterfall|-horn|f3 +guitar|+waterfall|r3|+full +beard|n3||;s7@9 s8@6 o5,2,10,8,3,1,4,9,6
+inn;22/3;21,13t,1,0,16;-cake +glasses|-stove|-full|+end +stove|r3
+pool;3/4/2;15,18,6,5,8,16;f4|-end|n1|f2 n4|f2 +slide|f4;c0 c3 dusk
+library;3/22/2;12,0,7h,19,4k,21h,2k;two f1|-horn|-cactus n0|n0|-horn f1|+cactus|+horn
+market;22/2/2;18,19k,3,1,8;+heart|f2|n3 +snowman|g2|g1
+ship;3/4/22;5,0,17,21,16,11,22t,18h;one|b7|f7|-end|n6|-shade r4|r4|;k1 s7@4
+farm;22/4/4;20,3,16,19,6g,5,12k,9;+chick r7|n5|+cactus|-hay r5|n2 +end|+hay|-barn|f2 +end;k4 k9 o2,8,5,11,7,6,1,10 m32
+circus;4/4;13,9,12,17,14;-hat|+beard|-beard +balloon|-hat|+ball n3
+space;1/13/22;14,4,0,1c,10,21k;b4|+rocket|-rocket|g2|g1|-full
+hall;2/22/4;14,13,20b,19,15f,0p,18;+knight|+parrot|-parrot|+teddy|+knight|-teddy|n4
+beach;4/3/2;19,18,11,20,7,21;v2|f2|v1|f0 b5|f2|+glasses;dusk
+station;22/3;19,0,1,23,7;n4|+train|n1|n4|two;dusk
+aquarium;3/21/1;1,5,23,15,8,20;+end -fish|-fish|-fish|n1|+end +fish|-end;o2,0,1,4,6,3
+pool;2/22/2;10k,9,1,20,15;n2 +slide|-duck one|-duck|-slide n4|-slide
+ship;3/21/2;4,11,0,17f,23,2,9k;+full +glasses|b6|f4|f2 -full|r3|f1 +wave|+wave
+theatre;4/4/2;6,23,7,17c,14;r1 +star|n0|n3 -end|-star|+end -popcorn;k3 k6
+farm;22/22;3,23,11,2,15,0,14;n5|r6 +hay|v0 n4|-barn|f6|r0|g1;m28
+blossom;3/2/22;20,0,21,5,7k,3;+blossom|+full|+full|n5|n0|;c2 s5@4 dusk
+cabin;3/3/3;2,14,18,6,3;+end|+end +door|+end +window|+end n4|two n0
+circus;22/13;18p,14,6,3,12t,0k;+ball|-cactus +balloon|n1 -parrot|-cactus +balloon|n5|+cake
+garden;4/4/3;0,23,13,16,21,6,11;n5|+cat|+cat|+tree|-cat|+cat +flower|+tree;c5 c8 o1,3,2,7,6,4,10
+cafe;13/21/1;1,2,4,20h,17;v1|f3 r2|f3|+beard|b0 -cupcake
+library;3/4/22;12,7,5,16,3,19,1g,10c;+books|-cheese r4|-hat|n1|-beard|r0||;s6@3 s7@10
+beach;2/3/2;10,7,0,19,17;-castle n3|+end|+end -castle|+end +palm|f2
+theatre;3/4/2;1,13,3,5,22,7;r2|b0|f3|r1|b5|g0
+space;2/3/3;6,5,12,0,23;+planet|n0|+rocket|+end|n3;c2 c5
+aquarium;22/22;13,15,4,18k,16,1p,9;+turtle|n2|-parrot|f2|g6 +turtle|g0|n4;o3,4,6,7,2,5,0 m27
+inn;22/4/4;1,5,22,3,13;+window|+door -cat|+stove|+cat +door|-cat;c5 c9
+circus;22/4/2;21,8,1,23,13p,7k,12,14;-beard n7|-parrot|b3|+hat|b6|+cat|n3|;c6 s7@4
+garden;22/3/2;3,5,21,20,2;n4|+tree|n4|n1|two
+blossom;4/2/2;17,20d,21t,9,19,2,7;-cake +glasses|-blossom|r5|r5|v1|+blossom|+full;dusk o6,1,5,7,0,4,2
+farm;22/2/31;9k,2,21k,15,11c,18,6;n5|+cactus|+hay|+barn|-cactus|+cactus|+cheese
+beach;3/3/2;15,1,11d,13,0;r2|-dog|+castle|v1|v1
+cabin;2/22/2;17p,10,12c,16,14,7;-beard r3|+full n3|f5|-beard|n0|-door
+library;1/3/13;5,19,1,2,4,22;g1|b5|f1 v4|b5|v3|f2
+aquarium;2/3/22;17,2c,20,23h,10h,21c,14;f5 n6|-horn n6|-horn f6|-cheese|n5|+horn|two
+hall;3/3/4;23,17,15,6,7,9,20;+end|+end n3|f3 +crown|+knight|+end +knight|-end +crown|+end;c0 c4 o7,9,8,6,2,5,1 m15
+ship;4/31;20,13,4,17,23;-beard +wave|+wave|-beard f0|f1 +wave|-beard +shade
+pool;2/4/22;2,5,7,8,12b,19,23,21g;f3 n7|g4|g3|-guitar|n2|f2||;s6@7 s7@9
+cafe;2/3/2;5,9,7,21,17;-full|+full|-full|n1 -cupcake|-full
+garden;4/3/2;14,9,5,6,20,4k;n5|b0|f3|-cat +flower|+full n2|;c1 s5@5 dusk o0,6,2,3,8,5
+jungle;12/13/1;8,5,22,1t,0;n3 b2|v3|b4|r0|+fire
+inn;22/2/3;3,20,18,5b,22c,12,0;-window|n2|-door|f2|-stove n0|+door|one +window
+cabin;12/2/13;23,21,7,3,0,16;b3|n0|g4|v1 g5|r2|r3
+station;22/3/1;14,17,1,16,12,4;n2 +train|+train f5|+end|f4 n1|-train +end|f0;o6,4,5,0,3,1
+hall;4/2/22;1,2,22,10,5,21;+knight|n2|n5|+end|+crown|n4
+space;3/3/22;9,18,17,20,7k,19b,14;-planet|-planet r5|-end|r0|n5|r4|-rocket;k2 k5 m28
+theatre;22/2/22;12,0,1,13,16,19,8g;+star|-guitar|-full v4|n6|+hat||;s5@5 s6@2
+cafe;2/4;4t,13p,21,5,1,11;-parrot|f0|f0|g4|n3|-end
+ship;12/2/22;6,14,18,13,3k;f1 -shade|one +shade|-shade|+wave n0|n2 -wave;dusk
+circus;2/21/3;15p,8c,18,17,7,16;n2|+end|+ball|r2|-cheese +balloon|-hat
+market;3/2/3;12,6,22,17,4;f3|f0 r2|f0|g2|v0;dusk
+pool;22/2/4;21,11,1g,18,10f,12,6;+slide|n6|+cat|-slide|-cat b3|+slide|;c7 s6@2
+inn;12/1/3;5d,19,10,22,1;r3|+window|v4|v1 -dog|r1 +stove
+hall;4/4/2;14,15,4,12,18;-cat|-cat|n0 -cat|-cat +crown|f2 -cat;c1 c4
+blossom;2/22/2;8,18,10,2,16;v3 f2|b4|f4|f2|v0
+library;22/13/21;16,0,11,14,4,15,17,18;+beard|-hat|+beard|+glasses n0|n1|+lamp|+books|-beard +books;o0,2,5,6,1,10,4,8 m32
+jungle;2/21/12;20f,15,14,7h,16p;+parrot|+horn|+fire|-fishbowl +waterfall|+fishbowl;dusk
+station;3/4;15,9,11h,6h,10d,8d;f1|+horn f2|+dog|-dog|n5|f3 -horn
+aquarium;3/3/22;5,20b,4,3d,22,19;+end|-dog r5|+teddy|-teddy -fish|f1 r2|-fish;k1 k3
+beach;3/3/4;17,13,15,6,3,22;f4 -palm|+end n4|n5 +palm|+end -palm|-end|-castle +end;k5 c9
+circus;22/3;20,18,2,11,8,15;f4|f3 -ball|-ball n4|+end|+end|+ball
+ship;2/2/2;8,7,19,17,11b;-teddy|g0|g4|f4 +shade|n2;o2,0,1,4,3
+cafe;4/4;1,8,15,5g,17;-hat|g0|-hat|+end n4|+beard
+pool;2/4/3;3,19,1,11,8;+cat|n3 +cat|-cat|-cat|+cat;c3 c7
+farm;22/4/4;0,23,4t,9,14,18,19h,3,22;n7|f8|v5|g2|+full|f7 n1|g4 +barn||;s7@5 s8@10
+jungle;2/4/2;7d,6,20,13,12,2,4f;b5|r6|r0 +glasses|f6|+fire|r4|f5;dusk m28
+library;3/4/2;17,4,22,19k,9,16;f3|+books|f0|n5|b2|;c5 s5@8
+blossom;22/3/3;21,4,2,12,13,17,19;+end|+lantern|+blossom|-blossom n1|f2 +end|+end|n0;c4 c9
+cabin;13/21/2;2,15,16,21,8,13;+window|+hat|+beard|f4 n1|+door|+glasses +window;dusk
+hall;12/1/13;0h,5c,15,19d,20h,22;n1|+horn|-horn|two|+dog|+dog;o7,0,1,5,2,4
+space;22/2/2;17,23,5,7,12c;g3|n4 +rocket|+planet|-cheese|g1
+market;3/2/2;12,19,22,5,20,2;n2|+heart|+end|n5|n1|+snowman
+garden;4/3/3;10,8,2,11,21d,13,6;+tree|b2|n5|-glasses|n3||;s5@5 s6@3
+pool;3/22;8,22h,9,19,5;-duck one|f3|+slide|-horn|+duck
+station;2/4/3;2,13,5,7,3,8t;-cake|g0 +cake|n4|-hat|-glasses +cat|;c6 s5@2
+theatre;4/4/4;18,2,20,22,9,3,14;+star n1|-cat +star|f6 +popcorn|+star|-cat|+popcorn|n4 +cat;c5 c11 o3,0,8,1,4,6,7 m28
+jungle;3/3/2;4,16,11,21,1;f3|-fire|f4 -end|+end|f0 +waterfall;c2 c3
+aquarium;4/3;3,22p,5t,20k,1;-cake|-cactus n4|-parrot +fish|-cake n0|-cake
+beach;4/4;11h,0,12,7p,2h,17,6c;n4|-horn n6|+parrot|-cheese|n6|-horn|+horn;dusk
+blossom;21/31;20,0,10,22,2g;v3|-full v2|f0 -glasses|f2|-lantern
+cafe;3/22/2;9,11,16,17,5,1,7;v1|r3|g4|b0|r2|v2|b5 n1;o2,6,5,1,3,0,4
+garden;2/3/3;9,1,20b,14t,23,2;g5|-cake|+flower|f4|g2 -teddy|-teddy n3
+ship;1/3/121;19,6,21,17,8;f3|r4|+full|-full r2|n1;dusk
+pool;3/2/4;6,9,7,15,10;+end n3|-end|+duck|+end -slide|-duck;c1 c6
+cabin;4/4/2;6,12,23,8,11;-cat f1|-cat +window|-cat n4|-cat n1|-cat;c0 c4 dusk o5,8,3,1,6
+inn;22/4/4;22,6,23,5h,9p,14,20;-end r1|-end|-end|r2|r6 -stove|r4|+parrot;k7 k9 m28
+jungle;12/31/1;15,14,4,11,16;-waterfall f1|-waterfall -end|n1|-fire|+end +fire;dusk
+space;31/2/1;6,11,10,23h,17f,15h;-horn +planet|n5|n0 -fishbowl|+rocket|+planet|-fishbowl
+aquarium;3/2/22;17,20,9,6,5,0,10;-beard|n0|-hat|+turtle|+hat +turtle|+glasses|n4;o8,7,5,4,1,2,6
+farm;22/4;12,3,6t,4,7d,23;v1|r2|f0|f2|-barn|g1
+hall;3/4/2;15,9,2,19,8,3;g2|v0|b4|v2|r1|r3
+blossom;3/3;16,19,17,11,7;-lantern|-blossom|+full|r0|+full
+garden;4/2/22;17,4,1,7,3,6,21;+flower|+tree|two n5|n6|+end +flower|+tree +end|+end;dusk
+station;22/3/2;20,5,18,14,7,0;v2|f0|v4|b0|b3|b3 +beard
+inn;22/3/21;1,20t,7,9,15,4,17p;+door|+door n0|+door|b6|r5|r3 g4|one
+cabin;2/22/2;15,22t,0,5,2,11d,23;-dog|v3|v0 n1|r0|v6|n4|r2;m28
+beach;22/2/2;2h,23,17,19d,1d;-dog|-dog +palm|+castle|-horn +palm|-horn n2
+jungle;2/2/22;16,15,19f,14,3;-fishbowl +fire|n3|+fire|g1|g2
+pool;4/3/2;20,18,15,10,1,6;-full|-full|n3|+full|f0|r0 -slide;dusk o7,4,2,5,8,3
+hall;4/22;23,12k,3,1,11;f1|+crown|f3 +glasses|r0 +full|-full
+market;4/3/1;17,4,14,13,19;+end n4|+heart|f3 +end|+snowman|-end n2
+farm;22/2/3;23,12,3,18,0,20,14;+end|+chick|n1|+hay|n3|+barn|n0
+circus;1/4/31;20b,2k,17,10,5,12,21;r2|r3 n6|v4|r6|b1|r2 n0|r1 n3;o0,3,6,4,5,2,8
+theatre;4/12/1;8,18,16,7,3;+glasses|f3|+beard f0|f0 +popcorn|+glasses
+inn;22/2;15,16,12,11,8;f4|b0|n1|f2|n3
+aquarium;3/3/3;8,14c,21,5,4b,10,19,20;n1|+fish|+turtle|g6|n6|n7|g4|g5;m32
+cabin;2/2/4;20,14,22,0,9;n3|-door|r4|+full|-full
+space;4/22/4;3,9,8f,0t,19,6,7,2,21;n4|two|f8|-rocket b2|+rocket two|r2|g2||;s7@11 s8@0 o6,7,1,9,2,4,8,11,0
+jungle;4/1/2;9,13,19,22,4;v1|f0|b0|b0|b3
+pool;12/13/2;21,16,1,10,11,3,7;-slide n5|+slide|-slide|+end n1|n6|+duck|-duck -end
+blossom;3/22/2;7c,12k,14,5,13c,10k,1;n3|f4|+cheese|two|-cactus|-cheese n3|-cheese f1;dusk
+farm;22/3/3;4,13,11,20b,3;r3|b2 -barn|v0|-full b1|n2 +end;o8,3,0,2,6
+station;1/21/3;23,10,2,14,8;-glasses|+glasses +clock|-glasses +clock|-hat|f3 +beard
+library;2/22/22;1c,6,2p,21,12,9,3c;-parrot +globe|n6|-cheese +globe|+parrot|-cheese|+books -cheese|+lamp
+cafe;22/4/3;12d,18,0,5,3,6,23,7k,15;n3|-cupcake|n0|-cupcake n8|-cactus|f2|v4||;s7@3 s8@4
+garden;4/4/2;20,6,15,1,3,9,17;+cat|n2|n0|f4 -cat|-cat +flower|+cat|-cat;c1 c7 m28
+inn;22/22/2;14b,1,21,0,10;g3|g4|+door|f4|+stove
+market;4/22;15,8,18,21,5;b3|b4|b4|f1|r3;dusk o7,1,4,0,2
+ship;3/3/3;8,9c,18,2,15f,23;+wave|+beard|+end r1|b4|-full|-end
+cabin;4/2/22;2,22,0,13,20,10,7;+end|+window|+door|n5|n0|two|n2
+pool;2/3/3;18t,10b,16,13k,9,12;-cactus +duck|-cactus n5|-teddy|-teddy|n3|+duck
+farm;22/4/4;10,17,11,7,6;+barn n1|f4|-end|f4 n2|+chick;k4 c9
+library;3/2/3;8,9,16,5,22,14,11;n2 +lamp|f5|-beard|-hat f1|-beard +globe|-hat|n4;o6,4,2,1,0,5,7
+space;2/2/22;15,16,0,5,2c;f4 +planet|r2|-planet|f0|f1 v3
+hall;2/4/4;21,23c,17,4,19;-end|r2|f0|r0|n2;k2 k7
+circus;12/1/4;9,15,1,14,16,13,19;b1 +balloon|+beard|v0 +hat|v6 +beard|b2 +balloon|+hat v0|f3 +beard;m28
+beach;4/3;12d,8,4,3,6;r2|r0|r1|r4|+palm;dusk o1,2,5,6,4
+ship;4/2;20,10,15,18,17;f2|g3|g3|n1|r2
+inn;22/4/3;6,1,18,0,4;+cat|+stove|+door|n4 -cat|-cat n0;c4 c9
+cafe;3/4/2;10,19,1,12k,6,15;+beard|v3|g5|b0|f5 r1|;k1 s5@4
+blossom;3/22;11,6k,15t,7b,23;-cake +blossom|-cake +lantern|n4|+blossom|-cactus
+aquarium;21/2/21;13,17b,6,3,23;+fish|f0 +turtle|one +fish|one +turtle|+turtle;o3,4,5,2,1
+space;21/31;19,0,17,16,12;n1|+planet|+end +planet|+end|-end
+cabin;12/2/2;16b,9,12,6,21;f2 b1|-window b2|f1|-beard|g2
+farm;22/2/4;11b,1,16,2,20,0,21;-hay|-hat -barn|f6|r5|-glasses g2||;s5@5 s6@3
+theatre;22/3/21;3,7,23,13,5,16,22;b3|n4 v0|v6 g5|r5|b2|r2|f0 b4;o0,9,3,2,1,4,8 m28
+library;22/2/2;10g,3,19,9,22;-full +globe|+beard|+books|g1|one
+circus;22/3;18g,5,14,0,6;r2|-guitar|+guitar|g1|v2
+garden;3/4/2;23,18,13,2,11,8,7;f6|+full|r6|r4|-full|+full|-tree
+inn;22/4/3;17k,3,22,20,8,13,5,16f;two +fishbowl|v6 +cat|r6|-door r1|-glasses|-end|one|;c4 s7@10 o0,3,5,6,9,7,8,10
+jungle;22/3/3;17t,23,11,5f,4,10;r3|-cake|-waterfall|-waterfall|-fishbowl n5|r1;k4 k9 dusk
+ship;4/3/2;4,16,22,14,7;n3|-end|n4|+shade|f3;c0 c4
+space;3/22/2;18,22d,6,14g,9,21;r3|r0|+rocket|+planet|r2|v3
+cabin;3/3/3;10,14,11,7,3,9;r1|r3|g4|b4|v5|f3;o6,1,4,7,0,2
+theatre;4/2/3;12,17,15,8,19,16;+star|+star|+popcorn +cat|-cat|-cat n3|f1;c2 c7
+pool;1/3/22;14,0,21,5,23,12,19;+duck|v3 +hat|b0|b6|f0|f6 +hat|+glasses;m28
+cafe;2/22/2;4,12,23b,17,6;one -cupcake|-cupcake|one|f1|+teapot
+library;4/2/4;18,6,7,14,3,9,22;-end|f3|n4 -books|-globe|-globe|-end -globe|-globe n3
+station;3/4/2;20,10,6t,4,8,16,1g,19;f6|f6|f1 n3|r0|+clock|b3||;s6@2 s7@3 o1,5,4,7,6,8,2,3
+aquarium;1/3/2;9,10h,19,15,14,13c;b3|r5|n4|-horn|r2|-fish
+market;2/4/2;21,20,0,15,6,9,17;+full n6|r5|-full|r1|-snowman|-heart|+full;dusk
+ship;4/22;14t,3h,17,20,15,18t,21;+shade|+shade|-cake|n4|-cake|+horn|-horn
+blossom;3/2/4;23,2g,9,6,4;+end|n0|-end|-guitar r2|f3;k1 k8 dusk
+theatre;2/3/4;21,8g,4,17,16,18k;n3|+star n5|-star one|+star|-cactus|-popcorn n0
+cabin;4/4/2;8,2,0,15,1,9,19;n2|f2|+door|two|-door +end|f1 -window|-window;k0 c7 dusk o6,8,9,4,5,3,1
+circus;22/3/4;14,4,23b,16,20,2f,19,22,15;n1|f2|n6|+balloon|-ball|n8|v1|n0|;c7 s8@0 m32
+hall;3/2/111;22,19,1,13,7;+end +crown|n0|+end -crown|-crown f2|+knight
+farm;22/3;2,5,1,17,22;+beard b1|v3|+hat|f2|b1
+space;4/2/4;5,10,12,22,16,9;+cat|-cat +rocket|n4 f5|f1|f3 +planet|+cat +planet;c0 c8 o6,2,5,1,7,3
+station;31/3/2;4,10,21d,1f,2h,13;+clock|-fishbowl +train|n5|-horn n5|n0|+dog
+aquarium;4/22/2;19,23,2,15,11,14;n5 +end|n4|+end|n2 +end|+fish +end|+end
+blossom;1/13/21;9,6,3,12,2;n2|+lantern +hat|-glasses|+lantern|-beard
+library;22/3/2;23,11,13,4,21,7h,2;-glasses g6|+books g4|f1 n3|f5|r1||;s5@3 s6@6
+market;4/3/22;13p,6,0,9t,11,20,4;+heart|n0|one|+heart|-cake|+heart|n4;dusk
+beach;2/3/2;22,1,9,19,2;r1|f2 g3|f0|f4|f2
+garden;3/3/22;9,7,15,3,8,11,12;+tree|+end|+flower n1|-end n4|+end -tree|+flower|n5;m28
+pool;2/3/3;4,21d,6,18,14;f2 +slide|f4 +slide|f4|+duck|-full;dusk
+ship;3/22/3;12,20h,1,3g,18,2,11;n4|n5|n6|-shade|-wave|f0|f3;k2 k8
+hall;2/4/22;11,9,4,10,20,17,23;+crown|f3|+glasses|b1|v2 +glasses|b6|+knight
+jungle;2/2/4;13f,16,19,5,4c,0,2;-cheese|+waterfall|g0|g1|+fire|f1|g2
+inn;22/3/22;12,21,22,7,5,18,1;+door|n0|n5|+stove|n5|two|+window
+station;4/4/1;3,20,14,12c,0,6,13d;n1|-train|+train|n0|n1|one|n2;o3,1,5,6,4,2,7
+space;4/3;4,9,10,18t,21,22b;-end|+rocket|+planet|g1|f5|+beard
+beach;22/2/3;12,23,3b,17,21,1;+full n5|g4|f4|-beard|one|;c7 s5@4
+garden;4/2/2;2,0p,10k,23g,20;-parrot|-guitar +tree|n1 +guitar|-parrot|n0 -parrot;dusk
+theatre;4/22/22;1t,20k,14,9,17,23,13,16,18;-cactus -full|n8|-full -popcorn|-full|+popcorn|v3|r0||;s7@1 s8@6 o9,11,2,8,10,0,4,1,6 m24
+library;2/4/1;13b,16,9b,19g,11,23g;f4 n3|-teddy|n5|+teddy|-teddy n1|+teddy
+cafe;3/22/4;10,4,13k,3h,16,11,18;+end r5|r4|r6|r2|-cactus|+cupcake|n2;k1 k7
+ship;2/3/3;13,22,19,7,20d,1b;one +wave|-teddy|-shade|one|f0|-dog +wave
+blossom;4/3/2;15,23,22,10,3;+blossom|+end +lantern|n3|two|n3
+aquarium;3/4/2;17,16,2,6,18,1;+glasses|-glasses n0|+turtle|-glasses|+turtle|f3 +fish;o3,8,0,1,2,7
+hall;4/2/3;10,0,20,12,1,3;-cat|+knight|f4|n2|f1 +cat|+cat +crown;c3 c7
+space;2/4/22;4,7,10,21,20,3b,8;f1 +planet|-teddy|-hat|f1 r6|-beard n3||;s5@2 s6@7
+station;2/4/2;3d,10,22c,11g,14g,1;+cheese two|+guitar f0|f1|n1 -dog|-cheese f0|f3 -guitar
+inn;12/1/13;17,1,2,13,6,20;+end +stove|+end|-door|n2|-stove n5|+end;o2,6,7,1,0,3
+pool;22/2/4;23,6,17,11,10,5,12;v4|g4|r0|f1 b6|b6|f2|b5;m28
+farm;22/4/3;3,13,19,7,10;-end|-hay|+chick -end|f0 +hay|f0 n1;c4 c8
+jungle;1/212/13;6,19,13,3,23,17,7;f6|-glasses n6|+hat n3|-glasses|-hat +waterfall|n0|+hat
+cafe;3/3;17,11,9,2c,16;+cupcake|r2|-beard|+glasses|-glasses
+library;2/3/4;18,17,8,20,2;-cat|-cat n3|f3|-cat|-cat +books;c3 c8
+cabin;22/2/22;18,11,21d,1,5,10,6k;-dog +door|n4 +window|+window|f0|g1|g0|g2;o3,8,9,2,6,5,0
+ship;12/3/21;15,6,18,12,13,9,2;-shade|n4|-shade n0|+end n4|-end|f1|-shade
+hall;2/3/2;22,7,5t,13,12d,3;-cake|-knight v5|f0|+crown|r1|f1
+circus;4/22/2;8,16g,2,12t,6f,22,23;+ball|-cake|+balloon -guitar|n6|n2|-guitar n0|+cake
+inn;22/3/4;0,21,8,22b,10,11c;r3|r3|+door|-cheese|+stove|-door;k5 k9
+blossom;22/22/2;9,0g,12,21,4,1d,5,11,16;g7 r4|f3 r6|-glasses|+blossom|+full|+hat|n8||;s7@3 s8@6 dusk o4,2,7,5,0,1,8,3,6 m28
+garden;22/4;14,6,0c,17,5,19;r5|v3|b5|f5|-cheese|;k4 s5@6
+aquarium;13/31;9,14h,12k,23,16,2,4;+full|one|v0|-turtle|-fish|-end|-full
+cafe;4/3;8k,0,15,6,2,23p;-parrot|n0|f5|-parrot|g5|g2
+beach;2/111/3;7c,12g,19,6g,2,13c,9;-guitar|-cheese|f4 n5|+cheese|-guitar n0|two|f0;o1,6,4,2,7,5,0
+cabin;1/22/22;8g,16,7c,19,13g,20;+door|-guitar +door|-guitar|-guitar +window|n5|-cheese
+hall;4/3/2;22,20,23,13,11;+crown|-crown|+end n1|-knight|+end n3;k2 c6
+market;3/3/4;0,3,1k,8,20;r1|-cactus|-snowman|-snowman|+cactus;k0 k4
+circus;1/31/3;18,10,16,3,22,4;n5|-balloon|r0|+full|n1|-full
+space;31/3;6,22,15,10,11;-glasses|f0 +beard|f3|-hat n4|+planet
+theatre;121/4/2;0,11,18,20,4,5k,19p,8;+end +popcorn|v6 +cactus|-star|-popcorn|n5|r4|-full|b2;o7,6,0,3,9,2,5,4 m32
+farm;22/2/2;4h,7,15,17,10;f4 +chick|g0|g3|-horn|+hay
+ship;2/3/3;9,1,10,11,13;+cat|+cat|+cat n4|+shade|f0;c4 c6
+library;3/22/3;22,16,13,3,2,21,20;+lamp|+globe|-books|+end n2|f0|+lamp|f0;c2 c9
+aquarium;1/12/31;19,23,16,3,15;+end +turtle|+turtle n2|-fish -end|n2|f3
+beach;3/3/22;0,21,18,9,3,19,7;+end +castle|two|n3|+castle|n1|n0|n1;dusk
+garden;13/1/21;6d,3,21,11,7;n4|b2 n0|+flower|+flower|b2;dusk
+circus;4/4/2;0,12,6,13t,20,14,4k,19;-cake|-cactus n7|f3 n7|g6|-beard|r7||;s6@9 s7@1
+cafe;22/2/22;15,0,12,8g,20c,2,5g;n5|+guitar|+cupcake|-cheese +teapot|-guitar|+cupcake|n1 +teapot;o8,0,9,5,4,7,2
+cabin;2/212/1;1,19,8,12,17;r3 -full|f3 -window|n4|+full|r2
+farm;31/3/12;5,19,21,10,15,4,23;-beard|+barn|+beard +chick|-hat|+barn|+hat n1|n3;m28
+station;3/2/4;3,16,19,23t,8,0;f5|-clock two|f0|b5|-full|;k8 s5@4
+ship;2/2/2;6,20,15,10,3;r3|b0|v3|v4|g1
+library;4/4;14,0,5,21c,15;b4|r0|r1|r4|n3
+market;22/3/4;19,14,6,0,15,11,5;-cat n4|+cat|f1 +cat|n5|-cat|+snowman -cat|+heart;c5 c8
+blossom;2/22/3;10,22,23d,17h,5,11;n2|f3 +lantern|g0|g4|n3 +blossom|-dog;dusk
+pool;4/2/2;6d,10,18h,21,5g,7,0d;+horn|-dog|f3|+guitar two|two|n4|-guitar f3;o3,7,0,1,6,5,2
+circus;3/22;6,21,9,7,13,4;n4|two|n1|+ball|+ball|n1
+inn;22/4/3;4,2,0,3,6,22b;+end g3|-teddy +cat|b1|f0 -end|r2 +stove|;c8 s5@6
+hall;22/3;10,12,11,22,8,0;f3|+glasses|+crown|+hat +crown|+hat|-glasses
+aquarium;2/3/3;4,8,10,6,1,3,14;f2|f6 g5|g1|n0|f5 v1|v0|n4;o2,1,5,7,0,3,4 m28
+cafe;13/3/1;21,18,23,9,6;-teapot -end|-end -cupcake|n1|+teapot|+end
+space;4/4;9,8,23,7,14;n1 +rocket|-cat|+cat|f1|-cat;c1 c6
+market;4/2/3;8,23d,12g,16,11,4;-dog g4|+snowman|+heart|g5|-dog|n1;dusk
+jungle;3/3/3;19,7,1,16,13;n1 +fire|f3|f0 -end|-waterfall|+end;c1 c8 dusk
+station;3/4/3;3,7,8p,2,0;+clock|-end n0|+end +train|+end|f3 +end;k4 k9
+farm;22/13;4,10,18,12,22;+hay|v0|v4 f1|b2 +hat|b1
+inn;22/4/2;4b,2,17p,15,5,21,0,19,20;r8|-stove|+hat|f7|+full n3|v1|+door||;s7@5 s8@1
+garden;1/31/12;22,6,9,2,20,0;f2 +tree|f2 -flower|+end|n5|-flower n5|-end
+theatre;22/22/2;9,13,7,10k,4,19,15t;+star|+popcorn|f0 +popcorn|+popcorn|f5|b4|b5
+aquarium;22/12/1;19,0,9,8g,7,2,11h;v2 +turtle|n5 r3|b4|b0|v5|r1|n4;o6,0,5,4,2,7,1 m27
+blossom;2/3/4;17,3,9,18,8;n3|+cat +lantern|f3|-cat +blossom|+cat +lantern;c2 c6 dusk
+cabin;4/3;3,1,12,20,4;-beard n3|n3|-beard|+window|-beard
+pool;3/4/22;18,16,21c,17,5,0,8h;-end|+duck|-end r5|-horn|r5|-end|-slide n1;k0 k3
+jungle;1/22/121;1,21,3,16,14,13,8;b4|v5|+hat|b2|+fire|+hat|b4;dusk
+hall;22/4;7d,22g,0,18d,3g,13;f4|-dog f4|-guitar n3|-guitar|n5|+guitar two
+station;3/2/3;23,4,18g,17,22;f1 g4|-train +glasses|f4|f2|-clock -beard
+circus;21/12/1;8,13,2,0,4,7g,11h;f3|r4|-hat b1|-hat|-ball|r4|g0;o4,6,1,5,3,0,2
+farm;22/2/22;16,21,15t,19,3,4k,8;r5|+chick n3|+barn|v2|v5|b6 n0|r3
+garden;3/3/3;2,4,14,17,23,1;n5|+tree|-end|n0|f1|+end;c1 c6
+inn;22/2/3;6,9,14,11,7,4,15;f5 n2|-end n4|+stove|+end n5|-stove|f2|+window;m28
+market;3/3/2;2,15,8,22,7;b1|b3|b3|+snowman|f2 +beard
+pool;4/4;23,16p,5,4,19,15g,3;f6|-slide|r0|+duck|two|n0|f4
+blossom;2/3/2;1,10,19,2,0;b3|b2|n3|f1|r0;o1,6,4,0,2
+hall;3/4/3;8d,1,13f,12,20,14,19,4;+crown|f7|n7|-dog|r5|n4 -full||;s6@6 s7@8
+theatre;2/12/31;0,8,1,17,23,22,13;-star|f0|+full r0|-full -star|r0|-full|-full
+circus;13/121;16h,6p,15p,12g,19,8,13;+parrot|-horn n5|+horn two|-parrot|+parrot|-horn|-parrot
+library;2/2/3;14,20,2,7,11;+end n2|+end|-books|+end|+books n1
+farm;22/3/4;5,18,19,10,17,21;+end|n4|n5|+chick|n3|+barn;dusk
+cafe;4/2/3;19,8,12,10,23,15;f2 +end|f0 n4|f3|n0 +end|-cupcake|-end;c1 c8 o7,6,5,3,0,4
+aquarium;4/3/22;22,16,10,0,11,19,17,12;n5 -cat|n6 +fish|-cat|f5|f0 +fish|-cat|+cat|n3 +turtle;c3 c4 m32
+inn;22/4/4;19,14,20,1g,16;-door|-stove n0|+end r0|+door|-end;k4 k11
+ship;2/3/3;7,8,22,5,19;+hat|f4|b4|b0|b0
+jungle;22/2/3;22,4t,17,9k,10k,16,6t;-cake n3|-cactus|-cactus f5|two|-cake n3|f4|-cactus n1;o2,3,7,6,5,8,1
+cabin;22/3;0,9p,4,13c,18,15;f3 +hat|v3|+end|f2|g1|-parrot
+pool;2/2/4;15p,17,9t,3,22,1;-cake|one +duck|n5|n4|+duck|f4;dusk
+garden;4/2/22;21,13,19,23,18,16;n2|+end|+tree|n0|n5 +flower|+end
+theatre;4/1/12;13,6,9,12,20;+star|+beard n0|-hat +popcorn|-glasses +popcorn|-hat f2
+circus;121/3/1;17,21,0,10c,7;-hat|-beard r4|f3 v4|+balloon|v3
+beach;4/4;18,1,5,20,21;f4 -cat|-cat|-cat +castle|+cat|n1;c3 c5
+hall;2/4/2;1,17,12,20g,16,7f,13;f3 g2|n6|f1 +knight|f2|f1 n3|g4 n3|g1;m28
+aquarium;4/22;0k,2b,18,12,16k;-teddy|+fish|+fish -teddy|+fish -teddy|-teddy;o2,3,4,5,0
+ship;2/3/3;5,11,19,10,8,16,20;+wave|-wave|-wave|-shade n6|-end n1|+end|+wave
+cabin;22/12/1;7,19,4,17f,6,2g;r3|n4|+window|v4|r1|+door
+market;2/4/3;11,0,14,9,18;+end|-heart -end|f4 -snowman|n0 +heart|f3 -snowman;c4 c6
+garden;4/2/2;3,12,0,22f,6k,2;f2 +flower|f5 +tree|n1|one|-fishbowl|f3 n0;o4,7,0,2,1,3
+inn;21/3/31;23,6t,0,14,9,16b,18;g3|-full|r4|+full -end|+end +window|r3|r1 -end
+circus;3/4/2;22,9,18,7,11,19,13;-glasses|+glasses|+glasses|n0|-hat|+ball|-hat
+theatre;2/3/22;12,6g,19,1,9,22d,0;b6|-hat +popcorn|+full|one|+star|n6|;c3 s6@7
+beach;4/2/3;22h,8,9,21b,6,0,12;g1|+palm|n4|+castle|+castle|-teddy|g5;dusk o6,5,3,4,0,8,1
+hall;22/3/3;17,12c,11,4h,22,5,2;r3 -knight|r4|-cheese -end|n0|+end|r6|f3 n4;k4 k7 m28
+cafe;1/2/21;13,0,8,5,6;-full|-teapot|+full|-teapot|r0
+cabin;3/2/4;2,17,4,13,12,18;n3 +end|+end|+door|+end|n5|n2
+space;1/2/3;8,13,18c,17b,16g;+cheese|+cheese|-teddy|-cheese|n3;o1,2,4,5,0
+aquarium;13/1/3;10h,20,16,15b,21,8;f1 -fish|f3 r2|v0|r4|-turtle|f3 g4
+ship;3/3;8,6,12,2h,18,1d;g1|+hat|g3|+end|g0|-wave;dusk
+library;2/4/4;9,14,3,5,8,11;-lamp +end|-books +end|+lamp|-end|+books|n3 +end;k4 c9
+circus;4/2/22;22,23,19c,13,20,18,3b;n6|-teddy -ball|one|-balloon|+beard|-cat +balloon|;c0 s6@2
+farm;22/3/2;4,8,0,15,6,14,7;-glasses f5|-hat +chick|+hat +chick|-hat f0|n6|-beard|+hay
+hall;2/22/22;14,23,8b,16d,15,20,4;n1|+crown|f5 r3|-beard|r5|+knight|g2
+station;4/1/22;11,1,22,15,10,3,4;g3|n4|v6|r0|f2|f6 v2|n0;m28
+cabin;4/21;20,11,17,16,6;-end|-window|f4 -window|-end|+end +door;dusk
+jungle;3/22/3;21p,22,7,16b,15,17,13;+waterfall|+waterfall|f3|-end|+end|n6|f1;k2 k7 o3,5,9,4,8,1,6
+space;22/2/2;23,13,12,5p,4,20t,7;-planet|-hat|n4|b0 -planet|-parrot|-parrot|n5
+beach;3/2/4;2,14c,22,1,8h,9,3,13;-hat|b0|f7|n0|r2|b0||;s6@1 s7@8
+aquarium;2/4/4;12,9,4,5,0,20;n4|f5 +fish|f4 +turtle|f4 -fish|-end -turtle|+end -fish;k4 c8
+circus;13/121;18t,9,5,14,6;b4|v0 n4|+ball|v0|+ball
+blossom;12/3/4;8,6,3,17,0f,20t;one -lantern|-lantern|-cake +lantern|f1 +lantern|n3|n1 -blossom
+garden;3/4/3;3,0,15,9,22,20;n1|-cat|f3 +cat|-cat +flower|n3|+cat;c1 c3
+inn;31/12;5k,14g,18,20g,22t,4;n1|+cactus two|+cake|-cactus n1|-guitar|-cake
+cafe;3/3/3;12,7f,17,21,8t,6,18;+hat -cupcake|-hat|f3|f5 b1|+cupcake|r4|g2;o2,1,4,7,5,8,0 m28
+station;4/4;2p,5d,10,0,8k;+dog|n0 -cactus|-parrot +clock|+train -parrot|+clock;dusk
+jungle;2/2/3;6,21g,16p,13,17,2,5;-waterfall|f5|+beard|+guitar|+fire|-guitar -end|n2;dusk
+pool;4/22;19,14,11,12,13;g4|f0|f1|b1|r2;dusk
+ship;4/3/3;6,20,18,12h,14,3k;+end r3|+end|+end r5|+end|-end n1|-shade;k1 k8 dusk
+theatre;2/31/121;7,3,23,11,20b,12k;one|+star|+popcorn|-star n2|one +star|n1
+library;12/21/2;16,23,18,21,13,5,4;+full|+full r4|n6|-full|r5|-books n1|r2
+space;2/4/2;1,15,11,21,19,4p,10k;f3|f2|-hat|+hat -full|+rocket|+glasses|f0
+aquarium;3/2/2;14,5d,23,9,7;-turtle n2|r3|f3 +beard|f4|+fish
+garden;2/3/2;7,3p,20,18,16f,1;r2|+flower|n0|b1|v2|n3
+hall;3/3/2;1,3d,17,0,5,22,18,4c;v3 -knight|+end|+beard|-dog n2|r2|-cheese|two|-glasses;m32

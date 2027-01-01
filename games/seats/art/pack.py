@@ -2,10 +2,11 @@
 import sys, os, json; from PIL import Image, ImageEnhance
 people, seats, things, places = sys.argv[1:5]; here = os.path.dirname(os.path.abspath(__file__)); out = here + '/../pictures'; os.makedirs(out, exist_ok=True)
 PARTS = ['stand', 'sit', 'ok', 'blink', 'happy', 'sad']
-# two sets of sheets: what the first hundred levels need, and what comes later. ending: guests, what they carry, icons, places
+# sets of sheets: what the first hundred levels need, and what comes later. ending: guests, what they carry, icons, places
 SETS = {'': (['rosa', 'kuno', 'hedi', 'anton', 'frieda', 'emil', 'gerda', 'otto', 'selma', 'yusuf', 'mira', 'paul'], ['dog', 'horn', 'cheese'], ['tree', 'flower', 'window', 'door', 'shade', 'wave', 'stove', 'palm', 'castle', 'popcorn', 'star', 'end', 'two', 'alone', 'tip', 'bouquet'], ['garden', 'cabin', 'ship', 'inn', 'beach', 'theatre']),
  '2': (['greta', 'nils', 'yuki', 'hugo', 'amara', 'viktor'], ['cactus', 'cake', 'parrot'], ['fish', 'turtle', 'barn', 'hay', 'chick', 'heart', 'snowman', 'books', 'lamp', 'globe', 'balloon', 'ball', 'blossom', 'lantern', 'hat', 'glasses', 'beard'], ['aquarium', 'farm', 'market', 'library']),
- '3': ([], [], [], ['circus', 'blossom'])} # and the single seats of all places
+ '3': ([], [], [], ['circus', 'blossom']), # and the single seats of the twelve places up to here
+ '4': (['lotte', 'carlos', 'priya', 'finn', 'nadia', 'werner'], ['guitar', 'teddy', 'fishbowl'], ['planet', 'rocket', 'waterfall', 'fire', 'cupcake', 'teapot', 'crown', 'knight', 'train', 'clock', 'slide', 'duck', 'kitty', 'full'], ['space', 'jungle', 'cafe']), '5': ([], [], [], ['hall', 'station', 'pool'])} # with their own single seats
 def vivid(im, sat=1.08, con=1.04): a = im.getchannel('A'); rgb = ImageEnhance.Contrast(ImageEnhance.Color(im.convert('RGB')).enhance(sat)).enhance(con); rgb.putalpha(a); return rgb
 def cut(im): # without the empty border; where the rest was
     b = im.getchannel('A').point(lambda v: 255 if v > 5 else 0).getbbox(); b = (max(0, b[0] - 1), max(0, b[1] - 1), min(im.width, b[2] + 1), min(im.height, b[3] + 1)); return im.crop(b), b
@@ -20,7 +21,7 @@ def load(f, w, up): im = vivid(Image.open(f).convert('RGBA')); px = im.width / w
 OLD = json.loads(open(here + '/../pictures.js').read().split('PICTURES = ')[1].rstrip().rstrip(';')); SH = {}
 def kept(name, key): x, y, w, h, ox, oy, px = OLD[name][key]; SH.setdefault(name, Image.open(f'{out}/{name}.webp').convert('RGBA')); return SH[name].crop((x, y, x + w, y + h)), ox * px, oy * px, px
 def made(name, width, items): # items: key, file, how to load it
-    return sheet([(k, *(load_(f) if os.path.exists(f) else kept(name, k))) for k, f, load_ in items], width, name) if any(os.path.exists(f) for _, f, _ in items) else OLD[name]
+    return sheet([(k, *(load_(f) if os.path.exists(f) else kept(name, k))) for k, f, load_ in items], width, name) if any(os.path.exists(f) for _, f, _ in items) else OLD.get(name) or exit(f'nothing for {name}')
 def icon(z, up):
     def go(f): im, *_ = load(f, 1.4, up); k = z / max(im.size); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); return im, im.width / 2, im.height / 2, 104
     return go
@@ -29,10 +30,10 @@ def bench(n): # the soft shadow ends before the edge of the picture
     return go
 A = {}
 for e, (G, CARRY, ICONS, PL) in SETS.items():
-    singles = [(f'{p}1', f'{seats}/{p}1.png', bench(1)) for s in SETS.values() for p in s[3]] if e == '3' else []
+    singles = [(f'{p}1', f'{seats}/{p}1.png', bench(1)) for p in ([p for k in ('', '2', '3') for p in SETS[k][3]] if e == '3' else PL if e in '45' and e else [])]
     if G: A['guests' + e] = made('guests' + e, 2040, [(f'{g}-{p}', f'{people}/{g}-{p}.png', lambda f: load(f, 1.4, .34)) for g in G for p in PARTS] + [(c, f'{things}/{c}.png', lambda f: load(f, 1.4, .08)) for c in CARRY])
     if G: A['icons' + e] = made('icons' + e, 800, [(n, f'{things}/{n}.png', icon(104, .7)) for n in ICONS + CARRY] + [(g, f'{people}/{g}-ok.png', icon(112, .34)) for g in G])
-    A['benches' + e] = made('benches' + e, 1740, [(f'{p}{n}', f'{seats}/{p}{n}.png', bench(n)) for p in PL for n in (2, 3, 4)] + singles + ([] if e else [('cat', f'{things}/cat.png', lambda f: load(f, 1.4, .08))]))
+    A['benches' + e] = made('benches' + e, 1740, [(f'{p}{n}', f'{seats}/{p}{n}.png', bench(n)) for p in PL for n in (2, 3, 4)] + singles + ([] if e else [('cat', f'{things}/cat.png', lambda f: load(f, 1.4, .08))]) + ([('suitcase', f'{things}/suitcase.png', lambda f: load(f, 1.4, .08))] if e == '4' else []))
     for p in PL:
         f = f'{places}/{p}.png'
         if os.path.exists(f): vivid(Image.open(f).convert('RGBA')).convert('RGB').resize((1350, 2010), Image.LANCZOS).save(f'{out}/{p}.webp', quality=80, method=6); print(p, os.path.getsize(f'{out}/{p}.webp') // 1024, 'KB')
