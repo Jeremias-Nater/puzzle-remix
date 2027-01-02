@@ -252,6 +252,12 @@ async function restarted() {
   }
   console.log('start again once ok');
 }
+// in the real menu: after the first pick Loose Ends is suggested first, and Tile Match to whoever picked Loose Ends
+async function firstPick() {
+  const all = JSON.parse(readFileSync(root + 'games.json')).map(p => p.slice(6)), {url, close} = await serve(all);
+  for (const [first, want] of [['rope', 'tiles'], ['gems', 'rope'], ['snake', 'rope']]) { const {ctx, p, errors, wait, frame, choose} = await player('first', {serviceWorkers: 'block'}); await p.goto(url + '#flat'); await p.waitForSelector('#pick [data-id]'); await choose(first); await frame(); await p.goBack(); await wait(500); assert.equal(await p.getAttribute('#play', 'data-id'), first); assert.equal(await p.getAttribute('#other', 'data-id'), want, 'after ' + first); assert.deepEqual(errors, []); await ctx.close() }
+  console.log('first suggestion ok'); close();
+}
 // after paying for another suggestion the player picks it: the most played first, then those never played in their order, without the one sent away and the one on the big button
 async function picked() {
   const {url, close} = await serve(['one', 'two', 'three', 'four', 'five', 'six']), {ctx, p, errors, wait, shot, coins, st} = await player('picked', {serviceWorkers: 'block'}), alt = () => p.getAttribute('#other', 'data-id'), list = () => p.$$eval('#pick .list button', l => l.map(b => b.dataset.id)), open = () => p.isVisible('#pick'), pay = async how => { await p.tap('#swap'); await p.tap(how); await wait(400) };
@@ -271,6 +277,6 @@ async function languages() {
   console.log('languages ok'); close();
 }
 // a few at a time: every page draws with the processor here, and with all games at once the tests run out of time
-const jobs = [...(only || games ? [] : [() => menu(1, 1), () => menu(1, 2), () => menu(0, 1), () => menu(0, 2), languages, picked, mixed, gone, restarted]), ...(menus ? [] : ids).map(id => () => game(id))], work = async () => { while (jobs.length) { const t = performance.now(); await jobs.shift()(); console.log('  ' + Math.round((performance.now() - t) / 1000) + ' s') } };
+const jobs = [...(only || games ? [] : [() => menu(1, 1), () => menu(1, 2), () => menu(0, 1), () => menu(0, 2), languages, firstPick, picked, mixed, gone, restarted]), ...(menus ? [] : ids).map(id => () => game(id))], work = async () => { while (jobs.length) { const t = performance.now(); await jobs.shift()(); console.log('  ' + Math.round((performance.now() - t) / 1000) + ' s') } };
 try { await Promise.all(Array.from({length: Math.max(2, Math.min(4, availableParallelism() - 1))}, work)) } finally { await b.close() }
 process.exit();
