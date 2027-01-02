@@ -164,10 +164,25 @@ export function createScene(canvas) {
   // Sharpness in steps: all the screen has (2 at most), about 2.7 million pixels, and less for slow devices. It starts at 1
   let light = false, step = 1; const FEW = 2.7e6, SHARE = [0, 1, .8, .64], sharp = (n = step) => { const all = Math.min(2, devicePixelRatio || 1); return n ? Math.min(all, Math.max(1, Math.min(all, Math.sqrt(FEW / (vw * vh))) * SHARE[n])) : all };
   const pixels = by => { for (let n = step + by; SHARE[n] !== undefined; n += by) if (Math.abs(sharp(n) - sharp()) > .02) { step = n; return true } return false }; // by 1: fewer, -1: more. False if there is no such step
-  // Slow devices: boxes and trays without their second layer of gloss, which is hard to see. The program for it is made in the background first
-  let bare = false; const swap = () => { for (const k in P) if (P[k].material === lacquer) P[k].material = satin };
-  const plain = () => { if (bare) return false; bare = true; const q = inst(P.lamp.geometry, satin, 1), done = () => { scene.remove(q); q.dispose(); swap() }; ren.compileAsync(q, cam, scene).then(done, done); return true };
-  const state = () => [+bare, step, +light], recall = l => { if (l[0]) { bare = true; swap() } if (SHARE[l[1]]) step = l[1]; if (l[2]) simple() }; // what the device needed last time
+  // Slow devices get simpler materials while the player plays. Each change needs new programs for the graphics chip, and to wait for all of them within one
+  // picture stops the game. So the browser makes them in the background while the old ones go on drawing, then each is used for the first time on a single
+  // pixel, one per picture, and only then everything changes. on and off: switch to the new materials and back
+  let first = [], after = null, work = Promise.resolve(); const none = new T.Group(), back = off => { off(); ren.compile(none, cam, scene) }; // three only looks at the lights again when it draws or compiles, and would make the shadow programs anew for the wrong ones
+  const change = (on, off) => { work = work.then(async () => {
+    const had = new Set(ren.info.programs), fresh = new Map, all = new Map; on(); scene.traverse(m => { if (m.isMesh) all.set(m.material, m) }); off();
+    for (const [material, m] of all) { on(); try { ren.compile(m, cam, scene); const p = ren.properties.get(material).currentProgram; if (!had.has(p)) { had.add(p); fresh.set(p, m) } } finally { back(off) } await new Promise(ok => setTimeout(ok, 20)) }
+    for (let t = 0; t < 100 && [...fresh.keys()].some(p => !p.isReady()); t++) await new Promise(ok => setTimeout(ok, 50));
+    await new Promise(ok => { first = [...fresh.values()]; after = () => { on(); moved = true; ok() }; first.on = on; first.off = off })
+  }).catch(() => on()) };
+  function tryOne() { // a part of the scene alone, into the corner that the picture covers right afterwards
+    const m = first.pop(), {on, off} = first, seen = []; if (!m) { const done = after; after = null; done(); return } let top = m; while (top.parent) top = top.parent; if (top !== scene) return;
+    scene.traverse(q => { if (q.isMesh) { seen.push([q, q.visible]); q.visible = q === m } }); const n = m.count; if (m.isInstancedMesh) m.count = Math.max(1, n); on(); ren.setScissor(0, 0, 1, 1); ren.setScissorTest(true);
+    try { ren.render(scene, cam) } finally { ren.setScissorTest(false); back(off); m.count = n; for (const [q, was] of seen) q.visible = was }
+  }
+  // first: boxes and trays without their second layer of gloss, which is hard to see
+  let bare = false; const swap = (from = lacquer, to = satin) => { for (const k in P) if (P[k].material === from) P[k].material = to };
+  const plain = () => { if (bare) return false; bare = true; change(() => swap(), () => swap(satin, lacquer)); return true };
+  const state = () => [+bare, step, +light], recall = l => { if (l[0]) { bare = true; swap() } if (SHARE[l[1]]) step = l[1]; if (l[2]) { light = true; shadows(false) } }; // what the device needed last time
   let vw = 1, vh = 1; const v = new T.Vector3(), UP = 1.13;
   const place = (d, x, z) => { cam.position.set(x, Math.sin(UP) * d, z + Math.cos(UP) * d); cam.lookAt(x, 0, z); cam.updateMatrixWorld() }, screen = (x, y, z) => { v.set(x, y, z).project(cam); return [(v.x + 1) / 2 * vw, (1 - v.y) / 2 * vh] };
   function fit(area, w, h) {
@@ -179,8 +194,8 @@ export function createScene(canvas) {
     const seen = [-half, half].flatMap(x => [top, low].flatMap(z => [-1.2, 3].map(y => new T.Vector3(x, y, z).applyMatrix4(k.matrixWorldInverse)))), of = c => seen.map(p => p[c]); k.left = Math.min(...of('x')) - .5; k.right = Math.max(...of('x')) + .5; k.bottom = Math.min(...of('y')) - .5; k.top = Math.max(...of('y')) + .5; k.near = 5; k.far = 70; k.updateProjectionMatrix(); moved = true; cam.far = d + 120; cam.near = Math.max(1, d - 40); cam.updateProjectionMatrix();
   }
   const ray = (x, y, h = .6) => { v.set(x / vw * 2 - 1, 1 - y / vh * 2, .5).unproject(cam).sub(cam.position); const k = (h - cam.position.y) / v.y; return [cam.position.x + v.x * k, cam.position.z + v.z * k] }; // the point on the board under a finger
-  const render = () => { if (!light && moved) ren.shadowMap.needsUpdate = true; moved = false; ren.render(scene, cam) };
-  const simple = () => { if (light) return false; light = true; ren.shadowMap.enabled = false; sun.castShadow = false; for (const k in P) P[k].material.needsUpdate = true; set?.traverse(m => m.isMesh && (m.material.needsUpdate = true)); return true }; // without shadows, for very slow phones
+  const render = () => { if (after) tryOne(); if (sun.castShadow && moved) ren.shadowMap.needsUpdate = true; moved = false; ren.render(scene, cam) };
+  const shadows = on => { ren.shadowMap.enabled = sun.castShadow = on }, simple = () => { if (light) return false; light = true; change(() => shadows(false), () => shadows(true)); return true }; // without shadows, for very slow phones
   const restore = () => { if (!cube) own(); moved = true }; // after the browser took the graphics away and gave them back
   // Everything that takes long is prepared before the first picture, next to the rest of the page: the light, and the programs of the graphics chip for all materials
   const prepare = async () => { await shine(); build({c: 3, r: 1, level: 0, blocks: [], chutes: []}); begin(); label('?', 0, 0, 0, 1); end(); await ren.compileAsync(scene, cam) };
