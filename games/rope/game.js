@@ -24,7 +24,7 @@ let w = null, level = 0, tough = false, tip = null, run = 0, built = -1, time = 
 const kit = play({
   id: 'rope', name: {en: 'Loose Ends', de: 'Seilsalat'}, levels: COUNT, challenge: TOUGH, hard: l => l < 15 || l % 10 < 9 ? 0 : l % 50 === 49 ? 2 : 1,
   async start(l, challenge) {
-    const own = ++run, [lines] = await Promise.all([read(challenge ? 'challenge.txt' : 'levels.txt'), ready]); if (own !== run) return; level = l; tough = !!challenge; tip = (tough ? LATER : TIPS)[l]; w = parse(lines[l]); rest(w);
+    const own = ++run, [lines] = await Promise.all([read(challenge ? 'challenge.txt' : 'levels.txt'), ready]); if (own !== run) return; const next = parse(lines[l]); await view.prepare(next); if (own !== run) return; level = l; tough = !!challenge; tip = (tough ? LATER : TIPS)[l]; w = next; rest(w);
     total = time = w.time; ticking = ending = used = false; ice = moved = 0; hold = snip = null; leaving = []; view.live.length = 0; if (tip) kit.hint(tip); layout(); clock(); wakeUp();
   },
   resize() { if (w) { layout(); wakeUp() } },
@@ -33,7 +33,7 @@ const kit = play({
   revive: {name: {en: '60 more seconds', de: '60 Sekunden mehr'}, price: 40, go() { ending = false; used = true; total = time = MORE; second = 0; ticking = true; clock(); wakeUp() }},
 });
 kit.slot.innerHTML = '<div id="clock"><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 1.500M9 2h6"/></svg><b></b></div>';
-const face = document.getElementById('clock'), view = createScene(kit.canvas), ready = view.warm(), SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319];
+const face = document.getElementById('clock'), view = createScene(kit.canvas), ready = view.warm(() => run > 0), SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319];
 
 /* ---------- the clock: it starts with the first touch ---------- */
 function clock() { const s = Math.ceil(time - 1e-6), t = (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0'), c = ice > 0 ? 'ice' : time < 10.5 ? 'low' : ''; if (face.lastChild.textContent !== t) face.lastChild.textContent = t; if (face.className !== c) face.className = c; face.firstChild.style.transform = `scaleX(${ice > 0 ? ice / FREEZE : time / total})` }
@@ -122,7 +122,7 @@ function tick() { // nothing is drawn while nothing moves, also while a pin is h
   raf = 0; if (!w || paused) return; const t = now(), real = (t - last) / 1000, dt = Math.min(.05, real); last = t;
   if (real > .028 && real < 1) { if ((slow += real > .12 ? 5 : real > .042 ? 2 : 1) > 24) { slow = 0; view.simple(real > .042) } } else if (slow) slow = Math.max(0, slow - .5);
   rest60 = Math.min(4, rest60 + dt * 60 * self.test.speed); let n = 0; while (rest60 >= 1 && n++ < 4 * self.test.speed) { rest60--; for (const r of frame(w)) gone(r) }
-  view.sharp(false); if (draw(dt) || !w.still && !hangs()) raf = requestAnimationFrame(tick); else if (view.sharp(true)) view.render();
+  view.sharp(false); if (draw(dt) || !w.still && !hangs()) raf = requestAnimationFrame(tick); else if (view.sharp(true)) view.render(); view.rest();
 }
 kit.canvas.addEventListener('webglcontextrestored', () => { view.restore(); wakeUp() });
 document.fonts?.load('700 60px Fredoka').then(() => { view.forget(); if (w) wakeUp() });

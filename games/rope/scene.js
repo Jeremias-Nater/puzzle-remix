@@ -3,7 +3,7 @@
 import * as T from './three.js';
 import {RoomEnvironment, RoundedBoxGeometry, mergeGeometries} from './three.js';
 import {R, N} from './ropes.js';
-const MOST = [2.7e6, 1.9e6, 1.3e6]; // pixels of the picture while something moves: the first number, and fewer on a slow device
+const MOST = [2.7e6, 1.9e6, 1.3e6, 1.3e6, .7e6, .7e6]; // pixels of the picture while something moves: the first number, and fewer step by step on a slow device
 export const COLORS = ['#e8283c', '#2f6bf2', '#24a845', '#ffcd00', '#9a35e6', '#ff7a14', '#19bfe0', '#ff62b4', '#8a5a34', '#a2d729'];
 const THEMES = [ // the table, the board, its edge
   {sky: '#2f6f8f', board: '#f1e3cf', edge: '#c98f55'}, {sky: '#4b4a8f', board: '#e4e2f2', edge: '#7d74c9'}, {sky: '#2f7a62', board: '#e9efdc', edge: '#b98a54'}, {sky: '#8a4a5e', board: '#f6e2da', edge: '#c4788a'},
@@ -21,34 +21,45 @@ function frame(w, h, r) {
 const lathe = (l, n = 40) => new T.LatheGeometry(l.map(p => new T.Vector2(...p)), n);
 const picture = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t };
 
+const UP = 1.26; // how steep the camera looks down
 export function createScene(canvas) {
   const ren = new T.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'}); ren.toneMapping = T.NeutralToneMapping; ren.toneMappingExposure = 1.02; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 1, 200), sun = new T.DirectionalLight('#fff0dc', 2.5), hemi = new T.HemisphereLight('#f2f6ff', '#c9b79a', .55); scene.add(sun, sun.target, hemi);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 3; sun.shadow.bias = -.0005; sun.shadow.normalBias = .018;
-  /* The light from around is grey here. What matt surfaces see of it is laid down once in a small picture, by the direction from above: red for all of
-     it, green, blue and alpha for surfaces of roughness .72, .62 and .3. One look at it replaces a long calculation in every pixel, and looks the same. */
-  const soft = new T.WebGLRenderTarget(128, 128, {type: T.HalfFloatType, depthBuffer: false}), SOFT = {value: soft.texture}, PLAIN = {value: 0};
-  function soften() {
-    const m = new T.MeshStandardMaterial(), s = new T.Scene(), q = new T.Mesh(new T.PlaneGeometry(2, 2), m); s.environment = scene.environment; q.frustumCulled = false; s.add(q);
-    m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec2 at; void main() { at = position.xy * 2.;').replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position = vec4(position.xy, 0., 1.);');
-      s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec2 at; float seen(vec3 d, float r) { return textureCubeUV(envMap, d, r).g; } void main() {').replace('#include <opaque_fragment>', 'float l = dot(at, at); vec3 d = vec3(2. * at.x, 1. - l, 2. * at.y) / (1. + l); gl_FragColor = vec4(seen(d, 1.), seen(d, .72), seen(d, .62), seen(d, .3)); return;') };
-    ren.setRenderTarget(soft); ren.render(s, cam); ren.setRenderTarget(null); q.geometry.dispose(); m.dispose();
+  /* The light from around is grey here. Its soft part is laid down once in a small picture, by the direction from above: red for all of it, blue for what
+     surfaces of roughness .3 mirror. One look at it replaces a long calculation in every pixel, and looks the same. */
+  const small = () => new T.WebGLRenderTarget(128, 128, {type: T.HalfFloatType, depthBuffer: false}), soft = small(), SOFT = {value: soft.texture}, PLAIN = {value: 0};
+  /* The sun never moves and the camera always looks from the same side. So how bright a matt surface is depends only on where it faces: three's own light is
+     worked out once for all directions, per roughness. Red: colour from around, green: shine from around, blue and alpha: the same two from the sun. */
+  const READY = [.62, .72, .95].map(r => ({r, to: small()})), SUN = {value: sun.color.clone().multiplyScalar(sun.intensity)};
+  function ready() {
+    const s = new T.Scene(), lamp = new T.DirectionalLight('#fff', 1), eye = new T.PerspectiveCamera(20, 1, 1, 9), m = new T.MeshStandardMaterial(), q = new T.Mesh(new T.PlaneGeometry(2, 2), m); lamp.position.set(-4.2, 11, -4.6); eye.position.set(0, Math.sin(UP), Math.cos(UP)); eye.lookAt(0, 0, 0); s.environment = scene.environment; s.environmentIntensity = scene.environmentIntensity; q.frustumCulled = false; s.add(lamp, q);
+    const mode = {value: 1}; m.onBeforeCompile = s => { s.uniforms.mode = mode; s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec2 at; void main() { at = position.xy * 2.;'); s.vertexShader = s.vertexShader.replace(/\}\s*$/, 'gl_Position = vec4(position.xy, 0., 1.); vViewPosition = vec3(0., 0., 1.); }');
+      s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec2 at; uniform float mode; void main() {').replace('#include <normal_fragment_maps>', 'float l = dot(at, at); vec3 d = vec3(2. * at.x, 1. - l, 2. * at.y) / (1. + l); if (mode > .5) { gl_FragColor = vec4(textureCubeUV(envMap, d, 1.).g, 0., textureCubeUV(envMap, d, .3).g, 1.); return; } normal = normalize((viewMatrix * vec4(d, 0.)).xyz);').replace('#include <opaque_fragment>', 'gl_FragColor = vec4(reflectedLight.indirectDiffuse.g, reflectedLight.indirectSpecular.g, reflectedLight.directDiffuse.g, reflectedLight.directSpecular.g); return;') };
+    ren.setRenderTarget(soft); ren.render(s, eye); mode.value = 0; for (const {r, to} of READY) { m.roughness = r; ren.setRenderTarget(to); ren.render(s, eye) } ren.setRenderTarget(null); q.geometry.dispose(); m.dispose();
   }
   // a material that uses it. Shiny ones mirror the whole surroundings, on a slow device (PLAIN) only the soft ones
   function lit(m, more) {
-    const r = m.roughness, from = r > .8 ? 'r' : r > .66 ? 'g' : r > .5 ? 'b' : ''; m.customProgramCacheKey = () => 'lit' + from + (more ? '+' : '');
-    m.onBeforeCompile = s => { more?.(s); s.uniforms.soft = SOFT; s.uniforms.plain = PLAIN; s.fragmentShader = s.fragmentShader.replace('#include <envmap_physical_pars_fragment>', `#ifdef USE_ENVMAP
+    const r = m.roughness, dull = r > .5; m.customProgramCacheKey = () => (dull ? 'dull' : 'shiny') + (more ? '+' : '');
+    m.onBeforeCompile = s => { more?.(s); s.uniforms.soft = SOFT; s.uniforms.plain = PLAIN; if (dull) { s.uniforms.ready = {value: READY.reduce((a, b) => Math.abs(b.r - r) < Math.abs(a.r - r) ? b : a).to.texture}; s.uniforms.sunny = SUN; matt(s); return } s.fragmentShader = s.fragmentShader.replace('#include <envmap_physical_pars_fragment>', `#ifdef USE_ENVMAP
       uniform sampler2D soft; uniform float plain; vec4 around(vec3 d) { vec2 p = d.xz / (1. + max(d.y, -.6)); if (d.y < -.6) p *= .8 / max(length(d.xz), .01); return texture2D(soft, p * .25 + .5); } // from below: as from the edge
       vec3 getIBLIrradiance(const in vec3 normal) { return vec3(PI * around(inverseTransformDirection(normal, viewMatrix)).r * envMapIntensity); }
       vec3 getIBLRadiance(const in vec3 viewDir, const in vec3 normal, const in float roughness) {
         vec3 d = inverseTransformDirection(normalize(mix(reflect(-viewDir, normal), normal, roughness * roughness)), viewMatrix);
-        ${from ? `return vec3(around(d).${from} * envMapIntensity);` : 'if (plain > .5) return vec3(around(d).a * envMapIntensity); return textureCubeUV(envMap, d, roughness).rgb * envMapIntensity;'} }
+        if (plain > .5) return vec3(around(d).b * envMapIntensity); return textureCubeUV(envMap, d, roughness).rgb * envMapIntensity; }
       #endif`) }; return m;
   }
+  const matt = s => { s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D ready; uniform vec3 sunny;\nvoid main() {').replace('#include <lights_physical_fragment>', '').replace('#include <lights_fragment_maps>', '').replace('#include <lights_fragment_end>', '').replace('#include <lights_fragment_begin>', `
+      vec3 up = inverseTransformDirection(normal, viewMatrix); vec2 p = up.xz / (1. + max(up.y, -.6)); if (up.y < -.6) p *= .8 / max(length(up.xz), .01); vec4 k = texture2D(ready, p * .25 + .5); float open = 1.;
+      #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+        if (receiveShadow) open = getShadow(directionalShadowMap[0], directionalLightShadows[0].shadowMapSize, directionalLightShadows[0].shadowIntensity, directionalLightShadows[0].shadowBias, directionalLightShadows[0].shadowRadius, vDirectionalShadowCoord[0]);
+      #endif
+      reflectedLight.indirectDiffuse = diffuseColor.rgb * (k.r + RECIPROCAL_PI * mix(hemisphereLights[0].groundColor, hemisphereLights[0].skyColor, .5 + .5 * up.y));
+      reflectedLight.indirectSpecular = vec3(k.g); reflectedLight.directDiffuse = diffuseColor.rgb * sunny * (open * k.b); reflectedLight.directSpecular = sunny * (open * k.a);`) };
   // two shapes in one: the fine one is seen, the coarse one throws the shadow
   const twice = (fine, coarse) => { const n = (fine.index || fine.attributes.position).count, g = mergeGeometries([fine, coarse]); g.setDrawRange(0, n); g.userData = {fine: n, all: (g.index || g.attributes.position).count}; return g };
   const shadowOf = m => { const g = m.geometry, {fine, all} = g.userData; if (fine) { m.onBeforeShadow = () => g.setDrawRange(fine, all - fine); m.onAfterShadow = () => g.setDrawRange(0, fine) } return m };
-  const shine = () => { const p = new T.PMREMGenerator(ren); scene.environment = p.fromScene(new RoomEnvironment(), .03).texture; scene.environmentIntensity = .48; p.dispose(); soften() }; shine();
+  const shine = () => { const p = new T.PMREMGenerator(ren); scene.environment = p.fromScene(new RoomEnvironment(), .03).texture; scene.environmentIntensity = .48; p.dispose(); ready() }; shine();
   const cols = COLORS.map(c => new T.Color(c));
 
   /* ropes: a tube that is laid along the points in every frame. The strands and their fibres are carved by the shader, the outline by the corners too */
@@ -142,12 +153,12 @@ export function createScene(canvas) {
     for (let s = 0; s < w.w * w.h; s++) { const x = s % w.w, y = s / w.w | 0; if (w.closed.includes(s)) { dark.push([x, y]); continue } cups.push([x, y]); const c = new T.Shape(); c.absarc(x - X, Z - y, .41, 0, Math.PI * 2); face.holes.push(c) }
     add(frame(w.w + .67, w.h + .67, .7).translate(X, 0, Z), gloss({color: th.edge, roughness: .35, clearcoat: .6}));
     { const g = new T.ExtrudeGeometry(face, {depth: .16, bevelEnabled: true, bevelThickness: .025, bevelSize: .025, bevelOffset: -.025, bevelSegments: 2, curveSegments: 18}).rotateX(-Math.PI / 2).translate(X, -.185, Z), m = std({color: th.board, map: cloth, roughness: .72}); cloth.repeat.set(.5, .5); shadowOf(add(twice(g, new T.ExtrudeGeometry(face, {depth: .2, bevelEnabled: false, curveSegments: 11}).rotateX(-Math.PI / 2).translate(X, -.2, Z)), m)) }
-    const cup = lathe([[0, -.125], [.3, -.12], [.375, -.09], [.41, -.045], [.43, -.02]], 28).scale(1, 1, 1); add(mergeGeometries(cups.map(([x, y]) => cup.clone().translate(x, 0, y))), std({color: new T.Color(th.board).lerp(new T.Color(th.edge), .3).multiplyScalar(.8), roughness: .6, side: T.DoubleSide}), false);
+    const cup = lathe([[0, -.125], [.3, -.12], [.375, -.09], [.41, -.045], [.43, -.02]], 28); add(mergeGeometries(cups.map(([x, y]) => cup.clone().translate(x, 0, y))), std({color: new T.Color(th.board).lerp(new T.Color(th.edge), .3).multiplyScalar(.8), roughness: .6, side: T.DoubleSide}), false);
     if (dark.length) { add(mergeGeometries(dark.map(([x, y]) => lathe([[0, .07], [.3, .07], [.38, .045], [.41, .0]].reverse(), 36).translate(x, 0, y))), std({color: new T.Color(th.edge).lerp(new T.Color('#888'), .45).multiplyScalar(.85), roughness: .5})); add(mergeGeometries(dark.flatMap(([x, y]) => [1, -1].map(k => new RoundedBoxGeometry(.4, .04, .085, 2, .018).rotateY(k * Math.PI / 4).translate(x, .08, y)))), std({color: new T.Color(th.board).multiplyScalar(.95), roughness: .5})) }
   }
 
   /* camera: the board fits into the given part of the screen */
-  let step = 0, full = 0, vw = 1, vh = 1; const UP = 1.26, v = new T.Vector3();
+  let step = 0, full = 0, vw = 1, vh = 1; const v = new T.Vector3();
   const place = (d, x, z) => { cam.position.set(x, Math.sin(UP) * d, z + Math.cos(UP) * d); cam.lookAt(x, 0, z); cam.updateMatrixWorld() }, screen = (x, z, y = 0) => { v.set(x, y, z).project(cam); return [(v.x + 1) / 2 * vw, (1 - v.y) / 2 * vh] };
   function fit(area, w, h) {
     vw = w; vh = h; full = 0; sharp(true); cam.aspect = w / h; cam.near = 1; cam.far = 300; cam.updateProjectionMatrix(); const X = (W.w - 1) / 2, Z = (W.h - 1) / 2, a = W.w / 2 + .43, b = W.h / 2 + .43, pts = [[X - a, Z - b], [X + a, Z - b], [X - a, Z + b], [X + a, Z + b]]; let d = 24, x = X, z = Z;
@@ -157,14 +168,20 @@ export function createScene(canvas) {
   const ray = (x, y, h = 0) => { v.set(x / vw * 2 - 1, 1 - y / vh * 2, .5).unproject(cam).sub(cam.position); const k = (h - cam.position.y) / v.y; return [cam.position.x + v.x * k, cam.position.z + v.z * k] }; // the point on the board under a finger
   const cut = (x, z, y, turn, open) => { shears.visible = true; shears.position.set(x, y, z); shears.rotation.set(0, turn, 0); left.rotation.y = open; right.rotation.y = -open };
   // at rest the picture has every pixel; while something moves only as many as the device can draw in time
-  function sharp(rest) { const best = Math.min(2.5, devicePixelRatio || 1), k = rest ? best : Math.max(1, Math.min(best, Math.sqrt(MOST[Math.min(step, MOST.length - 1)] / vw / vh))); if (Math.abs(k - full) < .02) return false; full = k; ren.setPixelRatio(k); ren.setSize(vw, vh, false); return true }
-  // for slow devices: fewer pixels first, then simpler reflections, then a smaller shadow picture, only for very slow ones
-  const simple = very => { if (step > MOST.length || step === MOST.length && !very) return false; if (++step === MOST.length) PLAIN.value = 1; else if (step > MOST.length) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null } return true };
-  // the shaders of everything there is, made side by side before the first level: one after the other in the first picture they stop the game for half a second
-  async function warm() {
-    build({w: 3, h: 3, closed: [0]}, 0); const p = new Float64Array((N + 1) * 3); for (let i = 0; i <= N; i++) p[i * 3] = i / N; drawRope(99, p, N + 1, 0); tagged = 0; label('1', 0, 0, 0, .1); shears.visible = true; for (const k in S) S[k].visible = true;
-    fit({x: 0, y: 0, w: 8, h: 8}, 8, 8); await Promise.race([ren.compileAsync(scene, cam), new Promise(ok => setTimeout(ok, 3000))]); ren.render(scene, cam); begin(); end(new Set());
-    scene.remove(set); set.traverse(m => { if (m.isMesh) { m.geometry.dispose(); if (m.material.map !== cloth) m.material.map?.dispose() } }); set = null; // the materials stay: with the last one of a kind its shader would go too
+  function sharp(rest) { const best = Math.min(2.5, devicePixelRatio || 1), k = rest ? best : Math.max(1, Math.min(best, Math.sqrt(MOST[step] / vw / vh))); if (Math.abs(k - full) < .02) return false; full = k; ren.setPixelRatio(k); ren.setSize(vw, vh, false); return true }
+  // for slow devices: fewer pixels first, then simpler reflections. Only for very slow ones: still fewer pixels, then a smaller shadow picture
+  const simple = very => { if (step >= (very ? 5 : 3)) return false; if (++step === 3) PLAIN.value = 1; else if (step === 5) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null } return true };
+  /* The shaders are made side by side before the first level: one after the other in the first picture they stop the game for half a second. First those
+     that every level needs; when somebody waits for a level (hurry), the others only after its first picture. They must be there before they are needed. */
+  const make = l => Promise.race([Promise.all(l.map(m => ren.compileAsync(m, cam, scene))), new Promise(ok => setTimeout(ok, 3000))]); let first = null, others = null;
+  const rest = () => others ||= make([...Object.values(S), shears, tags[0]]);
+  async function warm(hurry) {
+    build({w: 3, h: 3, closed: [0]}, 0); const p = new Float64Array((N + 1) * 3); for (let i = 0; i <= N; i++) p[i * 3] = i / N; drawRope(99, p, N + 1, 0); tagged = 0; label('1', 0, 0, 0, .1); tags[0].visible = false; fit({x: 0, y: 0, w: 8, h: 8}, 8, 8);
+    const board = set; await (first = make([board, tubes[99].mesh, S.pin, S.eye]));
+    if (!hurry()) { await rest(); if (!hurry()) { tags[0].visible = shears.visible = true; for (const k in S) S[k].visible = true; ren.render(scene, cam); begin(); end(new Set()) } }
+    scene.remove(board); board.traverse(m => { if (m.isMesh) { m.geometry.dispose(); if (m.material.map !== cloth) m.material.map?.dispose() } }); set = null; // the materials stay: with the last one of a kind its shader would go too
   }
-  return {live, build, fit, put, begin, end, label, burst, sparks, drawRope, cut, screen, ray, simple, sharp, warm, LIFT, render: () => ren.render(scene, cam), restore: shine, forget() { for (const k in texts) { texts[k].map.dispose(); delete texts[k] } }};
+  // what this level shows besides ropes and pins
+  const prepare = w => { const l = []; if (w.ropes.some(r => r.lock >= 0 || r.pins.some(q => q.bolt))) l.push(S.plate); if (w.ropes.some(r => r.ice)) l.push(S.ice, tags[0]); return l.length && !others ? make(l) : others };
+  return {live, build, fit, put, begin, end, label, burst, sparks, drawRope, cut, screen, ray, simple, sharp, warm, prepare, rest, LIFT, render: () => ren.render(scene, cam), restore: shine, forget() { for (const k in texts) { texts[k].map.dispose(); delete texts[k] } }};
 }
