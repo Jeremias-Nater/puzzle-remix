@@ -27,7 +27,7 @@ const sec = () => now() / 1000;
 const left = el('div', {id: 'left'}, '<svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="6" r="4.300"/><path d="M4 22v-4a8 7 0 0 1 16 0v4z"/></svg><b></b>');
 const kit = play({
   id: 'bus', name: {en: 'All Aboard', de: 'Alle einsteigen'}, levels: LEVELS.length, challenge: CHALLENGE.length, hard: level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1,
-  start(l, challenge) { level = l; hardSet = !!challenge; own++; s = parse((hardSet ? CHALLENGE : LEVELS)[l]); taps = 0; tight = used = placed = ending = false; built = ''; settle(); if (tip()) kit.hint(tip()); layout(); if (!view.ready) { draw(sec(), 0, false); view.prepare().then(() => wake(.1)) } wake(.1) },
+  start(l, challenge) { level = l; hardSet = !!challenge; own++; s = parse((hardSet ? CHALLENGE : LEVELS)[l]); taps = 0; tight = used = placed = ending = false; built = ''; settle(); if (tip()) kit.hint(tip()); layout(); if (!view.ready) { const page = document.documentElement.dataset; page.soon = 1; draw(sec(), 0, false); view.prepare().finally(() => { wake(.1); requestAnimationFrame(() => delete page.soon) }) } wake(.1) },
   resize() { if (s) { layout(); wake(.1) } },
   pause(on) { paused = on; if (!on) wake(.1) },
   powers: POWERS, power, cancel() { if (picking) { const p = picking; picking = null; kit.hint(''); p(false); layout(); wake(.1) } },
