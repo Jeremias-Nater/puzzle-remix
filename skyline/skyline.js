@@ -335,7 +335,7 @@ let cooked=0,ripe=0;const cook=()=>{if(!cooked){cooked=1;brew(nf>.02&&!light,()=
 const warm=(i=0)=>{if(!running)return;const night=nf>.02&&!light,both=vw*SIZES[2]>5.7;if(!both&&i!==1){if(!i)warm(1);return}if(act||hover||morph||ptr.size||now()-touched<1.5){setTimeout(warm,400,i);return}
  const S=ren.shadowMap,want=S.needsUpdate;S.needsUpdate=false;if(i<1){corners(!away);whole()}else if(night){if(i>1)corners(!away);ren.render(scene,cam)}corners(away);S.needsUpdate=want;draw();if(i<2&&night)setTimeout(warm,400,i+1)};
 const loop=(id,at)=>{if(id!==running)return;requestAnimationFrame(at=>loop(id,at));const t=now(),real=t-lt,dt=Math.min(.04,real);lt=t;if(asleep&&(act||hover||later.length||morph))up();shrink(calm?10:4);const lively=!asleep&&spinTops(t-slept,dt),crowd=!asleep&&folk(t),flowing=flowStep(t),busy=step(t,dt)||flowing||crowd;if(id!==running)return;
- measure(busy||dirty,real);if(at)on.frame?.(at,busy||dirty);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(!cook())return;if(busy||dirty||owed){draw();lp=t;dirty=false;if(!ripe)ripen()}else if(t-touched>120){if(!asleep)asleep=t}else if(lively||t-lp>(lod>3?.048:.032)){if(ripe>1&&towers.every(T=>T.mb.userData.wt.value>=4)){quick();ready()}else draw();lp=t}};
+ measure(busy||dirty,real);if(at)on.frame?.(at,busy||dirty);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(!cook())return;if(busy||dirty||owed){draw();lp=t;dirty=false;if(!ripe){ripen();on.first?.()}}else if(t-touched>120){if(!asleep)asleep=t}else if(lively||t-lp>(lod>3?.048:.032)){if(ripe>1&&towers.every(T=>T.mb.userData.wt.value>=4)){quick();ready()}else draw();lp=t}};
 
 /* ---- hands: a sideways drag turns the tower, a tap goes close to its top and back ---- */
 const ptr=new Map();let moved=0;

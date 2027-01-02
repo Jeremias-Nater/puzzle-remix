@@ -241,8 +241,8 @@ const cityMenu = () => { if (sky) { sky.menu(...PADS); $('sky').hidden = false }
   try {
     const {createSkyline} = await import('./skyline/skyline.js'); if (location.hash === '#flat') return; // #flat: the way it looks without WebGL
     while (!innerWidth || !innerHeight) await pause(100); // opened in the background: no size yet
-    const s = await createSkyline({canvas: $('sky'), hands: $('hands'), games, sound: () => sound, vib: () => vib, on: {frame: (t, moves) => { if (report.possible) moves ? (sight ||= meterOf('', self)).frame(t) : sight?.still() }, still: () => { sight?.stop(); sight = null; smooth() }, say: tellCity, people: folk, coin: flyCoin, night: on => document.body.classList.toggle('night', on), rank: promoted}});
-    if (!s) return; s.set(tower, known); sky = s; $('sky').className = 'on'; $('home').className = 'city'; self.skyline = s; // for tests
+    const s = await createSkyline({canvas: $('sky'), hands: $('hands'), games, sound: () => sound, vib: () => vib, on: {first: () => { $('sky').className = 'on' }, frame: (t, moves) => { if (report.possible) moves ? (sight ||= meterOf('', self)).frame(t) : sight?.still() }, still: () => { sight?.stop(); sight = null; smooth() }, say: tellCity, people: folk, coin: flyCoin, night: on => document.body.classList.toggle('night', on), rank: promoted}});
+    if (!s) return; s.set(tower, known); sky = s; $('home').className = 'city'; self.skyline = s; // for tests
     $('sky').addEventListener('webglcontextlost', () => { gone = true; fresher() });
     if (!$('home').hidden) cityMenu();
   } catch (e) { console.warn('no skyline', e); if (!sky) { gone = true; setTimeout(fresher, 3000) } } // e.g. old and new files mixed on a slow network: once more
@@ -294,6 +294,8 @@ function begin(f) {
   if (report.possible) try { f.meter = meterOf(f.id, f.el.contentWindow); watch(f.el.contentWindow, () => f.meter, () => report.on && f === stage && !f.el.className && !document.hidden) } catch (e) {}
 }
 function broken(f) { close(f); note(t('broken', say(byId(f.id).name))); failed.push(f.id); const left = familiar(state, active(state, ids).filter(i => !failed.includes(i))); if (left.length) return show(left[0]); failed = []; home() }
+// time to draw the level. A game whose first picture still takes a moment says so with data-soon on its <html>: it is shown once that is gone, after 3 s at the latest
+async function drawn(f) { await pause(90); for (const end = performance.now() + 3000; f.el.contentDocument?.documentElement.dataset.soon && performance.now() < end;) await pause(20) }
 // the same with the skyline: the level on the stage flies off, the block of the next one comes and opens
 async function showInCity(id) {
   const n = ++turn, before = stage, playing = $('home').hidden && before?.el.className === '';
@@ -303,7 +305,7 @@ async function showInCity(id) {
   if (before) before.el.className = 'wait'; const f = open(id); f.el.className = 'wait';
   try { await Promise.all([f.ready, sky.lift(id, ...PADS)]) } catch (e) { if (n === turn) broken(f); return }
   if (n !== turn) return; failed = []; stage = f; begin(f); tidy(f);
-  await pause(90); if (n !== turn) return; // time to draw the level
+  await drawn(f); if (n !== turn) return;
   f.el.className = 'moving'; await sky.open(f.el); if (n !== turn) return;
   f.el.className = ''; f.el.focus(); sky.stop(); $('sky').hidden = true;
 }
