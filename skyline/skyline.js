@@ -325,13 +325,17 @@ const keep=()=>{const s=ren.getDrawingBufferSize(new THREE.Vector2());if(!rest.q
  scene.background=null;scene.overrideMaterial=rest.dark;ren.setRenderTarget(rest.deep);ren.render(scene,cam);ren.setRenderTarget(null);scene.overrideMaterial=null;scene.background=skyT;cam.layers.enable(1);rest.ok=true};
 const quick=()=>{if(!rest.ok)keep();ren.render(rest.quad,cam);scene.background=null;ren.autoClear=false;cam.layers.set(1);ren.render(scene,cam);cam.layers.enable(0);ren.autoClear=true;scene.background=skyT};
 // every shader is made with the first picture. Otherwise the tower stops for a moment at the first rest, the first umbrellas, the first confetti
-let ripe=false;const shaders=()=>{ren.compile(scene,cam);if(glow&&nf>.02&&!light){ren.setRenderTarget(glow.rt);ren.compile(scene,cam);ren.setRenderTarget(null)}},ripen=()=>{ripe=dirty=true;shaders();quick();if(slow)setTimeout(warm,2500)};
+// The browser makes them on the side and the page goes on meanwhile: drawn with at once they would stop it until all of them are there, 2 seconds on an iPad of the 7th generation.
+// After dark the scene is drawn into a target, which needs other shaders than the canvas does, where the people are drawn at rest
+const brew=(target,then)=>{let n=0;const end=()=>{if(!n++)then()},t=target?new THREE.WebGLRenderTarget(1,1):null;place();ren.setRenderTarget(t);ren.compileAsync(scene,cam).then(end,end);ren.setRenderTarget(null);t?.dispose();setTimeout(end,6000)};
+// cooked: 2 = the first picture can be drawn. ripe: 2 = the picture at rest can be drawn too
+let cooked=0,ripe=0;const cook=()=>{if(!cooked){cooked=1;brew(nf>.02&&!light,()=>{cooked=2;dirty=true})}return cooked>1},ripen=()=>{ripe=1;brew(false,()=>{ripe=2;dirty=true;if(slow)setTimeout(warm,2500)})};
 // then, on a slow device and while nobody touches it, one picture each of what comes later: the other distance (only wide screens have both), and after dark the same without the glow. A graphics chip prepares a shader only
 // when it draws with it, for each kind of target anew. The real picture follows at once, so none of these is ever seen
 const warm=(i=0)=>{if(!running)return;const night=nf>.02&&!light,both=vw*SIZES[2]>5.7;if(!both&&i!==1){if(!i)warm(1);return}if(act||hover||morph||ptr.size||now()-touched<1.5){setTimeout(warm,400,i);return}
  const S=ren.shadowMap,want=S.needsUpdate;S.needsUpdate=false;if(i<1){corners(!away);whole()}else if(night){if(i>1)corners(!away);ren.render(scene,cam)}corners(away);S.needsUpdate=want;draw();if(i<2&&night)setTimeout(warm,400,i+1)};
 const loop=(id,at)=>{if(id!==running)return;requestAnimationFrame(at=>loop(id,at));const t=now(),real=t-lt,dt=Math.min(.04,real);lt=t;if(asleep&&(act||hover||later.length||morph))up();shrink(calm?10:4);const lively=!asleep&&spinTops(t-slept,dt),crowd=!asleep&&folk(t),flowing=flowStep(t),busy=step(t,dt)||flowing||crowd;if(id!==running)return;
- measure(busy||dirty,real);if(at)on.frame?.(at,busy||dirty);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(busy||dirty||owed){draw();lp=t;dirty=false;if(!ripe)ripen()}else if(t-touched>120){if(!asleep)asleep=t}else if(lively||t-lp>(lod>3?.048:.032)){if(towers.every(T=>T.mb.userData.wt.value>=4)){quick();ready()}else draw();lp=t}};
+ measure(busy||dirty,real);if(at)on.frame?.(at,busy||dirty);if(!still)cloud.position.x=Math.sin(t*.03)*9;if(!cook())return;if(busy||dirty||owed){draw();lp=t;dirty=false;if(!ripe)ripen()}else if(t-touched>120){if(!asleep)asleep=t}else if(lively||t-lp>(lod>3?.048:.032)){if(ripe>1&&towers.every(T=>T.mb.userData.wt.value>=4)){quick();ready()}else draw();lp=t}};
 
 /* ---- hands: a sideways drag turns the tower, a tap goes close to its top and back ---- */
 const ptr=new Map();let moved=0;
