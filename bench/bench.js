@@ -7,7 +7,7 @@
 //                          and with the pixels of 2.7 million (@), and an empty canvas. As now, a canvas changes its size between moving and rest; with @ it never does.
 //                          So of each four: old and new at the same size show the drawing, now with and without @ the changes of size
 //   ?parts                 what a picture's time goes to: while a scene moves, one kind of its work after the other is left out for a few frames, and every
-//                          picture is waited for. Result per scene: ms per picture for each entry of LESS_WORK, and calls, triangles, KB sent and questions asked per picture
+//                          picture is waited for. Result per scene: stop = the longest time the page stood still while it opened, ms per picture for each entry of LESS_WORK, and calls, triangles, KB sent and questions asked per picture
 //   ?check                 is it better than what the players have? The tower and the five games in 3D as in 4bdb3e4, the version before the release of Dec 30, 21:40 (bench/old), and as they are now, all of them now
 //                          twice: what is started again (+2) keeps its saves, so it starts with the step it found the first time. Orchard Jam, a flat game that nobody changed, tells whether the device itself is slow. x+short: with tools/three-light.mjs
 //   For ?compare and ?check put the older version into bench/old first (git archive <commit> skyline games/{hole,piggy,bus,marble,rope} | tar x -C bench/old, and in its
@@ -81,6 +81,7 @@ function dissect(g, c) {
 
 /* ---- a frame with a page in it that is watched ---- */
 function spy(win, rec, size) { // runs in the page's window before anything else
+  if (rec.hour) win.Date.prototype.getHours = () => rec.hour; // the tower opens by day or after dark, as its part says
   const own = {}, store = {getItem: k => own[k] ?? null, setItem: (k, v) => { own[k] = String(v) }, removeItem: k => { delete own[k] }, clear() {}, key: i => Object.keys(own)[i], get length() { return Object.keys(own).length }}; rec.store = store; Object.assign(own, rec.saves);
   Object.defineProperty(win, 'localStorage', {value: new Proxy(store, {get: (s, k) => k in s ? s[k] : own[k], set: (s, k, v) => { own[k] = String(v); return true }})}); if (size) Object.defineProperty(win, 'devicePixelRatio', {get: () => size});
   win.Element.prototype.setPointerCapture = function () { rec.held = this }; win.Element.prototype.releasePointerCapture = () => { rec.held = null }; win.Element.prototype.hasPointerCapture = function () { return rec.held === this };
@@ -90,9 +91,9 @@ function spy(win, rec, size) { // runs in the page's window before anything else
   if (Q.has('ops')) { const P = win.CanvasRenderingContext2D.prototype, O = rec.ops; for (const n of ['fill', 'stroke', 'fillRect', 'fillText', 'strokeText', 'drawImage', 'clearRect', 'putImageData', 'createLinearGradient', 'createRadialGradient']) { const was = P[n]; P[n] = function (...a) { O[n] = (O[n] || 0) + 1; if (this.shadowBlur && !/clear|put|create/.test(n)) O.blurred = (O.blurred || 0) + 1; if (this.filter !== 'none') O.filtered = (O.filtered || 0) + 1; if (n === 'drawImage' || n === 'fillRect') { const m = this.getTransform(), l = a.length, w = n === 'fillRect' ? a[2] : l > 5 ? a[7] : l > 3 ? a[3] : a[0].width, h = n === 'fillRect' ? a[3] : l > 5 ? a[8] : l > 3 ? a[4] : a[0].height; O.Mpx = (O.Mpx || 0) + Math.min(this.canvas.width * this.canvas.height, Math.abs((m.a * m.d - m.b * m.c) * w * h)) / 1e6 } return was.apply(this, a) } } }
   win.addEventListener('error', e => rec.errors.push(e.message)); win.addEventListener('unhandledrejection', e => rec.errors.push(String(e.reason)));
 }
-let rough = false; // without smoothed edges
+let rough = false, hour = 0; // without smoothed edges; the time of day in the page
 async function frame(path, size, saves = {}) {
-  const f = document.createElement('iframe'), rec = {saves, rough, ops: {}, errors: [], on: false, reset() { for (const k in rec.ops) delete rec.ops[k]; Object.assign(rec, {gaps: [], js: [], gpu: [], calls: [], tris: [], last: 0, m: meter(), lag: [0, 0, 0, 0, 0, 0], idle: 0}); if (heat) heat.list.length = 0; for (const G of rec.gls || []) G.S?.clear() }, gls: []}; rec.reset();
+  const f = document.createElement('iframe'), rec = {saves, rough, hour, ops: {}, errors: [], on: false, reset() { for (const k in rec.ops) delete rec.ops[k]; Object.assign(rec, {gaps: [], js: [], gpu: [], calls: [], tris: [], last: 0, m: meter(), lag: [0, 0, 0, 0, 0, 0], idle: 0}); if (heat) heat.list.length = 0; for (const G of rec.gls || []) G.S?.clear() }, gls: []}; rec.reset();
   rec.open = (g, c) => {
     const X = g.getExtension('EXT_disjoint_timer_query_webgl2'), G = {g, c, X, open: [], calls: 0, tris: 0}; rec.gls.push(G); if (variant === 'short') { const was = g.shaderSource; g.shaderSource = function (x, t) { was.call(g, x, cheaper(t, true).s) } } if (PARTS) { G.S = dissect(g, c); return }
     for (const [n, i, k] of [['drawArrays', 2], ['drawElements', 1], ['drawArraysInstanced', 2, 3], ['drawElementsInstanced', 1, 4]]) { const was = g[n]; if (was) g[n] = function (...a) { G.calls++; G.tris += a[i] / 3 * (k ? a[k] : 1); return was.apply(g, a) } }
@@ -105,8 +106,10 @@ async function frame(path, size, saves = {}) {
   };
   rec.say = () => { let s = ''; for (const G of rec.gls) if (G.S.count) s += G.S.say(); return (s || 'nothing drawn') + (rec.errors.length ? ' ERR ' + rec.errors[0].slice(0, 60) : '') };
   rec.take = () => { const l = rec.m.take() || [0, 0, 0, 0, 0, 0], ref = heat && mid(heat.list), gpu = mid(rec.gpu); return {frames: rec.js.length, idle: rec.idle, fps: rec.gaps.length ? Math.round(1000 / (rec.gaps.reduce((a, b) => a + b, 0) / rec.gaps.length)) : 0, 'lost %': l[1] ? +(l[2] / l[1] * 100).toFixed(1) : null, script: mid(rec.js), 'script 95': mid(rec.js, .95), longest: rec.js.length ? Math.round(Math.max(...rec.js)) : 0, gpu, ref, 'gpu/ref': gpu && ref ? +(gpu / ref).toFixed(2) : null, 'gpu/ref 95': gpu && ref ? +(mid(rec.gpu, .95) / ref).toFixed(2) : null, calls: mid(rec.calls), 'k tris': rec.tris.length ? Math.round(mid(rec.tris) / 1000) : null, Mpx: +rec.gls.reduce((s, G) => Math.max(s, G.c.width * G.c.height / 1e6), [...f.contentDocument.querySelectorAll('canvas')].reduce((s, c) => Math.max(s, c.width * c.height / 1e6), 0)).toFixed(1), ...(Q.has('ops') ? {ops: Object.fromEntries(Object.entries(rec.ops).map(([k, v]) => [k, +(v / rec.js.length).toFixed(1)]))} : {}), ...(rec.errors.length ? {errors: [...new Set(rec.errors)].slice(0, 3)} : {})} };
+  // the longest time in which the page stood still, from its loading on: also what no picture shows, such as shaders being made
+  rec.stop = 0; let tick = now(); const watch = setInterval(() => { const n = now(); rec.stop = Math.max(rec.stop, Math.round(n - tick)); tick = n }, 5), stops = () => { const s = rec.stop; rec.stop = 0; return s }; rec.stops = stops;
   Object.assign(f.style, {width: W + 'px', height: H + 'px'}); const html = await (await fetch(path)).text(), name = 'spy' + Math.random().toString(36).slice(2); self[name] = win => spy(win, rec, size);
-  f.srcdoc = html.replace(/<head>/, `<head><base href="${new URL(path, location.href)}"><script>parent.${name}(window)<\/script>`); document.body.append(f); await new Promise(r => f.onload = r); rec.win = f.contentWindow; rec.done = () => f.remove(); return rec;
+  f.srcdoc = html.replace(/<head>/, `<head><base href="${new URL(path, location.href)}"><script>parent.${name}(window)<\/script>`); document.body.append(f); await new Promise(r => f.onload = r); rec.win = f.contentWindow; rec.done = () => { clearInterval(watch); f.remove() }; return rec;
 }
 
 /* ---- a finger, in the words of playwright ---- */
@@ -127,18 +130,18 @@ async function game(id, dir = '../', size = D) {
 
   while (!early.has(rec.win)) await sleep(20); removeEventListener('message', all); return play();
   async function play() {
-    let won = false; const ear = e => { if (e.source === rec.win && e.data?.type === 'won') won = true }; addEventListener('message', ear); rec.on = true; const t0 = now(); rec.win.postMessage({remix: 1, type: 'start', coins: 500, sound: false, vib: false, insets: [0, 0, 0, 0], others: true, city: true}, '*'); await sleep(1500); const start = {...rec.take()}; rec.reset(); await sleep(1000); const rest = rec.take(); rec.reset();
+    let won = false; const ear = e => { if (e.source === rec.win && e.data?.type === 'won') won = true }; addEventListener('message', ear); rec.on = true; const t0 = now(); rec.win.postMessage({remix: 1, type: 'start', coins: 500, sound: false, vib: false, insets: [0, 0, 0, 0], others: true, city: true}, '*'); await sleep(1500); const start = {...rec.take()}, stop = rec.stops(); rec.reset(); await sleep(1000); const rest = rec.take(); rec.reset();
     const {page, frame: fr} = finger(rec); let end = 'level won'; const t = now(); try { await within(solve(page, fr, rec.win.benchLevel ?? LEVEL, false), LONG); while (!won && now() - t < LONG) await sleep(50) } catch (e) { end = e.message === 'time' ? 'time up' : String(e.message) } if (!won && end === 'level won') end = 'not won';
-    const r = rec.take(), said = PARTS && rec.say(); rec.on = false; removeEventListener('message', ear); kept[id] = keep(rec.store); rec.done(); if (PARTS) return {sharp: said}; return {...r, 'start longest': start.longest, 'at rest: frames drawn': rest.frames - rest.idle, 'rest gpu/ref': rest['gpu/ref'], end};
+    const r = rec.take(), said = PARTS && rec.say(); rec.on = false; removeEventListener('message', ear); kept[id] = keep(rec.store); rec.done(); if (PARTS) return {sharp: `stop=${stop} ` + said}; return {...r, 'start longest': start.longest, 'at rest: frames drawn': rest.frames - rest.idle, 'rest gpu/ref': rest['gpu/ref'], end};
   }
 }
 // 'blank-heat': with the context of the fixed picture beside it, as in every run before Dec 30, 19:30, which showed an empty canvas at 6 to 37 a second on an iPad
 async function blank(size, heat) { if (heat) (self.warm = Object.assign(document.createElement('canvas'), {width: 2048, height: 2048})).getContext('webgl2').getExtension('EXT_disjoint_timer_query_webgl2'); const rec = await frame('blank.html', size); await sleep(500); rec.reset(); rec.on = true; await sleep(3000); const r = rec.take(); rec.done(); return PARTS ? {sharp: r.fps + ' fps'} : r }
-async function tower(rooms, hour, dir = '../', size = D) {
-  const rec = await frame(dir + 'skyline/demo.html', size, variant === '2' ? kept.tower : {}), out = {}; while (!rec.win.skyline) await sleep(50); const city = rec.win.skyline, all = ['snake', 'hole', 'fluid', 'munch', 'hexa', 'parking', 'piggy', 'screw', 'bus', 'marble', 'goods', 'gems', 'tiles', 'rope'], {page} = finger(rec), part = async (name, f) => { rec.reset(); rec.on = true; await f(); rec.on = false; out[name] = rec.take() };
-  rec.win.document.getElementById('ui').style.display = 'none'; city.setTime(hour); city.set(Array.from({length: rooms}, (_, i) => all[(i * 7 + (i / 5 | 0)) % all.length])); city.menu(60, 170); await part('opening', () => sleep(2500)); for (let i = 0; i < 400 && city.T.wanted; i++) await sleep(20); await sleep(1500);
+async function tower(rooms, at, dir = '../', size = D) {
+  hour = at; const rec = await frame(dir + 'skyline/demo.html', size, variant === '2' ? kept.tower : {}).finally(() => hour = 0), out = {}; while (!rec.win.skyline) await sleep(50); const city = rec.win.skyline, all = ['snake', 'hole', 'fluid', 'munch', 'hexa', 'parking', 'piggy', 'screw', 'bus', 'marble', 'goods', 'gems', 'tiles', 'rope'], {page} = finger(rec), part = async (name, f) => { rec.reset(); rec.on = true; await f(); rec.on = false; out[name] = rec.take() };
+  rec.win.document.getElementById('ui').style.display = 'none'; city.setTime(at); city.set(Array.from({length: rooms}, (_, i) => all[(i * 7 + (i / 5 | 0)) % all.length])); city.menu(60, 170); await part('opening', () => sleep(2500)); for (let i = 0; i < 400 && city.T.wanted; i++) await sleep(20); await sleep(1500); const stop = rec.stops();
   const drag = async () => { for (let i = 0; i < 4; i++) { await page.mouse.move(W * .2, H * .5); await page.mouse.down(); await page.mouse.move(W * .8, H * .5, {steps: 30}); await page.mouse.up(); await sleep(250) } };
-  if (PARTS) { rec.reset(); rec.on = true; await drag(); if (!LEAN) await drag(); const said = rec.say(); rec.on = false; rec.done(); return {said} }
+  if (PARTS) { rec.reset(); rec.on = true; await drag(); if (!LEAN) await drag(); const said = rec.say(); rec.on = false; rec.done(); return {said: `stop=${stop} ` + said} }
   if (!COMPARE) await part('rest', () => sleep(2500)); await part('turning', drag); if (COMPARE) { out.sharp = city.T.sharp.join(' x'); rec.done(); return out }
   await part('level won', async () => { const el = rec.win.document.getElementById('level'); el.style.visibility = 'visible'; await city.land(el, 'bus', 30, 60, 170, 5); await sleep(1500) });
   await part('zooming', async () => { for (let i = 0; i < 2; i++) { await page.touchscreen.tap(W / 2, H * .6); await sleep(1500) } });
