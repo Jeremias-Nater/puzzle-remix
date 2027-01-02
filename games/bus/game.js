@@ -27,7 +27,7 @@ const sec = () => now() / 1000;
 const left = el('div', {id: 'left'}, '<svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="6" r="4.300"/><path d="M4 22v-4a8 7 0 0 1 16 0v4z"/></svg><b></b>');
 const kit = play({
   id: 'bus', name: {en: 'All Aboard', de: 'Alle einsteigen'}, levels: LEVELS.length, challenge: CHALLENGE.length, hard: level => level < 15 || level % 10 < 9 ? 0 : level % 50 === 49 ? 2 : 1,
-  start(l, challenge) { level = l; hardSet = !!challenge; own++; s = parse((hardSet ? CHALLENGE : LEVELS)[l]); taps = 0; tight = used = placed = ending = false; built = ''; settle(); if (tip()) kit.hint(tip()); layout(); wake(.1) },
+  start(l, challenge) { level = l; hardSet = !!challenge; own++; s = parse((hardSet ? CHALLENGE : LEVELS)[l]); taps = 0; tight = used = placed = ending = false; built = ''; settle(); if (tip()) kit.hint(tip()); layout(); if (!view.ready) { draw(sec(), 0, false); view.prepare().then(() => wake(.1)) } wake(.1) },
   resize() { if (s) { layout(); wake(.1) } },
   pause(on) { paused = on; if (!on) wake(.1) },
   powers: POWERS, power, cancel() { if (picking) { const p = picking; picking = null; kit.hint(''); p(false); layout(); wake(.1) } },
@@ -122,7 +122,7 @@ function no(i) { shake[i] = sec(); tone(210, 160, 0, .1, .12, 'triangle'); buzz(
 // While something happens every frame is drawn; otherwise people only breathe, at a third of the frames, and not at all if the player wants less motion or the phone is slow
 function wake(d) { until = Math.max(until, sec() + d); if (!frame) { last = sec(); frame = requestAnimationFrame(tick) } }
 function tick() {
-  frame = 0; if (!s) return; const t = sec(), dt = Math.min(.05, t - last), due = events.filter(e => e.t <= t); if (due.length) { events = events.filter(e => e.t > t); for (const e of due) if (e.own === own) e.f() }
+  frame = 0; if (!s || !view.ready) return; const t = sec(), dt = Math.min(.05, t - last), due = events.filter(e => e.t <= t); if (due.length) { events = events.filter(e => e.t > t); for (const e of due) if (e.own === own) e.f() }
   const busy = t < until || events.length > 0; if (paused && !busy) return;
   if (busy) { if (ran) view.pace((t - last) * 1000); view.move(true) } ran = busy; const sharp = !busy && t - until > .7 && view.move(false);
   if (busy || sharp || skip++ % 3 === 0) { draw(t, dt, busy); last = t } if (t - until < 1 || events.length || !calm && !view.light) frame = requestAnimationFrame(tick);
@@ -158,9 +158,9 @@ function draw(t, dt, busy) {
 }
 
 kit.canvas.addEventListener('pointerdown', e => { // whoever is drawn closest to the finger
-  if (!s || !kit.playing || ending) return; const near = view.cell() * .72; let best = -1, d = near;
+  if (!s || !kit.playing || !view.ready || ending) return; const near = view.cell() * .72; let best = -1, d = near;
   for (let i = 0; i < men.length; i++) { if (s.at[i] < 0) continue; const [x, , z] = cellAt(s.at[i]), p = view.screen(x, .5, z), q = Math.hypot(p[0] - e.clientX, (p[1] - e.clientY) * .9) - (open.has(i) ? near * .1 : 0); if (q < d) { d = q; best = i } } if (best >= 0) tap(best);
 });
 kit.canvas.addEventListener('webglcontextrestored', () => { view.restore(); wake(.1) });
 document.fonts?.load('700 60px Fredoka').then(() => { view.forget(); wake(.1) });
-self.test = {ready: (l, challenge = false) => !!s && level === l && hardSet === challenge && kit.playing, spot: i => { const [x, , z] = cellAt(s.at[i]); return view.screen(x, .5, z).slice(0, 2) }, out: () => s.out, waiting: () => waiting(s)}; // for test.mjs
+self.test = {ready: (l, challenge = false) => !!s && level === l && hardSet === challenge && view.ready && kit.playing, spot: i => { const [x, , z] = cellAt(s.at[i]); return view.screen(x, .5, z).slice(0, 2) }, out: () => s.out, waiting: () => waiting(s)}; // for test.mjs

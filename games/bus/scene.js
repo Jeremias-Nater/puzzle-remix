@@ -9,7 +9,7 @@ const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15,
 export function createScene(canvas) {
   // how slow this device was last time (see "Slow devices" below), good for two days. In the last step it starts without smoothed edges, which can't be changed later, and keeps more pixels instead
   const KEY = 'game-bus-speed', LAST = 2; let step = 0; try { const [s, at] = JSON.parse(localStorage.getItem(KEY)); if (Date.now() - at < 1728e5) step = Math.min(LAST, s) } catch (e) {} const plain = step === LAST;
-  const ren = new T.WebGLRenderer({canvas, antialias: !plain, powerPreference: 'high-performance'}); ren.toneMapping = T.NeutralToneMapping; ren.toneMappingExposure = 1.02; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; ren.localClippingEnabled = true;
+  const ren = new T.WebGLRenderer({canvas, antialias: !plain, powerPreference: 'high-performance'}); ren.toneMapping = T.NeutralToneMapping; ren.toneMappingExposure = 1.02; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; ren.debug.checkShaderErrors = false; ren.localClippingEnabled = true;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(SKY, 1, 1, 120), sun = new T.DirectionalLight(SUN.color, SUN.power), hemi = new T.HemisphereLight(...SKYLIGHT); scene.add(sun, sun.target, hemi);
   sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.radius = 4; sun.shadow.bias = -.0005; sun.shadow.normalBias = .03;
   const lean = createLean(T, L), dress = () => { scene.traverse(o => o.material && lean(o.material)); for (const k in padMat) lean(padMat[k]) }; // the cheap light, on everything there is
@@ -48,7 +48,7 @@ export function createScene(canvas) {
   function labels(list) { list.forEach(([x, y, z, s, m], i) => { const q = tags[i] ||= scene.add(new T.Mesh(plane, m)) && scene.children[scene.children.length - 1]; q.visible = true; q.material = m; q.position.set(x, y, z); q.scale.set(s, s, 1); q.quaternion.copy(cam.quaternion); q.renderOrder = 3 }); for (let i = list.length; i < tags.length; i++) tags[i].visible = false }
 
   /* sparks and smoke */
-  const bits = inst(M.PUFF, new T.MeshStandardMaterial({roughness: .5}), 160, false), live = [];
+  const bits = inst(M.PUFF, new T.MeshStandardMaterial({roughness: .5}), 160, false), live = []; bits.setColorAt(0, tint); // so that its shader is the right one from the start
   function burst(x, y, z, n, color, o = {}) { for (let i = 0; i < n && live.length < 160; i++) { const a = Math.random() * 6.3, v = (o.v || 1.6) * (.5 + Math.random()); live.push({x, y, z, vx: Math.cos(a) * v + (o.vx || 0), vy: (o.up ?? 2.4) * (.5 + Math.random()), vz: Math.sin(a) * v, g: o.g ?? 7, r: (o.r || .07) * (.6 + Math.random() * .8), t: 0, life: (o.life || .6) * (.7 + Math.random() * .6), c: new T.Color(Array.isArray(color) ? color[i % color.length] : color), grow: o.grow || 0}) } }
   function sparks(dt) { bits.count = 0; for (let i = live.length; i--;) { const b = live[i]; b.t += dt; if (b.t > b.life) { live.splice(i, 1); continue } b.vy -= b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; const f = b.t / b.life; size.setScalar(b.r * (1 + b.grow * f) * Math.min(1, (1 - f) * 2.5)); out.compose(pos.set(b.x, b.y, b.z), quat.identity(), size); bits.setMatrixAt(bits.count, out); bits.setColorAt(bits.count++, b.c) } bits.visible = bits.count > 0; bits.instanceMatrix.needsUpdate = true; if (bits.instanceColor) bits.instanceColor.needsUpdate = true; return live.length > 0 }
 
@@ -67,7 +67,7 @@ export function createScene(canvas) {
     add(M.slab(w.c + .62, w.r + .56, .34, .34, .07).translate(0, .012, (w.r - 1) / 2), flat('#8fa2d6', {roughness: .45}), true); add(M.slab(w.c + .34, w.r + .3, .24, .1, .03).translate(0, .026, (w.r - 1) / 2), flat('#c3cfec', {roughness: .6}));
     const free = []; for (let z = 0; z < w.r; z++) for (let x = 0; x < w.c; x++) if (!w.beds.some(b => b[0] === x && b[1] === z) && !w.tunnels.some(t => t.x === x && t.z === z)) free.push([x - (w.c - 1) / 2, z]);
     const tiles = new T.InstancedMesh(M.TILE, tileMat, free.length); free.forEach(([x, z], i) => { out.makeTranslation(x, 0, z); tiles.setMatrixAt(i, out) }); tiles.receiveShadow = true; set.add(tiles);
-    for (const [x, z] of w.beds) { const q = add(M.planter(x + z, th), dull, true); q.position.set(x - (w.c - 1) / 2, 0, z) } for (const t of w.tunnels) { const q = add(M.subway({r: 0, u: Math.PI / 2, l: Math.PI, d: -Math.PI / 2}[t.dir]), paint, true); q.position.set(t.x - (w.c - 1) / 2, 0, t.z) }
+    const beds = {}; for (const [x, z] of w.beds) { const q = add(beds[(x + z) % 3] ||= M.planter(x + z, th), dull, true); q.position.set(x - (w.c - 1) / 2, 0, z) } for (const t of w.tunnels) { const q = add(M.subway({r: 0, u: Math.PI / 2, l: Math.PI, d: -Math.PI / 2}[t.dir]), paint, true); q.position.set(t.x - (w.c - 1) / 2, 0, t.z) }
     if (!w.wide) for (const g of M.town(th, rnd, {x0: -w.c / 2 - .5, x1: w.c / 2 + .5, z0: -.4, z1: w.r - .3, road, open: 3.0})) add(g, dull, true); else { for (const g of M.town(th, rnd, {x0: -w.c / 2 - .5, x1: 30, z0: -.4, z1: w.r + .2, road: -4.2, open: 0})) add(g, dull, true); const q = add(M.PORTAL, dull, true, false); q.position.set(left, 0, road) }
     for (const b of buses) scene.remove(b.g); paint2.clippingPlanes = w.wide ? [clip] : null; buses = w.buses.map(b => { const k = b.color, g = new T.Group(), body = new T.Mesh(busShapes[k] ||= M.bus(b.color), paint2), wheels = [-.82, .84].map(x => { const q = new T.Mesh(M.AXLE, paint2); q.position.set(x, .235, 0); g.add(q); q.castShadow = true; return q }); body.castShadow = body.receiveShadow = true; g.add(body); g.position.z = road; g.visible = false; scene.add(g); return {g, body, wheels} }); // the parts of a bus
     for (const p of pads) scene.remove(p); pads = []; dress();
@@ -103,15 +103,24 @@ export function createScene(canvas) {
     if (mid > CRAWL && step === LAST) { light = true; ren.shadowMap.enabled = false; sun.castShadow = false; return redo() }
     if (step < LAST && (mid > CRAWL || mid > SLOW && !settled)) { before = mid; setStep(step + 1) } else before = 0;
   }
+  // Translating the shaders takes an older tablet more than a second in all. So the first picture waits until they are done, and they are fetched one at a
+  // time: nothing stands still meanwhile. Until then the canvas has the colour of the ground
+  let ready = false, job = null; const rest = ms => new Promise(r => setTimeout(r, ms));
+  const prepare = () => job ||= (async () => {
+    const done = new Set(), end = performance.now() + 5000, left = () => ren.info.programs.find(p => !done.has(p));
+    try { for (let k = 0; k < 2; k++) { ren.compile(scene, cam); for (let p; p = left();) { while (!p.isReady() && performance.now() < end) await rest(8); p.getUniforms(); p.getAttributes(); done.add(p); await rest(0) } } } catch (e) {} // twice: a level may have been started meanwhile
+    ready = true;
+  })();
+  const blank = () => { ren.setClearColor(scene.background); ren.clear() };
   // While the game is loaded behind another one: the shaders and the shapes that every level needs, so that the first picture comes at once.
   // In small steps, so that what is on the screen meanwhile goes on moving. free(): no level has been started yet
   function warm(free) {
-    const kinds = Object.keys(M.COLOR), rest = kinds.slice(1), next = () => { if (!free()) return; const k = rest.pop(); if (k) { busShapes[k] ||= M.bus(k); setTimeout(next, 30) } };
+    const kinds = Object.keys(M.COLOR), more = kinds.slice(1), next = () => { if (!free()) return; const k = more.pop(); if (k) { busShapes[k] ||= M.bus(k); setTimeout(next, 30) } };
     build({c: 3, r: 3, beds: [[0, 0]], tunnels: [{x: 1, z: 1, dir: 'u'}], buses: [{color: 'a'}], level: 0, wide: innerWidth > innerHeight * 1.25}); buses[0].g.visible = true; slots(1, 1, false); labels([[0, 1, 0, 1, label('?', '')]]);
     people(kinds.map((color, i) => ({x: i, y: 0, z: 0, color, out: true})).concat({x: 0, y: 0, z: 1, color: 'a', hidden: true})); burst(0, 1, 0, 1, '#ffffff'); sparks(.01); place(30, 0, 0); sun.position.set(...SUN.from); scene.updateMatrixWorld();
-    ren.compileAsync(scene, cam).then(() => { live.length = 0; if (!free()) return; ren.setPixelRatio(1); ren.setSize(16, 16, false); render(true); setTimeout(next, 30) }, () => {});
+    prepare().then(() => { if (!free()) return; live.length = 0; ren.setPixelRatio(1); ren.setSize(16, 16, false); render(true); setTimeout(next, 30) });
   }
-  const render = shadows => { if (shadows && !light && (!step || odd++ % 2 === 0)) ren.shadowMap.needsUpdate = true; ren.render(scene, cam) };
+  const render = shadows => { if (!ready) return blank(); if (shadows && !light && (!step || odd++ % 2 === 0)) ren.shadowMap.needsUpdate = true; ren.render(scene, cam) };
   const restore = () => { ren.shadowMap.needsUpdate = true }; // after the browser took the graphics away and gave them back
-  return {restore, build, fit, people, labels, label, burst, sparks, slots, slotAt, moveBus, screen, cell, render, move, pace, warm, get w() { return W }, get light() { return light }, forget() { for (const k in texts) delete texts[k] }};
+  return {restore, build, fit, people, labels, label, burst, sparks, slots, slotAt, moveBus, screen, cell, render, move, pace, warm, prepare, get ready() { return ready }, get w() { return W }, get light() { return light }, forget() { for (const k in texts) delete texts[k] }};
 }
