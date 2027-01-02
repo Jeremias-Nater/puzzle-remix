@@ -6,7 +6,12 @@ export const CABIN = 2.72, DECK = .98; // length of a bus, height of its upper d
 
 const paint = (g, c) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const n = g.attributes.position.count, k = new T.Color(c), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) k.toArray(a, i * 3); g.setAttribute('color', new T.BufferAttribute(a, 3)); return g };
 const at = (g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) => g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), Array.isArray(s) ? new T.Vector3(...s) : new T.Vector3(s, s, s)));
-const sph = (r, a = 18, b = 14) => new T.SphereGeometry(r, a, b), cyl = (a, b, h, n = 18) => new T.CylinderGeometry(a, b, h, n), rbox = (x, y, z, r, k = 1) => new RoundedBoxGeometry(x, y, z, k, r), cap = (r, l, k = 10) => new T.CapsuleGeometry(r, l, 3, k);
+const sph = (r, a = 18, b = 14) => new T.SphereGeometry(r, a, b), cyl = (a, b, h, n = 18) => new T.CylinderGeometry(a, b, h, n), cap = (r, l, k = 10) => new T.CapsuleGeometry(r, l, 3, k);
+// a box with round edges. All of them have the same corners for the same k, so three's own shape is worked out once and then only pulled to size
+const round = {}, rbox = (x, y, z, r, k = 1) => {
+  const m = round[k] ||= new RoundedBoxGeometry(2, 2, 2, k, .5), p = m.attributes.position.array, n = m.attributes.normal.array, P = new Float32Array(p.length), g = new T.BufferGeometry(); r = Math.min(x / 2, y / 2, z / 2, r); const half = [x / 2 - r, y / 2 - r, z / 2 - r];
+  for (let i = 0; i < P.length; i++) P[i] = Math.sign(p[i]) * half[i % 3] + n[i] * r; g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(n.slice(), 3)); return g;
+};
 const shade = (c, f) => { const k = new T.Color(c); return f < 0 ? k.multiplyScalar(1 + f) : k.lerp(new T.Color('#fff'), f) };
 const bar = (x0, y0, z0, x1, y1, z1, r, c) => { const a = new T.Vector3(x0, y0, z0), b = new T.Vector3(x1, y1, z1), d = b.clone().sub(a), g = cyl(r, r, d.length(), 8); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize())); return paint(g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), c) };
 const poly = l => { const s = new T.Shape(); l.forEach((p, i) => i ? s.lineTo(...p) : s.moveTo(...p)); s.closePath(); return s };
@@ -52,19 +57,25 @@ export const SIGN = Object.fromEntries(Object.keys(COLOR).map(k => { // bent to 
 
 /* ---------- buses ---------- */
 export const seat = k => [.42 - k * .66, DECK - .1, .04]; // where passenger k sits
+// All buses are the same but for their colours and the sign on the roof, so the shape is made once. OWN: the parts in the bus's own colours, filled in for each
+const OWN = {own: C => C, dark: C => shade(C, -.32), deep: C => shade(C, -.45), light: C => shade(C, .28)}; let plain = null;
 export function bus(color) {
-  const C = COLOR[color], dark = shade(C, -.32), light = shade(C, .28), L = CABIN, glass = '#123a57', steel = '#eef4fa', list = [], add = (g, c, ...p) => list.push(paint(p.length ? at(g, ...p) : g, c));
+  plain ||= plainBus(); const C = COLOR[color], s = sign(color, .135, C).rotateX(-Math.PI / 2).translate(CABIN / 2 - .4, DECK + .28, 0), g = mergeGeometries([plain.g, s]), a = g.attributes.color.array, k = new T.Color();
+  for (const [tone, from, to] of plain.parts) { k.set(OWN[tone](C)); for (let i = from; i < to; i++) k.toArray(a, i * 3) } return g;
+}
+function plainBus() {
+  const C = 'own', dark = 'dark', light = 'light', L = CABIN, parts = [], glass = '#123a57', steel = '#eef4fa', list = [], add = (g, c, ...p) => { const from = count(list); list.push(paint(p.length ? at(g, ...p) : g, OWN[c] ? '#fff' : c)); if (OWN[c]) parts.push([c, from, count(list)]) };
   add(rbox(L, .84, 1.3, .17, 4), C, 0, .6, 0); add(rbox(L - .06, .2, 1.34, .09, 2), dark, 0, .27, 0); add(rbox(L - .5, .07, 1.33, .03), '#ffffff', -.05, .5, 0); // body, skirt, stripe
-  add(rbox(L - .22, .12, 1.12, .05), dark, -.05, DECK - .02, 0); add(rbox(L - .32, .05, 1.0, .02), shade(C, -.45), -.05, DECK + .035, 0); // upper deck
+  add(rbox(L - .22, .12, 1.12, .05), dark, -.05, DECK - .02, 0); add(rbox(L - .32, .05, 1.0, .02), 'deep', -.05, DECK + .035, 0); // upper deck
   for (const z of [-1, 1]) { for (const x of [-1.02, -.55, .55]) { add(rbox(.4, .3, .05, .05), glass, x, .76, z * .64); add(rbox(.1, .25, .02, .01), '#5d9cc0', x - .06, .77, z * .664, 0, 0, -.35) } }
   add(rbox(.5, .7, .05, .06), light, -.02, .55, .645); add(rbox(.2, .56, .05, .04), glass, -.13, .56, .665); add(rbox(.2, .56, .05, .04), glass, .09, .56, .665); // the doors
   add(rbox(.1, .4, 1.06, .05), glass, L / 2 - .035, .75, 0); add(rbox(.06, .1, .8, .03), steel, L / 2, .42, 0); add(rbox(.1, .13, 1.2, .05), '#46536b', L / 2 - .02, .24, 0); // the front
   for (const z of [-.46, .46]) { add(sph(.1, 12, 8), '#fff6c2', L / 2 - .02, .42, z, 0, 0, 0, [.5, 1, 1]); add(sph(.065, 10, 6), '#ff5148', -L / 2 + .01, .45, z, 0, 0, 0, [.5, 1, 1]); add(rbox(.05, .16, .08, .02), dark, L / 2 - .02, .86, z * 1.46) }
   add(rbox(.52, .3, 1.16, .12, 4), C, L / 2 - .34, DECK + .12, 0); add(rbox(.06, .3, 1.0, .03), '#8fd3ee', L / 2 - .15, DECK + .32, 0, 0, 0, -.3); // the roof of the driver, with the sign on it, and a windscreen
-  add(cyl(.225, .225, .03, 28), '#ffffff', L / 2 - .4, DECK + .275, 0); const s = sign(color, .135, C); s.rotateX(-Math.PI / 2); list.push(s.translate(L / 2 - .4, DECK + .28, 0));
+  add(cyl(.225, .225, .03, 28), '#ffffff', L / 2 - .4, DECK + .275, 0);
   const y = DECK + .36, x0 = -L / 2 + .1, x1 = L / 2 - .6; for (const z of [-.58, .58]) { list.push(bar(x0 + .08, y, z, x1, y, z, .032, steel)); for (const x of [x0 + .1, (x0 + x1) / 2, x1]) list.push(bar(x, DECK, z, x, y, z, .024, steel)) } list.push(bar(x0 + .02, y, -.54, x0 + .02, y, .54, .032, steel)); for (const z of [-.58, .58]) add(sph(.034, 8, 6), steel, x0 + .06, y, z);
   for (let k = 0; k < SEATS; k++) { const [x, , z] = seat(k), w = .6; add(rbox(.36, .13, w, .05), '#8fa0c4', x + .02, DECK + .11, z); add(rbox(.12, .38, w, .055), '#a9b8d8', x - .2, DECK + .25, z, 0, 0, .16) }
-  return mergeGeometries(list);
+  return {g: mergeGeometries(list), parts};
 }
 export const AXLE = mergeGeometries([-.56, .56].flatMap(z => [paint(at(cyl(.235, .235, .2, 22), 0, 0, z, Math.PI / 2), '#232a3b'), paint(at(cyl(.135, .135, .22, 14), 0, 0, z, Math.PI / 2), '#d9e2ee'), ...[0, 1, 2, 3, 4].map(i => paint(at(cyl(.025, .025, .235, 6), Math.sin(i * 1.257) * .085, Math.cos(i * 1.257) * .085, z, Math.PI / 2), '#8494ad'))]));
 
