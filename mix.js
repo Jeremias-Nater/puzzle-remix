@@ -1,5 +1,9 @@
 // Which game comes next. No screen in here, so tools/test.mjs can check it.
 export const BREAK = 30, LONGEST = 120, HARD_GAP = 3, RARELY = 8, RECENT = 100, LONG = 500, LIKED = .08, FAVS = 2 / 3; // HARD_GAP: hard levels are at least this many levels apart, if another game has a normal one
+// The owner's wish for a player's first FIRST levels: STARTERS count as if START levels of each had been played already, so they are suggested most.
+// LATER only turn up by themselves once the player has started a level of them (they can always be picked from the list of all games)
+export const FIRST = 50, START = 8, STARTERS = ['munch', 'parking', 'gems', 'marble', 'piggy'], LATER = ['snake', 'goods', 'hexa', 'fluid'];
+export const known = (s, ids) => { const a = s.number < FIRST ? ids.filter(id => !LATER.includes(id) || s.plays?.[id]) : ids; return a.length ? a : ids };
 // number: levels finished   current: the game that is on or comes next
 // wins, last: per game, how many rooms its wins built and when the last one was   paused: per game on a break, the number at which it returns
 // breaks: per game, how long its last break was, until a level of it is won   played: the game a level was started of last   alt: the other game offered beside it
@@ -42,16 +46,16 @@ export function recentOf(plays) {
   return l.flatMap(([id, k]) => { const n = Math.round(k * f); return Array.from({length: n}, (_, i) => [(i + .5) / n, id]) }).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(-2 * RECENT);
 }
 // the games the player really plays, with how large a part of the last 100 levels was theirs, from 500 levels on of the last 200: at least 8 %, and 8 levels.
-// Not those shown less often
+// Not those shown less often. At first STARTERS have a head start
 export function liked(s, ids) {
-  const l = s.recent.slice(-RECENT * (s.number < LONG ? 1 : 2)), n = {}; for (const id of l) n[id] = (n[id] || 0) + 1;
+  const l = s.recent.slice(-RECENT * (s.number < LONG ? 1 : 2)); if (s.number < FIRST) for (const id of STARTERS) if (ids.includes(id)) l.push(...Array(START).fill(id)); const n = {}; for (const id of l) n[id] = (n[id] || 0) + 1;
   return Object.fromEntries(ids.filter(id => n[id] >= Math.max(8, l.length * LIKED) && !s.less[id]).map(id => [id, n[id] / l.length]));
 }
 // the other game to suggest beside id: two of three times one the player plays a lot, each as often as it is played compared with the others, but at most
 // every second time and three times as often as it is played (else a game played now and then would crowd out the rest beside one big favourite); otherwise one of the rest, in turn. Evenly mixed, without chance, and not the same twice in a row if there is a choice.
 // Without games played a lot simply all in turn. null if there is no other game
 export function suggest(s, ids, id) {
-  const i = ids.indexOf(s.turn ?? s.alt) + 1, all = [...ids.slice(i), ...ids.slice(0, i)].filter(x => x !== id), free = all.filter(x => !isPaused(s, x)), open = free.length ? free : all;
+  const may = known(s, ids.filter(x => x !== id)), i = ids.indexOf(s.turn ?? s.alt) + 1, all = [...ids.slice(i), ...ids.slice(0, i)].filter(x => may.includes(x)), free = all.filter(x => !isPaused(s, x)), open = free.length ? free : all;
   const n = liked(s, open), likes = Object.keys(n), sum = likes.reduce((k, x) => k + n[x], 0), due = {'': s.due?.[''] || 0}; let left = 1;
   for (const x of likes) { const share = Math.min(.5, FAVS * n[x] / sum, 3 * n[x]); left -= share; due[x] = (s.due?.[x] || 0) + share } due[''] += left; if (s.due?.[id]) due[id] = s.due[id];
   const x = [...likes.filter(x => x !== s.alt), ''].sort((a, b) => due[b] - due[a])[0]; due[x] = Math.max(-1, due[x] - 1); s.due = due; if (x) return x;
@@ -66,7 +70,7 @@ export function less(s, id) {
 // another game: one of the two that were not on for the longest time
 export function other(s, ids, rnd = Math.random) {
   const at = id => Math.max(s.last[id] ?? -1, s.less[id]?.at ?? -1) + (s.less[id]?.n || 0) * ids.length; // shown less often: counts as played later
-  let a = active(s, ids).filter(id => id !== s.current).sort((x, y) => at(x) - at(y)); if (!a.length) return active(s, ids)[0];
+  let a = known(s, active(s, ids).filter(id => id !== s.current)).sort((x, y) => at(x) - at(y)); if (!a.length) return active(s, ids)[0];
   if (s.number + 1 - s.lastHard < HARD_GAP) { const easy = a.filter(id => !hardOf(s, id)); if (easy.length) a = easy }
   else { const hard = a.filter(id => hardOf(s, id)); if (hard.length > 1) a = hard } // several are waiting: one now, so that they never pile up
   return a[a.length > 2 ? rnd() * 2 | 0 : 0];

@@ -1,6 +1,6 @@
 // Puzzle Tower: the menu, the coins and the order of the games. Every game runs in a frame of its own and is only spoken to
 // by messages (list in AGENTS.md). A game that breaks can't take the others with it.
-import {fresh, isPaused, active, rest, goTo, pick, suggest, started, recentOf, less, other, advance, inMode, hardOf, offers, QUIET, favourites} from './mix.js';
+import {fresh, isPaused, active, rest, goTo, pick, known as familiar, suggest, started, recentOf, less, other, advance, inMode, hardOf, offers, QUIET, favourites} from './mix.js';
 import {isDE, say, load, save, $} from './base.js';
 import {prices, swapPrice} from './prices.js';
 import {setupInstall} from './install.js';
@@ -293,7 +293,7 @@ function begin(f) {
   if (f.on) { send(f, 'pause', {on: false, ...info}); report.resume(f.id, inMode(state, f.id)) } else { f.on = true; started(state, f.id); send(f, 'start', {...info, city: true, insets: insets(), challenge: inMode(state, f.id)}) } state.played = f.id; store();
   if (report.possible) try { f.meter = meterOf(f.id, f.el.contentWindow); watch(f.el.contentWindow, () => f.meter, () => report.on && f === stage && !f.el.className && !document.hidden) } catch (e) {}
 }
-function broken(f) { close(f); note(t('broken', say(byId(f.id).name))); failed.push(f.id); const left = active(state, ids).filter(i => !failed.includes(i)); if (left.length) return show(left[0]); failed = []; home() }
+function broken(f) { close(f); note(t('broken', say(byId(f.id).name))); failed.push(f.id); const left = familiar(state, active(state, ids).filter(i => !failed.includes(i))); if (left.length) return show(left[0]); failed = []; home() }
 // the same with the skyline: the level on the stage flies off, the block of the next one comes and opens
 async function showInCity(id) {
   const n = ++turn, before = stage, playing = $('home').hidden && before?.el.className === '';
