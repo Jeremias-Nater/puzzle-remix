@@ -70,7 +70,7 @@ try { const [t, ...l] = JSON.parse(localStorage[KEEP]); if (Math.abs(Date.now() 
 function changed() { layout(); try { localStorage[KEEP] = JSON.stringify([Date.now(), ...view.state()]) } catch (e) {} }
 function pace(real) {
   frames.push(real); total += real; if (frames.length < 45 && (total < 1.2 || frames.length < 6)) return; frames.sort((a, b) => a - b).length = Math.ceil(frames.length * .9); const t = frames.reduce((a, b) => a + b) / frames.length, was = before; frames = []; total = before = 0;
-  if (was && t > was * .94) { fixed = true; if (view.pixels(-1)) changed(); if (t < .042) return } // fewer pixels didn't help: something else sets the pace, such as a phone that saves power
+  if (was && t > was * .94) { fixed = true; const back = view.pixels(-1); if (t < .042) { if (back) changed(); return } } // fewer pixels didn't help: something else sets the pace, such as a phone that saves power
   if (t < .0185) { if (!tried && ++quick > 4 && show.idle()) { tried = true; if (view.pixels(-1)) layout() } return } quick = 0; if (t < .024) return;
   if (view.plain()) { tried = true; changed() } else if (!fixed && view.pixels(1)) { tried = true; before = t; changed() } else if (t > .042 && view.simple()) { while (view.pixels(1)); fixed = true; changed() }
 }
