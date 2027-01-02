@@ -359,6 +359,6 @@ addEventListener('message', e => {
 function refund(c) { coins += c; store() }
 const install = setupInstall(() => state.number > 0);
 drawHome();
-if (!state.played && !state.number && !tower.length) choose(ids, 'first', id => { pick(state, id); state.alt = state.turn = null; show(id) }); // the first suggestions follow the order of games.json too
+if (!state.played && !state.number && !tower.length) choose(ids, 'first', id => { pick(state, id); state.alt = state.turn = state.due = null; show(id) }); // the first suggestions follow the order of games.json too
 self.offer = id => { state.alt = id; drawNext() }; // for tests
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active?.postMessage('more')).catch(() => {});
