@@ -24,7 +24,7 @@ let w = null, level = 0, tough = false, tip = null, run = 0, built = -1, time = 
 const kit = play({
   id: 'rope', name: {en: 'Loose Ends', de: 'Seilsalat'}, levels: COUNT, challenge: TOUGH, hard: l => l < 15 || l % 10 < 9 ? 0 : l % 50 === 49 ? 2 : 1,
   async start(l, challenge) {
-    const own = ++run, lines = await read(challenge ? 'challenge.txt' : 'levels.txt'); if (own !== run) return; level = l; tough = !!challenge; tip = (tough ? LATER : TIPS)[l]; w = parse(lines[l]); rest(w);
+    const own = ++run, [lines] = await Promise.all([read(challenge ? 'challenge.txt' : 'levels.txt'), ready]); if (own !== run) return; level = l; tough = !!challenge; tip = (tough ? LATER : TIPS)[l]; w = parse(lines[l]); rest(w);
     total = time = w.time; ticking = ending = used = false; ice = moved = 0; hold = snip = null; leaving = []; view.live.length = 0; if (tip) kit.hint(tip); layout(); clock(); wakeUp();
   },
   resize() { if (w) { layout(); wakeUp() } },
@@ -33,7 +33,7 @@ const kit = play({
   revive: {name: {en: '60 more seconds', de: '60 Sekunden mehr'}, price: 40, go() { ending = false; used = true; total = time = MORE; second = 0; ticking = true; clock(); wakeUp() }},
 });
 kit.slot.innerHTML = '<div id="clock"><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 1.500M9 2h6"/></svg><b></b></div>';
-const face = document.getElementById('clock'), view = createScene(kit.canvas), SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319];
+const face = document.getElementById('clock'), view = createScene(kit.canvas), ready = view.warm(), SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319];
 
 /* ---------- the clock: it starts with the first touch ---------- */
 function clock() { const s = Math.ceil(time - 1e-6), t = (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0'), c = ice > 0 ? 'ice' : time < 10.5 ? 'low' : ''; if (face.lastChild.textContent !== t) face.lastChild.textContent = t; if (face.className !== c) face.className = c; face.firstChild.style.transform = `scaleX(${ice > 0 ? ice / FREEZE : time / total})` }
@@ -56,7 +56,7 @@ function layout() {
 }
 
 /* ---------- moving the pins ---------- */
-function pick(r, k) { hold = {r, k, drag: false}; r.pins[k].high = .85; lift(w, r, k); ticking = true; tone(420, 640, 0, .08, .11, 'triangle'); buzz(8); wakeUp() }
+function pick(r, k) { hung = 0; hold = {r, k, drag: false}; r.pins[k].high = .85; lift(w, r, k); ticking = true; tone(420, 640, 0, .08, .11, 'triangle'); buzz(8); wakeUp() }
 function drop(s) { // into slot s, or back to where it was
   const {r, k} = hold, q = r.pins[k], back = s === null || s === q.s; q.high = undefined; q.fast = undefined; hold = null; place(w, r, k, back ? q.s : s); if (!back) { moved++; if (tip && moved > (level ? 1 : 0)) kit.hint('') } tone(back ? 300 : 520, back ? 260 : 380, .04, .09, .1, 'triangle'); wakeUp();
 }
@@ -71,7 +71,7 @@ kit.canvas.addEventListener('pointerdown', e => {
   const [r, k] = p; if (!movable(w, r, k)) return no(r, k); pick(r, k); finger = e.pointerId; hold.from = [e.clientX, e.clientY]; try { kit.canvas.setPointerCapture(finger) } catch (e) {}
 });
 kit.canvas.addEventListener('pointermove', e => {
-  if (e.pointerId !== finger || !hold) return; if (!hold.drag && Math.hypot(e.clientX - hold.from[0], e.clientY - hold.from[1]) < 12) return; hold.drag = true; const [x, y] = view.ray(e.clientX, e.clientY, .5), q = hold.r.pins[hold.k]; q.fast = 1.6; q.to = [Math.max(-.6, Math.min(w.w - .4, x)), Math.max(-.6, Math.min(w.h - .4, y))]; hold.at = [x, y];
+  if (e.pointerId !== finger || !hold) return; if (!hold.drag && Math.hypot(e.clientX - hold.from[0], e.clientY - hold.from[1]) < 12) return; hold.drag = true; const [x, y] = view.ray(e.clientX, e.clientY, .5), q = hold.r.pins[hold.k]; q.fast = 1.6; q.to = [Math.max(-.6, Math.min(w.w - .4, x)), Math.max(-.6, Math.min(w.h - .4, y))]; hold.at = [x, y]; hung = 0; wakeUp();
 });
 const up = e => { if (e.pointerId !== finger) return; finger = null; if (hold?.drag) drop(e.type === 'pointercancel' ? null : nearest(...hold.at, .75, s => empty(w, s) || s === hold.r.pins[hold.k].s)) };
 kit.canvas.addEventListener('pointerup', up); kit.canvas.addEventListener('pointercancel', up);
@@ -114,12 +114,15 @@ function draw(dt) {
   const sparks = view.sparks(dt); view.end(usedTubes); view.render(); return live || leaving.length > 0 || sparks > 0;
 }
 
+// a pin is held up and its ropes have come to rest: no point has moved visibly for 20 pictures
+let hung = 0, before = [];
+function hangs() { if (!hold) { hung = 0; return false } let far = 0; const l = w.left.flatMap(r => [...r.p]); if (l.length !== before.length) far = 1; else for (let i = 0; i < l.length; i++) far = Math.max(far, Math.abs(l[i] - before[i])); before = l; hung = far < 1e-4 ? hung + 1 : 0; return hung > 20 }
 function wakeUp() { if (!raf) { last = now(); raf = requestAnimationFrame(tick) } }
-function tick() { // nothing is drawn while nothing moves
+function tick() { // nothing is drawn while nothing moves, also while a pin is held up
   raf = 0; if (!w || paused) return; const t = now(), real = (t - last) / 1000, dt = Math.min(.05, real); last = t;
-  if (real > .042 && real < 1) { if ((slow += real > .12 ? 5 : 1) > 40 && view.simple()) layout() } else if (slow) slow = Math.max(0, slow - .5);
+  if (real > .028 && real < 1) { if ((slow += real > .12 ? 5 : real > .042 ? 2 : 1) > 24) { slow = 0; view.simple(real > .042) } } else if (slow) slow = Math.max(0, slow - .5);
   rest60 = Math.min(4, rest60 + dt * 60 * self.test.speed); let n = 0; while (rest60 >= 1 && n++ < 4 * self.test.speed) { rest60--; for (const r of frame(w)) gone(r) }
-  if (draw(dt) || !w.still) raf = requestAnimationFrame(tick);
+  view.sharp(false); if (draw(dt) || !w.still && !hangs()) raf = requestAnimationFrame(tick); else if (view.sharp(true)) view.render();
 }
 kit.canvas.addEventListener('webglcontextrestored', () => { view.restore(); wakeUp() });
 document.fonts?.load('700 60px Fredoka').then(() => { view.forget(); if (w) wakeUp() });
